@@ -68,9 +68,8 @@ files. Claude Code also has the state administrative code builds queued, so item
    map each provision to its federal counterpart clause (keys from clause-xwalk.js), with today's text. Not item 25 (1791
    and 1868 texts). Keyword rules plus hand checks; check a sample of each state and label the matches as the site's
    own. Show "How the states word this" on the clause hub only; don't edit the state constitution reader. Start with
-   Illinois; add the other eight states once Claude Code's state constitutions for them are on main. Status: Illinois
-   merged Dec 22 (45 provisions, labelled AI-checked); MA, NH, VT, NJ, VA, GA, SC and DE added (361 total provisions
-   across 9 states; branch antigravity/state-federal-clauses-8)
+   Illinois; add the other eight states once Claude Code's state constitutions for them are on main. Status: done
+   Dec 23 for nine states (IL, MA, NH, VT, NJ, VA, GA, SC, DE: 282 provisions, each read against the text by Claude Code)
 33. State administrative code sources, checked (antigravity/state-admin-sources): the 50-state inventory from PR #72 was
    written without opening state sites, which refuse the cloud. For each state, open the official code and register
    and record in PLANS/duet-state-admin-codes.md: the address, format (bulk XML, HTML, PDF), whether terms and robots.txt

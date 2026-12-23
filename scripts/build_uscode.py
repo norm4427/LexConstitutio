@@ -3,6 +3,8 @@
   python scripts/build_uscode.py --download      fetch the current release point zip from uscode.house.gov (public domain)
   python scripts/build_uscode.py                 parse it and write the outputs below
   python scripts/build_uscode.py --upload        gzip the text shards to r2:statutes/usc/text/ (r2_statutes_sync.py)
+  Away from the PC (GitHub: workflow "U.S. Code rebuild"): --download, then --cloud (keeps the live search list's state entries), then
+  --compare to list the files that differ from the live ones, or --publish to replace those (needs the R2 keys; deletes nothing)
 
 Outputs
   docs/data/usc/titles.js        window.USC_TITLES  release point, titles (heading, positive law, counts)
@@ -13,9 +15,11 @@ Outputs
                                  (uploaded to R2: public-domain government work)
 A section record: {n: "§ 1983.", h: heading, st: status, b: [[depth, anchor, html]], src: source credit html,
   hist: [[label, date, stat, href]], notes: [[topic, heading, html]], xo: [out refs "T/key"], xi: [in refs]}
-Keys: a section's number ("1983", "2000e-2"); a court rule "<set>-<num>" ("Civil-12"); a reorganization plan "plan-<id>".
+Keys: a section's number ("1983", "2000e-2"); a court rule "<set>-<num>" ("Civil-12", "Civil-A" for the admiralty rules,
+"Civil-SS1" for the Social Security rules); a reorganization plan "plan-<id>". No key may be used twice in a title: see fold().
 """
-import glob, html, json, os, re, subprocess, sys, zipfile
+import glob, gzip, html, json, os, re, subprocess, sys, time, urllib.error, zipfile
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 import urllib.request
 
@@ -28,6 +32,7 @@ NS = '{http://xml.house.gov/schemas/uslm/1.0}'
 XH = '{http://www.w3.org/1999/xhtml}'
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:lex-audio/usc/text/'
+LIVE = 'https://statutes.lexconstitutio.com/usc/'
 SHARD_BYTES = 350_000
 
 CONTAINERS = {'title', 'subtitle', 'chapter', 'subchapter', 'part', 'subpart', 'division', 'subdivision', 'article',
@@ -73,6 +78,36 @@ def leaf_key(ident):
     if m2:
         return t, 'plan-' + m2.group(1)
     return t, None
+
+
+def words_of(e):
+    """An element's words on one line, without the editors' footnotes ("So in original")."""
+    out = []
+
+    def go(x):
+        out.append(x.text or '')
+        for c in x:
+            if not (tag(c) == 'note' and c.get('type') == 'footnote') and not (tag(c) == 'ref' and 'footnoteRef' in (c.get('class') or '')):
+                go(c)
+            out.append(c.tail or '')
+    if e is not None:
+        go(e)
+    return ' '.join(''.join(out).split())
+
+
+def fold(first, sec, num):
+    """Congress has used some numbers twice (28 U.S.C. 1932): both sections stand under the one number, the first on top. The
+    second one's text carries no subsection anchors, because "(a)" means the first section's."""
+    first.setdefault('b', []).append([0, '', f'<span class="usc-sh">The Code has two sections numbered {esc(num)}. The second is: {esc(sec["h"].rstrip("."))}.</span>'])
+    first['b'] += [[d, '', x] for d, a, x in sec.get('b', [])]
+    if sec.get('src'):
+        first['b'].append([0, '', sec['src']])
+    for k in ('notes', 'xo', 'xn'):          # not its history: "last amended" would mix the two
+        first[k] = first.get(k, []) + [x for x in sec.get(k, []) if x not in first.get(k, [])]
+        if not first[k]:
+            del first[k]
+    if sec['h'].rstrip('.').lower() != first['h'].rstrip('.').lower():
+        first['h'] = first['h'].rstrip('.') + '; ' + sec['h']
 
 
 def ref_target(href):
@@ -282,12 +317,14 @@ def parse_title(path, titles, outline, finds, shards_out, refs_out):
         return
     th = {'18a': 'Title 18—Appendix: Federal Rules of Criminal Procedure',
           '28a': 'Title 28—Appendix: Federal Rules of Appellate Procedure, Civil Procedure and Evidence'}.get(t, th)
-    sections = []
+    sections, seen = [], {}
 
-    def walk(node, kind):
+    def walk(node, kind, ss=False):
         num = node.find(NS + 'num')
         head = node.find(NS + 'heading')
-        rec = [kind, (num.get('value') if num is not None else '') or '', ' '.join(''.join(head.itertext()).split()) if head is not None else '', []]
+        rec = [kind, (num.get('value') if num is not None else '') or '', words_of(head), []]
+        # these eight supplemental rules carry the identifiers of Federal Rules of Civil Procedure 1 to 8
+        ss = ss or 'RULES FOR SOCIAL SECURITY' in rec[2].upper()
         for c in node:
             k = tag(c)
             if k in CONTAINERS:
@@ -297,18 +334,18 @@ def parse_title(path, titles, outline, finds, shards_out, refs_out):
                     sub[1] = m.group(1) if m else ''
                     rec[3].append(sub)
                 else:
-                    rec[3].append(walk(c, k))
+                    rec[3].append(walk(c, k, ss))
             elif k not in LEAVES and k not in SKIP_GROUP and any(tag(g) in LEAVES for g in c):
                 # an unnumbered grouping between containers, e.g. the "General Provisions" sections 701-718 that open
                 # 29 U.S.C. chapter 16 before its subchapters: keep it as an outline node so its sections are not lost
-                rec[3].append(walk(c, 'group'))
+                rec[3].append(walk(c, 'group', ss))
             elif k in LEAVES:
                 tt, key = leaf_key(c.get('identifier'))
                 if not key:
                     continue
-                num = c.find(NS + 'num')
-                head = c.find(NS + 'heading')
-                h = ' '.join(''.join(head.itertext()).split()) if head is not None else ''
+                if ss:
+                    key = key.replace('Civil-', 'Civil-SS')
+                h = words_of(c.find(NS + 'heading'))
                 st = c.get('status') or ''
                 ctx = Ctx()
                 blocks = []
@@ -317,7 +354,7 @@ def parse_title(path, titles, outline, finds, shards_out, refs_out):
                 sc = c.find(NS + 'sourceCredit')
                 ctx_n = Ctx()
                 nn = notes(c, ctx_n)
-                sec = {'n': ' '.join(''.join(num.itertext()).split()) if num is not None else '', 'h': h}
+                sec = {'n': words_of(c.find(NS + 'num')), 'h': h}
                 if st:
                     sec['st'] = st
                 if blocks:
@@ -341,9 +378,18 @@ def parse_title(path, titles, outline, finds, shards_out, refs_out):
                     if n[0] in ('shortTitle', 'shortTitleOfAmendment'):
                         for m in SHORT.finditer(html.unescape(re.sub(r'<[^>]+>', '', n[2]))):
                             finds.append([m.group(1).strip().rstrip(',.'), t, key, 1 if n[0] == 'shortTitle' else 2])
+                if key in seen:
+                    if '-' in key and key.split('-')[0] in SET_NAMES:
+                        sys.exit(f'title {t}: two court rules share the key {key}; give one set its own')
+                    old, leaf = seen[key]
+                    fold(old, sec, key)
+                    leaf[1] = old['h']
+                    print(f'title {t}: two sections numbered {key}, shown together', flush=True)
+                    continue
                 sections.append((key, sec))
                 leaf = [key, h, st, 0]
                 rec[3].append(leaf)
+                seen[key] = (sec, leaf)
         return rec
 
     out = walk(tnode, 'title')
@@ -434,6 +480,8 @@ def main():
         return write_find([r for r in old if r[1][0].isdigit()])
     if '--download' in sys.argv:
         return download()
+    if '--compare' in sys.argv or '--publish' in sys.argv:
+        return publish('--publish' in sys.argv)
     if '--upload' in sys.argv:
         import r2_statutes_sync; r2_statutes_sync.main(['text', 'data'])   # gzipped, to the "statutes" bucket
         return
@@ -473,7 +521,6 @@ def main():
         x['sets'] = {k: v for k, v in SET_NAMES.items()} if x['t'] in ('28a', '18a', '11a') else None
         if not x['sets']:
             del x['sets']
-    import time
     write_js(os.path.join(OUT, 'titles.js'), 'USC_TITLES', {'built': time.strftime('%Y%m%d%H%M'), 'rp': rel.get('rp'), 'through': rel.get('through'), 'date': rel.get('date'),
              'src': 'United States Code, Office of the Law Revision Counsel of the U.S. House of Representatives (uscode.house.gov), USLM XML; public domain.',
              'titles': titles})
@@ -483,12 +530,48 @@ def main():
     print(f'{len(titles)} titles, {sum(x["n"] for x in titles)} leaves, {len(by_shard)} shards')
 
 
+def live(path):
+    """A statutes file as the site reads it now ('' when there is none)."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f'{LIVE}{path}?x={time.time():.0f}', headers={**UA, 'Accept-Encoding': 'gzip'}), timeout=120) as r:
+            b = r.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return ''
+        raise
+    return (gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b).decode('utf-8')
+
+
+def publish(upload):
+    """Compare what was built with what the site reads and, with upload, replace the files that differ. Deletes nothing."""
+    files = [(p, 'text/' + os.path.relpath(p, SHARDS).replace(os.sep, '/')) for p in glob.glob(os.path.join(SHARDS, '*', '*.js')) if re.fullmatch(r'\d+a?', os.path.basename(os.path.dirname(p)))]
+    files += [(p, 'data/' + os.path.basename(p)) for p in glob.glob(os.path.join(OUT, '*.js')) if re.fullmatch(r'(t\d+a?|find|titles)\.js', os.path.basename(p))]
+
+    def differs(f):
+        return live(f[1]) != open(f[0], encoding='utf-8').read()
+    with ThreadPoolExecutor(24) as ex:
+        changed = [f for f, d in zip(files, ex.map(differs, files)) if d]
+    print(f'{len(changed)} of {len(files)} files differ from the live ones:', ' '.join(f[1] for f in changed), flush=True)
+    if not upload:
+        return
+    import boto3
+    s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
+                      aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto')
+    for p, key in sorted(changed, key=lambda f: (f[1].startswith('data/'), f[1] == 'data/titles.js')):   # titles.js last: its build time renews the cached text
+        with open(p, 'rb') as f:
+            s3.put_object(Bucket='statutes', Key='usc/' + key, Body=gzip.compress(f.read(), 9, mtime=0), ContentEncoding='gzip',
+                          ContentType='application/javascript; charset=utf-8')
+    print(len(changed), 'files uploaded')
+
+
 def write_find(finds):
     # state codes (build_state_codes.py): their headings and short titles join the search index
     for fp in glob.glob(os.path.join(RAW, '..', 'statecodes', '*-finds.json')):
         finds += json.load(open(fp, encoding='utf-8'))
     stp = os.path.join(OUT, 'states.js')
-    st_titles = [x['t'] for j in (json.loads(open(stp, encoding='utf-8').read().split('=', 1)[1].rstrip(';')).values() if os.path.exists(stp) else []) for x in j['titles'] if not x.get('nohead')]
+    if '--cloud' in sys.argv:   # no state outlines here: keep the live list's state entries
+        finds = finds + [r for r in json.loads(live('data/find.js').split('=', 1)[1].strip().rstrip(';')) if not re.fullmatch(r'\d+a?', r[1])]
+    st_titles = [x['t'] for j in (json.loads(open(stp, encoding='utf-8').read().split('=', 1)[1].rstrip(';')).values() if '--cloud' not in sys.argv and os.path.exists(stp) else []) for x in j['titles'] if not x.get('nohead')]
     for op in [os.path.join(OUT, f't{x}.js') for x in st_titles]:
         o = json.loads(open(op, encoding='utf-8').read().split(']=', 1)[1].rstrip(';'))
         def walk_s(n):

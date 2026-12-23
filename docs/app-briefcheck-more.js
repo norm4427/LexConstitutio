@@ -1,8 +1,9 @@
 /* Brief checker, third pass (window.LexBriefMore; app-research.js loads it after app-briefcheck.js on #/check):
-   1) quotations followed by a court of appeals cite, by the Constitution, or by "Id.", compared with that source's text
+   1) quotations followed by a court of appeals cite, by the Constitution, by a statute, court rule or regulation, or by "Id.", compared with that source's text
       ("Id." is the authority cited last before the quotation);
    2) U.S. Code sections and regulations looked up: the heading when the section exists, a warning when it doesn't or when the
       Code lists it as repealed, omitted or renumbered;
+      Sections of state codes and federal rules too, with the text the article writer reads (app-writer-sources.js);
    3) state supreme court cites, looked up with app-state-cites.js: name, year and good-law mark compared.
    Everything runs in the browser; the pasted text is not sent anywhere. Pure helpers are exported as _test. */
 (function () {
@@ -17,13 +18,36 @@
   const US = /\b(\d{1,3})\s+U\.\s?S\.\s+(?:(\d{1,4})(?:,\s*(\d{1,4}))?|at\s+(\d{1,4}))/g;
   const FED = /\b(\d{1,4})\s+(F\.\s?App['’]x|F\.\s?(?:2d|3d|4th))\s+(?:(\d{1,5})(?:,\s*(\d{1,5}))?|at\s+(\d{1,5}))(?:[^()]{0,20}\(([^)]{3,40})\))?/g;
   const CONST = /\bU\.\s?S\.\s+Const\.\s+((?:art|amend)\.\s*[IVXL]+(?:,\s*§\s*\d+)?(?:,\s*cl\.\s*\d+)?|pmbl\.)/gi;
-  const ID = /\b[Ii]d\.(?:\s+at\s+(\d{1,5}))?/g;
-  function cites(text) {
-    const out = [];
+  const ID = /\b[Ii]d\.(?:\s+at\s+(\d{1,5})|\s+§+\s*[\w.:-]+((?:\(\w{1,5}\))*))?/g;
+  /* Statutes, rules and regulations: each candidate is read by the article writer's parser (typed), so only a cite it knows counts.
+     "§ 922(g)" on its own stands for the section of that number cited before it. */
+  const SEC = "\\d+[A-Za-z]{0,3}(?:[-.:/–]\\d+[A-Za-z]{0,3})*(?:\\s?\\((?:\\d{1,3}|[a-zA-Z]{1,5})\\))*";
+  const STATE = "(?:Ala|Alaska|Ariz|Ark|Cal|Colo|Conn|Del|D\\. ?C|Fla|Ga|Haw|Idaho|Ill|Ind|Iowa|Kan|Ky|La|Me|Md|Mass|Mich|Minn|Miss|Mo|Mont|Neb|Nev|N\\. ?H|N\\. ?J|N\\. ?M|N\\. ?Y|N\\. ?C|N\\. ?D|Ohio|Okla|Or|Pa|R\\. ?I|S\\. ?C|S\\. ?D|Tenn|Tex|Utah|Vt|W\\. ?Va|Va|Wash|Wis|Wyo)\\.?";
+  const LAWS = [new RegExp(`\\b\\d{1,2}a?\\s+U\\.?\\s?S\\.?\\s?C\\.?(?:\\s?A\\.?)?\\s*(?:§+\\s*)?${SEC}`, 'g'), new RegExp(`\\b\\d{1,2}\\s+C\\.?\\s?F\\.?\\s?R\\.?\\s*(?:§+\\s*)?\\d+[a-z]?\\.${SEC}`, 'g'),
+    new RegExp(`\\bFed\\.\\s?R\\.\\s?(?:(?:Civ|Crim|App)\\.\\s?P\\.|Evid\\.)\\s*${SEC}`, 'g'), new RegExp(`\\b\\d{1,3}\\s+(?:ILCS|Ill\\. Comp\\. Stat\\.)\\s+(?:Ann\\. )?${SEC}`, 'g'),
+    new RegExp(`(?:\\b\\d{1,2}\\s+(?=Pa))?\\b${STATE}\\s?(?:[A-Z&][\\w.,&'’\\- ]{0,70}?)?(?:tit\\. ?[\\w-]+, ?|ch?\\. ?\\w+, ?)?(?:§+|\\bart\\.)\\s*${SEC}`, 'g'), new RegExp(`\\b(?:N\\.\\s?Y\\.\\s?)?C\\.?P\\.?L\\.?R\\.?\\s*(?:§+\\s*)?${SEC}`, 'g')];
+  function lawCites(text, typed) {
+    const out = [], by = {};
+    for (const re of LAWS) for (const m of text.matchAll(re)) {
+      if (out.some(c => m.index < c.end && c.at < m.index + m[0].length)) continue;
+      const t = typed(norm(m[0]).replace(/§+\s*/, '§ ')); if (!t || !/^[sr]$/.test(t.x.k)) continue;
+      out.push({ at: m.index, end: m.index + m[0].length, k: 'law', x: t.x, sub: t.pin, cite: norm(m[0]) });
+    }
+    out.sort((a, b) => a.at - b.at);
+    const short = [];
+    for (const m of text.matchAll(new RegExp(`§\\s*(${SEC})`, 'g'))) {
+      const c = out.find(c => m.index < c.end && c.at < m.index + m[0].length); if (c) { by[c.x.s.toLowerCase()] = c; continue; }
+      const num = m[1].replace(/\s?\(.*$/, '').toLowerCase(), of = by[num];
+      if (of) short.push({ at: m.index, end: m.index + m[0].length, k: 'law', x: of.x, sub: m[1].slice(m[1].search(/\s?\(|$/)).trim(), cite: norm(m[0]) });
+    }
+    return out.concat(short).sort((a, b) => a.at - b.at);
+  }
+  function cites(text, typed) {
+    const out = typed ? lawCites(text, typed) : [];
     for (const m of text.matchAll(US)) out.push({ at: m.index, end: m.index + m[0].length, k: 'us', vol: +m[1], page: m[2] ? +m[2] : null, pin: m[3] || m[4] ? +(m[3] || m[4]) : null, cite: norm(m[0]) });
     for (const m of text.matchAll(FED)) out.push({ at: m.index, end: m.index + m[0].length, k: 'fed', vol: m[1], rep: m[2].replace(/\s+/g, ' '), page: m[3] ? +m[3] : null, pin: m[4] || m[5] ? +(m[4] || m[5]) : null, paren: m[6] || '', cite: norm(m[0]) });
     for (const m of text.matchAll(CONST)) out.push({ at: m.index, end: m.index + m[0].length, k: 'const', prov: norm(m[1]), cite: norm(m[0]) });
-    for (const m of text.matchAll(ID)) out.push({ at: m.index, end: m.index + m[0].length, k: 'id', pin: m[1] ? +m[1] : null, cite: norm(m[0]) });
+    for (const m of text.matchAll(ID)) out.push({ at: m.index, end: m.index + m[0].length, k: 'id', pin: m[1] ? +m[1] : null, sub: m[2] || '', cite: norm(m[0]) });
     out.sort((a, b) => a.at - b.at);
     // "Id." stands for the authority before it; a short form ("804 F.3d at 291") for the full cite in the same volume
     let last = null; const full = {};
@@ -78,9 +102,23 @@
     const d = (window.OPINIONS || {})[id] || null;
     return { name: e[1], href: '#/case/' + id + '?tab=opinion', d, failed: !!f && !d };
   }
+  /* a quotation from a statute, rule or regulation: the paragraphs stand as an opinion's do, each "paged" by its subsection, and once
+     more in one piece for a quotation that runs over several */
+  async function lawRow(x) {
+    const L = await (x.src.x.k === 'r' ? SRC().regText : SRC().lawText)(x.src.x).catch(() => undefined), name = x.c.k === 'law' && !/^§/.test(x.c.cite) ? x.c.cite : SRC().title(x.src.x), href = SRC().href(x.src.x);
+    if (!L || !L.t || !L.t.length) return { x, r: { status: L === undefined ? 'failed' : 'none' }, name, href };
+    const d = { ops: [{ p: L.t.map((t, i) => [t, [[0, L.pins[i] || '']]]).concat([[L.t.join(' '), [[0, '']]]]) }] };
+    let r = T().matchQuote(d, x.q);
+    if (r.status !== 'found') { const bare = T().matchQuote(d, x.q.replace(/\((?:\d{1,3}|[a-z]{1,5}|[A-Z]{1,2})\)\s/g, '')); if (bare.status === 'found') r = bare; }
+    const cited = (x.c.k === 'law' || x.c.k === 'id' ? x.c.sub : '').replace(/\s/g, ''), at = r.status === 'found' ? r.page || '' : '';
+    // the words may stand in several subsections: only a cite to one that lacks them is off
+    const has = () => L.t.some((t, i) => (L.pins[i] === null || (L.pins[i] || '').startsWith(cited) || cited.startsWith(L.pins[i] || '-')) && T().matchQuote({ ops: [{ p: [[t, []]] }] }, x.q).status === 'found');
+    return { x, r: { status: r.status, of: r.of, found: r.found, law: 1, at, sub: at && cited && !has() ? cited : '' }, name, href, old: L.old };
+  }
   async function quoteRows(Q, I) {
     const rows = [];
     for (const x of Q) {
+      if (x.src.k === 'law') { rows.push(await lawRow(x)); continue; }
       if (x.src.k === 'const') {
         const t = SRC().typed('U.S. Const. ' + x.src.prov), ps = t ? await SRC().constText(t.x) : [];
         const r = ps.length ? T().matchQuote({ ops: [{ p: ps.map(p => [p]) }] }, x.q) : { status: 'none' };
@@ -98,23 +136,37 @@
     }
     return rows;
   }
-  const say = ({ x, r }) => r.status === 'found' ? (r.off ? `<b class="bc-warn">Found on page ${esc(r.page)}, but cited at ${x.pin}.</b>` : `Found${r.note ? ' in footnote ' + esc(r.note) : r.page ? ' on page ' + esc(r.page) : ''}${r.k && !r.label && T().partOf(r) ? `, in ${esc(T().partOf(r))}` : ''}.${r.label ? ` <b class="bc-warn">${esc(r.label)}</b>` : ''}`)
+  const say = ({ x, r }) => r.law && r.status === 'found' ? (r.sub ? `<b class="bc-warn">Found in subsection ${esc(r.at)}, but cited to ${esc(r.sub)}.</b>` : `Found${r.at ? ` in subsection ${esc(r.at)}` : ''}.`)
+    : r.status === 'found' ? (r.off ? `<b class="bc-warn">Found on page ${esc(r.page)}, but cited at ${x.pin}.</b>` : `Found${r.note ? ' in footnote ' + esc(r.note) : r.page ? ' on page ' + esc(r.page) : ''}${r.k && !r.label && T().partOf(r) ? `, in ${esc(T().partOf(r))}` : ''}.${r.label ? ` <b class="bc-warn">${esc(r.label)}</b>` : ''}`)
     : r.status === 'partial' ? `<b class="bc-warn">Only ${r.found} of ${r.of} parts match.</b> Check the wording between the ellipses or brackets.`
       : r.status === 'missing' ? '<b class="bc-bad-t">Not found there.</b> The wording may differ, or it may come from another source.' : r.status === 'failed' ? '<b class="bc-warn">Not checked: the opinion didn’t load.</b> Check the brief again.' : 'The text isn’t on this site, so check this one yourself.';
 
   async function mount(el, text, I, ctx) {
-    const C = cites(text), Q = quotes(text, C), U = T().uscCites(text), R = regs(text);
-    el.innerHTML = '<div id="bm-q"></div><div id="bm-st"></div><div id="bm-r"></div>';
+    await window.LexCore.loadScriptOnce('app-const-search.js').catch(() => null);
+    await SRC().ready();
+    if (!ctx.alive()) return;
+    const typed = SRC().typed, C = cites(text, typed), Q = quotes(text, C), U = T().uscCites(text), R = regs(text);
+    el.innerHTML = '<div id="bm-q"></div><div id="bm-st"></div><div id="bm-l"></div><div id="bm-r"></div>';
     const q = s => el.querySelector(s);
     if (Q.length) {
       q('#bm-q').innerHTML = `<h2 class="rc-h">Quotations from other sources</h2><p class="muted-line">Checking ${Q.length}…</p>`;
       quoteRows(Q, I).then(rows => {
         if (!ctx.alive()) return;
-        const bad = r => r.status === 'missing' || r.status === 'partial' || r.off || r.label, n = rows.filter(x => bad(x.r)).length;
-        q('#bm-q').innerHTML = `<h2 class="rc-h">Quotations from other sources</h2><p class="muted-line">Quotations followed by a court of appeals cite, the Constitution or “Id.” ${n ? `<b>${n}</b> need a look.` : 'No problems found.'}</p>
+        const bad = r => r.status === 'missing' || r.status === 'partial' || r.off || r.label || r.sub, n = rows.filter(x => bad(x.r)).length;
+        q('#bm-q').innerHTML = `<h2 class="rc-h">Quotations from other sources</h2><p class="muted-line">Quotations followed by a court of appeals cite, the Constitution, a statute, rule or regulation, or “Id.” ${n ? `<b>${n}</b> need a look.` : 'No problems found.'}</p>
           <ul class="mini-list rc-un bc-list">${rows.map(w => `<li class="${bad(w.r) ? 'bc-bad' : ''}"><span class="t">“${cut(w.x.q)}”</span><div class="m">${w.href ? `<a href="${esc(w.href)}">${esc(w.name)}</a>` : esc(w.name)}${w.name === w.x.c.cite ? '' : ', ' + esc(w.x.c.k === 'id' ? 'cited as “' + w.x.c.cite + (/\.$/.test(w.x.c.cite) ? '”' : '.”') : w.x.c.cite + (/\.$/.test(w.x.c.cite) ? '' : '.'))}${w.name === w.x.c.cite ? '.' : ''} ${say(w)}</div></li>`).join('')}</ul>`;
       });
     }
+    // state codes and federal rules: the heading, or a warning
+    const LS = new Map();
+    for (const c of C) if (c.k === 'law' && c.x.cl) { const e = LS.get(c.x.id) || { x: c.x, n: 0 }; e.n++; LS.set(c.x.id, e); }
+    if (LS.size) Promise.all([...LS.values()].slice(0, 60).map(e => SRC().lawText(e.x).catch(() => undefined).then(h => [e, h]))).then(rows => {
+      if (!ctx.alive()) return;
+      const off = h => h === null || (h && h.st), bad = rows.filter(([, h]) => off(h)).length;
+      q('#bm-l').innerHTML = `<h2 class="rc-h">State statutes and federal rules</h2><p class="muted-line">${bad ? `<b>${bad}</b> to check. ` : ''}Linked to the text on this site. Check the version in force on the date that matters.</p>
+        <ul class="mini-list rc-un bc-list">${rows.map(([e, h]) => `<li class="${off(h) ? 'bc-bad' : ''}"><a class="t" href="${esc(SRC().href(e.x))}">${esc(SRC().title(e.x))}</a>${e.n > 1 ? ` <span class="m">×${e.n}</span>` : ''}
+          <div class="m">${h === null ? '<b class="bc-warn">Not in the code on this site.</b> Check the number.' : h ? (h.st ? `<b class="bc-warn">Listed as ${esc(h.st)}.</b> ` : '') + (h.old ? `<b class="bc-warn">This site’s copy is from ${esc(h.old)}.</b> ` : '') + esc(h.h) : ''}</div></li>`).join('')}</ul>`;
+    });
     // sections: the U.S. Code list app-briefcheck.js drew is redrawn with headings
     if (U.length) Promise.all(U.slice(0, 80).map(u => SRC().uscHead({ tt: u.title, s: u.sec }).then(h => [u, h]))).then(rows => {
       const box = document.getElementById('bc-usc'); if (!ctx.alive() || !box) return;
@@ -147,5 +199,5 @@
         <ul class="mini-list rc-un bc-list">${rows.map(r => `<li class="${bad(r) ? 'bc-bad' : ''}"><span class="t">${esc([...r.cites].join(', '))}</span><div class="m">${r.e ? `<a href="${esc(r.e.href)}">${esc(r.e.n)}</a> · ${esc(r.e.court)} · ${esc(r.e.d.slice(0, 4))}${other(r) ? ` <b class="bc-warn">Cited as ${esc(r.name)}.</b>` : ''}${late(r) ? ` <b class="bc-warn">Cited as ${r.year}.</b>` : ''}${r.e.flag ? ` <b class="bc-warn">${esc(r.e.label)}.</b> The decision’s page quotes the later court.` : ''}` : 'Not among the decisions on this site.'}</div></li>`).join('')}</ul>`;
     }).catch(() => {});
   }
-  window.LexBriefMore = { mount, _test: { cites, quotes, regs, sameName } };
+  window.LexBriefMore = { mount, _test: { cites, quotes, regs, sameName, lawCites } };
 })();

@@ -28,6 +28,18 @@ for (const [slug, rows] of Object.entries(SFC.clauses)) {
 for (const st of expectedStates) {
   assert.ok(seenByState[st] >= 30, `Expected at least 30 mapped provisions for ${st.toUpperCase()}, got ${seenByState[st] || 0}`);
 }
+// A quotation must carry the words that make it a counterpart, not just the start of a long section
+const MUST = { 'sixth-trial': /jury|peers/i, counsel: /coun[sc]/i, confrontation: /face to face|confront/i, habeas: /habeas/i, takings: /property/i, 'contract-clause': /contract/i,
+  'double-jeopardy': /jeopardy|acquittal/i, 'self-incrimination': /against|incriminat/i, 'due-process-14': /laws? of the land|due process/i, 'free-speech': /speech|speak/i,
+  'free-press': /press|publish/i, establishment: /religio|sect|church|worship/i, 'assembly-petition': /assemble|meet together/i, 'third-amendment': /quarter/i, 'second-amendment': /arms/i,
+  pardon: /pardon|reprieve/i, appropriations: /appropriat|moneys/i, 'take-care': /faithful/i, 'commander-in-chief': /commander/i, 'speech-debate': /speech|spoken/i,
+  'impeachment-judgments': /removal/i, 'article-v': /amend|convention/i, 'twenty-sixth-amendment': /18|eighteen/i, 'twenty-fourth-amendment': /tax/i };
+for (const [slug, re] of Object.entries(MUST)) for (const r of SFC.clauses[slug]) assert.match(r.q, re, `${slug}: ${r.st} ${r.k} quotes the wrong words`);
+const all = Object.values(SFC.clauses).flat();
+for (const r of all) assert.doesNotMatch(r.q, /\[See |\[Annulled|HISTORY:|\(\d{4} \(\d+\)|Amended \d{4}/, `${r.st} ${r.k}: editor's note inside the quotation`);
+// Massachusetts: repealed or replaced words must not be shown as today's text
+assert.ok(!all.some(r => r.st === 'ma' && ['P1-1', 'P1-3', 'P1-16'].includes(r.k)));
+assert.ok(SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-103') && !SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-46'));
 const html = window.LexClauseHub.statesTodayBody('second-amendment', SFC);
 assert.match(html, /id="acs-states-today"/);
 assert.match(html, /How the states word this/);
