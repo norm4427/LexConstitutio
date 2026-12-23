@@ -792,9 +792,11 @@
         <div class="ra-src">${ai ? `<span class="ra-ai" title="Written by an AI model from the source; may contain errors">${r.d.k === 'a' ? 'AI-generated summary' : 'AI-generated'}</span>` : ''}${esc(r.d.k === 'a' && ai ? '' : lab.replace(/ · AI-generated.*$/, '').replace(/^Abstract$/, 'Abstract (from the journal)'))}</div>
       </div></li>`;
     }).join('');
+    // the same question, one decision for each court (app-state-survey.js)
+    const every = lone(S.q) ? '' : `<p class="ra-every">Compare how the courts answer it: <a href="${esc(window.LexCore.hashFor('search', { type: 'mention', by: 'circuit', q: S.q }))}">circuit by circuit</a> · <a href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: S.q }))}">state by state</a></p>`;
     const more = list.length > limit ? `<button class="btn btn-ghost btn-sm ra-more" id="ra-more">Show more (${fmt(list.length - limit)} left)</button>` : '';
     app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}${ansHtml}<div id="ra-points" hidden></div><div id="ra-states" hidden></div>
-      <div class="ra-lh"><h2>Sources</h2>${seg}</div>
+      ${every}<div class="ra-lh"><h2>Sources</h2>${seg}</div>
       ${list.length ? `<ol class="ra-list">${items}</ol>${more}` : `<div class="empty"><h3>Nothing found</h3><p>No passage in the site's sources matches these words. Try fewer or different words, or the <a href="#/search?q=${qs}">site search</a> for names, authors and citations.</p></div>`}
       ${how(S)}</div>`;
     bind();

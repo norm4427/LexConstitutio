@@ -286,7 +286,9 @@
   // The v1 builder writes all Supreme Court rows before circuit rows. Apply
   // court and Supreme Court date limits before taking the highest scoring cases.
   // state opinions are numbered court by court: FT.courts = {court: [first, end), state, level}; the filters st and level pick the spans
+  // the courts of appeals too: FT.circuits = {court: [first, end)}, for the filter court
   function spans(filters) {
+    if (FT.circuits && FT.circuits[filters.court]) return [FT.circuits[filters.court]];
     if (!FT.courts || !filters.st && !filters.level) return null;
     return Object.values(FT.courts).filter(c => (!filters.st || c[2] === filters.st) && (!filters.level || c[3] === filters.level));
   }
@@ -935,7 +937,7 @@
   }
 
   // engine: for other indexes in the same format (app-admin-search.js)
-  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
     state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
