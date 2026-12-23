@@ -192,6 +192,12 @@
    "address": "https://opinions.lexconstitutio.com/site/csc/"
   },
   {
+   "name": "site/described",
+   "what": "Files served from storage: described",
+   "files": 512,
+   "address": "https://opinions.lexconstitutio.com/site/described/"
+  },
+  {
    "name": "site/executive",
    "what": "Files served from storage: executive",
    "files": 528,
@@ -214,6 +220,12 @@
    "what": "Files served from storage: page-cites",
    "files": 512,
    "address": "https://opinions.lexconstitutio.com/site/page-cites/"
+  },
+  {
+   "name": "site/points",
+   "what": "Files served from storage: points",
+   "files": 555,
+   "address": "https://opinions.lexconstitutio.com/site/points/"
   },
   {
    "name": "site/state-const",
