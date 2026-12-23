@@ -346,17 +346,23 @@ BUSINESS = re.compile(r'permit|establishment|business known|facilit|corporation|
 
 # words that make an address somebody's home, whatever else the sentence says
 DWELLS = re.compile(r"((?:\b(?:resid(?:e[ds]?|ing|ence|ences|ency)|liv(?:es|ed|ing)|homes?|house|apartment|trailer|mailing address|(?:his|her|their|[a-z]’s) (?:home )?address|dwelling)\b)[^.;]{0,90}?)(" + FULL + '|' + STREET + UNIT + r'(?:,? ' + CITY + r'(?:N\. ?C\.|NC|North Carolina))?)')
+MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b'
+# government offices, whose addresses stay; any other house number goes, a business's too, since a person's home is often named beside one
+STATE = re.compile(r"(?i)Mail Service|New Hope Church|27447|Blair Dr|N(?:orth|\.)? ?Blount St|Salisbury St|W(?:est|\.)? Edenton|S(?:outh|\.)? Wilmington St|Umstead Dr|P\.? ?O\.? ?(?:Box|Drawer) (?:629|29622|25000|871|27687|17209|149|2508)\b|27626-0622")
+BARE = re.compile(r"(\b(?:resid(?:e[ds]?|ing|ence)|liv(?:es|ed|ing)|homes?|house|apartment|dwelling)\b[^.;\d]{0,45}?\bat )(?!(?:19|20)\d\d\b|\d{1,2} " + MONTH + r")\d{2,5}[A-Z]?,? (?=(?:[NSEW]\. ?)?[A-Z][a-z]+)")
+SPLIT = re.compile(r"\b(?:\d{1,5}(?:-?[A-Z])?|P\.? ?O\.? ?Box)$")
+RURAL = re.compile(r"\b(?:(?:Rural )?(?:Route|Rt\.?|RR|RFD) ?#?\d+,? )?Box \d+[A-Z]?(?=[ ,.]*(?:\(|[A-Z][a-z]+|$))|\b(?:Rural )?(?:Route|Rt\.?|RR|RFD) ?#?\d+,? Box \d+\w*")
+PARK = re.compile(r"\b[Ll]ot (?:#|[Nn]o\.? )?\w{0,2}\d+\w?,? (?=[^.;,]{0,40}(?:Mobile Home|Trailer|MHP))|\b(?:[Aa]partment|[Aa]pt\.?) #?[A-Z]?-?\d+-?[A-Z]?\b,? ?")
 # sentences about a business, an office or a public building keep their address
 PUBLIC = re.compile(r"\b(?:Inc|LLC|L\.L\.C|Corp|Corporation|Company|business|establishment|[Ss]tore|Outlet|Shopping|Grocery|Mart|Bar|Grill|[Rr]estaurant|[Cc]lub|nightclub|bar|principal place|registered agent|nursing|hospital|Hospital|clinic|[Cc]ourtroom|[Cc]ourthouse|[Hh]earing [Rr]oom|Building|Lee House|licensed|care facility|plant|landfill|school|School)\b")
-HOUSE = re.compile(r"(?<![\w.,$§-])(?<!\d\d/)(\d{1,5}(?:-?[A-Z])?|P\.? ?O\.? ?(?:Box|Drawer) ?\d+)(?= (?:(?:[A-Z][\w’'-]*|[NSEW]\.|Jr\.|\d{1,3}(?:st|nd|rd|th)|(?<=NC )\d+|(?<=US )\d+|St\.|Dr\.|Mt\.|Old|of|the)\,? ){1,5}?(?:St|Street|Rd|Road|Dr|Drive|Ln|Lane|Ave|Avenue|Ct|Court|Cir|Circle|Blvd|Boulevard|Way|Pl|Place|Hwy|Highway|Trail|Trial|Trl|Pkwy|Parkway|Terrace|Loop|Run|Lanes|Connector|Crossroads|Crossing|Xing|Cove|Pike|Bypass|Alley)\b(?!\. [A-Z][a-z]+[’']s))|\bP\.? ?O\.? ?(?:Box|Drawer) ?\d+")
-NOT_HOUSE = re.compile(r"(?:of|and|by|to|,) Dr\b|^\S+ (?:January|February|March|April|May|June|July|August|September|October|November|December|Supreme|United|U\.S|L\.|F\.|N\.C|S\. ?(?:Ct|E)|Superior|District|General|Business|Day)\b|\b(?:Supreme|Superior|District|Appeals|Circuit|Justice|U\.S\.|S\.) (?:Court|Ct)\b")
+HOUSE = re.compile(r"(?<![\w.,$§-])(?<!\d\d/)(\d{3,5}-\d{3,5}|\d{1,5}(?:-?[A-Z])?|P\.? ?O\.? ?(?:Box|Drawer) ?\d+)(?= (?:(?:[A-Z][\w’'-]*|[NSEW]\.|Jr\.|Ft\.|\d{1,3}(?:st|nd|rd|th)|(?<=NC )\d+|(?<=US )\d+|St\.|Dr\.|Mt\.|Old|of|the)\,? ){1,5}?(?:St|Street|Rd|Road|Dr|Drive|Ln|Lane|Ave|Avenue|Ct|Court|Cir|Circle|Blvd|Boulevard|Way|Pl|Place|Hwy|Highway|Trail|Trial|Trl|Pkwy|Parkway|Terrace|Loop|Run|Lanes|Connector|Crossroads|Crossing|Xing|Cove|Pike|Bypass|Alley|Av)\b(?!\. [A-Z][a-z]+[’']s))|\bP\.? ?O\.? ?(?:Box|Drawer) ?\d+")
+NOT_HOUSE = re.compile(r"(?:of|and|by|to|,) Dr\b|^\S+ (?:January|February|March|April|May|June|July|August|September|October|November|December|Supreme|United|U\.S|L\.|F\.|N\.C|S\. ?(?:Ct|E)|S Ct|Superior|District|General|Business|Day)\b|\b(?:Supreme|Superior|District|Municipal|Appeals|Circuit|States|Justice|U\.S\.|S\.) (?:Court|Ct)\b")
 
 
 # addresses in unusual shapes: "3496 NC 18 South", "45b Bayberry Lane", "108 Hobbs Lanes", "601 N Timberly ln apt 43 burgaw"
-MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b'
 ODD = r"(?!(?:19|20)\d\d )\d{2,5}[A-Za-z]?(?:-[A-Z])?,? (?:#\w+ )?(?!" + MONTH + r"|(?:Fed|Supp|Exhibit|Ex|AM|PM|Rule|Form|Affidavit|Petitioner|Respondent|Days?|Email|E-mail|Letter|Notice|Mail|Photo\w*|Video|CR|CRS|CVS|CVD|Chapter|Water|Article|Section|N\.C\. (?:App|at|\d)|NCAC|U\.S\.C|CFR|C\.F\.R|S\.E|F\.\d)\b)(?:[NSEW]\.? )?[A-Z][\w’'.-]*(?: (?:[A-Z#][\w’'.-]*|\d{1,4}|ln|st|rd|dr|ave|apt)\b){0,6}"
 SENT = re.compile(r"((?:\b[Aa]d+ress(?:es|ed)?\b|\b[Mm]ail(?:ed|ing)?\b|\b[Ss]erved\b|\bsent\b|\bdelivered\b|\bPostal Service\b)[^;]{0,90}?(?:\b(?:at|to|was|is|as|of|on file)\b|: |[“\"]) ?[:“\"]?)(?<![-/\d])(" + ODD + ")")
-ZIPPED = re.compile(r"(?:(?<![\w$§.,-])(?:\d{1,5}[A-Za-z]?|P\.? ?O\.? ?Box)\b(?:(?!\bv\.|\d{5}|; |\b\d{1,5}[A-Za-z]? [A-Z][a-z]).){3,75}?)?(?P<state>\bN\.? ?C\.?|\bNorth Carolina|\bCarolina),?(?P<zip> ?2[78]\d{3}(?:-\d{4})?)\b")
+ZIPPED = re.compile(r"(?:(?<![\w$§.,#-])(?<!SR )(?:\d{1,5}[A-Za-z]?|P\.? ?O\.? ?Box)\b(?!%)(?:(?!\bv\.|\d{5}|; |\b\d{1,5}[A-Za-z]? [A-Z][a-z]).){3,75}?)?(?P<state>\bN\.? ?C\.?|\bNorth Carolina|\bCarolina),?(?P<zip> ?2[78]\d{3}(?:-\d{4})?)\b")
 ROUTE = re.compile(r"(?<![\w$§.,-])\d{2,5}(?= (?:(?:N\.? ?C\.?|U\.? ?S\.?|Old|State) )?(?:(?:Highway|Hwy\.?|Rural Road|State Road|SR) ?#?\d{1,4}\b|(?:N\.?C\.?|U\.?S\.?) \d{1,4} (?:North|South|East|West|[NSEW]\b)))")
 
 
@@ -386,12 +392,8 @@ def quiet(s, homes):
     s = re.sub(r'\b\d{3}-\d\d-\d{4}\b', '[number left out]', s)
     s = re.sub(r'(\b(?:DOB|D\.O\.B\.|[Dd]ate of [Bb]irth|[Bb]irth ?date|born on)[^.;\d]{0,25}?)(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+ \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]+ \d{4})', r'\1[date left out]', s)
 
-    def known(m, x, a=None, b=None):     # an office or business named beside the address ("Scenic Club Drive" itself is not a club)
-        if a is None:
-            f = re.search(STREET, x[m.start():])
-            a, b = (m.start() + f.start(), m.start() + f.end()) if f else m.span()
-        beside = re.sub(STREET, ' ', x[max(0, a - 130):a] + ' | ' + x[b:b + 60])
-        return bool(re.search('[Mm]ail Service|New Hope Church', x[a:b]) or OFFICE.search(beside) or PUBLIC.search(beside))
+    def known(m, x, a=None, b=None):     # a government office's address stays
+        return bool(STATE.search(x[m.start() if a is None else a:(m.end() if b is None else b) + 25]))
     out = []
     for x in re.split(r'(?<=[a-z0-9)\]]\.)(?<!\b(?:Jr|Sr|St|Dr|Mt|Mr|Ms|Rd|Ln|Ct|No)\.)(?<!\b(?:Mrs|Ave|Apt|Ste|Inc|Hwy)\.)(?<!Blvd\.) (?=[A-Z])', s):
         for _ in range(4):     # several homes in one sentence
@@ -414,8 +416,10 @@ def quiet(s, homes):
         x = SENT.sub(sent, x)
         x = re.sub(r'(\b(?:resid(?:es|ed|ing)|liv(?:es|ed|ing)|home|address)\b[^.;,]{0,50}? )Lot \d+\b', r'\1[address left out]', x)
         x = ROUTE.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[number left out]', x)
+        x = PARK.sub('', RURAL.sub(lambda m: m.group() if STATE.search('P.O. ' + m.group()) else '[address left out]', x)) if not re.search(r'\bExh?s?\b|\bVol', x) else x
         x = ZIPPED.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[address left out]' if m.start('state') > m.start() else m.group('state'), x)
         x = re.sub(r',? \b(?:Apartment|Apt\.?) ?#?(?:[A-Z]?-?\d+[A-Z]?|[A-Z])\b(?! (?:unit|building|complex))', '', x)
+        x = BARE.sub(lambda m: m.group() if known(m, x) else m.group(1) + '[number left out] ', x)
         s_ = x
         x = HOUSE.sub(lambda m: m.group() if known(m, s_) else house(m), x)
         out.append(x)
@@ -448,11 +452,18 @@ def discreet(items):
             if LONE.match(s):   # the end of a sentence like "mailed to the petitioner at", set on its own line
                 continue
             s = alone(quiet(s, homes))
+            if not s.strip():
+                continue
             runs = [(s, False)] if s != t else runs
         if t.endswith('Administrative Law Judge') and len(t) < 90:   # the initials an electronic signature prints before the judge's name
             m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
             runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A |DS ?$', t) else runs
         out.append([how, runs, page])
+    for a, b in zip(out, out[1:]):      # an address broken over two paragraphs: "lived at 12" and then "Oak Road in Durham"
+        t, u = text(a[1]), text(b[1])
+        m = SPLIT.search(t)
+        if m and HOUSE.match(m.group() + ' ' + u[:80]) and not NOT_HOUSE.search((m.group() + ' ' + u[:80]).split(',')[0]) and not STATE.search(u[:80]):
+            a[1] = [(t[:m.start()] + '[number left out]', False)]
     for x in out if homes else []:      # a home named once is left out everywhere
         t = text(x[1])
         s = re.sub('|'.join(re.escape(h) for h in sorted(homes, key=len, reverse=True)), '[address left out]', t)
@@ -601,13 +612,12 @@ STATES = r'(?:[A-Z]{2}|North Carolina|South Carolina|Virginia|Georgia|Florida|Te
 
 
 def places(x):
-    """The spots of a built passage that may still name a private address: a street, a ZIP code or a "lives at 12 ..." with no office or business beside it."""
+    """The spots of a built passage that may still name a private address: a street, a ZIP code or a "lives at 12 ..." that is not a government office's."""
     out = []
     for rx in (STREET, r'\b(?!(?:CR|CRS|DOJ|WL|DHR|OSP|IF|CV|EHR|EO|LX|JD|LEXIS|DEQ|PO) |NC \d{5} [A-Z])' + STATES + r',? \d{5}(?:-\d{4})?\b(?! ?\()',
                r"\b(?:resid(?:es|ed|ing) (?:at|on)|liv(?:es|ed|ing) (?:at|on)|(?:home|residence|mailing) (?:address|at|on|located)|[Pp]ro [Ss]e)\b[^.;]{0,50}?\b(?!(?:19|20)\d\d\b)\d{2,5}[A-Za-z]? (?!" + MONTH + r')[A-Z]'):
         for m in re.finditer(rx, x):
-            around = re.sub(STREET, ' ', x[max(0, m.start() - 130):m.start()] + ' | ' + x[m.end():m.end() + 60])
-            if not (re.search('(?i)Mail Service|New Hope Church', x[max(0, m.start() - 60):m.end()]) or NOT_HOUSE.search(m.group()) or re.search(r'L\. Ed|St\. Mary', m.group()) or OFFICE.search(around) or PUBLIC.search(around)):
+            if not (STATE.search(x[max(0, m.start() - 60):m.end() + 25]) or NOT_HOUSE.search(m.group()) or re.search(r'L\. Ed|St\. Mary', m.group())):
                 out.append(m)
     return out
 
@@ -623,7 +633,7 @@ def scan():
             found += [f'{f[:-5]}:{i}'] * len(places(x))
     with open(os.path.join(OUT, 'names.json'), encoding='utf-8') as h:
         found += [f'{k}:name' for k, v in json.load(h).items() if re.search(STREET + '|' + PHONE + r'|(?:NC|Carolina),? \d{5}|Subscriber', v[0])]
-    print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address with no office or business named beside it')
+    print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address other than a government office')
     print(' '.join(found))
     with open(os.path.join(ROOT, 'scripts', 'nc_oah_checked.txt'), encoding='utf-8') as h:
         fine = {x.strip() for x in h if x.strip() and x[0] != '#'}
