@@ -71,5 +71,14 @@
       <ul class="sx-leadl">${t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>
       <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(issueHref(t))}">${t.n > t.c.length ? `All ${t.n} decisions, quoted` : 'Read the notes'} →</a><a class="chip" href="#/code/${esc(t.k)}">Text of ${esc(secName(t.k))}</a></div></div></section>`;
   }
-  window.LexPlain = { match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
+  /* for the research assistant: the issue a question means, with the Court's sentences on it from the notes of decisions */
+  const issueBox = q => issue(q).then(t => t && window.LexCore.loadScriptOnce(`data/usc-issues/${t.k.replace('/', '_')}.js`).then(() => {
+    const esc = window.LexCore.esc, D = (window.USC_ISS || {})[t.k], rows = D && D.t[t.i] ? D.t[t.i][1].filter(r => r[4]).slice(0, 3) : [];
+    if (!rows.length) return '';
+    return `<section class="fap-box" aria-label="Notes of decisions"><h2>${esc(window.ISSUE_INDEX.s[t.k])}: ${esc(t.t)}</h2>
+      <ul class="usc-ilist">${rows.map(r => `<li><a href="#/case/${esc(r[0])}"><b>${esc(r[1])}</b></a> <span class="m">${[r[3], r[2]].filter(Boolean).map(esc).join(' · ')}</span>
+        <blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote></li>`).join('')}</ul>
+      <p><a class="link-arrow" href="${esc(issueHref(t))}">${t.n > 3 ? `All ${t.n} decisions on this issue` : 'Notes of decisions'} under ${esc(secName(t.k))} →</a></p></section>`;
+  })).then(h => h || '').catch(() => '');
+  window.LexPlain = { issueBox, match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
 })();

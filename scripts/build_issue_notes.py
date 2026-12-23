@@ -26,6 +26,8 @@ OUT = 'docs/data/usc-issues'
 OWN = {'majority', 'plurality', 'per curiam', 'percuriam', 'lead', 'opinion', 'unanimous'}
 RULE = re.compile(r'\bwe (?:hold|conclude|held|therefore|decide|reaffirm|agree)\b|\b(?:must|may not|cannot|does not|is not|are not|only (?:if|when|where)|requires?|unless)\b', re.I)
 ASIDE = re.compile(r'^(?:On (?:that|the same|[A-Z][a-z]+ \d)|The same day|The next)|\b(?:the|The) (?:[Uu]nion|[Cc]ompany|[Ee]mployer|Board order|Trial Examiner|indictment) (?:filed|threatened|demanded|called|notified|informed|announced|posted|told|sent|dropped|charged|also charged|began|offered)\b|\b(?:petitioners?|respondents?|appell\w+|plaintiffs?|defendants?) (?:alleg|contend|argue|assert|claim|su(?:e|ed)|brought|filed|sought|mov|challeng)|\b(?:he|she|they) \w+ed\b|\bIbid\b|\bCourt of Appeals\b|\bDistrict Court\b|\bin (?:this|the present|the instant) case\b|\bcertiorari\b|\bremanded\b|\bpanel\b|\breasoned\b|\bJudge [A-Z]|\bhere\b|\bthe parties\b|\bthe question (?:is|whether)\b|\blegislative history\b', re.I)
+# a party's or a lower court's view, or only a citation
+PARTY = re.compile(r'^(?:See|Cf|But see|E\.g|Compare|Accord)\b|^.{0,90}?\b(?:argues?|argued|contends?|contended|interprets?|maintains?|insists?|asserts?|urges?|submits?|complains?)\b')
 # words of a dissent the source did not split off
 MAJORITY = re.compile(r'\b[Tt]oday,? the Court|\bthe Court(?:’s)? (?:today|now (?:holds|adopts|concludes))|\b[Tt]he majority(?:’s)?\b(?! of)|\bI (?:dissent|disagree|would)\b')
 ANAPHOR = re.compile(r'^(?:This|That|These|Those|It|He|She|They|But|And|Thus|Such|Nor|Indeed|Accordingly|Moreover|However|Rather|Yet|So|Here|In that|In this|Similarly|Again|Second|Third|Finally|Otherwise|The latter|The former)\b')
@@ -86,7 +88,7 @@ def note(hits, must, bad):
         if not 60 <= len(s) <= 420 or not s[0].isupper() or not re.search(r'[.?!][”’"\')\]]*(?: ?\d{1,2})?$', s.strip()) or not must.search(s) or re.search(r'\bI\b(?! ?[,.]? ?[,§])', s) or MAJORITY.search(s) or P.garbled(s) or split_word(s) or bad and bad.search(s):
             continue
         v = 3 * bool(RULE.search(s)) + 2 * bool(re.search(r'§ ?\d', s)) + 3 * bool(re.search(r'\bwe hold\b|\bwe conclude\b', s, re.I)) \
-            - 4 * bool(ASIDE.search(s)) - 4 * s.rstrip('”’"\')').endswith('?') - 3 * bool(ANAPHOR.search(s)) - 5 * bool(P.NOTOWN.search(s)) - s.count('U.S.') - s.count('U. S. ') - len(s) / 250
+            - 4 * bool(ASIDE.search(s)) - 4 * s.rstrip('”’"\')').endswith('?') - 4 * bool(PARTY.search(s)) - 3 * bool(ANAPHOR.search(s)) - 5 * bool(P.NOTOWN.search(s)) - s.count('U.S.') - s.count('U. S. ') - len(s) / 250
         if best is None or v > best[0]:
             best = (v, s, pg)
     return best if best and best[0] > -2 else None

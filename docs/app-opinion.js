@@ -107,7 +107,7 @@
     const artById = (() => { let m = null; return id => { if (!m) m = new Map((ctx.articles || []).map(a => [a.id, a])); return m.get(id); }; })();
     const hashFor = ctx.hashFor;
     const year = x => (x && ((x.dec || '').slice(0, 4) || x.y || x.t)) || '';
-    const statutes = () => (window.STATUTES && window.STATUTES.statutes) || [];
+    const statutes = () => (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [];
     const statName = id => { const s = statutes().find(x => x.id === id); return s ? s.n : 'Statute'; };
 
     function href(t, g) {
@@ -660,7 +660,7 @@
     // the reporter cite in the opinion file ("609 U.S. 958"), which can be newer than the case list
     async cite(id, ctx) { const d = await opinionData(id, ctx); return d.cite || ''; },
     // the opinion record, for the table of authorities (app-toa.js)
-    data(id, ctx) { return Promise.all([opinionData(id, ctx), ctx.loadData('statutes', 'STATUTES').catch(() => null)]).then(([d]) => d); },
+    data(id, ctx) { return Promise.all([opinionData(id, ctx), ctx.loadData('statute-refs', 'STATUTE_REFS').catch(() => null)]).then(([d]) => d); },
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
@@ -671,7 +671,7 @@
         if (W && W.length === d.ops.length) d.ops.forEach((o, i) => { if (W[i][1]) o.who = W[i][1]; });
         return d;
       })];
-      need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
+      need.push(ctx.loadData('statute-refs', 'STATUTE_REFS').catch(() => null));
       return Promise.all(need).then(([d]) => {
         Reader(panel, c, d, ctx);
         // "Changed since the slip opinion" note (app-revisions.js), for cases with a slip-to-print comparison

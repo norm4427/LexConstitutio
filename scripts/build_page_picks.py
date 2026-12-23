@@ -7,6 +7,8 @@
   docs/data/picks/games.js     window.PICKS_games: {c: the cases the games ask about, with the fields the games show}
   docs/data/statute-cases/<id>.js   window["STATUTE_CASES_<id>"]: "c", [case id, name, citation, year, start of the summary, later
                                citations] for each case on a major statute's page, and "o" the cases whose opinions name it
+  docs/data/statute-refs.js    window.STATUTE_REFS = {statutes: [{id, n, rx, blurb, nc: number of cases, u: U.S. Code link, w: Wikipedia article}]}: what a page needs to
+                               name and link the major statutes, a tenth of statutes.js
 
 Values are copied from site-data/articles/articles.js, scotus.js, case_impact.js, books.js, constitution.js, statutes.js and
 statute-notes.js; an abstract is cut as on the article cards. app.js reads them (artRec(), viewGuideTopic, viewStatutes). Writes only files whose content changed. scripts/stamp.sh runs it:
@@ -106,6 +108,9 @@ def main():
         named = [r for r in notes.get(s['id']) or [] if r[0] in cases]
         o = {'c': [row(i) for i in s['cases'] if i in cases], 'o': [[*row(r[0])[:4], r[1]] for r in named[:NOTES]], 'n': len(named)}
         changed += write(f'{out}/{s["id"]}.js', f'window["STATUTE_CASES_{s["id"]}"]={dumps(o)};\n')
+    refs = [{**{k: s[k] for k in ('id', 'n', 'rx', 'blurb')}, 'nc': len(s['cases']), 'u': (s.get('link') or {}).get('url') or 0,
+             'w': [(s.get('wiki') or {}).get('url') or '', (s.get('wiki') or {}).get('title') or '']} for s in load_js('statutes')['statutes']]
+    changed += write(f'{DATA}/statute-refs.js', f'window.STATUTE_REFS={dumps({"statutes": refs})};\n')
     for f in os.listdir(out):
         if f.endswith('.js') and f[:-3] not in ids:
             os.remove(f'{out}/{f}')

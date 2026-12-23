@@ -4,7 +4,8 @@ A case page used to download the whole of each list to show one row of it (about
 case, its row of each into 256 files, docs/data/casex/<xx>.js, named by the same hash of the id as docs/data/case/:
 
     window.CASEX_<xx> = {"<case id>": {"v": votes.js, "t": case-tags.js, "w": sc-lower.js, "i": issues.js,
-                                       "s": official syllabus beside an Oyez summary (data/syllabi/, syllabi_both.py)}}
+                                       "s": official syllabus beside an Oyez summary (data/syllabi/, syllabi_both.py),
+                                       "n": the issues it is filed under, [[Code section, place, issue, law]] (issue-index.js)}}
 
 and docs/data/casex/t.js (window.CASEX_T), the name tables the rows point into. app.js casePart(name, id) puts the two
 together in the shape of the full file. Values are copied unchanged. Writes only files whose content changed.
@@ -52,6 +53,9 @@ def main():
     for key, d in (('t', load_js(f'{DATA}/case-tags.js')), ('s', {k: {'h': v['h'], 'cite': v.get('cite')} for k, v in syllabi().items()})):
         for cid, r in d.items():
             rows.setdefault(cid, {})[key] = r
+    X = load_js(f'{DATA}/issue-index.js')
+    for cid, places in json.load(open('data/issue_cases.json', encoding='utf-8')).items():
+        rows.setdefault(cid, {})['n'] = [[t['k'], t['i'], t['t'], X['s'][t['k']]] for t in (X['t'][p] for p in places)]
     shards = {format(i, '02x'): {} for i in range(N)}
     for cid in sorted(rows):
         shards[bucket(cid)][cid] = rows[cid]

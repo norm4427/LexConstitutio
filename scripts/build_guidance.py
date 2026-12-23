@@ -21,6 +21,7 @@ API answers are cached in data/raw/guidance/ (past years are kept; this year and
                                      rows: [[doc, title, agency, date, kind, stage, force, citation, later]]}
     docs/data/guidance/<year>.js     window.GD_TEXT[year] = {doc: [summary, sentence about force, [[kind, title, section]]]}
     docs/data/guidance/refs.js       window.GD_REFS = {"c:21:10": [row, ...], "u:42:1395": [...]}: rows by CFR part and Code section
+    docs/data/guidance/top.js        window.GD_TOP = {row: its entry}: the newest six rows of each, for the list on a regulation's or statute's page
 `later` is the row of the final version, when an issued document has the same agency and title as an earlier draft.
 
     python scripts/build_guidance.py             # fetch what is new, build
@@ -339,6 +340,7 @@ def build(offline=False, workers=2):
     for y, D in text.items():
         write(f'{y}.js', f'(window.GD_TEXT = window.GD_TEXT || {{}})[{y}] = ', D)
     write('refs.js', 'window.GD_REFS = ', by)
+    write('top.js', 'window.GD_TOP = ', {i: rows[i] for i in sorted({i for v in by.values() for i in v[:6]})})
     return rows, text
 
 
