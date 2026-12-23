@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1862-006":[3,{"Montana":[1,{"1970":1},[["mt",1973,"873915","Cecil v. Allied Stores","",0]]],"Wisconsin":[1,{"1970":1},[["wi",1970,"1838702","State v. J. C. Penney Co.","48 Wis. 2d 125",6]]],"Ohio":[1,{"2020":1},[["ohapp",2025,"10351250","JPMorgan Chase Bank, N.A. v. Gallabrese","2025-Ohio-733",5]]]}]});

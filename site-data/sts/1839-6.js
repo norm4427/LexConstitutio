@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1839-027":[1,{"California":[1,{"2000":1},[["caapp",2009,"2275692","Franchise Tax Bd. v. Superior Court","177 Cal. App. 4th 36",0]]]}]});

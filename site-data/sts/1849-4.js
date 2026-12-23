@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1849-015":[3,{"California":[1,{"2000":1},[["caapp",2007,"2300110","Foothill Federal Credit Union v. Superior Court","155 Cal. App. 4th 632",5]]],"Alaska":[1,{"1960":1},[["ak",1965,"1160724","Theodore v. State","407 P.2d 182",9]]],"New Hampshire":[1,{"1990":1},[["nh",1991,"8090806","Cohen v. Town of Henniker","134 N.H. 425",12]]]}]});

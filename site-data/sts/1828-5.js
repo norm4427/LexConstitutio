@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1828-011":[1,{"District of Columbia":[1,{"2010":1},[["dc",2016,"3184301","JOHN DOE NO. 1 v. SUSAN L. BURKE","133 A.3d 569",12]]]}]});

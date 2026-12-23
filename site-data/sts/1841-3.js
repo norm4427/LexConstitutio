@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"1789-1850/none":[1,{"Texas":[1,{"2000":1},[["txapp",2001,"2355314","Lawrence v. State","41 S.W.3d 349",7]]]}]});

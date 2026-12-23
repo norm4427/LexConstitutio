@@ -1,0 +1,1 @@
+window.STS_N=Object.assign(window.STS_N||{},{"scdb/1842-008":14,"1789-1850/41us539":8,"scdb/1842-001":10,"scdb/1842-036":2});

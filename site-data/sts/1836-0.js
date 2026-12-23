@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1836-006":[2,{"New Mexico":[1,{"1940":1},[["nm",1949,"3590337","Storrie Project Water Users Ass'n v. Gonzales","53 N.M. 421",3]]],"Nebraska":[1,{"1940":1},[["ne",1946,"8079767","Burnett v. Central Nebraska Public Power & Irrigation District","147 Neb. 458",9]]]}]});

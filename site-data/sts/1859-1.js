@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1858-038":[2,{"New York":[2,{"1940":1,"1950":1},[["ny",1945,"3606603","People Ex Rel. Ray v. Martin","294 N.Y. 61",5],["ny",1958,"2591697","St. Regis Tribe of Mohawk Indians v. State","5 N.Y.2d 24",0]]]}]});

@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1832-044":[2,{"Louisiana":[2,{"1940":1,"1960":1},[["la",1945,"3474166","Emery v. Orleans Levee Board","207 La. 386",6],["la",1962,"4971234","Klause v. State ex rel. Department of Highways","243 La. 242",1]]]}]});

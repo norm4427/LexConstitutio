@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1795-002":[1,{"Texas":[1,{"2010":1},[["txapp",2015,"4272696","Evans, Ralph Kenneth","",0]]]}]});

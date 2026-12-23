@@ -1,0 +1,1 @@
+window.STS_N=Object.assign(window.STS_N||{},{"1789-1850/2us419":20});

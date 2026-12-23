@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"1789-1850/40us449":[1,{"Louisiana":[1,{"1970":1},[["la",1974,"1093611","In Re Gulf Oxygen Welder's Sup. Prof. Shar. P. & TA","297 So. 2d 663",13]]]}]});

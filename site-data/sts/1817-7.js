@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1817-033":[1,{"California":[1,{"1950":1},[["caapp",1956,"5802452","American Distilling Co. v. State Board of Equalization","144 Cal. App. 2d 457",3]]]}]});

@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1817-003":[1,{"Montana":[1,{"1990":1},[["mt",1997,"884383","Davis v. Union Pacific Railroad Co.","282 Mont. 233",25]]]}]});

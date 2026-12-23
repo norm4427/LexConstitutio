@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1825-018":[1,{"Colorado":[1,{"1990":1},[["co",1995,"1163383","E.J.R. v. District Court, County of Boulder","892 P.2d 222",4]]]}]});

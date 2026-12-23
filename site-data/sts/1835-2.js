@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1835-036":[1,{"South Carolina":[1,{"2020":1},[["sc",2022,"8241089","Jimmy A. Richardson, II, Solicitor for the 15th Judicial Circuit v. Twenty Thousand Seven Hundred Seventy-One, U.S. Currency and Travis G…","",0]]]}]});

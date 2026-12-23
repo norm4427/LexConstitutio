@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1863-061":[1,{"Texas":[1,{"2010":1},[["txcr",2018,"4481096","Dale Roush, Individually and as Trustee of the Dale Roush Assets Trust v. Metropolitan Life Insurance Company and Joel Hart","",0]]]}]});

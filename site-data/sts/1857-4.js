@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1856-053":[1,{"New Mexico":[1,{"1940":1},[["nm",1945,"3591797","State Ex Rel. State Game Commission v. Red River Valley Co.","51 N.M. 207",10]]]}]});

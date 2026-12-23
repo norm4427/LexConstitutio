@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1838-003":[1,{"Tennessee":[1,{"2020":1},[["tnapp",2026,"10829814","Randall L. Rice v. The Tennessee Democratic Executive Committee","",0]]]}],"scdb/1838-021":[1,{"Indiana":[1,{"1910":1},[["in",1911,"7147665","Ex parte France","176 Ind. 72",11]]]}]});

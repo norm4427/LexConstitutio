@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1835-003":[1,{"District of Columbia":[1,{"2010":1},[["dc",2017,"4414899","Lee Carrell v. United States (Revised Version)","165 A.3d 314",37]]]}]});

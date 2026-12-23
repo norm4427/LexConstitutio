@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1805-002":[1,{"Louisiana":[1,{"1940":1},[["la",1944,"3480576","McHugh v. Placid Oil Co.","206 La. 511",4]]]}],"scdb/1805-019":[1,{"Texas":[1,{"2010":1},[["txapp",2015,"4287581","EMC Corporation v. Glenn Hegar, Comptroller of Public Accounts of the State of Texas And Ken Paxton, Attorney General of the State of Texas","",0]]]}]});

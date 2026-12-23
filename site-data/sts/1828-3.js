@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1828-008":[1,{"Missouri":[1,{"1950":1},[["moapp",1952,"2390858","Beetschen v. Shell Pipe Line Corp.","248 S.W.2d 66",22]]]}],"scdb/1828-044":[1,{"Tennessee":[1,{"2010":1},[["tnapp",2019,"4686376","Hallysah Ibsen as Administrator of the Estate of Elaine Kelly, and Robert Kelly v. Summit View of Farragut, LLC","",0]]]}]});
