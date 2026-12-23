@@ -2,14 +2,15 @@
 """Decisions of North Carolina's administrative law judges, for #/code/state-agency/ncoah (docs/app-agency-text.js).
 
 Source: the Office of Administrative Hearings' archive of decisions published before 2017 (www.oah.nc.gov/administrative-law-judge-decisions):
-one page a kind of case and year, a table of cases and, for those it published, the decision as a Word file or PDF. The site's
-robots.txt closes none of it. Decisions of a state's judges are government edicts, free to reuse. Cases listed without a published
-decision (most are child support matters) are left out.
+one page a kind of case and year, a table of cases and, for those it published, the decision as a Word file or PDF; and, from 2017
+on, its public case search (www.encoah.oah.state.nc.us/publicsite/), which lists only cases with a published decision. Neither
+robots.txt closes any of it. Decisions of a state's judges are government edicts, free to reuse. Cases listed without a published
+decision, and child support matters, are left out.
 
     python scripts/nc_oah.py --fetch [--minutes 240]   # the lists and the files into data/raw/agency/ncoah/
     python scripts/nc_oah.py [--check]                 # data/raw/agency/ncoah-out/ (needs poppler, LibreOffice, tesseract); --check: report only
     python scripts/nc_oah.py --upload                  # to R2, agency/ncoah/
-Runs by hand on GitHub (.github/workflows/nc-oah.yml). An id is the docket number, e.g. 05-abc-0209. Files as scripts/build_bia.py describes.
+Runs weekly on GitHub (.github/workflows/nc-oah.yml). An id is the docket number, e.g. 05-abc-0209. Files as scripts/build_bia.py describes.
 """
 import collections, datetime, html, json, multiprocessing, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
@@ -25,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'agency', 'ncoah')
 OUT = os.path.join(ROOT, 'data', 'raw', 'agency', 'ncoah-out')
 SITE = 'https://www.oah.nc.gov'
+SEARCH = 'https://www.encoah.oah.state.nc.us/publicsite/'
 wv.RAW = RAW   # read_all() there reads the scans of this folder
 
 
@@ -92,8 +94,103 @@ def fetch():
         n += 1
         if n % 100 == 0:
             print(n, r['id'], flush=True)
+    search(end)
     with open(os.path.join(RAW, 'got.txt'), 'w') as f:
         f.write(datetime.date.today().isoformat())
+
+
+def fields(t):
+    """What a browser would send back with the page's form."""
+    out = {}
+    for x in re.findall(r'<input\b[^>]*>', t):
+        n, v = re.search(r'name="([^"]*)"', x), re.search(r'value="([^"]*)"', x)
+        if n and 'type="submit"' not in x:
+            out[n.group(1)] = html.unescape(v.group(1)) if v else ''
+    for n, x in re.findall(r'<select\b[^>]*name="([^"]*)"(.*?)</select>', t, re.S):
+        v = re.search(r'<option[^>]*selected[^>]*value="([^"]*)"', x) or re.search(r'<option[^>]*value="([^"]*)"', x)
+        out[n] = html.unescape(v.group(1)) if v else ''
+    return out
+
+
+def search(end):
+    """The decisions of 2017 on, a week at a time: the week's cases, each case's docket, and the published documents on it."""
+    p, w = os.path.join(RAW, 'new.json'), os.path.join(RAW, 'weeks.json')
+    new = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    done = set(json.load(open(w, encoding='utf-8'))) if os.path.exists(w) else set()
+    old, jar = {r['id'] for r in listed()} - set(new), [None]
+
+    def ask(url, data=None):
+        for wait in (20, 60, 0):
+            try:
+                with jar[0].open(urllib.request.Request(url, urllib.parse.urlencode(data).encode() if data else None, headers={'User-Agent': 'legal-research-index/1.0'}), timeout=120) as r:
+                    return r.read()
+            except urllib.error.HTTPError as e:
+                if e.code != 500 or not wait:
+                    raise SystemExit(f'{url}: refused ({e.code}); stopping')
+                time.sleep(wait)
+            except OSError:
+                if not wait:
+                    raise
+                time.sleep(wait)
+            finally:
+                time.sleep(1.5)
+
+    def post(t, target='', arg='', **more):
+        return ask(SEARCH + 'search', {**fields(t), **({'__EVENTTARGET': target, '__EVENTARGUMENT': arg} if target else {}), **more}).decode('utf-8', 'replace')
+    span = lambda t, k: squash(html.unescape(re.sub(r'<[^>]+>', ' ', (re.search(r'id="%s"[^>]*>(.*?)</(?:span|a)>' % k, t, re.S) or [0, ''])[1])))
+
+    def save():
+        for q, x in ((p, new), (w, sorted(done))):
+            with open(q + '.part', 'w', encoding='utf-8') as f:
+                json.dump(x, f, ensure_ascii=False, indent=0)
+            os.replace(q + '.part', q)
+    today, day, weeks = datetime.date.today(), datetime.date(2017, 1, 1), []
+    while day <= today:
+        weeks.append(day)
+        day += datetime.timedelta(days=7)
+    for day in reversed(weeks):   # newest first; the last ten weeks are asked again, since a decision may be posted late
+        if day.isoformat() in done:
+            continue
+        if time.time() > end:
+            print('time is up; run again to go on', flush=True)
+            break
+        jar[0] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+        till, n = day + datetime.timedelta(days=6), 0
+        date = lambda d: f'{d.month}/{d.day}/{d.year}'
+        t = post(ask(SEARCH + 'search').decode('utf-8', 'replace'), **{'dteStart$TextBox': date(day), 'dteEnd$TextBox': date(till), 'cmdSearch': 'Search'})
+        if 'cmdSearch' not in t and 'repResults' not in t:
+            raise SystemExit('the case search answered with something else; stopping')
+        cases = re.findall(r'id="repResults_cmdCase_(\d+)" href="javascript:__doPostBack\(&#39;([^&]+)&#39;', t)
+        had = {x['no'] for x in new.values() if x['week'] == day.isoformat()}
+        for i, target in cases:
+            no = span(t, f'repResults_cmdCase_{i}')
+            if re.search('CSE|DCS', no) or no in had or not re.fullmatch(r'\d\d[A-Z]{3}\d+', no):
+                continue
+            case = post(t, target)
+            kind = re.search(r'Case Type:\s*(.*?)\s*Judge:', squash(html.unescape(re.sub(r'<[^>]+>', ' ', case))))
+            docket = post(case, 'mnuCase', 'Docket')
+            for tr in re.findall(r'<tr\b.*?</tr>', docket[docket.find('grdDocket'):], re.S):
+                a, d = re.search(r'href="(SearchDocDisplay[^"]*)"', tr), re.search(r'(\d\d?)/(\d\d?)/(\d{4})', re.sub(r'<[^>]+>', ' ', tr))
+                if not a or not d:
+                    continue
+                url = SEARCH + urllib.parse.quote(html.unescape(a.group(1)).replace('\\\\', '\\'), safe='?=&.')
+                k = f"{no[:2]}-{no[2:5]}-{no[5:]}".lower()
+                while k in old or k in new and new[k]['url'] != url:
+                    k += '.2'
+                b = ask(url)
+                if b[:1024].find(b'%PDF') < 0:
+                    print('NOT A DOCUMENT', k, b[:40], flush=True)
+                    continue
+                with open(os.path.join(RAW, 'src', k), 'wb') as f:
+                    f.write(b)
+                what = squash(html.unescape(re.sub(r'<[^>]+>', ' ', tr[tr.find(d.group()) + len(d.group()):])))
+                new[k] = {'no': no, 'week': day.isoformat(), 'day': f'{d[3]}-{int(d[1]):02d}-{int(d[2]):02d}', 'one': span(t, f'repResults_lblStyle_{i}'), 'two': span(t, f'repResults_lblRespondent_{i}'),
+                          'judge': span(t, f'repResults_lblDate_{i}'), 'kind': kind.group(1) if kind else '', 'what': what, 'url': url}
+                n += 1
+        if till < today - datetime.timedelta(days=70):
+            done.add(day.isoformat())
+        save()
+        print(day, len(cases), 'cases,', n, 'new documents', flush=True)
 
 
 DAYS = {'918/2015': '9/18/2015'}   # slips of the lists
@@ -139,11 +236,16 @@ def listed():
                 judge = c[7] if re.fullmatch(r"[A-Z][a-zA-Z'’.\- ]*[a-z][a-zA-Z'’.\- ]*", c[7]) else ''
                 out[k] = seen[url] = {'id': k, 'nos': list(nos), 'day': f'{y}-{int(mm):02d}-{int(dd):02d}', 'y': y, 'one': c[4], 'two': c[6], 'judge': judge, 'kind': kind, 'url': url,
                                       'note': next((v for w, v in (('remand', 'On remand'), ('amended', 'Amended'), ('part', 'Partial decision')) if w in note.lower()), '')}
+    p = os.path.join(RAW, 'new.json')
+    for k, x in (json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}).items():
+        what = re.sub(r'^OUT: ?(?:Final Decision (?=Order|Grant|Deny|Dismiss))?|\s*\((?:[A-Z ]+|General)\)$', '', x['what'].replace('MTD', 'Motion to Dismiss').replace('MSJ', 'Summary Judgment'))
+        out[k] = {'id': k, 'nos': [f"{x['no'][:2]} {x['no'][2:5]} {x['no'][5:]}"], 'day': x['day'], 'y': int(x['day'][:4]), 'one': x['one'], 'two': x['two'],
+                  'judge': re.sub(r'(?<=[a-z])(?=(?:II|III|IV|Jr)$)', ' ', x['judge']), 'kind': x['kind'].replace(' (Article 3)', ''), 'url': x['url'], 'note': '' if re.fullmatch('(?:Final )?Decision', what) else what}
     return sorted(out.values(), key=lambda r: (r['day'], r['id']))
 
 
 def party(s):
-    s = re.sub(r'\bN\. ?C\.? (?=[A-Z])', 'N.C. ', tidy(s)).strip(' ,;')
+    s = re.sub(r'\bN\. ?C\.? (?=[A-Z])', 'N.C. ', re.sub(r'\bNc\b', 'NC', tidy(s)) if len(s) > 12 else squash(s)).strip(' ,;')
     return re.sub(r'\b(?:T/A|t/a|D/B/A|d/b/a|T/a|D/b/a)\b', lambda m: m.group().lower(), s)
 
 
@@ -209,11 +311,46 @@ def plainer(items):
         if how == 'h' and len(re.findall(r'\b[a-z]{2,}', t)) > 5:
             how = 'p'
         last = text(out[-1][1]) if out and out[-1][0] == 'p' else ''
-        if how == 'p' and len(last) > 100 and re.search(r'[a-z,]$', last) and re.match(r'[A-Z][a-z]+ [a-z]', t):
+        if how in 'pq' and re.search(r'[A-Za-z,]$', last) and (len(last) > 100 and re.match(r'[A-Z][a-z]+ [a-z]', t) or len(last) > 65 and re.match(r'\d{1,3}\. ', last) and re.match('[A-Z]', t)):
             out[-1] = ['p', out[-1][1] + [(' ', False)] + new, out[-1][2]]
             continue
         m = re.search(r':\s+(?=1\. ?[A-Z])', ''.join(t for t, _ in new))
         out += [[how, before(new, m.end()), page], [how, cut(new, m.end()), page]] if m else [[how, new, page]]
+    return out
+
+
+STREET = r'\b(?:P(?:ost|\.)? ?O(?:ffice|\.)? ?(?:Box|Drawer) ?\d+|\d{1,6}(?:-\d+)? (?:[NSEW]\.? )?[A-Z0-9][\w.’\'-]*(?=[ ,]))'
+ZIP = r'(?:N\. ?C\.?|NC|North Carolina|[A-Z]{2}|[A-Z][a-z]+)[ ,.]*\d{5}(?:-\d{4})?'
+ADDRESS = re.compile(STREET + r'.{0,150}?' + ZIP + r'|[\w.+-]+@[\w.-]+\w|(?:(?:Tel|Fax|FAX|Phone|Telephone)\w*[.:]? ?)?\(?\b\d{3}\)?[ .-]{1,2}\d{3}[.-]\d{4}\b')
+HOME = re.compile(r'((?:resid\w+|lives|living|home|mailing address)\b.{0,60}?)' + STREET + r'.{0,80}?' + ZIP)
+LONE = re.compile(r'(?:' + STREET + r'.{0,60}|[A-Z][A-Za-z. -]{2,25},? ?' + ZIP + r'|(?:Suite|Apt|Unit|Floor)\b.{0,20})[.,]?$')
+
+
+def discreet(items):
+    """Leaves out the addresses, telephone numbers and e-mail addresses of the parties and lawyers in the list of appearances and after
+    the judge's signature, and the certificate of service."""
+    out, on = [], False
+    for n, (how, runs, page) in enumerate(items):
+        t = text(runs)
+        if n > 3 and re.match(r'(?:CERTIFICATE OF (?:SERVICE|MAILING)\b|A copy of the foregoing\b|On this (?:date|day) mailed)', t, re.I):
+            break
+        if re.match(r'APPEARANCES?\b|(?:For|Attorney for|FOR) (?:the )?(?:Petitioner|Respondent|PETITIONER|RESPONDENT)|(?:Petitioner|Respondent)s?:|This,? the\b|_{6}', t):
+            on = True
+        elif on and (len(t) > 260 or t.isupper() and re.match(r'ISSUE|FINDING|WITNESS|EXHIBIT|STATUTE|PROCEDUR|PRELIM|BACKGROUND|DECISION|ORDER|NOTICE|STATEMENT|APPLICABLE|BURDEN', t)):
+            on = False
+        if on:
+            s = squash(ADDRESS.sub(' ', t)).strip(' ,;')
+            if LONE.match(s) or not s:
+                continue
+            if s != t.strip(' ,;'):
+                runs = [(s, False)]
+        else:
+            s = HOME.sub(r'\1[address left out]', re.sub(r'[\w.+-]+@[\w.-]+\w', '[e-mail address left out]', t))
+            runs = [(s, False)] if s != t else runs
+        if n > len(items) - 5:   # the initials an electronic signature prints before the judge's name
+            m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
+            runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A ', t) else runs
+        out.append([how, runs, page])
     return out
 
 
@@ -228,7 +365,7 @@ def body(items):
         if re.fullmatch(r'(?:APPEARANCES?|ISSUES?|FINDINGS? OF FACT|STATEMENT OF .*|PROCEDURAL .*|BACKGROUND)[:.]?', t):
             start = n
             break
-    items = shape(plainer(items[start:]), False)
+    items = discreet(shape(plainer(items[start:]), False))
     out = []
     for how, runs, page in items:
         t = text(runs)
