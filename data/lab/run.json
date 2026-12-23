@@ -4,8 +4,15 @@
    "name": "gemma4-26b",
    "file": "unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q3_K_M.gguf",
    "args": "--chat-template-kwargs '{\"enable_thinking\":false}' --reasoning-budget 0",
-   "cmd": "python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases3.json",
-   "tag": "fresh3"
+   "cmd": "python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases4.json",
+   "tag": "fresh4"
+  },
+  {
+   "name": "qwen3.5-9b",
+   "file": "unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf",
+   "args": "--chat-template-kwargs '{\"enable_thinking\":false}' --reasoning-budget 0",
+   "tag": "check-fresh",
+   "cmd": "run() { mkdir -p data/raw/lab && cp data/lab/gemma4_fresh.jsonl data/raw/lab/gemma4_26b.jsonl && python3 scripts/local_llm_casebrief.py --ids-file data/lab/fresh_ids.json --check gemma4-26b \"$@\"; }; run"
   }
  ],
  "part": [

@@ -203,7 +203,7 @@ CHECK = {'type': 'object', 'properties': {'evidence': {'type': 'string'}, 'verdi
          'required': ['evidence', 'verdict']}
 ONE = 'Write plain, complete sentences of 12 to 40 words in the past tense, without quotation marks. For each, first list the numbers of the paragraphs it rests on.'
 ASK = {
-    'facts': 'In two or three sentences: what happened between the parties before the lawsuit, and who sued whom for what? Say nothing about the Supreme Court\'s decision. ',
+    'facts': 'In two or three sentences: what happened between the parties that led to this case? Describe the events and the dispute. Do not say who sued whom, and say nothing about any court\'s decision. ',
     'below': 'In one sentence: what did the court whose judgment is under review decide, and in whose favor? Say nothing about who brought the case to the Supreme Court. Only if the text says so; otherwise return an empty list. ',
     'question': 'In one sentence beginning with "Whether": what is the main legal question the Supreme Court decides here? ',
     'holding': 'In one or two sentences beginning with "The Court held that": how did the Supreme Court itself answer the main question? State the rule no more broadly than the opinion does. Do not give an argument the Court rejected. ',
@@ -237,6 +237,10 @@ def rule_problem(part, s, text, rec):
         return 'not a ' + part
     if part == 'below' and re.search(r'(?:brought|appealed|took|carried) .{0,40}to (?:the|this) (?:Supreme )?Court', s):
         return 'who appealed comes from the database'
+    if part == 'facts' and re.search(r'\bsued\b|\bsuits?\b|\blawsuit|\b(?:filed|brought|commenced|instituted) (?:an?|the|this|his|her|their|its) ', s):
+        return 'who sued whom'        # an appeal opinion often leaves this unsaid, and the model then guesses (4 of 16 test cases)
+    if part == 'holding' and n < 10 and re.search(r'(?:affirmed|reversed|vacated|dismissed)\.$', s):
+        return 'only the outcome'
     if n < 6 or n > 70:
         return 'length'
     for y in re.findall(r'\b\d[\d,.]*\d\b|\b\d\b', s):
