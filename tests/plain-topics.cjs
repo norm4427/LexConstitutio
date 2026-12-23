@@ -29,10 +29,13 @@ const WANT = [
   ['does the first amendment apply to private companies', 'private companies'], ['assisted suicide', 'right to die'], ['separation of powers removal power', 'power to remove'],
   ['Can my spouse be forced to testify against me?', 'husband or wife'], ['Can the government read my mail?', 'Opening the mail'], ['Can the government take my passport?', 'Passports'],
   ['Can I sue my state in federal court?', 'Suing a state'], ['Can a state sue the federal government?', 'States suing'], ['Can a tribe prosecute a non-Indian?', 'Crimes on tribal land'],
-  ['Can police search my garage?', 'Searching a garage'], ['Can I wear a political shirt to vote?', 'Political clothing'], ['Can TV cameras be in a courtroom?', 'Cameras']];
+  ['Can police search my garage?', 'Searching a garage'], ['Can I wear a political shirt to vote?', 'Political clothing'], ['Can TV cameras be in a courtroom?', 'Cameras'],
+  ['can congress limit the jurisdiction of the supreme court', 'limiting what courts'], ['can congress ratify an interstate compact', 'Agreements between'], ['i was jailed for not paying a fine', 'can’t pay'],
+  ['does the eleventh amendment protect cities', 'Suing cities'], ['can a jury verdict be challenged for racial bias', 'jurors said'], ['can union organizers come onto a farm', 'Union organizers'],
+  ['no black people on the grand jury', 'choosing a grand jury'], ['Can my boss at a private company fire me for my political views?', 'private employers'], ['can the police lie during an interrogation', 'police deception']];
 // searches that name something else: no card
 const NOT = ['Roe v. Wade', '410 U.S. 113', 'Antonin Scalia', 'Marbury', 'Karoline Leavitt', 'bankruptcy', 'patent claim construction', '42 U.S.C. 1983', 'Akhil Amar',
-  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'Trademark law'];
+  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'Trademark law', 'unreasonable search law'];
 let bad = 0;
 for (const [q, w] of WANT) { const g = find(q); if (!g.includes(w)) { bad++; console.log(`  "${q}": ${g || '(none)'}, wanted ${w}`); } }
 for (const q of NOT) { const g = find(q); if (g) { bad++; console.log(`  "${q}": ${g}, wanted none`); } }
@@ -44,5 +47,9 @@ T=b.load('plain-topics.js');print(json.dumps([(b.match(T,q) or {}).get('t','') f
 if (py.status === 0) JSON.parse(py.stdout).forEach((t, i) => { if (t !== find(qs[i])) { bad++; console.log(`  Python and JavaScript differ on "${qs[i]}": ${t} / ${find(qs[i])}`); } });
 else console.log('  (python3 not run: ' + py.stderr.split('\n').slice(-2)[0] + ')');
 for (const t of T) { assert(t.d.length && t.c.length && t.p.length, t.t); }
+// a clause a card quotes is in the Constitution word for word
+(0, eval)(fs.readFileSync(path.join(ROOT, 'docs/data/constitution.js'), 'utf8'));
+const units = new Map(window.CONSTITUTION.units.map(u => [u.id, u.text])), unitOf = new Map(window.CONSTITUTION.clauses.map(c => [c.id, c.unit]));
+for (const t of T) if (t.k) assert((units.get(unitOf.get(t.k[0])) || '').includes(t.k[2].replace(/^… | …$/g, '')), t.t + ': the clause quoted');
 if (bad) { console.log(bad + ' failed'); process.exit(1); }
 console.log(`plain-topics: ${T.length} topics; ${WANT.length} everyday searches and ${NOT.length} others behave`);

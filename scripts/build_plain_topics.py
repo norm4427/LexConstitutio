@@ -68,6 +68,25 @@ def match(topics, q):
     return best and topics[best[1]]
 
 
+def clause_words():
+    """{clause id: [id, place, its words]}: the whole provision when short, otherwise the sentence that holds the clause."""
+    C, out = load('constitution.js'), {}
+    text = {u['id']: u['text'] for u in C['units']}
+    for c in C['clauses']:
+        t = text.get(c['unit'], '')
+        if len(t) > 450:
+            hl = c.get('hl') or ''
+            i = t.find(hl[:40]) if hl else -1
+            if i < 0:
+                continue
+            a = max(t.rfind('. ', 0, i) + 2, t.rfind('; ', 0, i) + 2, 0) if i else 0
+            m = re.search(r'[.;](?= |$)', t[i + len(hl) - 1:])
+            b = i + len(hl) - 1 + m.end() if m else len(t)
+            t = ('… ' if a and t[a - 2] == ';' else '') + t[a:b].rstrip(';') + (' …' if t[b - 1] == ';' else '')
+        out[c['id']] = [c['id'], c['loc'], t]
+    return out
+
+
 def main():
     cases = load('caseindex.js')['n']
     ids = {r[0]: r for r in cases}
@@ -78,16 +97,23 @@ def main():
             over[r['o'][0]] = [re.split(r' v\. ', r['g'][1])[0] if len(r['g'][1]) > 60 else r['g'][1], r['g'][3], r['g'][0]]
     names = [(fold(re.sub(r'[^\w\s]', ' ', r[1])).split(), r) for r in cases]
     topics, bad, narrow = [], [], False
+    clauses = clause_words()
     for ln, line in enumerate(open(os.path.join(ROOT, 'data', 'plain_topics.txt'), encoding='utf-8'), 1):
         line = line.strip()
         narrow = narrow or line == '#narrow'
         if not line or line[0] == '#':
             continue
         if line[0] == '=':
-            lab, ds, w = [x.strip() for x in line[1:].split('|')]
+            lab, ds, w, *cl = [x.strip() for x in line[1:].split('|')]
             t = {'t': lab, 'd': [], 'w': w, 'p': [], 'c': []}
             if narrow:
                 t['x'] = 1
+            if cl:
+                c = clauses.get(cl[0])
+                if c:
+                    t['k'] = c
+                else:
+                    bad.append(f'line {ln}: no clause {cl[0]}')
             for d in [x.strip() for x in ds.split(',')]:
                 if d not in docs:
                     bad.append(f'line {ln}: no doctrine {d}')

@@ -46,17 +46,18 @@
   const match = q => ready().then(T => { const b = find(T, q); return b && b.t; }).catch(() => null);
 
   function card(t, iss) {
-    const esc = window.LexCore.esc, d = t.d[0];
+    const esc = window.LexCore.esc, d = t.d[0], k = t.k;   // k: the clause to quote, [id, place, words]
+    const at = k ? `#/corner/constitution?c=${esc(k[0])}` : `#/doctrines/${esc(d[0])}`;
     const cases = t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}${c[4] ? ` · <span class="sx-over">overruled by <a href="#/case/${esc(c[4][2])}">${esc(c[4][0])}</a> (${c[4][1]})</span>` : ''}</small></li>`).join('');
-    const more = t.d.slice(1).map(x => `<a class="chip" href="#/doctrines/${esc(x[0])}">Doctrine: ${esc(x[1])}</a>`)
+    const more = t.d.slice(k ? 0 : 1).map(x => `<a class="chip" href="#/doctrines/${esc(x[0])}">Doctrine: ${esc(x[1])}</a>`)
       .concat(t.g ? [`<a class="chip" href="#/guide/${esc(t.g[0])}">Guide: ${esc(t.g[1])}</a>`] : [])
       .concat(iss ? [`<a class="chip" href="${esc(issueHref(iss))}">${esc(window.ISSUE_INDEX.s[iss.k])}: ${esc(iss.t)}</a>`] : [])
       .concat((t.r || []).slice(0, 1).map(r => `<a class="chip" href="#/rights?q=${esc(r[1])}">${esc(r[0])}</a>`));
     return `<section class="sx-best sx-start" aria-label="Start here"><div class="sx-bt"><div class="sx-bk">Start here</div>
-      <h2><a href="#/doctrines/${esc(d[0])}">${esc(t.t)}</a></h2>
-      <p class="sx-bm">${esc(d[2])}</p>
+      <h2><a href="${at}">${esc(t.t)}</a></h2>
+      ${k ? `<blockquote class="sx-lawq">${esc(k[2])}</blockquote><p class="sx-bm">U.S. Constitution, ${esc(k[1])}</p>` : `<p class="sx-bm">${esc(d[2])}</p>`}
       <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>
-      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/doctrines/${esc(d[0])}">Open ${esc(d[1])} →</a>${more.join('')}</div></div></section>`;
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${at}">${k ? 'Read about the clause' : 'Open ' + esc(d[1])} →</a>${more.join('')}</div></div></section>`;
   }
   /* An issue under a statute with notes of decisions by issue ("class arbitration", "hostile work environment"), from
      data/issue-index.js (scripts/build_issue_index.py): the same matching rule. */
