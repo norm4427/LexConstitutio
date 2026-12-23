@@ -1,0 +1,77 @@
+# Bills that did not become law (#/bills): downloads GovInfo's bill status data and hearing records, builds the bill files
+# and uploads what changed to R2 (bucket "statutes", usc/bills). Nothing is committed: the counts file comes out as the
+# artifact "failed-bills-summary"; put it at docs/data/failed-bills.js, run sh scripts/stamp.sh code, commit and push.
+# Run by hand, first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
+name: Bills that did not become law
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload to R2 (no: only build and count)'
+        type: boolean
+        default: false
+      seed_run:
+        description: 'Run number (id) whose fetched records to start from, when there is no cache'
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: failed-bills
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /docs/data/constitution.js
+            /docs/data/failed-bills.js
+            /docs/site-menu.js
+          filter: 'blob:none'
+      - run: pip install -q boto3
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw/chrg
+            data/raw/billstatus
+          key: failed-bills-${{ github.run_id }}
+          restore-keys: failed-bills-
+      - uses: actions/download-artifact@v4
+        if: inputs.seed_run
+        with: {name: failed-bills-fetched, path: data/raw/chrg, run-id: '${{ inputs.seed_run }}', github-token: '${{ github.token }}'}
+      - name: Download the bill status data
+        run: python -u scripts/build_failed_bills.py --fetch
+      - name: Read the hearing records
+        run: python -u scripts/build_bill_hearings.py --fetch
+      - name: Read the hearing texts that name a bill
+        run: python -u scripts/build_bill_hearings.py --mentions
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            data/raw/chrg
+            data/raw/billstatus
+          key: failed-bills-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: failed-bills-fetched, path: data/raw/chrg/*.jsonl, retention-days: 30}
+      - name: Build
+        run: python -u scripts/build_failed_bills.py --build
+      - uses: actions/upload-artifact@v4
+        with: {name: failed-bills-summary, path: docs/data/failed-bills.js}
+      - uses: actions/upload-artifact@v4
+        with: {name: failed-bills-data, path: data/raw/uscode/bills, retention-days: 7}
+      - name: Upload
+        if: inputs.upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: python -u scripts/build_failed_bills.py --upload
