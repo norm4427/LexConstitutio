@@ -162,3 +162,5 @@ appeals, hearings for the bills section)
 75. SHIPPED Dec 23: excerpts under text search results show the passage where the searched words come together, not the first place one of them stands.
 76. IN PROGRESS: full-text search of the state courts' opinions (type=stateop, scripts/optext_job.py --state, workflow state-index.yml).
 77. SHIPPED Dec 23: state citations. 656,000 reporter citations lead to their state decision from opinions, the search box and Check a brief, which also compares name and year and shows the good-law mark (scripts/build_state_cite_index.py).
+78. SHIPPED Dec 23: tables of authorities link state decisions on the site with their good-law marks, and state decisions have one too.
+79. IN PROGRESS: "Cited by" on state decisions from every other court (scripts/build_state_cited_by.py, workflow state-cited.yml, lists on R2 under state/cited/).
