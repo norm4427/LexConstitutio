@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-25"]={"257|1121":"kyapp/2010/2106835","253|946":"scapp/2009/1349674"};

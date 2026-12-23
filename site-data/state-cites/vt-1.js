@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["vt-1"]={"12|631":"vt/1840/6692525","18|511":"vt/1846/6693571"};

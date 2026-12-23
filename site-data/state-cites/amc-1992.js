@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1992"]={"1992|2423":"akapp/1992/1444956","1992|2540":"tn/1991/5252891"};

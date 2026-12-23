@@ -155,3 +155,10 @@ appeals, hearings for the bills section)
 70. SHIPPED Dec 23: 1,458 decisions that are not appeals decisions (almost all from the federal district court in Washington, 2012 to 2019) left the courts of appeals lists, counts, citing lists and search, and 84 filed under the wrong circuit or twice were put right (scripts/fix_circuit_courts.py, data/circuit_fixes.json; the same rules now run in build_circuits.py --index). Left over: the Code's citing lists on R2 (build_usc_cites.py, PC only) still hold them; the page labels them D.D.C.
 69. SHIPPED Dec 23: an appeals decision's page lists the words it defines, with the sentence and page (site-data/defined-by).
 71. SHIPPED Dec 23: 4,772 appeals decisions were listed twice (the court's slip copy and the reporter's); they are joined, after comparing the full texts (scripts/find_circuit_doubles.py). 100,205 separate decisions remain. An opinion and its amended version, each with its own cite, both stay. Next: rebuild the citing lists and good-law records from the opinions on GitHub, so counts past the end of a list are exact too.
+72. SHIPPED Dec 23: all 98 state courts rebuilt: about 12,000 second copies joined, missing names read from the opinion, old addresses redirected. 468,620 decisions.
+73. SHIPPED Dec 23: good-law marks on 13,789 state decisions, each with the later court's sentence (scripts/build_state_citator.py), and the state
+    decision under review on 498 Supreme Court case pages, from the last line of the U.S. Reports syllabus.
+74. SHIPPED Dec 23: hover cards on links to state decisions.
+75. SHIPPED Dec 23: excerpts under text search results show the passage where the searched words come together, not the first place one of them stands.
+76. IN PROGRESS: full-text search of the state courts' opinions (type=stateop, scripts/optext_job.py --state, workflow state-index.yml).
+77. SHIPPED Dec 23: state citations. 656,000 reporter citations lead to their state decision from opinions, the search box and Check a brief, which also compares name and year and shows the good-law mark (scripts/build_state_cite_index.py).

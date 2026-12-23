@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-30"]={"300|529":"wy/2014/2649529","303|612":"ga/2014/2687386"};

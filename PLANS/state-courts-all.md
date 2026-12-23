@@ -48,3 +48,5 @@ Florida cite the district ("Tex. App.—Dallas"). Trial courts are left out.
 - Dec 22: all 53 high courts built (run 51048765257): 221,215 constitutional decisions.
 - Dec 22: 45 intermediate appeals courts built from extracts 50976450793 and 50976453354 (artifacts expire about Jan 5, 2027).
 - Dec 22: the constitution pages of all 50 states list the high court's decisions (`build_state_const_cites.py`). Plan finished.
+- Dec 23: all 98 courts rebuilt with second copies joined by their text (`same_texts`), names read from captions and redirects for old addresses
+  (`site-data/state-court-moved`): 468,620 constitutional decisions. Good-law marks: `build_state_citator.py`.

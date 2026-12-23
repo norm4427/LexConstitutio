@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1984"]={"1984|2531":"al/1983/1889620"};

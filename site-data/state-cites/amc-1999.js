@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1999"]={"1999|1656":"tx/1999/2425989","1999|389":"ilapp/1998/2083690"};

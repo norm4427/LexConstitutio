@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["utahadvrep-85"]={"851|19":"ut/2017/4441606","850|61":"utapp/2017/5309798","850|29":"utapp/2017/9358102","851|41":"utapp/2017/5309789","851|7":"utapp/2017/5309791","851|4":"utapp/2017/5309792"};

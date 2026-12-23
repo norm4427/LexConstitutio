@@ -552,8 +552,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'ruling', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
-  const SHOW = { case: 6, ruling: 4, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
+  const ORDER = ['case', 'ruling', 'circuit', 'statecase', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, ruling: 4, circuit: 6, statecase: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'code', 'arttext']);
   const FULL = 100;
@@ -614,7 +614,7 @@
           // a U.S. Reports citation the index lacks: a page inside a case, or a whole volume (from the case list)
           if (CP && (P.usCite || P.usVol) && !(R.groups.case || []).some(c => c.note === 'citation')) usFallback(P, R);
           R.caseTotal = R.counts.case || 0;
-          return actsMerge(R, raw, P, opts).then(() => {
+          return Promise.all([actsMerge(R, raw, P, opts), stateCite(R, raw)]).then(() => {
             pickBest(R);
             if (opts.noArticles) { delete R.groups.article; delete R.counts.article; }
             return R;
@@ -622,6 +622,15 @@
         });
       });
     });
+  }
+  // "661 S.W.2d 497": the state decision at that citation (app-state-cites.js)
+  function stateCite(R, raw) {
+    if (!/\d{1,4}[ -][a-z][a-z.’' \d]{0,24}[ -]\d{1,6}\b/i.test(raw) || !core().bulkUrl) return Promise.resolve();
+    return core().loadScriptOnce('app-state-cites.js').then(() => LexStateCites.find(raw)).then(hits => Promise.all(hits.slice(0, 6).map(h => LexStateCites.decision(h[1])))).then(ds => {
+      const list = ds.filter(Boolean).map(d => ({ type: 'statecase', id: d.href, title: d.n, meta: [d.court, d.c, d.d.slice(0, 4), d.flag && d.label].filter(Boolean).join(' · '), href: d.href,
+        score: 100, s: 1, note: 'citation', key: true, all: true }));
+      if (list.length) { R.groups.statecase = list; R.counts.statecase = list.length; }
+    }).catch(() => {});
   }
   /* Acts of Congress by short title, popular name or initials ("Title IX", "Obamacare", "RFRA", "Pub. L. 92-318") and
      any U.S. Code citation as the Code section itself. Their names come from app-acts.js (usc/data/acts-find.js on the
@@ -726,6 +735,7 @@
   const TYPES = {
     case: { label: 'Supreme Court', plural: 'Supreme Court cases', icon: SCALES },
     ruling: { label: 'Shorter ruling', plural: 'Shorter Supreme Court rulings', icon: SCALES },
+    statecase: { label: 'State court decision', plural: 'State court decisions by citation', icon: SCALES },
     circuit: { label: 'Court of appeals', plural: 'Courts of appeals', icon: SCALES },
     justice: { label: 'Justice', plural: 'Justices', icon: PERSON },
     judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
@@ -754,6 +764,7 @@
 
   const KIND = {
     case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
+    statecase: () => 'a case citation',
     circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
     ruling: () => 'a shorter Supreme Court ruling', justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
     statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', stateact: () => 'a state act', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',

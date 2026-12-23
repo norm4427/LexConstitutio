@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1990"]={"1990|977":"vaapp/1989/1248558","1990|2074":"txapp/1989/2405626"};

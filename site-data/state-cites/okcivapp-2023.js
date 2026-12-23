@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["okcivapp-2023"]={"2023|10":"okcv/2022/9449786","2023|34":"okcv/2022/9449779","2023|15":"okcv/2023/9400357","2023|32":"okcv/2023/9429009","2023|38":"okcv/2023/9435772"};

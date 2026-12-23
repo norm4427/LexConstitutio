@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1970"]={"1970|245":"ok/1969/5319510","1970|956":"flapp/1969/1840064"};

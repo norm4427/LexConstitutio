@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["wash-20"]={"200|60":"wa/1939/4221613","200|283":"wa/1939/4223032"};

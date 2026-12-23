@@ -3,7 +3,7 @@
       ("Id." is the authority cited last before the quotation);
    2) U.S. Code sections and regulations looked up: the heading when the section exists, a warning when it doesn't or when the
       Code lists it as repealed, omitted or renumbered;
-   3) state supreme court cites, matched to the constitutional decisions on the site (site/state-court-index/ on R2).
+   3) state supreme court cites, looked up with app-state-cites.js: name, year and good-law mark compared.
    Everything runs in the browser; the pasted text is not sent anywhere. Pure helpers are exported as _test. */
 (function () {
   'use strict';
@@ -48,19 +48,12 @@
   }
   const CFR = /\b(\d{1,2})\s+C\.?\s?F\.?\s?R\.?\s*(?:§§?|pts?\.|parts?)?\s*(\d+[a-z]?(?:\.\d+[a-z]?(?:-\d+)*)?)/gi;
   function regs(text) { const m = new Map(); for (const x of text.matchAll(CFR)) { const k = x[1] + '/' + x[2]; const r = m.get(k) || { tt: x[1], s: x[2], n: 0 }; r.n++; m.set(k, r); } return [...m.values()]; }
-  // state reporters: {"Ill. 2d": "il", ...} from data/state-courts.js; "Mass. 123 (1990)" with its year
-  function stateCites(text, SC) {
-    const reps = []; for (const [st, c] of Object.entries((SC && SC.courts) || {})) for (const r of c.rep || []) reps.push([r, st]);
-    reps.sort((a, b) => b[0].length - a[0].length);
-    const out = [], seen = new Set(), e = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s?');
-    if (!reps.length) return out;
-    const rx = new RegExp(`\\b(\\d{1,3})\\s+(${reps.map(r => e(r[0])).join('|')})\\s+(\\d{1,4})(?=[\\s,;.(])(?:[^()]{0,60}\\((?:[^)]{0,20}?)(\\d{4})\\))?`, 'g');
-    for (const m of text.matchAll(rx)) {
-      const rep = reps.find(r => new RegExp('^' + e(r[0]) + '$').test(m[2])), cite = `${m[1]} ${rep[0]} ${m[3]}`;
-      if (seen.has(cite)) continue; seen.add(cite);
-      out.push({ st: rep[1], cite, year: m[4] ? +m[4] : null });
-    }
-    return out;
+  // the case name in front of a citation, and whether it is the decision's: one distinctive word in common, or initials
+  const TN = (t, at) => { const f = window.LexTOA && LexTOA._test.nameBefore; return f ? f(t, at) : ''; };
+  const COMMON = new Set(['state', 'people', 'commonwealth', 'city', 'county', 'board', 'town', 'village', 'department', 'dept', 'matter', 'parte', 'estate', 'united', 'states', 'company', 'corp', 'inc', 'the', 'and', 'school', 'district', 'commission', 'association', 'insurance']);
+  function sameName(a, b) {
+    const w = s => String(s).toLowerCase().replace(/['’]/g, '').match(/[a-z]{3,}/g) || [], B = w(b), A = w(a).filter(x => !COMMON.has(x));
+    return !A.length || A.some(x => B.some(y => x === y || x.length > 3 && y.length > 3 && (y.startsWith(x.slice(0, 5)) || x.startsWith(y.slice(0, 5)))));
   }
 
   /* ------------------------------------------------------------ drawing */
@@ -136,17 +129,23 @@
       q('#bm-r').innerHTML = `<h2 class="rc-h">Regulations</h2><p class="muted-line">${bad ? `<b>${bad}</b> not found in the current Code of Federal Regulations: check the number, or whether the section was removed.` : 'Every one is in the current Code of Federal Regulations.'}</p>
         <ul class="mini-list rc-un bc-list">${rows.map(([r, h]) => { const sec = /\./.test(r.s); return `<li class="${h ? '' : 'bc-bad'}"><a class="t" href="${esc(SRC().href({ k: 'r', tt: r.tt, s: r.s, pt: sec ? 0 : 1 }))}">${esc(r.tt)} C.F.R. ${sec ? '§' : 'pt.'} ${esc(r.s)}</a>${r.n > 1 ? ` <span class="m">×${r.n}</span>` : ''}<div class="m">${h ? esc(h.h) : '<b class="bc-warn">Not found.</b>'}</div></li>`; }).join('')}</ul>`;
     });
-    window.LexCore.loadData('state-courts', 'STATE_COURTS').then(SC => {
-      const S = stateCites(text, SC).slice(0, 40); if (!S.length) return null;
-      const files = [...new Set(S.filter(s => s.year).map(s => `${s.st}-${s.year - s.year % 10}`))];
-      return Promise.all(files.map(f => window.LexCore.loadScriptOnce(window.LexCore.bulkUrl('state-court-index/' + f + '.js')).catch(() => null))).then(() => {
-        if (!ctx.alive()) return;
-        const IX = window.STATE_IX || {};
-        const rows = S.map(s => ({ s, e: s.year && (IX[`${s.st}-${s.year - s.year % 10}`] || []).find(e => e.c === s.cite || String(e.c || '').split(/;\s*/).includes(s.cite)) })), n = rows.filter(r => r.e).length;
-        q('#bm-st').innerHTML = `<h2 class="rc-h">State court cases</h2><p class="muted-line">${n} of ${rows.length} matched to a state court decision here. The site holds decisions on constitutional questions, so one it lacks may still be right.</p>
-          <ul class="mini-list rc-un bc-list">${rows.map(({ s, e }) => `<li><span class="t">${esc(s.cite)}</span><div class="m">${e ? `<a href="#/state-court/${esc(s.st)}/${esc((e.d || '').slice(0, 4))}/${esc(e.i)}">${esc(e.n)}</a> · ${esc((SC.courts[s.st] || {}).name || '')} · ${esc((e.d || '').slice(0, 4))}${s.year && e.d && +e.d.slice(0, 4) !== s.year ? ` <b class="bc-warn">Cited as ${s.year}.</b>` : ''}` : s.year ? 'Not among the decisions on this site.' : 'No year follows this cite, so it was not looked up.'}</div></li>`).join('')}</ul>`;
-      });
+    window.LexCore.loadScriptOnce('app-state-cites.js').then(() => LexStateCites.lookup(text, 150)).then(async L => {
+      const seen = new Map();          // a citation once; parallel citations of one decision together
+      for (const [c, to] of L) {
+        const k = to || c.file + c.key, name = TN(text, c.at), y = /\(\d{4}\),?\s*$/.test(text.slice(0, c.at)) ? null : /^[^();]{0,60}\((?:[^)]{0,30}?)(\d{4})\)/.exec(text.slice(c.end, c.end + 110));
+        const x = seen.get(k) || { to, cites: new Set(), name: '', year: 0 };
+        x.cites.add(c.text); x.name = x.name || name; x.year = x.year || (y ? +y[1] : 0);
+        seen.set(k, x);
+      }
+      const rows = [...seen.values()].slice(0, 60);
+      if (!rows.length) return;
+      await Promise.all(rows.map(async r => { r.e = r.to ? await LexStateCites.decision(r.to).catch(() => null) : null; }));
+      if (!ctx.alive()) return;
+      const n = rows.filter(r => r.e).length, other = r => r.name && !sameName(r.name, r.e.n), late = r => r.year && Math.abs(+r.e.d.slice(0, 4) - r.year) > 1;
+      const bad = r => r.e && (r.e.flag || other(r) || late(r)), nb = rows.filter(bad).length;
+      q('#bm-st').innerHTML = `<h2 class="rc-h">State court cases</h2><p class="muted-line">${n} of ${rows.length} found among the state court decisions here.${nb ? ` <b>${nb}</b> need a look.` : ''} The site holds decisions on constitutional questions, so one it lacks may still be right.</p>
+        <ul class="mini-list rc-un bc-list">${rows.map(r => `<li class="${bad(r) ? 'bc-bad' : ''}"><span class="t">${esc([...r.cites].join(', '))}</span><div class="m">${r.e ? `<a href="${esc(r.e.href)}">${esc(r.e.n)}</a> · ${esc(r.e.court)} · ${esc(r.e.d.slice(0, 4))}${other(r) ? ` <b class="bc-warn">Cited as ${esc(r.name)}.</b>` : ''}${late(r) ? ` <b class="bc-warn">Cited as ${r.year}.</b>` : ''}${r.e.flag ? ` <b class="bc-warn">${esc(r.e.label)}.</b> The decision’s page quotes the later court.` : ''}` : 'Not among the decisions on this site.'}</div></li>`).join('')}</ul>`;
     }).catch(() => {});
   }
-  window.LexBriefMore = { mount, _test: { cites, quotes, regs, stateCites } };
+  window.LexBriefMore = { mount, _test: { cites, quotes, regs, sameName } };
 })();

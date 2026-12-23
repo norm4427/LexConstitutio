@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1998"]={"1998|1130":"caapp/1998/2257997"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1988"]={"1988|2690":"md/1988/2350323","1988|2587":"flapp/1987/1708326"};

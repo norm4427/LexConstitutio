@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-2012"]={"2012|2323":"mdapp/2012/2293308"};

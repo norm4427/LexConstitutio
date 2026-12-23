@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["indapp-2"]={"23|164":"inapp/1899/7153422","24|169":"inapp/1899/7153535","27|378":"inapp/1901/7153973","27|444":"inapp/1901/7153984"};

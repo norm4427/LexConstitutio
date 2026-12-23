@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["pur4th-5"]={"56|41":"ut/1994/2613967","53|1":"wa/1983/1142469","51|298":"nh/1982/8089383","52|659":"pacw/1983/6496091"};

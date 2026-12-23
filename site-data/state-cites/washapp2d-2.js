@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["washapp2d-2"]={"21|179":"waapp/2022/10798251","21|279":"waapp/2022/6451384","21|353":"waapp/2022/10798242"};
