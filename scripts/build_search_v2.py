@@ -10,7 +10,8 @@ One ranked index over every kind of record the header search can find:
 
 Files (all plain <script> data, the site's usual way of loading data):
   sx/meta.js          window.SX_META: counts, field averages, type ranges, one prior character per record, shard count
-  sx/vocab.js         window.SX_VOCAB: every indexed word with its document frequency, front-coded (for typo and prefix matching)
+  sx/vocab.js         window.SX_VOCAB: indexed words with their document frequency, front-coded (for typo and prefix matching)
+  sx/vocab-rare.js    window.SX_RARE: the words found in only one or two records, read when a query word is not in vocab.js
   sx/p-<n>.js         window.SX_P[n]: postings for the words that hash (FNV-1a) to shard n
   sx/d-<n>.js         window.SX_D[n]: what to show for records n*BLOCK .. n*BLOCK+BLOCK-1 (title, details, link)
 
@@ -825,7 +826,7 @@ def main():
     # ---- write
     # empty the folder of this script's own files only; stop if it holds anything else
     os.makedirs(OUT, exist_ok=True)
-    mine = re.compile(r'^([pd]-\d+|meta|vocab)\.js$')
+    mine = re.compile(r'^([pd]-\d+|meta|vocab|vocab-rare)\.js$')
     other = [f for f in os.listdir(OUT) if not mine.match(f)]
     if other:
         sys.exit('%s holds other files (%s ...); not touching it' % (OUT, other[0]))
@@ -840,17 +841,12 @@ def main():
         s = '(window.SX_P=window.SX_P||{})[%d]=%s;' % (n, json.dumps(shards.get(n, {}), ensure_ascii=False, separators=(',', ':')))
         open(os.path.join(OUT, 'p-%d.js' % n), 'w', encoding='utf-8').write(s)
         sizes.append(len(s.encode()))
-    # vocabulary: words only (keys are matched exactly), sorted, front-coded: "<shared prefix length as one char><rest> <df base36>"
+    # vocabulary: words only (keys are matched exactly), sorted, front-coded
+    # words in three records or more go in vocab.js; the rest in vocab-rare.js, which the page reads only when a query word
+    # is not among the common ones
     words = sorted(t for t in df if not t.startswith('#'))
-    vparts, prev = [], ''
-    for w in words:
-        k = 0
-        while k < min(len(prev), len(w), 35) and prev[k] == w[k]:
-            k += 1
-        vparts.append(B36[k] + w[k:] + ',' + b36(df[w]))
-        prev = w
-    vs = 'window.SX_VOCAB=' + json.dumps(';'.join(vparts)) + ';'
-    open(os.path.join(OUT, 'vocab.js'), 'w', encoding='utf-8').write(vs)
+    open(os.path.join(OUT, 'vocab.js'), 'w', encoding='utf-8').write('window.SX_VOCAB=' + json.dumps(front_code([(w, df[w]) for w in words if df[w] >= COMMON])) + ';')
+    open(os.path.join(OUT, 'vocab-rare.js'), 'w', encoding='utf-8').write('window.SX_RARE=' + json.dumps(front_code([(w, df[w]) for w in words if df[w] < COMMON])) + ';')
     # key document frequencies travel in the shards; the vocabulary only needs words
     blocks = []
     for b in range(0, len(recs), BLOCK):
@@ -868,8 +864,8 @@ def main():
     tot = sum(sizes)
     print('records', len(recs), {t: v[1] - v[0] for t, v in ranges.items()}, 'circuit read', ncirc, 'pending docket', ndk, 'petitions', npt)
     print('terms', len(post), 'postings', sum(len(v) for v in post.values()))
-    print('postings %.1f MB in %d shards (max %d KB, mean %d KB); vocab %d KB (%d words); meta %d KB; display %.1f MB in %d blocks (max %d KB); %.1fs'
-          % (tot / 1e6, SHARDS, max(sizes) // 1024, tot // SHARDS // 1024, len(vs) // 1024, len(words), len(ms) // 1024,
+    print('postings %.1f MB in %d shards (max %d KB, mean %d KB); vocab %d + %d KB (%d words); meta %d KB; display %.1f MB in %d blocks (max %d KB); %.1fs'
+          % (tot / 1e6, SHARDS, max(sizes) // 1024, tot // SHARDS // 1024, *(os.path.getsize(os.path.join(OUT, f)) // 1024 for f in ('vocab.js', 'vocab-rare.js')), len(words), len(ms) // 1024,
              sum(blocks) / 1e6, len(blocks), max(blocks) // 1024, __import__('time').time() - t0))
     big = sorted(post.items(), key=lambda kv: -len(kv[1]))[:12]
     print('longest lists:', [(t, len(v)) for t, v in big])
@@ -886,6 +882,21 @@ def b36(n):
         n //= 36
         if not n:
             return s
+
+
+COMMON = 3   # a word in this many records or more goes in vocab.js
+
+
+def front_code(pairs):
+    """Sorted (word, records) pairs as "<shared prefix length as one char><rest>,<records base36>;..."."""
+    parts, prev = [], ''
+    for w, n in pairs:
+        k = 0
+        while k < min(len(prev), len(w), 35) and prev[k] == w[k]:
+            k += 1
+        parts.append(B36[k] + w[k:] + ',' + b36(n))
+        prev = w
+    return ';'.join(parts)
 
 
 def enc_postings(P):
