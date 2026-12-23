@@ -27,7 +27,7 @@ These two read files that hold several chapters (WHOLE in build_state_regs.py), 
 
 North Dakota (Dec 22): one PDF a chapter, read with PyMuPDF: bold lines that start with the chapter's number are the sections, ruled tables become rows. Checked against each chapter's own contents list. A chapter repealed as a whole keeps only its note.
 
-Missouri (Dec 22): one PDF a chapter, typeset in two columns (three in older chapters). Words broken at a line's end are joined unless the code writes them with a hyphen elsewhere. Forms set in other type show as a picture note. The site answered 429 after 116 files at one a second, and again after about 285 at one in eight seconds, so its pace is one in twenty. If it refuses again, leave Missouri out.
+Missouri (Dec 22): one PDF a chapter, typeset in two columns (three in older chapters). Words broken at a line's end are joined unless the code writes them with a hyphen elsewhere. Forms set in other type show as a picture note. The site answered 429 after 116 files at one a second, and again after about 285 at one in eight seconds, so its pace is one in twenty. Live since Dec 22. The PDF library crashes on some ten files when it looks for tables; those are read without tables. Some titles' list pages leave out chapter names, which are then taken from each PDF's title page. If the site refuses again, stop refreshing Missouri.
 
 Indiana (Dec 22): the JSON the state's own page loads, one article at a time, with a class for each depth. The reader's chapter is the article (410 IAC 1), and the rule is the subheading. Articles repealed as a whole are left out.
 
