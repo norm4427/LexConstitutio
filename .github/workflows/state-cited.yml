@@ -106,9 +106,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@v4
-        with: {pattern: 'xc-*', path: data/raw/statecourts/xc, merge-multiple: true, run-id: '${{ inputs.read_run || github.run_id }}', github-token: '${{ github.token }}'}
+        with: {pattern: 'xc-*', path: data/raw/statecourts/xc, run-id: '${{ inputs.read_run || github.run_id }}', github-token: '${{ github.token }}'}
       - run: |
-          ls data/raw/statecourts/xc | wc -l
+          ls data/raw/statecourts/xc/*/* | wc -l
           python -u scripts/build_state_cited_by.py --build
           tar -czf /tmp/state-cited.tgz data/raw/state_cited docs/data/state-cited-meta.js; ls -la /tmp/state-cited.tgz
       - uses: actions/upload-artifact@v4

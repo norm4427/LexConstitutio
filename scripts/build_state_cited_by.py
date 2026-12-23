@@ -7,7 +7,7 @@ citations of its own decisions are left to state/cite/ (build_state_cases.py --i
 
     python scripts/build_state_cited_by.py --read ST      every decision of the court (data/raw/statecourts/cl/ST) -> data/raw/statecourts/xc/ST.jsonl.gz
     python scripts/build_state_cited_by.py --read-us DIR  Supreme Court opinions (r2:opinions/scotus/op) -> xc/us.jsonl.gz
-    python scripts/build_state_cited_by.py --read-ca DIR  courts of appeals opinions (r2:opinions/circuit/op) -> xc/ca.jsonl.gz
+    python scripts/build_state_cited_by.py --read-ca DIR  courts of appeals opinions (r2:opinions/circuit/op) -> xc/appeals.jsonl.gz
     python scripts/build_state_cited_by.py --build        -> data/raw/state_cited/<st>/<year>-<id % 4>.js for r2:opinions/state/cited/:
         window.STATE_CITED["mo/1983-1"] = {id: [n, {court: decisions}, [[court, year, id, name, cite, mentions, on the site], ...]]}
 Runs on GitHub: .github/workflows/state-cited.yml. Run it after build_state_cite_index.py.
@@ -127,7 +127,7 @@ def read_ca(d):
     print(len(jobs), 'appeals decisions')
     assert len(jobs) > 90000
     with multiprocessing.Pool() as pool:
-        write('ca', pool.imap_unordered(ca_one, jobs, chunksize=50))
+        write('appeals', pool.imap_unordered(ca_one, jobs, chunksize=50))
 
 
 def pick(rows, con):
@@ -149,7 +149,7 @@ def do_build():
     for p in glob.glob(os.path.join(S.MOVED, '*.js')):
         st = os.path.basename(p)[:-3]
         moved.update({(st, a): b.split('/')[1] for a, b in table(p).items()})
-    files = sorted(glob.glob(os.path.join(XC, '*.jsonl.gz')))
+    files = sorted(glob.glob(os.path.join(XC, '**', '*.jsonl.gz'), recursive=True))
     circ = {f'ca{i}' for i in range(1, 12)} | {'cadc', 'cafc'}
     by, seen, n = collections.defaultdict(list), set(), collections.Counter()
     for p in files:
