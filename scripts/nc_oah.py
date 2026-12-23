@@ -319,11 +319,17 @@ def plainer(items):
     return out
 
 
-STREET = r'\b(?:P(?:ost|\.)? ?O(?:ffice|\.)? ?(?:Box|Drawer) ?\d+|\d{1,6}(?:-\d+)? (?:[NSEW]\.? )?[A-Z0-9][\w.’\'-]*(?=[ ,]))'
-ZIP = r'(?:N\. ?C\.?|NC|North Carolina|[A-Z]{2}|[A-Z][a-z]+)[ ,.]*\d{5}(?:-\d{4})?'
-ADDRESS = re.compile(STREET + r'.{0,150}?' + ZIP + r'|[\w.+-]+@[\w.-]+\w|(?:(?:Tel|Fax|FAX|Phone|Telephone)\w*[.:]? ?)?\(?\b\d{3}\)?[ .-]{1,2}\d{3}[.-]\d{4}\b')
-HOME = re.compile(r'((?:resid\w+|lives|living|home|mailing address)\b.{0,60}?)' + STREET + r'.{0,80}?' + ZIP)
-LONE = re.compile(r'(?:' + STREET + r'.{0,60}|[A-Z][A-Za-z. -]{2,25},? ?' + ZIP + r'|(?:Suite|Apt|Unit|Floor)\b.{0,20})[.,]?$')
+STREET = r"\b(?:P(?:ost|\.)? ?O(?:ffice|\.)? ?(?:Box|Drawer) ?\d+|\d{1,6}(?:-\w+)? (?:[A-Z0-9][\w.’'-]*,? ){1,6}?(?:St|Street|Rd|Road|Dr|Drive|Ln|Lane|Ave|Avenue|Ct|Court|Cir|Circle|Blvd|Boulevard|Way|Pl|Place|Hwy|Highway|Trail|Trl|Pkwy|Parkway|Terrace|Loop|Run|Mall|Center|Square)\b)"
+UNIT = r'(?:\.?,? ?(?:NW|NE|SW|SE|N|S|E|W|[NSEW]\.[EW]\.)(?=[ ,.]|$))?(?:\.?,? ?(?:Suite|Ste|Apt|Unit|Lot|#)\.? ?[\w-]+)?'
+CITY = r"(?:(?:High|Chapel|Rocky|Wake|Holly|Elizabeth|New|Mount|Kings|Kill|Carolina|Snow|Spring|Roanoke|Southern|Forest|Morehead|Siler|Red|Hope|Atlantic|Emerald|Ocean|Oak|Black|Blowing|Boiling|Spruce|Lake|Fort|Ft\.?|Pilot|Mill|Fuquay|West|North|South) )?[A-Z][\w.'’-]+(?: \d{1,2})?,? ?"
+ZIP = r'(?:N\. ?C\.?|NC|North Carolina|South Carolina|Virginia|Georgia|Tennessee|Florida|[A-Z]{2})[ ,.]*(?:\d{5}(?:-\d{0,4})?)'
+PHONE = r'(?:(?:Tel|Fax|FAX|Phone|Telephone)\w*[.:]? ?)?\(?\b\d{3}\)?[ .-]{1,2}\d{3}[.-]\d{4}\b'
+FULL = STREET + UNIT + r'.{0,60}?' + ZIP
+ADDRESS = re.compile('|'.join((FULL, r"\b(?:\d{1,6}(?:-\d+)? [A-Z].{0,60}?|P(?:ost|\.)? ?O(?:ffice|\.)? ?Box.{0,60}?)" + ZIP, STREET + UNIT, CITY + ZIP, r'\bN\.?C\.? \d{5}(?:-\d{0,4})?', r'[\w.+-]+@[\w.-]+\w', PHONE)))
+HOME = re.compile(r"((?:resid\w+|lives|living|address\w*|mailed|sent|served|delivered|Petitioner|Respondent)\b[^.]{0,90}?)(?:" + FULL + '|' + STREET + UNIT + r",? " + CITY + r"(?:N\. ?C\.|NC|North Carolina)|(?<=resid[a-z]{3} at )" + STREET + r"|(?<=resid[a-z]{4} at )" + STREET + r"|(?<=resid[a-z]{4} on )" + STREET + r"|(?<=residence located at )" + STREET + ')')
+OFFICE = re.compile(r'Mail Service|New Hope Church|27447|Department|General Counsel|Agent')
+LONE = re.compile(r'(?:' + FULL + r'|' + STREET + UNIT + r'|' + CITY + ZIP + r'|(?:Suite|Apt|Unit|Floor)\b.{0,20})[ .,]*$')
+BUSINESS = re.compile(r'permit|establishment|business known|facilit|corporation|company|principal place|registered agent', re.I)
 
 
 def discreet(items):
@@ -334,22 +340,26 @@ def discreet(items):
         t = text(runs)
         if n > 3 and re.match(r'(?:CERTIFICATE OF (?:SERVICE|MAILING)\b|A copy of the foregoing\b|On this (?:date|day) mailed)', t, re.I):
             break
-        if re.match(r'APPEARANCES?\b|(?:For|Attorney for|FOR) (?:the )?(?:Petitioner|Respondent|PETITIONER|RESPONDENT)|(?:Petitioner|Respondent)s?:|This,? the\b|_{6}', t):
+        if re.match(r'APPEARANCES?\b|(?:For|Attorney for|FOR) (?:the )?(?:Petitioner|Respondent|PETITIONER|RESPONDENT)|(?:Petitioner|Respondent)s? ?:|This,? the\b|_{6}', t):
             on = True
-        elif on and (len(t) > 260 or t.isupper() and re.match(r'ISSUE|FINDING|WITNESS|EXHIBIT|STATUTE|PROCEDUR|PRELIM|BACKGROUND|DECISION|ORDER|NOTICE|STATEMENT|APPLICABLE|BURDEN', t)):
+        elif on and (len(t) > 260 and not ADDRESS.search(t) or t.isupper() and re.match(r'ISSUE|FINDING|WITNESS|EXHIBIT|STATUTE|PROCEDUR|PRELIM|BACKGROUND|DECISION|ORDER|NOTICE|STATEMENT|APPLICABLE|BURDEN', t)):
             on = False
-        if on:
-            s = squash(ADDRESS.sub(' ', t)).strip(' ,;')
+        if on or ADDRESS.search(t) and re.search(r'\bPETITIONER\b|\b[Pp]ro [Ss]e\b|PRO SE', t):
+            s = re.sub(r'(?:\s*,)+(?=\s*(?:[,.]|$))', '', squash(ADDRESS.sub(' ', t))).strip(' ,;')
+            s = re.sub(r'\s+(?=[,.](?:\s|$))', '', s)
             if LONE.match(s) or not s:
                 continue
             if s != t.strip(' ,;'):
                 runs = [(s, False)]
         else:
-            s = HOME.sub(r'\1[address left out]', re.sub(r'[\w.+-]+@[\w.-]+\w', '[e-mail address left out]', t))
+            s = re.sub(r'[\w.+-]+@[\w.-]+\w', '[e-mail address left out]', t)
+            if LONE.match(s):   # the end of a sentence like "mailed to the petitioner at", set on its own line
+                continue
+            s = ' '.join(x if BUSINESS.search(x) else HOME.sub(lambda m: m.group() if OFFICE.search(m.group()) else m.group(1) + '[address left out]', x) for x in re.split(r'(?<=[a-z0-9)]\.) (?=[A-Z])', s))
             runs = [(s, False)] if s != t else runs
-        if n > len(items) - 5:   # the initials an electronic signature prints before the judge's name
+        if t.endswith('Administrative Law Judge') and len(t) < 90:   # the initials an electronic signature prints before the judge's name
             m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
-            runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A ', t) else runs
+            runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A |DS ?$', t) else runs
         out.append([how, runs, page])
     return out
 
