@@ -436,10 +436,19 @@
     if (/^Summary · Wikipedia/.test(lab)) return 0.7;
     return 0.6;
   }
-  const SKIP_SENT = /\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
+  const SKIP_SENT = /\btook no part in the\b|\bwas to consider whether\b|\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
+  // who wrote, how the votes fell, what became of the judgment: true, but no answer unless the sentence also says what was decided
+  const ROUTINE = /\b(?:Justice|Court|majority|plurality|dissent\w*)\b.{0,80}\b(?:wrote|delivered|authored|filed|joined|writing for|announced)\b|\b(?:judgment|decision|conviction|case) (?:is|was|of .{3,60} (?:is|was)) (?:reversed|affirmed|vacated|remanded|dismissed)\b|\b(?:reversed|affirmed|vacated|remanded) (?:and remanded )?(?:the )?(?:lower court|judgment|decision|court of appeals|case)\b|\bsent (?:it|the case) back\b|\bissue (?:raised|presented) in this case\b/i;
+  const DECIDES = /\b(?:held|holds|holding|ruled|concluded|found|reasoned|explained|determined|stated|noted|because|must|may not|cannot|does not|do not|did not|violat\w+|unconstitutional|entitled|requires?|protects?|prohibits?|applies|permits?|allows?)\b/i;
+  // the story of the case, as a syllabus or an opinion opens
+  const FACTS = /^(?:\(?[a-z0-9]{1,2}[).] )?(?:The )?(?:Petitioners?|Respondents?|Appell\w+|Plaintiffs?|Defendants?|These (?:appeals|cases)|This (?:case|appeal|action|suit)|After|Following|On [A-Z][a-z]+ \d)\b/;
+  // the question put, not its answer
+  const ASKS = /\bquestions? (?:is |was |presented |petitioner |respondent |raised |here )?.{0,40}\bwhether\b|\bwe (?:must|need not) decide whether\b|\b(?:claims?|contends?|argues?|argued|contended) that\b|\bthe Court (?:will|was asked to) decide\b/i;
+  // an opening that leans on a sentence the reader doesn't see
+  const DANGLES = /^(?:As such|They|It|This|These|Those|Such|Thus|Moreover|Furthermore|Further|However|Second|Third|Finally|Nor|Rather|But|And|Also|Accordingly|Nevertheless|In that vein|In another case|For (?:example|instance)|By comparison|With respect to the (?:former|latter)|Under th(?:at|is|ese))\b/;
   // headnotes scanned from old volumes can hold stray marks; a passage with them is listed but not quoted as the answer
-  const garbled = s => /[a-z]['’](?!(?:s|t|re|ve|ll|d|m)\b)[A-Za-z]{2}|['’] ?\. ?-|,,|[a-z]-[a-z]+ ['’]|\s-\.|[a-z][A-Z][a-z]+ [a-z]+ [A-Z]?[a-z]*’ \./.test(s) && !/\b[DO]['’][A-Z]/.test(s);
-  const okSentence = (s, max = 700) => !(garbled(s) || s.length < 40 || s.length > max || /\?$/.test(s) || SKIP_SENT.test(s));
+  const garbled = s => /\b\d{5,} ?-\d\d ?-\d/.test(s) || /[a-z]['’](?!(?:s|t|re|ve|ll|d|m)\b)[A-Za-z]{2}|['’] ?\. ?-|,,|[a-z]-[a-z]+ ['’]|\s-\.|[a-z][A-Z][a-z]+ [a-z]+ [A-Z]?[a-z]*’ \./.test(s) && !/\b[DO]['’][A-Z]/.test(s);
+  const okSentence = (s, max = 700) => !(garbled(s) || s.length < 40 || s.length > max || /\?$/.test(s) || SKIP_SENT.test(s) || (ROUTINE.test(s) && !DECIDES.test(s)));
   // the passages of the sections a question names, and the one of each to show: the subsection asked for, else the opening
   const sectionPids = S => S.secs.flatMap(({ di }) => { const d = M.docs[di]; return Array.from({ length: d.np }, (x, i) => d.p0 + i); });
   function sectionWords(S, T) {
@@ -458,10 +467,13 @@
     const own = new Set(S.terms.filter(x => x[1] === 1).map(x => x[0]));
     // when the question names a case, other sources are quoted only where they name it too
     const bc = S.bestCase && M.cases.get(S.bestCase), phrase = bc ? bc[1].split(' v. ')[0].toLowerCase().replace(/\s*\(\d\)$/, '') : '';
-    const cands = [];
+    const cands = [], lead = new Set(S.lead || []);
+    const asksOf = title => { const a = title.split(' v. ')[0].split(/[ ,]+/); return a.some((w, i) => w.length > 3 && !GENERIC.has(norm(w)) && (a.length < 3 || i === 0) && new RegExp('\\b' + w.replace(/[^\w]/g, '.') + '\\b', 'i').test(S.q)); };
     top.forEach((r, rank) => {
+      // a case's parties say nothing about its subject ("State Board of Medical Examiners"), so they count only when the question
+      // names a case: "What did Marbury hold?"
       // a sentence about the top document (or the case the query names, or the case that overruled it) need not repeat its name
-      const tw = rank === 0 || r.via != null || (S.bestCase && r.d.r[0] === S.bestCase) ? new Set(tok(info(r).title)) : new Set();
+      const tw = (rank === 0 && (r.d.k !== 'c' || S.bestCase || asksOf(info(r).title))) || r.via != null || (S.bestCase && r.d.r[0] === S.bestCase) ? new Set(tok(info(r).title)) : new Set();
       for (const pid of r.pids) {
         const lab = M.labels[M.L[pid]], au = authority(lab, S, r.d);
         if (!au || !T[pid]) continue;
@@ -480,7 +492,10 @@
           if (r.d.k === 'c' && /\b(held|holds|hold that|concluded|ruled|decided)\b/i.test(s)) score *= S.hold ? 1.5 : 1.2;
           if (S.recent && r.c && r.c[3] >= 2015) score *= 1.5;   // "is it back / still good law": the latest word counts most
           if (s.length > 400) score *= 0.85;
-          cands.push({ s, score, cov, r, rank, lab, ws });
+          if (DANGLES.test(s)) score *= 0.7;
+          if (r.d.k === 'c' && ((FACTS.test(s) && !/\bheld\b/i.test(s)) || (ASKS.test(s) && !/\bheld that\b/i.test(s)))) score *= 0.5;
+          if (lead.size && !lead.has(r.di)) score *= 0.75;            // on a known topic its own cases speak before others
+          cands.push({ s, score, cov, said: w / totalW, own: [...own].filter(t => ws.has(t)).length, sd, r, rank, lab, ws });
         }
       }
     });
@@ -497,28 +512,36 @@
       perDoc.set(di, 2);
       break;
     }
+    const leads = [];
     for (const di of S.secs.length || /^\s*(what('s| is| are| was| were| does)|define|explain|describe|how do(es)?)\b/i.test(S.q) ? [] : S.lead || []) {
       const r = top.find(x => x.di === di);
       if (!r) continue;
       let b = null;
       for (const pid of r.pids) {
         const lab = M.labels[M.L[pid]], au = authority(lab, S);
-        if (au < 1.1 || !T[pid]) continue;
+        if (au < (leads.length ? 1.2 : 1.1) || !T[pid]) continue;
         for (const s of sentences(T[pid])) {
           if (!okSentence(s)) continue;
           const ws = new Set(tok(s));
           let w = 0;
           for (const [t, v] of want) if (ws.has(t)) w += v;
-          const score = au * (/^Ruling/.test(lab) ? 0.6 : 1) * (0.2 + w / totalW) * (/\b(held|holds|hold that|violates?|requires?|may|cannot|unconstitutional)\b/i.test(s) ? 1.2 : 1);
-          if (!b || score > b.score) b = { s, score, cov: 1, r, rank: 0, lab, ws };
+          if (leads.length && !w && !/^(Holding|Summary)/.test(lab)) continue;   // after the first, a case speaks to the question's own words or by its holding
+          const score = au * (FACTS.test(s) || (ASKS.test(s) && !/\bheld that\b/i.test(s)) ? 0.4 : 1) * (/^Ruling/.test(lab) ? 0.6 : /^(Key|Syll)/.test(lab) ? (DECIDES.test(s) ? 0.6 : 0.4) : 1) * (DANGLES.test(s) ? 0.6 : 1) * (0.2 + w / totalW) * (/\b(held|holds|hold that|violates?|requires?|may|cannot|unconstitutional)\b/i.test(s) ? 1.2 : 1);
+          if (!b || score > b.score) b = { s, score, cov: 1, r, rank: 0, lab, ws, w: w / totalW };
         }
       }
-      if (b) { const m = cands[0] ? cands[0].score : 1; b.score = m; pick.push(b); perDoc.set(di, 1); }
-      break;
+      if (b) leads.push(b);
+    }
+    // the leading case, then two others on the topic: those that say most about the question, else the next in the topic's order by their holdings
+    const rest = leads.slice(1), near = rest.filter(x => x.w >= 0.3).sort((x, y) => y.w - x.w);
+    for (const b of leads.slice(0, 1).concat(near, rest.filter(x => !near.includes(x) && /^(Holding|Summary)/.test(x.lab))).slice(0, 3)) {
+      b.score = cands[0] ? cands[0].score : 1; pick.push(b); perDoc.set(b.r.di, 1);
     }
     for (const c of cands) {
       if (pick.length >= 5) break;
-      if (c.cov < 0.45 || (pick.length && c.score < pick[0].score * 0.35)) continue;
+      // beside a leading case, another source is quoted only when it uses most of the question's words itself,
+      // or some of them and is close to it in meaning
+      if (c.cov < 0.45 || (leads.length && !lead.has(c.r.di) && c.said < 0.6 && !(c.sd >= 0.62 && c.own >= 2 && c.said >= 0.35)) || (pick.length && c.score < pick[0].score * 0.35)) continue;
       if ((perDoc.get(c.r.di) || 0) >= 2) continue;
       if (pick.some(p => { let k = 0; for (const w of c.ws) if (p.ws.has(w)) k++; return k / Math.max(1, Math.min(c.ws.size, p.ws.size)) > 0.7; })) continue;
       perDoc.set(c.r.di, (perDoc.get(c.r.di) || 0) + 1);
