@@ -492,6 +492,8 @@ def main():
             f = {F_NAME: [ps[0]]}
             if len(ps) > 1:
                 f[F_PARTY2] = [ps[1]]
+            if e.get('an'):
+                f[F_ALT] = [e['an']]
             people = []
             for jid in e.get('pi') or []:
                 j = CJ.get(str(jid))

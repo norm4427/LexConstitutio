@@ -7,9 +7,13 @@ Two kinds, both found by reporter cite, docket number and judges (Dec 2026):
   2. The hand-checked list data/circuit_fixes.json: "move" {id: [from, to]} (court-year), "same" {id: [from, to, id]} (the right
      court already has the decision: that entry gets the reporter cite and this copy goes), "drop" {id: what it is},
      "cite" {id: right cite, or "" when the cite is another decision's}.
+  3. Decisions listed twice (a slip copy and the reporter's): data/circuit_doubles.json from find_circuit_doubles.py, joined
+     like "same". The kept entry takes what only the other had (cite, link to the court's copy, judges, review, sound), and its
+     name as "an" when the two names share no party.
 build_circuits.py --index applies the same rules to new bulk data (district(), relocate()).
 
-    python scripts/fix_circuit_courts.py          then build_circuit_cites.py, build_doctrine_appeals.py, build_search_v2.py and
+    python scripts/fix_circuit_courts.py          then build_circuit_judges.py --counts, build_circuit_cites.py,
+                                                  build_doctrine_appeals.py, build_search_v2.py and
                                                   build_defined_words.py --circuits-write
 Opinion files of moved decisions are copied on R2 by the "Opinion text repair" workflow (moves=true). Safe to run again.
 """
@@ -18,6 +22,9 @@ import collections, glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXES = json.load(open(os.path.join(ROOT, 'data', 'circuit_fixes.json'), encoding='utf-8'))
 MOVE, SAME, DROP, CITE = (FIXES[k] for k in ('move', 'same', 'drop', 'cite'))
+_f = os.path.join(ROOT, 'data', 'circuit_doubles.json')
+SAME = {**(json.load(open(_f, encoding='utf-8'))['same'] if os.path.exists(_f) else {}), **SAME}
+SAME = {i: [m[0]] + SAME.get(m[2], m)[1:] for i, m in SAME.items()}      # a kept copy that was itself joined to another
 BB = {'cadc': 'D.C. Cir.', 'cafc': 'Fed. Cir.', 'ca1': '1st Cir.', 'ca2': '2d Cir.', 'ca3': '3d Cir.', **{f'ca{n}': f'{n}th Cir.' for n in range(4, 12)}}
 RANK = {'r': 4, 'o': 3, 'y': 2, 'g': 1, '': 0}
 TRIAL = re.compile(r'\bF\. ?Supp|\bF\.R\.D\.|\bB\.R\.')
@@ -48,15 +55,38 @@ def edit(pattern, fn, start=None):
     return n
 
 
+BARE = re.compile(r'(?:^| v\. )(?:PLC|LLC|L\.L\.C\.|LP|L\.P\.|Inc\.?|Corp\.?|Co\.?|Ltd\.?)(?: v\. |$)')      # "Carpenters Fund v. PLC": the reporter copy lost the name
+
+
+def join(keep, e, cite):
+    """what only the second copy of a decision has goes into the kept entry"""
+    from find_circuit_doubles import same_name
+    better = cite and not keep.get('c')
+    if not same_name(keep['n'], e['n']):
+        keep['an'] = keep['n'] if better else e['n']
+    if better and not BARE.search(e['n']) or BARE.search(keep['n']) and not BARE.search(e['n']):
+        keep['n'] = e['n']
+        if keep.get('an') == e['n']:
+            del keep['an']
+    keep['c'] = cite if better or cite and 'App. D.C.' in keep['c'] and 'App. D.C.' not in cite else keep.get('c') or ''
+    nos = [set(re.findall(r'\d{2,4}-\d{2,6}', x.get('no') or '')) for x in (keep, e)]
+    if nos[1] > nos[0]:
+        keep['no'] = e['no']
+    keep['sc'] = ((keep.get('sc') or []) + [x for x in e.get('sc') or [] if x not in (keep.get('sc') or [])])[:12]
+    for f in ('cn', 'k', 'rv', 'au', 'ai', 'pi', 'a', 'x', 'u', 'f', 'j'):
+        if e.get(f) and not keep.get(f):
+            keep[f] = e[f]
+
+
 def fix_index():
-    """-> entries by file, the misfiled trial court entries, and what changed"""
+    """-> entries by file, the ids that left, the misfiled trial court entries, and the joined pairs"""
     I, trial = {}, collections.defaultdict(list)
     for f in glob.glob('docs/data/circuit-index/*.js'):
         s = open(f, encoding='utf-8').read()
         I[os.path.basename(f)[:-3]] = json.loads(s[s.index(']=[') + 2:].rstrip().rstrip(';'))
     before = {k: dumps(v) for k, v in I.items()}
     at = {str(e['i']): (k, e) for k, L in I.items() for e in L}
-    gone = set()
+    gone, joined = set(), []
     for i, (k, e) in at.items():
         if i in CITE:
             e['c'] = CITE[i]
@@ -71,12 +101,8 @@ def fix_index():
         elif i in SAME:
             gone.add(i)
             keep = at[SAME[i][2]][1]
-            keep['c'] = keep.get('c') or CITE.get(i, e.get('c', '')).replace('602 F. Supp. 3d', '602 F.3d')
-            keep['sc'] = (keep.get('sc') or []) + [x for x in e.get('sc') or [] if x not in (keep.get('sc') or [])]
-            keep['sc'] = keep['sc'][:12]
-            if e.get('cn'):
-                keep['cn'] = 1
-            keep['k'] = keep.get('k') or e.get('k') or []
+            joined.append((i, k, SAME[i][2], set(e.get('sc') or []) & set(keep.get('sc') or [])))
+            join(keep, e, CITE.get(i, e.get('c', '')).replace('602 F. Supp. 3d', '602 F.3d'))
     for k, L in I.items():
         moved_in = {i for i, m in MOVE.items() if m[1] == k}
         L[:] = [e for e in L if str(e['i']) not in gone or str(e['i']) in moved_in]
@@ -98,7 +124,7 @@ def fix_index():
     for f in glob.glob('docs/data/ddc/[0-9]*.js'):
         s = open(f, encoding='utf-8').read()
         gone |= {str(e['i']) for e in json.loads(s[s.index(']=[') + 2:].rstrip().rstrip(';'))}
-    return I, gone | set(DROP), [e for L in trial.values() for e in L]
+    return I, gone | set(DROP), [e for L in trial.values() for e in L], joined
 
 
 def recount(I):
@@ -126,7 +152,7 @@ def recount(I):
 
 def main():
     os.chdir(ROOT)
-    I, gone, fresh = fix_index()
+    I, gone, fresh, joined = fix_index()
     recount(I)
     info = {str(e['i']): (k, e) for k, L in I.items() for e in L}
     to = {i: (m[1], i) for i, m in MOVE.items()}
@@ -157,13 +183,17 @@ def main():
     unlisted = collections.defaultdict(list)     # trial court decisions taken out just now, by the cases they cite
     for e in fresh:
         for c in e.get('sc') or []:
-            unlisted[c].append((str(e['i']), str(int(e['d'][:4]) // 10 * 10)))
+            unlisted[c].append((str(e['i']), str(int(e['d'][:4]) // 10 * 10), 'cadc', ''))
+    for i, k, kept, both in joined:              # a decision counted twice: both copies cited the case
+        for c in both:
+            unlisted[c].append((i, str(int(k.split('-')[1]) // 10 * 10), k.split('-')[0], kept))
 
     def csc(o, f):
         """the courts of appeals decisions citing a Supreme Court case: rows, and the counts by court, decade and treatment"""
         ch = False
         for c, r in list(o.items()):
             have, rows = {str(x[2]) for x in r['l']}, []
+            listed = set(have)
 
             def less(x):
                 r['n'] -= 1
@@ -182,6 +212,8 @@ def main():
                     less(x)
                     ch = True
                     continue
+                if i in to:
+                    have.add(to[i][1])
                 if i in to and x[0] + '-' + str(x[1]) != to[i][0]:
                     less(x)
                     court, y = to[i][0].split('-')
@@ -193,16 +225,16 @@ def main():
                     r['t'][x[4]] = r['t'].get(x[4], 0) + 1
                     ch = True
                 elif i in to and str(to[i][1]) != i:
-                    x[2], ch = int(to[i][1]), True
+                    x[2], x[6], ch = int(to[i][1]), info[to[i][1]][1]['n'], True
                 if str(x[2]) in cites and x[7] != cites[str(x[2])]:
                     x[7], ch = cites[str(x[2])], True
                 rows.append(x)
             r['l'] = rows
-            for i, dec in unlisted.get(c, []):      # counted but past the end of the list (the index names an opinion's first 12 cases)
-                g = r['g'].get('cadc', {})
-                if i not in have and r['n'] > len(rows) and g.get(dec, 0) > sum(1 for x in rows if x[0] == 'cadc' and str(x[1] // 10 * 10) == dec) \
+            for i, dec, court, kept in unlisted.get(c, []):      # counted but past the end of the list (the index names an opinion's first 12 cases)
+                g = r['g'].get(court, {})
+                if not (i in listed and (not kept or kept in listed)) and r['n'] > len(rows) and g.get(dec, 0) > sum(1 for x in rows if x[0] == court and str(x[1] // 10 * 10) == dec) \
                         and r['t'].get('c', 0) > sum(1 for x in rows if x[4] == 'c'):
-                    less(['cadc', int(dec), i, 1, 'c'])
+                    less([court, int(dec), i, 1, 'c'])
                     ch = True
             if r['n'] <= 0 or not rows:
                 del o[c]
@@ -369,13 +401,33 @@ def main():
 
     def states(o, f):
         s = dumps(o)
-        t = re.sub(r'\["ca[^"]*",(\d+),"[^"]*","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*"\],?', lambda m: '' if m[1] in out else m[0], s).replace('],]', ']]')
+        row = r'\["ca[^"]*",(\d+),"[^"]*","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*"\]'
+
+        def group(g):                   # the decisions listed for one state
+            L, seen = [], set()
+            for m in re.finditer(row, g[0]):
+                i = to[m[1]][1] if m[1] in to else m[1]
+                if i in out or i in seen:
+                    continue
+                seen.add(i)
+                e = info.get(i)
+                L.append(dumps([e[0].split('-')[0], int(i), e[1]['d'], e[1]['n'], e[1].get('c') or '']) if m[1] in to and e else m[0])
+            return '[' + ','.join(L) + ']'
+        t = re.sub(r'\[' + row + '(?:,' + row + r')*\]', group, s)
         if t == s:
             return False
         o.clear()
         o.update(json.loads(t))
         return True
     print('state surveys', edit('docs/data/state-issues.js', states))
+    for f in ['cert-score', 'reg-treatment', 'doctrine-rules'] + [os.path.basename(x)[:-3] for x in glob.glob('docs/data/certwatch*.js')]:
+        f = f'docs/data/{f}.js'                  # a decision named by its court and id, both copies filed under the same court and year
+        s = open(f, encoding='utf-8', newline='').read()
+        t = re.sub(r'("(?:ca\d+|cadc|cafc)(?:[/-]\d{4}/|","?))(\d{5,8})(?=")|("(?:ca\d+|cadc|cafc)",)(\d{5,8})(?=,)',
+                   lambda m: (m[1] or m[3]) + (SAME[m[2] or m[4]][2] if (m[2] or m[4]) in SAME and SAME[m[2] or m[4]][0] == SAME[m[2] or m[4]][1] else m[2] or m[4]), s)
+        if t != s:
+            print(os.path.basename(f), 'links renewed')
+            open(f, 'w', encoding='utf-8', newline='').write(t)
     open('docs/data/ddc/ids.js', 'w', encoding='utf-8', newline='').write('window.DDC_IDS=' + dumps(sorted(int(x.split('/')[2]) for x in trial)) + ';\n')
     moved = {i: path(i) for i in to}
     open('docs/data/circuit-moved.js', 'w', encoding='utf-8', newline='').write('window.CIRCUIT_MOVED=' + dumps(dict(sorted(moved.items()))) + ';\n')

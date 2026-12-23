@@ -132,7 +132,7 @@
       document.getElementById('cc-rv').addEventListener('change', ev => { location.hash = here({ rv: ev.target.checked ? '1' : undefined }); });
       loadYear(court, y).then(L => {
         const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-        const list = L.filter(e => (!con || e.cn) && (!rvOnly || e.rv) && (!kf || (e.k || []).includes(kf)) && words.every(w => [e.n, e.no, e.j, e.a, e.c, e.x].join(' ').toLowerCase().includes(w)));
+        const list = L.filter(e => (!con || e.cn) && (!rvOnly || e.rv) && (!kf || (e.k || []).includes(kf)) && words.every(w => [e.n, e.an, e.no, e.j, e.a, e.c, e.x].join(' ').toLowerCase().includes(w)));
         const kc = {}; L.forEach(e => (e.k || []).forEach(k => { kc[k] = (kc[k] || 0) + 1; }));
         const el = document.getElementById('cc-list'); if (!el) return;
         el.innerHTML = `<div class="cc-clauses">${Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => `<a class="tag${k === kf ? ' on' : ''}" href="${here({ k: k === kf ? undefined : k })}">${esc(clause(k))} <span class="n">${fmt(n)}</span></a>`).join('')}</div>
@@ -252,6 +252,7 @@
             ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
             <dt>Authority</dt><dd>${e.trial ? 'A trial court decision: persuasive only, and not binding on other judges, even in the same district.' : up ? `Unpublished decision (reported in the Federal Appendix): not binding precedent, even in the ${esc(courtName(court))}. It can be cited (Federal Rule of Appellate Procedure 32.1), and the court's own rules say what weight it carries.` : `${eb ? `Decided by the full court sitting en banc: binding precedent in the ${esc(courtName(court))}` : `Published opinion: binding precedent in the ${esc(courtName(court))}`}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until ${eb ? 'the Supreme Court or a later en banc court overrules it' : 'the court sitting en banc or the Supreme Court overrules it'}; persuasive in other circuits.`}${ebf && ebf[0] === 'd' ? ' This is an order denying rehearing en banc; the dissent from that denial is not the court\'s holding.' : ''}${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}
+            ${e.an ? `<dt>Also called</dt><dd>${esc(e.an)}</dd>` : ''}
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
             ${(e.k || []).length ? `<dt>Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}

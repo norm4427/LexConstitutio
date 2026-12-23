@@ -1010,6 +1010,7 @@ def name_guard():
 
 
 def do_index(root, docs, limit=None):
+    from fix_circuit_courts import CITE, DROP, MOVE, SAME, district, join
     data = load_flags(root)
     guard = name_guard()
     nguard = 0
@@ -1060,7 +1061,7 @@ def do_index(root, docs, limit=None):
             cites = [x.replace('602 F. Supp. 3d', '602 F.3d') for x in cites]     # volume 602 of F.3d, April 2010
             if cid in CITE:
                 cites = [CITE[cid]] if CITE[cid] else []
-            if cid in DROP or cid in SAME:
+            if cid in DROP or cid in SAME and SAME[cid][1] != key:
                 continue
             if district(key.split('-')[0], cites[0] if cites else '', c.get('docket_number')):
                 ntrial += 1
@@ -1091,6 +1092,14 @@ def do_index(root, docs, limit=None):
             if pi:
                 e['pi'] = [int(i) for i in pi]
                 jused.update(pi)
+        # the second copies that find_circuit_doubles.py found: what only they have goes to the kept entry
+        byid = {str(e['i']): e for e in ent}
+        for i, e in byid.items():
+            if i in SAME and SAME[i][2] in byid:
+                keep = byid[SAME[i][2]]
+                join(keep, e, e['c'])
+                keep['_sc'] += [x for x in e['_sc'] if x not in keep['_sc']]
+        ent = [e for i, e in byid.items() if i not in SAME or SAME[i][2] not in byid]
         # CourtListener sometimes holds one decision twice (two scrapes of the same opinion): same docket, date and name.
         # Keep the copy the Supreme Court link points to, else the one with a reporter cite, else the one with more opinions.
         best = {}
