@@ -1,7 +1,10 @@
-# Decisions of North Carolina's administrative law judges (#/code/state-agency/ncoah): the archive's lists and files (Word or PDF),
-# then the reader files to R2 (bucket "opinions", agency/ncoah/). By hand: the archive is closed (2001 to 2016), so one or two runs do.
+# Decisions of North Carolina's administrative law judges (#/code/state-agency/ncoah): the archive's lists and files (2001 to 2016),
+# the case search for later ones, then the reader files to R2 (bucket "opinions", agency/ncoah/). Weekly, or by hand.
+# The first download takes two or three runs: a run stops asking after four hours and the next goes on from its cache.
 name: North Carolina administrative law judge decisions
 on:
+  schedule:
+    - cron: '20 12 * * 1'
   workflow_dispatch:
     inputs:
       minutes: {description: 'Minutes to spend downloading (at most 240)', default: '240'}

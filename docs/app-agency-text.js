@@ -77,10 +77,10 @@
       no: r => r[4], site: 'perb.ca.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
       later: "Descriptions and later history are the Board's own notes. Decisions marked not precedential, and some others, are only listed." },
     ncoah: { tab: 'North Carolina administrative judges', state: true, wait: true, title: 'North Carolina administrative law judge decisions', years: true, home: 'https://www.oah.nc.gov/administrative-law-judge-decisions', by: 'North Carolina Office of Administrative Hearings', sum: 'Issue',
-      intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, public jobs and state fines.`,
+      intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, state jobs and fines.`,
       hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
       no: r => r[4], site: 'oah.nc.gov', file: "office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
-      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next." }
+      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Addresses, telephone numbers and certificates of service are left out." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
