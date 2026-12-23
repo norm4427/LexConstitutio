@@ -1,0 +1,61 @@
+{
+  "about": "Official links for state session laws, built from a law's id (scripts/state_session_laws.py, which writes them as the law record's 'u' when the history line gives no link of its own). Each entry: 'id', a JavaScript regular expression with named groups matched against the law id from rules.json; 'url', a template filled from those groups and {year} (the law's year), where {g:4} pads g to 4 digits, {g:yy} takes its last two digits, {g:odd} is the odd year that starts its two-year session (2024 -> 2023), {g:odd1} the year after that, {g:even} the even year that starts it; 'from' and 'to', the years the site covers. Only entries with status 'ok' are used. 'candidate' entries are patterns not yet tested on real laws (the state sites refuse cloud connections): scripts/check_state_law_links.py tests them from the PC on real laws from each state's index, respects robots.txt, and with --write sets status to 'ok' or 'failed' and records what it saw in 'checked'. California's links are not here: its history lines name the bill ('(AB 991)'), and the code build turns that into the Legislature's bill page (scripts/build_state_codes.py, ca_hist), which state_session_laws.py keeps when the bill follows that law's citation in the line.",
+  "states": {
+    "mn": [
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.revisor.mn.gov/laws/{y}/0/{n}/", "from": 1849, "status": "ok",
+       "checked": "Dec 23, 2026, in the cloud: the three Minnesota patterns give exactly the link the Minnesota Statutes print (Revisor of Statutes) for 132,136 of 132,166 history items; the other 30 print a link to a different law than the one they cite"},
+      {"id": "^(?<s>\\d)sp(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.revisor.mn.gov/laws/{y}/{s}/{n}/", "from": 1849, "status": "ok", "checked": "with the regular-session pattern above"},
+      {"id": "^ex(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.revisor.mn.gov/laws/{y}/1/{n}/", "from": 1849, "status": "ok", "checked": "with the regular-session pattern above"}
+    ],
+    "va": [
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{y:yy}1+ful+CHAP{n:4}", "from": 1994, "to": 2024, "status": "ok",
+       "checked": "Dec 23, 2026, in the cloud: gives the link the Code of Virginia prints (Legislative Information System) for 52,038 of 52,055 regular-session history items from 1994 to 2024; the other 17 print the link of another chapter in the same item, or a malformed one. From 2025 the Code links bill pages, which need the bill number"},
+      {"id": "^(?<y>\\d{4})-spi-c(?<n>\\d+)$", "url": "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{y:yy}2+ful+CHAP{n:4}", "from": 1994, "to": 2024, "status": "ok",
+       "checked": "Dec 23, 2026: 2,124 of 2,227 Special Session I items print this link; most of the rest print the regular-session link for the same chapter number, which is a different law"},
+      {"id": "^(?<y>\\d{4})-spii-c(?<n>\\d+)$", "url": "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{y:yy}3+ful+CHAP{n:4}", "from": 1994, "to": 2024, "status": "ok",
+       "checked": "Dec 23, 2026: 12 of 14 Special Session II items print this link"}
+    ],
+    "dc": [
+      {"id": "^law-(?<p>\\d+)-(?<n>\\d+)$", "url": "https://code.dccouncil.gov/us/dc/council/laws/{p}-{n}", "from": 1975, "status": "candidate"}
+    ],
+    "fl": [
+      {"id": "^ch-(?<yr>\\d{2}|\\d{4})-(?<n>\\d+)$", "url": "https://laws.flrules.org/{year}/{n}", "from": 1997, "status": "candidate"}
+    ],
+    "hi": [
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.capitol.hawaii.gov/slh/Years/SLH{y}/SLH{y}_Act{n}.pdf", "from": 1999, "status": "candidate"}
+    ],
+    "ia": [
+      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://www.legis.iowa.gov/docs/acts/{y}/CH{n:4}.pdf", "from": 1990, "status": "candidate"}
+    ],
+    "il": [
+      {"id": "^pa-(?<ga>\\d{2,3})-(?<n>\\d+)$", "url": "https://www.ilga.gov/legislation/publicacts/fulltext.asp?Name={ga:3}-{n:4}", "from": 1995, "status": "candidate"}
+    ],
+    "me": [
+      {"id": "^pl-(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://lldc.mainelegislature.org/Open/Laws/{y}/{y}_PL_c{n}.pdf", "from": 1820, "status": "candidate"}
+    ],
+    "mi": [
+      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.legislature.mi.gov/documents/{y:odd}-{y:odd1}/publicact/pdf/{y}-PA-{n:4}.pdf", "from": 1997, "status": "candidate"}
+    ],
+    "nc": [
+      {"id": "^sl-(?<y>\\d{4})-(?<n>\\d+)$", "url": "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/{y:odd}-{y:odd1}/SL{y}-{n}.html", "from": 1995, "status": "candidate"}
+    ],
+    "nj": [
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://pub.njleg.gov/bills/{y:even}/PL{y:yy}/{n}_.PDF", "from": 1996, "status": "candidate"}
+    ],
+    "oh": [
+      {"id": "^ga(?<ga>\\d+)-(?<kb>hb|sb)(?<n>\\d+)$", "url": "https://www.legislature.ohio.gov/legislation/{ga}/{kb}{n}", "from": 1997, "status": "candidate"}
+    ],
+    "or": [
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/{y}orLaw{n:4}.pdf", "from": 1999, "status": "candidate"}
+    ],
+    "pa": [
+      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.palegis.us/statutes/unconsolidated/law-information?sessYr={y}&sessInd=0&actNum={n}", "from": 1909, "status": "candidate"}
+    ],
+    "ri": [
+      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://webserver.rilegislature.gov/PublicLaws/law{y:yy}/law{y:yy}{n:3}.htm", "from": 1994, "status": "candidate"}
+    ],
+    "wi": [
+      {"id": "^(?<y>\\d{4})-a(?<n>\\d+)$", "url": "https://docs.legis.wisconsin.gov/{y}/related/acts/{n}", "from": 1995, "status": "candidate"}
+    ]
+  }
+}

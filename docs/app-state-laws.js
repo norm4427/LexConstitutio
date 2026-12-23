@@ -137,6 +137,8 @@
   /* ------------------------------------------------------------ pages */
   const STNAME = { al: 'Alabama', ak: 'Alaska', az: 'Arizona', ar: 'Arkansas', ca: 'California', co: 'Colorado', ct: 'Connecticut', de: 'Delaware', dc: 'District of Columbia', fl: 'Florida', ga: 'Georgia', hi: 'Hawaii', id: 'Idaho', il: 'Illinois', in: 'Indiana', ia: 'Iowa', ks: 'Kansas', ky: 'Kentucky', la: 'Louisiana', me: 'Maine', md: 'Maryland', ma: 'Massachusetts', mi: 'Michigan', mn: 'Minnesota', ms: 'Mississippi', mo: 'Missouri', mt: 'Montana', ne: 'Nebraska', nv: 'Nevada', nh: 'New Hampshire', nj: 'New Jersey', nm: 'New Mexico', ny: 'New York', nc: 'North Carolina', nd: 'North Dakota', oh: 'Ohio', ok: 'Oklahoma', or: 'Oregon', pa: 'Pennsylvania', ri: 'Rhode Island', sc: 'South Carolina', sd: 'South Dakota', tn: 'Tennessee', tx: 'Texas', ut: 'Utah', vt: 'Vermont', va: 'Virginia', wa: 'Washington', wv: 'West Virginia', wi: 'Wisconsin', wy: 'Wyoming' };
   const VERB = { e: 'Enacted or added', a: 'Amended', r: 'Repealed' };
+  // links to the bill a law came from rather than the law itself (California, Texas, Virginia from 2025)
+  const BILL = /leginfo\.legislature\.ca\.gov\/faces\/billNavClient|capitol\.texas\.gov\/tlodocs|lis\.virginia\.gov\/bill-details/;
   const head = (crumbs, h1, intro) => `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/code/states">State codes</a><span>/</span>${crumbs}</div><h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}</div>`;
   const ATTRIB = '<p class="attrib">From the history lines the state codes on this site print under each section (the sources are on the State codes page). Each law is identified by how the code cites it; the law\'s own text is not on the site. "Enacted or added" means the first law in a section\'s line, or one the line marks as adding it.</p>';
   function secLabel(J, t, k) {
@@ -168,7 +170,7 @@
         ${['e', 'a', 'r'].filter(v => by[v].length).map(v => `<h2>${VERB[v]} <small>${fmt(by[v].length)}</small></h2>${list(by[v])}`).join('')}
         ${ATTRIB}</div>
         <aside><div class="panel"><h4>Details</h4><dl class="kv"><dt>Cited as</dt><dd>${esc(L.l)}</dd>${L.y ? `<dt>Year</dt><dd>${L.y}</dd>` : ''}<dt>Sections</dt><dd>${fmt(L.s.length)}</dd></dl>
-        ${L.u ? `<p><a class="link-arrow" href="${esc(L.u)}" target="_blank" rel="noopener">The law at the state's site ↗</a></p>` : ''}</div>
+        ${L.u ? `<p><a class="link-arrow" href="${esc(L.u)}" target="_blank" rel="noopener">${BILL.test(L.u) ? 'The enacted bill' : 'The law'} at the state's site ↗</a></p>` : ''}</div>
         <div class="panel"><h4>More</h4><ul class="mini-list"><li><a class="t" href="#/state-laws/${st}">All ${esc(STNAME[st] || st)} session laws</a></li><li><a class="t" href="#/acts/states?st=${st}">${esc(STNAME[st] || st)} acts by name</a></li></ul></div></aside></div></div>`;
     }).catch(fail);
   }

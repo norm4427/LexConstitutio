@@ -8,8 +8,9 @@ law the build counts.
     python scripts/state_session_laws.py --upload   gzip and copy to r2:statutes/usc/state-laws/ (r2_statutes_sync.py)
     python scripts/state_session_laws.py --states il,tx
 
-A law record: {id, l: label, y: year, s: [[title key, section, verb], ...], u: an official link from the history line
-when the state's source gives one, nm: [state act names whose short-title section the law enacted]}. verb: e enacted
+A law record: {id, l: label, y: year, s: [[title key, section, verb], ...], u: an official link (the one the history
+line carries when the state's source gives one: Minnesota, Texas, Virginia, and California's bill pages; otherwise the
+one data/state_laws/links.json builds from the law id, for the patterns tested on real laws), nm: [state act names whose short-title section the law enacted]}. verb: e enacted
 or added (the first law in a section's line, or one marked added/enacted/new), a amended, r repealed. Records go in
 64 files per state by an FNV-1a hash of the law id (the same as docs/app-state-laws.js); index.js lists every law
 [id, label, year, sections].
@@ -33,6 +34,7 @@ USC = os.path.join(ROOT, 'docs', 'data', 'usc')
 SHARDS = os.environ.get('LC_STATE_SHARDS') or os.path.join(ROOT, 'data', 'raw', 'uscode', 'shards')
 OUTLINES = os.environ.get('LC_STATE_OUTLINES') or USC
 RULES = os.path.join(ROOT, 'data', 'state_laws', 'rules.json')
+LINKS = os.path.join(ROOT, 'data', 'state_laws', 'links.json')
 OUT = os.path.join(ROOT, 'data', 'raw', 'uscode', 'state-laws')
 NB = 64
 
@@ -173,6 +175,66 @@ def _session(st, g):
 
 
 RULES_C = load_rules() if os.path.exists(RULES) else {}
+def load_links(path=LINKS, status=('ok',)):
+    """links.json -> {state: [(compiled id pattern, entry)]}, only the entries whose status is in `status`."""
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    for st, rows in json.load(open(path, encoding='utf-8'))['states'].items():
+        rows = [(re.compile(re.sub(r'\(\?<(?![=!])', '(?P<', e['id'])), e) for e in rows if e.get('status') in status]
+        if rows:
+            out[st] = rows
+    return out
+
+
+def _lfmt(v, f):
+    if not f or not v:
+        return v or ''
+    if f.isdigit():
+        return v.zfill(int(f))
+    if f == 'yy':
+        return v[-2:]
+    y = int(v)
+    if f == 'odd':
+        return str(y - (0 if y % 2 else 1))
+    if f == 'odd1':
+        return str(y - (0 if y % 2 else 1) + 1)
+    if f == 'even':
+        return str(y - y % 2)
+    raise ValueError(f'unknown link format {f}')
+
+
+def law_link(st, law, year, links=None):
+    """The official link that links.json builds for a law id, or ''."""
+    for rx, e in (LINKS_C if links is None else links).get(st, []):
+        m = rx.match(law)
+        if not m or (year and not e.get('from', 0) <= year <= e.get('to', 9999)):
+            continue
+        g = dict(m.groupdict(), year=str(year or ''))
+        if not g['year'] and '{year' in e['url']:
+            continue
+        return re.sub(r'\{(\w+)(?::(\w+))?\}', lambda x: _lfmt(g.get(x.group(1)) or '', x.group(2)), e['url'])
+    return ''
+
+
+# California's history line names the bill after the law's citation: "Stats. 2019, Ch. 497, Sec. 25. (AB 991)"; the code
+# build links that bill's page (build_state_codes.ca_hist), which is kept only when the bill follows this law's citation
+CA_BILL = re.compile(r'(?:, Secs?\. [^()]*?)?\.? \((AB|SB|ACA|SCA|AJR|SJR) (\d+)\)')
+CA_URL = re.compile(r'https://leginfo\.legislature\.ca\.gov/faces/billNavClient\.xhtml\?bill_id=(\d{4})(\d{4})0([A-Z]+)(\d+)$')
+
+
+def ca_link(law, y, line, end, url):
+    """The bill link for the California law whose citation ends at `end` in `line`, if `url` is that bill's page."""
+    m, u = CA_BILL.match(line, end), CA_URL.match(url or '')
+    if not m or not u or '-es' in law or not y:
+        return ''
+    s0 = y - (0 if y % 2 else 1)
+    if (m.group(1), m.group(2)) != (u.group(3), u.group(4)) or int(u.group(1)) != s0 or int(u.group(2)) != s0 + 1:
+        return ''
+    return url
+
+
+LINKS_C = load_links()
 LAST_ONLY = set(json.load(open(RULES, encoding='utf-8')).get('lastOnly', [])) if os.path.exists(RULES) else set()
 
 
@@ -245,6 +307,10 @@ def main():
                             for nm in act_at[(key, k)]:
                                 if nm not in L.setdefault('nm', []):
                                     L['nm'].append(nm)
+                        if 'u' not in L and st == 'ca':
+                            u = next((ca_link(law, y, line, b, x) for x in urls if ca_link(law, y, line, b, x)), '')
+                            if u:
+                                L['u'] = u
                         if 'u' not in L:
                             for u in urls:
                                 if re.match(r'https?://(?:www\.)?(?:revisor\.mn\.gov|capitol\.texas\.gov|legacylis\.virginia\.gov|lis\.virginia\.gov)/', u, re.I) \
@@ -257,6 +323,13 @@ def main():
                                         continue
                                     L['u'] = u
                                     break
+        nline = sum(1 for L in laws.values() if 'u' in L)
+        for law, L in laws.items():
+            if 'u' not in L:
+                u = law_link(st, law, L['y'])
+                if u:
+                    L['u'] = u
+        nlink = sum(1 for L in laws.values() if 'u' in L)
         d = os.path.join(OUT, st)
         if os.path.isdir(d):
             shutil.rmtree(d)
@@ -273,7 +346,10 @@ def main():
         with open(os.path.join(d, 'index.js'), 'w', encoding='utf-8') as f:
             f.write(f'window.USC_STATE_LAWS_INDEX=window.USC_STATE_LAWS_INDEX||{{}};window.USC_STATE_LAWS_INDEX["{st}"]=' +
                     json.dumps({'nb': NB, 'n': nsec, 'parsed': nparsed, 'laws': idx}, ensure_ascii=False, separators=(',', ':')) + ';')
-        report.append((st, nsec, nparsed, len(laws), f'{missing} titles not here' if missing else ''))
+        note = [f'{missing} titles not here'] if missing else []
+        if nlink:
+            note.append(f'{nlink:,} with an official link ({nline:,} from the history lines, {nlink - nline:,} from links.json)')
+        report.append((st, nsec, nparsed, len(laws), ', '.join(note)))
         if '--check' in sys.argv and laws:
             top = sorted(laws.values(), key=lambda L: -len(L['s']))[:2]
             print(f'  {st}: e.g. ' + '; '.join(f"{L['l']} ({L['y']}) {len(L['s'])} sections{' · ' + L['nm'][0] if L.get('nm') else ''}" for L in top))
