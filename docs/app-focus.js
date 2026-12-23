@@ -6,7 +6,9 @@
    Notes use the library reader's storage (cl-chnotes:<doc>|<ch>, app-annot.js), so they also appear on My notes (#/notes).
    API: LexFocus.button() -> HTML for the button; LexFocus.attach(button, opts) with
      opts = {target, wide (the reader keeps its own layout and width), doc, ch, chLabel, title, author, cite, href(ch) -> hash, hide: selector of parts of the target to hide}.
-   The panel's open/closed state is remembered in cl-focus-notes. */
+   The panel's open/closed state is remembered in cl-focus-notes.
+   In a side of the side-by-side view (app-split.js: the page is a frame there), focus mode takes the whole screen, not just
+   that side: the side fills the window and the browser goes full screen (LexSplit.focusFrame); leaving brings the sides back. */
 (function () {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,7 +19,10 @@
   let st = null;        // the focus session: {o, hidden: [els], anc: [els], ui, y, vars}
   let again = null;     // {doc, t}: focus was on when the reader navigated, so turn it back on for the same text
 
-  const narrow = () => innerWidth < 900;
+  // the side-by-side view this page is a side of, if any
+  const host = () => { try { return window.self !== window.top && window.top.LexSplit && window.top.LexSplit.focusFrame ? window.top.LexSplit : null; } catch (e) { return null; } };
+  // a side is narrow, but in focus mode it fills the window: judge by the window
+  const narrow = () => { try { if (host()) return window.top.innerWidth < 900; } catch (e) {} return innerWidth < 900; };
   const pref = () => { try { const v = localStorage.getItem('cl-focus-notes'); return v == null ? !narrow() : v === '1'; } catch (e) { return !narrow(); } };
   function say(msg) {
     const t = document.getElementById('toast'); if (!t) return;
@@ -130,6 +135,8 @@
     const vars = [];
     [o.target, ...o.target.querySelectorAll('[style*="--bk-top"]')].forEach(el => { const v = el.style.getPropertyValue('--bk-top'); if (v) { vars.push([el, v]); el.style.setProperty('--bk-top', BAR + 'px'); } });
     document.body.classList.add('lf-on');
+    // side by side: this side takes the whole screen (now, while the click still allows full screen)
+    const H = host(); if (H) { try { H.focusFrame(window, true); } catch (e) {} }
     const ui = buildUi(o);
     st = { o, hidden, anc, ui, y, vars };
     // open at the same passage: the block that was at the top of the window, or the start of the text
@@ -148,6 +155,8 @@
     vars.forEach(([el, v]) => el.style.setProperty('--bk-top', v));
     document.body.classList.remove('lf-on', 'lf-notes-on');
     st = null;
+    // side by side: the sides come back (after a link inside the text, only if focus doesn't come back on for the next view)
+    const H = host(); if (H) { try { H.focusFrame(window, false, !restore); } catch (e) {} }
     if (window.LexAnnot && LexAnnot.reloadNotes) LexAnnot.reloadNotes();
     if (restore && o.target.isConnected) window.scrollTo(0, y);
     dispatchEvent(new Event('resize'));
