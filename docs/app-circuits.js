@@ -197,8 +197,13 @@
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadYear(court, y), C.caseNames().catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
-      loadScriptOnce(window.LexCore.bulkUrl(`ccit/${court}-${y}.js`)).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
+    const ofPage = L => {         // the Supreme Court cases the Overview names
+      const e = L.find(x => String(x.i) === String(id)) || {}, r = (window.CCIT || {})[String(id)] || {};
+      return [...(e.sc || []), e.rv && e.rv[0], ...(r.f || []).map(x => x[6] && x[6][0] === 's' && x[6][1])];
+    };
+    const ccit = loadScriptOnce(window.LexCore.bulkUrl(`ccit/${court}-${y}.js`)).catch(() => {});
+    Promise.all([loadYear(court, y), Promise.all([loadYear(court, y), ccit]).then(([L]) => C.casesOf(ofPage(L))).catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
+      ccit, loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
       const ebf = ebOf(id), up = unpub(e.c), eb = ebf && ebf[0] !== 'd';
@@ -267,6 +272,9 @@
       const scList = () => sc.length ? `<p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="muted-line">The opinion text is not available.</p>';
       const opCtx = { file: `${R2}${court}/${y}/${id}`, loadScriptOnce, loadData };
       let opShown = false, toaShown = false;
+      // the Opinion and Authorities tabs link any case the text names, so they need the whole list of cases
+      let every = null;
+      const allCases = () => every || (every = C.caseNames().then(A => { S = A; A.cases.forEach(c => byId.set(c.id, c)); }).catch(() => {}));
       const showTab = k => {
         app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
         app.querySelectorAll('.case-tabs [data-tab]').forEach(a => { const on = a.dataset.tab === k; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
@@ -275,7 +283,7 @@
           toaShown = true;
           const el = app.querySelector('[data-panel="authorities"]');
           if (!window.LexTOA || !window.LC_OPINION) { el.innerHTML = scList(); return; }
-          window.LC_OPINION.data('c/' + id, opCtx).then(d => window.LexTOA.render(el, {
+          Promise.all([window.LC_OPINION.data('c/' + id, opCtx), allCases()]).then(([d]) => window.LexTOA.render(el, {
             d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [],
             articleById: aid => (C.articleList ? C.articleList() : []).find(a => a.id === aid), loadScript: src => loadScriptOnce(src),
             atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `${href('opinion')}${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
@@ -284,10 +292,12 @@
         }
         if (k === 'opinion' && !opShown && window.LC_OPINION) {
           opShown = true;
-          window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), { id: 'c/' + id, n: e.n }, {
+          const panel = app.querySelector('[data-panel="opinion"]');
+          panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
+          allCases().then(() => panel.isConnected && window.LC_OPINION.show(panel, { id: 'c/' + id, n: e.n }, {
             file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
             fallback: 'The court\'s copy and CourtListener are linked on the Overview tab.'
-          });
+          }));
         }
       };
       app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); showTab(a.dataset.tab); }));
@@ -457,14 +467,11 @@
   function mountDoctrines(el, scIds) {
     if (!el || !scIds.length) return;
     const here = location.hash, set = new Set(scIds);
-    loadData('doctrines', 'DOCTRINES').then(D => {
-      if (location.hash !== here || !el.isConnected || !D || !D.d) return;
-      const hits = [];
-      for (const d of D.d) {
-        let n = 0;
-        for (const [cid] of (d.cases || [])) if (set.has(cid)) n++;
-        if (n) hits.push([d.id, d.name, n]);
-      }
+    loadData('doctrine-cases', 'DOCTRINE_CASES').then(D => {
+      if (location.hash !== here || !el.isConnected) return;
+      const count = new Map();
+      for (const cid of set) for (const i of D.c[cid] || []) count.set(i, (count.get(i) || 0) + 1);
+      const hits = [...count].map(([i, n]) => [...D.d[i], n]);
       hits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
       if (!hits.length) return;
       const chip = ([did, dnm, n]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(n)}</span></a>`;
@@ -574,7 +581,7 @@
   /* circuit case page, Overview: the splits this decision discusses */
   function mountSplit(el, id) {
     if (!el) return;
-    loadSplits().then(D => {
+    loadData('split-ids', 'SPLIT_IDS').then(I => I.includes(String(id)) ? loadSplits() : { s: [] }).then(D => {
       const xs = D.s.filter(x => x.ds.some(d => String(d[0]) === String(id)));
       if (!xs.length || !el.isConnected) return;
       el.innerHTML = `<div class="panel sp-on-case"><h4>Part of a circuit split</h4>${xs.map(x => `<p><a href="#/split/${esc(x.id)}">${esc(x.q)}</a> <span class="muted">${esc(ST[spSt(x)])} · ${esc(splitScore(x))}</span></p>`).join('')}</div>`;

@@ -148,4 +148,6 @@ appeals, hearings for the bills section)
     assistant when no Supreme Court opinion defines the word, and as "How courts define its terms" on 370 U.S. Code sections.
 65. SHIPPED Dec 23: a quoted phrase or NEAR/n search of opinion text works from every opinion that can hold it, not only the top-ranked ones. Checked against
     6,357 opinions read in full: no match missed.
-66. NEXT: names without summaries for the pages that still load the 600 KB case list only for case names (overruled precedents, justice pages, network).
+66. SHIPPED Dec 23: appeals decision pages 1.9 MB to 0.8 MB, state decision pages 1.3 to 0.7 MB, Overruled precedents 1.1 to 0.5 MB: they load the few
+    case names they show (LexCore.casesOf), not the 600 KB list. The Opinion tab still loads it, because the text can name any case.
+67. NEXT: justice pages, the splits page and the network still load the whole list.

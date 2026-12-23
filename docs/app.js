@@ -1847,6 +1847,15 @@
       return T[name] ? { ...T[name], c: rows } : rows;
     }).catch(e => { if (!global) throw e; return loadData(name, global); });
   }
+  /* The names, cites and dates of a few cases, {cases: [...]} like caseNames(), from their own small files: a page that names a
+     handful of cases doesn't need the 600 KB list. The whole list serves when it is loaded already or the cases are many. */
+  function casesOf(ids) {
+    ids = [...new Set(ids)].filter(Boolean);
+    const S = window.SCOTUS || window.SCOTUS_LITE, ks = [...new Set(ids.map(caseShard))];
+    if (S || ks.length > 40) return caseNames();
+    return Promise.all(ks.map(k => loadData('case/' + k, 'CASE_S_' + k))).then(() => ({
+      cases: ids.map(id => { const c = window['CASE_S_' + caseShard(id)][id]; return c && { id, ...c }; }).filter(Boolean) })).catch(caseNames);
+  }
   function casePreview(id, params) {
     const tk = routeToken, k = caseShard(id);
     loadData('case/' + k, 'CASE_S_' + k).then(D => {
@@ -2228,7 +2237,7 @@
   // a pair side [id, name, cite, year] as a link to the case page when the site has it
   function ovCase(x) {
     const k = x[0] && caseById && caseById.get(x[0]);
-    const nm = k ? `<a href="#/case/${esc(k.id)}">${esc(k.n)}</a>` : esc(x[1]);
+    const nm = x[0] ? `<a href="#/case/${esc(x[0])}">${esc(k ? k.n : x[1])}</a>` : esc(x[1]);
     return nm + (x[3] ? ` (${esc(x[3])})` : '');
   }
   const OV_V = ['not verified against the opinion text (full opinion text unavailable)', 'listed by the source tables, though the opinion text does not use overruling wording for this case (it may repudiate it in other words)', 'verified: the overruling opinion names this case and states it is overruled'];
@@ -2244,7 +2253,7 @@
     });
   }
   function viewOverruled(params) {
-    withData([['overruled', 'OVERRULED'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE']], (O, S) => {
+    withData([['overruled', 'OVERRULED'], ['overruled-cases', 'OVERRULED_CASES']], (O, S) => {
       caseMap(S);
       renderOverruled(O, params);
     });
@@ -6161,7 +6170,7 @@
   function citeCounts(el) {
     if (el && el.querySelector('[data-cites]:empty')) loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.badges(el)).catch(() => {});
   }
-  window.LexCore = { usCit, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { usCit, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;

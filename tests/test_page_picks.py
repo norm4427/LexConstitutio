@@ -6,6 +6,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from build_browse import load_js
+from build_page_picks import shard
 
 
 class Picks(unittest.TestCase):
@@ -13,23 +14,36 @@ class Picks(unittest.TestCase):
     def setUpClass(cls):
         cls.articles = {a['id'] for a in load_js('../../site-data/articles/articles')['articles']}
 
-    def holds(self, name, ids):
-        have = load_js(f'picks/{name}')['a']
+    def holds(self, name, ids, key=None):
+        have = load_js(f'picks/{name}')
+        have = (have[key] if key else have)['a']
         self.assertEqual([i for i in ids if i in self.articles and i not in have], [])
-        self.assertTrue(have)
+        self.assertTrue(have or not ids)
 
     def test_articles(self):
         self.holds('guide', [x for t in load_js('guide')['topics'] for x in t['articles']])
         self.holds('outlines', [x for c in load_js('syllabi')['courses'] for w in c['weeks'] for x in w['a'] + (w.get('k') or [])])
         self.holds('doctrine', [x for p in load_js('advanced')['parts'] for s in p['sections'] for x in s['articles']])
-        self.holds('clauses', [x for c in load_js('constitution')['clauses'] for x in c['articles']])
-        self.holds('books', [x for b in load_js('books')['books'] for x in b['reviews'] + (b.get('sc') or [])])
+        for c in load_js('constitution')['clauses']:
+            self.holds(f'../clause/{c["id"]}', c['articles'])
+        for b in load_js('books')['books']:
+            self.holds(f'../book/{shard(b["id"])}', b['reviews'] + (b.get('sc') or []), b['id'])
 
     def test_cases(self):
         have = {c['id'] for c in load_js('picks/guide')['c']}
         self.assertEqual([x['id'] for t in load_js('guide')['topics'] for x in t['cases'] if x.get('id') and x['id'] not in have], [])
         have = {c['id'] for c in load_js('picks/games')['c']}
         self.assertEqual([i for i in load_js('flashcards')['cases'] if i not in have], [])
+
+    def test_appeals(self):
+        want = {(d['id'], c[0]) for d in load_js('doctrines')['d'] for c in d['cases']}
+        got = load_js('doctrine-cases')
+        self.assertEqual({(got['d'][n][0], c) for c, ns in got['c'].items() for n in ns}, want)
+        self.assertEqual(set(load_js('split-ids')), {str(d[0]) for x in load_js('splits')['s'] for d in x['ds']})
+
+    def test_overruled(self):
+        O, names = load_js('overruled'), {c['id'] for c in load_js('overruled-cases')['cases']}
+        self.assertEqual({p[k][0] for p in O['pairs'] for k in 'og' if p[k][0]} - names, set())
 
     def test_statutes(self):
         cases = {c['id'] for c in load_js('scotus')['cases']}
