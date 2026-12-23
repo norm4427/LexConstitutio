@@ -1,0 +1,77 @@
+# The courts of appeals citing lists, rebuilt from the opinions themselves: which later decisions cite each decision and what became of
+# it (scripts/build_circuit_citator.py -> site-data/ccit, docs/data/ccit-flags.js), and the appeals decisions citing each Supreme Court
+# case (scripts/build_circuit_sc_citator.py -> site-data/csc, docs/data/csc-index.js). Reads every opinion from the public mirror each
+# time, so a decision that was corrected, moved or joined to its second copy is counted once and in the right place. Both builds write
+# nothing when they read far fewer opinions than the published lists. Mondays 08:20 UTC, after the weekend's new opinions; by hand with
+# commit off it only builds and keeps the result as an artifact. Site data to R2 runs after it.
+name: Citing lists
+on:
+  schedule:
+    - cron: '20 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit the lists to main
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: citators
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the opinions
+        run: |
+          python -u scripts/build_circuit_citator.py --fetch --workers 12 > /tmp/a.log 2>&1 &
+          A=$!
+          python -u scripts/build_circuit_sc_citator.py --fetch --workers 12 > /tmp/b.log 2>&1 &
+          B=$!
+          (while sleep 300; do tail -qn1 /tmp/a.log /tmp/b.log; done) &
+          T=$!
+          X=0; Y=0; wait $A || X=$?; wait $B || Y=$?; kill $T || true
+          tail -n4 /tmp/a.log /tmp/b.log
+          # opinions that could not be read are tried once more; what still fails is left out of this build
+          if grep -q '^fail' /tmp/a.log; then python -u scripts/build_circuit_citator.py --fetch --workers 4 | tail -n2; fi
+          if grep -q '^fail' /tmp/b.log; then python -u scripts/build_circuit_sc_citator.py --fetch --workers 4 | tail -n2; fi
+          [ $X = 0 ] && [ $Y = 0 ]
+      - name: Build the lists
+        run: |
+          python -u scripts/build_circuit_citator.py
+          python -u scripts/build_circuit_sc_citator.py
+          git diff --stat -- site-data docs/data | tail -n1
+          tar -czf /tmp/citators.tgz site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: citators
+          path: /tmp/citators.tgz
+          retention-days: 14
+      - name: Commit
+        if: github.event_name == 'schedule' || inputs.commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          sh scripts/wait_publish.sh
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            rm -rf site-data/ccit site-data/csc && tar -xzf /tmp/citators.tgz
+            git add site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            sh scripts/stamp.sh code
+            git add docs/index.html
+            git commit -qm "Citing lists: weekly rebuild" && git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1

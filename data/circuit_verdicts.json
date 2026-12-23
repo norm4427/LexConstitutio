@@ -1,0 +1,449 @@
+{
+"_": "Questioned, limited and declined-to-follow signals shown in Dec 2026, checked by a local model and by hand: {\"cited|citing decision\": [[treatment, the sentence as shown]]}. build_circuit_citator.py keeps them where the model's own verdict file is not at hand (GitHub).",
+"pairs": {
+"1039603|4501306": [
+[
+"declined",
+"But we do not find the level of \"inconsistency\" noted in Castillo v. Attorney General United States, 729 F.3d 296, 302-11 (3d Cir. 2013), and we decline to follow that decision."
+]
+],
+"1198570|220999": [
+[
+"overruled",
+"The majority exacerbates this inequity by choosing to overrule Rice v. Holder, 597 F.3d 952 (9th Cir.2010), retroactively, see Maj. op. at 695-96, while overruling Lujan-Armendariz and its other progeny only prospectively, see Maj. op. at 690, 694-95. Under Harper, because the majority applies its new rule abrogating"
+]
+],
+"1260|5298953": [
+[
+"overruled",
+"See Kirk, 601 F.3d at 113. Kirk is therefore no longer good law and Bishop properly overruled Mikes and its progeny based on Escobar."
+]
+],
+"146720|622353": [
+[
+"overruled",
+"This holding overrules Bell, 598 F.3d at 371-73, so we have circulated this opinion to the full court under Circuit Rule 40(e)."
+]
+],
+"147764|4414277": [
+[
+"overruled",
+"Critically, McKinney also overruled the requirement established in Schad v. Ryan, 671 F.3d 708, 724 (9th Cir. 2011), that a federal habeas court may grant a petitioner relief on an Eddings claim only if there is a “clear indication in the record” that a state court refused as a matter of law to consider relevant"
+]
+],
+"1499797|9390903": [
+[
+"overruled",
+"Id. at 781–82 (overruling Eisentrager v. Forrestal, 174 F.2d 961 (D.C. Cir. 1949))."
+]
+],
+"150047|8443685": [
+[
+"overruled",
+"Id. (internal 14 quotation marks omitted). 6 The Supreme Court’s decision in Christopher abrogated our ruling in In re Novartis Wage & Hour Litig., 611 F.3d 141 (2d Cir. 2010), which had concluded on similar facts that pharmaceutical sales representatives were not within the scope of the outside salesman exemption, in"
+]
+],
+"151697|4587268": [
+[
+"questioned",
+"arrest and the reason for it amounted to evidence of a prior bad act that was not probative of his guilt on the felon-in-possession charge, and that the court's rationale in allowing it tracks the \"inextricably related\" rationale of which we disapproved in United States v. Gorman, 613 F.3d 711, 717-19 (7th Cir. 2010)."
+]
+],
+"174861|8441402": [
+[
+"declined",
+"In re Application of the United States, 620 F.3d at 319. While we disagree with the Third Circuit that the Government need only give its word to obtain a § 2703(d) order – rather, the Government must show “specific and articulable facts” – we agree with the Third Circuit’s statement of Congress’s authority."
+]
+],
+"176081|4409479": [
+[
+"declined",
+"Second, to the extent it is indistinguishable, we decline to follow Polimaster Ltd. v. RAE Systems, Inc., 623 F.3d 832 (9th Cir. 2010)."
+]
+],
+"213067|4906493": [
+[
+"overruled",
+"L. No. 112-56, § 251, 125 Stat. 711, 729. This amendment superseded the Fifth Circuit’s opinion in Carder v. Cont’l Airlines, Inc., 636 F.3d 172, 176 (5th Cir. 2011), which held that the definition’s absence of the words “terms, conditions, or privileges” meant that plaintiffs could not establish a hostile work"
+]
+],
+"214574|4636601": [
+[
+"declined",
+"We disagree with the Sixth Circuit’s holding to the contrary in Irick v. Bell, 636 F.3d 289 (6th Cir. 2011)."
+]
+],
+"219416|2679031": [
+[
+"overruled",
+"But Gil’s treatment of the antique firearms exception of § 1227(a)(2)(C) as an affirmative defense, which need not be considered in a categorical analysis, see 651 F.3d at 1005 n. 3, rather than as an element of the definition of the criminal offense, which must be, has been clearly overruled."
+]
+],
+"220628|2789699": [
+[
+"overruled",
+"I agree with the majority that our decision in Perez-Ramirez v. Holder, 648 F.3d 953 (9th Cir. 2011), must be overruled because it improperly imported into the CAT context the burden-shifting scheme for asylum claims, which places the burden on the government to show that a previously tortured petitioner can safely"
+]
+],
+"223660|10939561": [
+[
+"overruled",
+"Id. at 200. We have recognized that Esteras abrogated our decision in United States v. Vargas-Dávila, 649 F.3d 129 (1st Cir. 2011), insofar as Vargas-Dávila held that \"[a]lthough section 3583(e)(3) incorporates by reference, and thus encourages, consideration of certain enumerated subsections of section 3553(a), it"
+]
+],
+"228|622353": [
+[
+"overruled",
+"This holding overrules Bell, 598 F.3d at 371-73, so we have circulated this opinion to the full court under Circuit Rule 40(e)."
+]
+],
+"240|2814857": [
+[
+"overruled",
+"Overruling United States v. Maggi, 598 F.3d 1073 (9th Cir. 2010), the en banc court held that the federal recognition requirement does not extend to the first prong of the Indian status test."
+]
+],
+"2644794|4395074": [
+[
+"declined",
+"See 737 F.3d at 362. We determine that the Fifth Circuit reached the incorrect conclusion, and we decline to follow it."
+]
+],
+"2657584|10937727": [
+[
+"declined",
+"In Abbey, the Federal Circuit affirmed that, despite Bormes, the Court of Federal Claims has exclusive jurisdiction over FLSA claims against the United States for over $10,000 in damages. 745 F.3d at 1368–72. We decline to follow Abbey because it relied on extraneous considerations and is inconsistent with Bormes."
+]
+],
+"2721793|4395427": [
+[
+"declined",
+"See Luis, 765 F.3d at 1067. Suffice it to say that, for the reasons set forth above, we agree with the view of the district court in Luis that this distinction does make a difference, and we decline to follow the Ninth Circuit’s contrary reasoning."
+]
+],
+"2759189|8439974": [
+[
+"overruled",
+"Last year, my colleagues filed an opinion in this matter in which they abrogated our prior decision in United States v. Newman, 773 F.3d 438, 452 (2d Cir. 2014)."
+]
+],
+"2763569|4607135": [
+[
+"declined",
+"In Stuart v. Camnitz, 774 F.3d 238 (4th Cir. 2014), decided before NIFLA, the Fourth Circuit struck down as compelled ideological speech a North Carolina statute similar to H.B. 2. Id. at 246, 255–56. We decline to follow Stuart, however, because it gave insufficient regard to the First Amendment analysis in Casey"
+]
+],
+"2828917|7855706": [
+[
+"declined",
+"McDonough, 799 F.3d at 943. We decline to adopt that approach here in the face of Supreme Court precedent directly to the contrary."
+]
+],
+"2961221|3203467": [
+[
+"declined",
+"E. Finally, we respectfully disagree with the Matchett court that exposing the Guidelines to vagueness challenges will “upend our sentencing regime.” 802 F.3d at 1196. First, the Supreme Court dismissed this very concern in Johnson."
+]
+],
+"3151284|4378765": [
+[
+"overruled",
+"After the Supreme Court’s recent decision in Beckles, which partially abrogated our decision in United States v. Madrid, 805 F.3d 1204 (10th Cir. 2015), we ordered supplemental briefing on the issue of whether the residual clause of USSG § 4B1.2(a)(2) provides a basis for Mr. Snyder’s sentencing enhancement."
+]
+],
+"3160873|4766256": [
+[
+"overruled",
+"In United States v. Ross, No. 18-11679, 2020 WL 3445818 (11th Cir. June 24, 2020) (en banc), the full court unanimously overruled United States v. Sparks, 806 F.3d 1323 (11th Cir. 2015), and held “that a suspect’s alleged abandonment [of his privacy or possessory interest in the object of a search or seizure]"
+]
+],
+"3204635|4635743": [
+[
+"overruled",
+"To the extent that this outcome conflicts with our prior decision in United States v. Gardner, 823 F.3d 793, that decision has been abrogated by Stokeling . 2. We next address Dinkins' conviction for the North Carolina common law offense of accessory before the fact of armed robbery."
+]
+],
+"342584|8441841": [
+[
+"overruled",
+"money at a specified site and then return to the bank” did not satisfy the statutory requirement that the taking be from the employee’s “person or presence.” 548 F.2d at 1356. Culbert is no longer good law, as the bank robbery statute has since been amended to expressly reach bank robberies that proceed by way of"
+]
+],
+"4241611|4424525": [
+[
+"overruled",
+"Beckles abrogated in part United States v. Calabretta, 831 F.3d 128 (3d Cir. 2016), a direct appeal in which we held that the career offender guideline’s residual clause is unconstitutionally vague."
+]
+],
+"4245136|4498170": [
+[
+"overruled",
+"We recognize here that the broad statements in Gonzalez-Longoria—i.e., “that 18 U.S.C. § 16(b) is not unconstitutionally vague,” 831 F.3d at 672, and “that 18 U.S.C. § 16(b) is not unconstitutionally vague on its face,” id. at 677—were abrogated by the Supreme Court’s holding in Dimaya."
+]
+],
+"4254508|9769002": [
+[
+"overruled",
+"Moreover, though Dorsey’s counsel referenced both Binderup v. Attorney General, 836 F.3d 336 (3d Cir. 2016) (en banc), and Judge Hardiman’s concurrence in that case, Binderup was abrogated by Bruen."
+]
+],
+"4257169|4405786": [
+[
+"declined",
+"On this issue, we disagree with the contrary conclusion of the panel majority in DirecTV, Inc. v. NLRB, 837 F.3d 25, 35-36 (D.C. Cir. 2016)."
+]
+],
+"4301844|4498589": [
+[
+"overruled",
+"Id. at 529 (overruling Uribe, 838 F.3d at 670-71 )."
+]
+],
+"4317887|4608521": [
+[
+"overruled",
+"For this reason, a portion of our decision in Arthur v. Comm'r, Ala. Dep't of Corr., 840 F.3d 1268 (11th Cir. 2016), has been abrogated by Bucklew ."
+]
+],
+"4347660|4656793": [
+[
+"declined",
+"See Van Patten, 847 F.3d at 1043. We decline to adopt its reasoning and instead embrace more fully the Supreme Court’s instruction to look for a “close relationship” to a traditionally redressable harm."
+]
+],
+"4383463|4789042": [
+[
+"overruled",
+"Catherine Torres’s petition for review of a decision of the Board of Immigration Appeals, and remanding, the en banc court overruled Minto v. Sessions, 854 F.3d 619 (9th Cir. 2017), and held that Torres, who was present in the Commonwealth of the Northern Mariana Islands (CNMI) when the Immigration and"
+]
+],
+"4396581|4568914": [
+[
+"overruled",
+"We therefore necessarily overrule Part I.A of Villegas-Hernandez, on which Rico-Mejia, 859 F.3d at 322, relied in part, to the extent that Villegas-Hernandez concluded that indirect force does not constitute the use of physical force."
+]
+],
+"4431012|6468143": [
+[
+"declined",
+"See Hernandez, 872 F.3d 976 at 994. Thus, we decline to follow the First and Ninth Circuits on these issues."
+]
+],
+"4488456|4873894": [
+[
+"declined",
+"Finally, I respectfully disagree with the Seventh Circuit’s decision in Planned Parenthood of Indiana and Kentucky, Inc. v. Commissioner of Indiana State Department of Health, 888 F.3d 300 (7th Cir. 2018), simply because the statute there, like the one here, was not a ban on abortion."
+]
+],
+"4529506|9426313": [
+[
+"overruled",
+"The agency’s determination is supported by (i) the statutory text and purpose of the stop-time rule; (ii) the Supreme Court’s Barton decision (which abrogated our decision in Nguyen v. Sessions, 901 F.3d 1093 (9th Cir. 2018)); and (iii) the decisions of the BIA and all sister circuits to decide the question."
+]
+],
+"4534948|4637337": [
+[
+"declined",
+"We disagree with the Ninth Circuit's contrary ACCA analysis in United States v. Franklin, 904 F.3d 793, 800-802 (9th Cir. 2018)."
+]
+],
+"4584426|5043885": [
+[
+"declined",
+"We therefore disagree with the Ninth Circuit’s conclusions in Singh v. Whitaker, 914 F.3d 654 (9th Cir. 2019), that harm inflicted by political party members is tantamount to persecution “at the hands of the government” and that persecution by “local authorities” creates a “rebuttable presumption … that the threat"
+]
+],
+"4595517|4640734": [
+[
+"declined",
+"See Pereida, 916 F.3d at 1133. We decline to follow the Tenth, Sixth, and Eighth Circuits for the reasons discussed infra."
+]
+],
+"4620517|9367636": [
+[
+"overruled",
+"Martinez-Cedillo, 923 F.3d at 1162. Given these developments, Martinez-Cedillo is no longer binding precedent."
+]
+],
+"4626362|9510877": [
+[
+"overruled",
+"Although this Court previously held that offense constitutes a violent felony under the ACCA, see United States v. Drummond, 925 F.3d 681, 696 (4th Cir. 2019), the parties agree that decision has been abrogated by later ones we are bound to follow."
+]
+],
+"4645604|7440835": [
+[
+"overruled",
+"Johnson, 933 F.3d at 546 n.2. To the extent that Johnson conflicts with Borden, its holding no longer controls."
+]
+],
+"4668640|4770976": [
+[
+"declined",
+"Guzman Chavez, 940 F.3d at 877-78. We respectfully disagree with the Fourth Circuit."
+]
+],
+"4752168|9357143": [
+[
+"declined",
+"Aposhian, 958 F.3d at 981–82. We respectfully disagree with that conclusion."
+]
+],
+"4761051|4781729": [
+[
+"declined",
+"Carr decision’s assertion that “even if SSA ALJ review of disability claims is largely non-adversarial, Appointments Clause challenges are adversarial.” 961 F.3d at 1275. This position is belied by the Commissioner’s ratification of all SSA ALJ appointments and the SSA’s decision not to contest the merits of"
+]
+],
+"4763249|4785400": [
+[
+"declined",
+"Moreover, in Moore, the Eighth Circuit read “may . . . impose” in § 404(b) as ultimately permissive and thus rejected that “impose” by itself mandates consideration of the § 3553(a) factors. 963 F.3d at 728. We decline to follow our sister circuits for four reasons."
+]
+],
+"4882344|10784687": [
+[
+"overruled",
+"that the possibility of unconscionable results is a standalone element of “exceptional circumstances” that the agency must consider, we overrule that holding. 996 F.3d at 1036–37. To be sure, the agency may consider whether a petitioner had a colorable claim for relief or was merely delaying the inevitable."
+]
+],
+"594|619929": [
+[
+"overruled",
+"Because the Ninth Circuit Court of Appeals vacated the judgment in that case, see Mayfield v. United States, 599 F.3d 964, 973 (9th Cir.2010), it is no longer good law and we do not address it. 50 U.S.C. § 1802(b) provides, in relevant part: \"[A] judge to whom an application is made may, notwithstanding any other law,"
+]
+],
+"612383|4892309": [
+[
+"overruled",
+"In reaching this holding, Lorenzo abrogated our contrary holding in WPP Luxembourg Gamma Three Sarl v. Spot Runner, Inc., 655 F.3d 1039, 1057–58 (9th Cir. 2011)."
+]
+],
+"612997|4538365": [
+[
+"overruled",
+"we construed § 1226(c) to contain an implicit \"reasonable\" time limit on the period for which detention without a bond hearing was statutorily authorized. 656 F.3d at 231. This statutory holding has been abrogated by Jennings, where the Court held that the text of § 1226(c) is clear and that \"detention [under §"
+]
+],
+"617036|4414277": [
+[
+"overruled",
+"Critically, McKinney also overruled the requirement established in Schad v. Ryan, 671 F.3d 708, 724 (9th Cir. 2011), that a federal habeas court may grant a petitioner relief on an Eddings claim only if there is a “clear indication in the record” that a state court refused as a matter of law to consider relevant"
+]
+],
+"620811|4752167": [
+[
+"overruled",
+"The Third Circuit ruled in 2012 that a violation of the Minnesota registration statute did not qualify as a CIMT, Totimeh, 666 F.3d at 115- 16, but that court’s reasoning cited the potential for a “forgetful” violation, and it has thus been superseded by Mikulak."
+]
+],
+"622012|4314801": [
+[
+"overruled",
+"Knowles abrogated our February 2, 2012, holding to the contrary in Rolwing v. Nestle Holdings, Inc., 666 F.3d 1069, 1072-73 (8th Cir. 2012)."
+]
+],
+"624826|8484316": [
+[
+"declined",
+"agreement requires that a borrower continue to satisfy the financial hardship requirements in order to receive a loan modification, we decline to follow Wigod, 673 F.3d at 562, to the extent it permits a lender to check whether the borrower's income qualified him for financial hardship only before the TPP is signed."
+]
+],
+"6466355|7857765": [
+[
+"overruled",
+"How can this be?”), overruled, 33 F.4th 1081 (9th Cir. 2022)."
+]
+],
+"783598|3212685": [
+[
+"overruled",
+"Adopting and applying the plurality approach, the en banc court overruled United States v. Austin, 676 F.3d 924 (9th Cir. 2012), which held that Justice Sotomayor’s concurring opinion was controlling, and concluded that Davis is eligible to seek a sentence reduction under § 3582(c)(2)."
+]
+],
+"802156|4252263": [
+[
+"overruled",
+"The majority also overrules United States v. Tichenor, 683 F.3d 358 (7th Cir. 2012), which held, correctly in my view, that the advisory Guidelines are not susceptible to vagueness challenges."
+]
+],
+"808626|4640734": [
+[
+"overruled",
+"Marinelarena’s petition for review, reversing a decision of the Board of Immigration Appeals, and remanding, the en banc court overruled Young v. Holder, 697 F.3d 976 (9th Cir. 2012) (en banc), and held that, in the context of eligibility for cancellation of removal, a petitioner’s state-law conviction does not bar"
+]
+],
+"8441271|4778491": [
+[
+"overruled",
+"See Asgeirsson, 696 F.3d at 459–60. Therefore, Asgeirsson and any portion of a case that relies on Asgeirsson’s content-neutrality analysis must be abrogated."
+]
+],
+"8441402|10594184": [
+[
+"overruled",
+"Cell Site Data, 724 F.3d at 610–12. Although that holding has obviously been abrogated by Carpenter, the Supreme Court’s decision did not cast doubt on the content-focused principle central to this case."
+]
+],
+"8442317|2966297": [
+[
+"declined",
+"Price, 795 F.3d 731, at *3. We decline to adopt the Seventh Circuit’s approach in Price, under which that court applied the Supreme Court’s retroactivity principles to determine, for itself in the first instance, whether the rule in Johnson is of a type that the Supreme Court has held applies retroactively."
+]
+],
+"8442422|4525896": [
+[
+"overruled",
+"The Certified Administrative Record (\"CAR\") reflects the attempt of Jaen's counsel to secure his release through a bond hearing premised on our now-abrogated decision in Lora v. Shanahan, 804 F.3d 601 (2d Cir. 2015)."
+]
+],
+"8442509|4679787": [
+[
+"questioned",
+"QUESTION CERTIFIED [1] Because our decision calls into question our decision in Dawkins v. United States, 809 F.3d 953 (7th Cir. 2016), we have circulated it to all judges in active service in accordance with Circuit Rule 40(e)."
+]
+],
+"8442835|6463221": [
+[
+"overruled",
+"Our decision stating otherwise in Guerra v. Shanahan, 831 F.3d 59 (2d Cir. 2016), has been abrogated by the decision of the Supreme Court in Johnson."
+]
+],
+"8443240|8439798": [
+[
+"declined",
+"In agreeing with a majority of our sister circuits, we must respectfully disagree with the analysis in United States v. Haslage, 853 F.3d 331 (7th Cir. 2017)."
+]
+],
+"8906390|8908292": [
+[
+"declined",
+"We disagree with the assumption in Kentucky v. Ruckelshaus, 497 F.2d 1172, 1177 (6th Cir. 1974), that a permit has nothing to do with air (or water) quality."
+]
+],
+"9386287|10953892": [
+[
+"limited",
+"Accordingly, we do not reach that question and express no [7] R.J. Reynolds, 65 F.4th at 193–94. That opinion has not been vacated, and though its holding on change-in-position is abrogated by the intervening Wages decision, its holding that identifies what is essentially the comparative efficacy standard survives and"
+]
+],
+"9427477|10830722": [
+[
+"questioned",
+"We also disagree with the reasoning in Mississippi, 82 F.4th at 392–98. The Fifth Circuit’s fundamental premise—that “[n]othing in the text of Title II, its implementing regulations, or Olmstead suggests that a risk of institutionalization, without actual institutionalization, constitutes actionable"
+]
+],
+"9461696|10160608": [
+[
+"declined",
+"We respectfully part ways with the Third Circuit, which held in Lara v. Commissioner Pennsylvania State Police, 91 F.4th 122, 134 (3d Cir. 2024), cert. granted, judgment vacated, 2024 WL 4486348 (U.S. Oct. 15, 2024), that “the Second Amendment should be understood according to its public meaning in 1791,” and not"
+]
+],
+"9475002|10381924": [
+[
+"overruled",
+"To the extent that Will Co. and Doe v. WebGroup Czech Republic., a.s., 93 F.4th 442 (9th Cir. 2024) repeated AMA’s requirement of showing a “forum-specific focus” to distinguish AMA, those passages are overruled as well."
+]
+]
+}
+}

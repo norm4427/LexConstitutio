@@ -467,6 +467,10 @@ def build(args):
     vpath = os.path.join(RAW, 'llm_verdicts.json')
     verdicts = json.load(open(vpath, encoding='utf-8')) if os.path.exists(vpath) else {}
     checked = json.load(open(os.path.join(ROOT, 'data', 'treatment_checked.json'), encoding='utf-8'))['pairs']   # signals read by hand
+    kept = json.load(open(os.path.join(ROOT, 'data', 'circuit_verdicts.json'), encoding='utf-8'))['pairs']      # signals already shown
+    from fix_circuit_courts import SAME
+    now = lambda p: '|'.join(SAME[i][2] if i in SAME else i for i in p.split('|'))      # a pair read before its second copies were joined
+    checked, kept = {now(p): v for p, v in checked.items()}, {now(p): v for p, v in kept.items()}
     cited = collections.defaultdict(dict)   # cited id -> citing id -> [depth, items]
     for r in read_cache():
         for cid, v in (r['m'] or {}).items():
@@ -516,9 +520,10 @@ def build(args):
                             and not bc.HYPO.search(sent[max(0, dm.start() - 100):dm.start()]):
                         cands.append({'vk': vk, 'case': e.get('n'), 'cite': e.get('c'), 'label': 'x', 'sent': sent, 'pos': pos})
                 v = verdicts.get(vk)
+                shown = next((t for t, q in kept.get(f'{cid}|{gid}', []) if q in sent), None) if not v else None
                 pair = checked.get(f'{cid}|{gid}')
-                if v and v.get('ok') and (aimed(e.get('n'), e.get('c'), sent, 'o' if v.get('t') in ('overruled', 'limited') else 'y') if pair is None else pair):          # confirmed by the local model (local_llm_ccit.py): a "possible" signal, never red
-                    t = v.get('t')
+                if shown or v and v.get('ok') and (aimed(e.get('n'), e.get('c'), sent, 'o' if v.get('t') in ('overruled', 'limited') else 'y') if pair is None else pair):          # confirmed by the local model (local_llm_ccit.py): a "possible" signal, never red
+                    t = shown or v.get('t')
                     st_a, lab_a = {'overruled': ('o', 'Possible overruling language'), 'limited': ('o', 'Possibly limited'),
                                    'questioned': ('y', 'Questioned'), 'declined': ('y', 'Declined to follow')}.get(t, (None, None))
                     if st_a:
@@ -571,6 +576,9 @@ def build(args):
         if j in recs and (i not in recs or (RANK[recs[j]['s']], recs[j]['n']) > (RANK[recs[i]['s']], recs[i]['n'])):
             recs[i] = copy.deepcopy(recs[j])
             stat['twin'] += 1
+    old = sum(open(os.path.join(OUT, f), encoding='utf-8').read().count('"ng":') for f in os.listdir(OUT)) if os.path.isdir(OUT) else 0
+    if len(recs) < 0.9 * old:       # a missing or cut-off cache must never replace the published records with fewer
+        sys.exit(f'only {len(recs)} decisions with a record, {old} published: nothing written; run --fetch to the end first')
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))

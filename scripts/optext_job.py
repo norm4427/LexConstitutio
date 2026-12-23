@@ -78,8 +78,10 @@ def main():
     base = f'{PUBLIC}search/{name}/'
     run(sys.executable, '-u', os.path.join(ROOT, 'scripts', 'build_fulltext_index.py'), '--base', base, '--workers', str(os.cpu_count() or 2))
     new = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
-    if new['N'] < old['N'] * 0.995:
-        sys.exit(f"only {new['N']} opinions, the published index has {old['N']}: stopping")
+    cov = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'coverage.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    due = sum(v[1] for v in cov['sc'].values()) + sum(sum(c.values()) for c in cov['ca'].values())      # decisions with text on the site now
+    if new['N'] < min(old['N'], due) * 0.995:
+        sys.exit(f"only {new['N']} opinions; the published index has {old['N']} and the site lists {due}: stopping")
     run(sys.executable, os.path.join(ROOT, 'scripts', 'build_optext_vocab.py'))
     if not up:
         return

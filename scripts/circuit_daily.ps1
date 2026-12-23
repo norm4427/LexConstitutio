@@ -26,23 +26,9 @@ if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
 & $py -u scripts/build_circuit_judges.py   # judge pages follow the index
 if ($LASTEXITCODE -ne 0) { "build_circuit_judges.py failed ($LASTEXITCODE)" }
 }
-# good-law status (build_circuit_citator.py), Mondays only to keep the repository from churning: read only the new opinions,
-# then rebuild docs/data/ccit (about 30 MB). Waits until the first full
-# read (launcher item 28) has finished, which writes data/raw/citator_circuit/FULL; data/raw/citator_circuit/PAUSED skips it.
+# The citing lists and good-law records (site-data/ccit, site-data/csc) are rebuilt on GitHub every Monday from the opinions themselves
+# (.github/workflows/citators.yml); a build here would use an old cache.
 $cc = @()
-if ((Get-Date).DayOfWeek -eq 'Monday' -and (Test-Path "$repo\data\raw\citator_circuit\FULL") -and -not (Test-Path "$repo\data\raw\citator_circuit\PAUSED") -and -not ($busy -match 'build_circuit_citator\.py')) {
-  & $py -u scripts/build_circuit_citator.py --fetch --workers 4 | Select-Object -Last 1
-  & $py -u scripts/build_circuit_citator.py | Select-Object -Last 1
-  if ($LASTEXITCODE -ne 0) { "build_circuit_citator.py failed ($LASTEXITCODE)" } else { $cc = @('site-data/ccit', 'docs/data/ccit-flags.js') }
-}
-# courts of appeals citing Supreme Court cases, with treatment (build_circuit_sc_citator.py), also Mondays: read the new
-# opinions' Supreme Court citations, then rebuild docs/data/csc with any treatments the local model has confirmed (launcher
-# item 31). Needs data/raw/citator_csc/FULL (the first full read); data/raw/citator_csc/PAUSED skips it.
-if ((Get-Date).DayOfWeek -eq 'Monday' -and (Test-Path "$repo\data\raw\citator_csc\FULL") -and -not (Test-Path "$repo\data\raw\citator_csc\PAUSED") -and -not ($busy -match 'build_circuit_sc_citator\.py')) {
-  & $py -u scripts/build_circuit_sc_citator.py --fetch --workers 4 | Select-Object -Last 1
-  & $py -u scripts/build_circuit_sc_citator.py | Select-Object -Last 1
-  if ($LASTEXITCODE -ne 0) { "build_circuit_sc_citator.py failed ($LASTEXITCODE)" } else { $cc += @('site-data/csc', 'docs/data/csc-index.js') }
-}
 # new decisions must reach the header search too (docs/data/sx is built from circuit-index and circuit-judges)
 $sx = @()   # empty array: no extra path for git
 & $py -u scripts/build_search_v2.py | Select-Object -Last 1
