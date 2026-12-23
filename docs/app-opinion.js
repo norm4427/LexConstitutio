@@ -426,8 +426,15 @@
       return '';
     }
     const canHover = matchMedia('(hover: hover)').matches;
+    // a court of appeals citation the site has no opinion for: later courts' words about it (app-older.js)
+    const olderKey = a => { const m = a && a.classList.contains('op-circ') && /courtlistener\.com\/c\/(F\.(?:2d|3d|4th))\/(\d+)\/(\d+)\/$/.exec(a.href); return m ? `${m[2]}-${m[1]}-${m[3]}` : ''; };
+    const olderCard = a => window.LexCore.loadScriptOnce('app-older.js').then(() => window.LexOlder.card(olderKey(a), a.href));
+    let olderT = 0;
     root.addEventListener('mouseover', e => {
       const a = e.target.closest && e.target.closest('a.op-cite');
+      clearTimeout(olderT);
+      if (a && canHover && popFor === a) clearTimeout(popTimer);
+      else if (canHover && olderKey(a)) olderT = setTimeout(() => olderCard(a).then(c => { if (c.found && a.matches(':hover')) showPop(a, c.html); }).catch(() => {}), 220);
       if (a && canHover && !a.closest('.op-toa')) { const h = cardFor(a); if (h) showPop(a, h); }
     });
     root.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('a.op-cite') && canHover) hidePop(250); });
@@ -436,6 +443,12 @@
       const cite = t.closest('a.op-cite');
       if (cite && !canHover && !cite.closest('.op-toa')) {
         const h = cardFor(cite);
+        if (!h && olderKey(cite) && popFor !== cite) {
+          e.preventDefault();
+          showPop(cite, '<div class="m">Looking up the decision…</div>');
+          olderCard(cite).then(c => { if (popFor === cite) showPop(cite, c.html); }).catch(() => { if (popFor === cite) showPop(cite, `<a href="${esc(cite.href)}" target="_blank" rel="noopener">Read it on CourtListener ↗</a>`); });
+          return;
+        }
         if (h && popFor !== cite) { e.preventDefault(); showPop(cite, h); return; }
       }
       const fn = t.closest('.op-fn');
