@@ -51,13 +51,13 @@ jobs:
         run: |
           git config user.name 'Lex Constitutio refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          cp docs/data/optext-meta.js /tmp/meta.js; cp -r docs/data/optext-words /tmp/words
+          cp docs/data/optext-meta.js /tmp/meta.js; cp docs/data/optext-recent.js /tmp/recent.js; cp -r docs/data/optext-words /tmp/words
           sh scripts/wait_publish.sh
           for try in 1 2 3; do
             git fetch -q --depth 1 origin main && git reset -q --hard origin/main
-            cp /tmp/meta.js docs/data/optext-meta.js; rm -rf docs/data/optext-words; cp -r /tmp/words docs/data/optext-words
+            cp /tmp/meta.js docs/data/optext-meta.js; cp /tmp/recent.js docs/data/optext-recent.js; rm -rf docs/data/optext-words; cp -r /tmp/words docs/data/optext-words
             sh scripts/stamp.sh code
-            git add docs/data/optext-meta.js docs/data/optext-words docs/index.html
+            git add docs/data/optext-meta.js docs/data/optext-recent.js docs/data/optext-words docs/index.html
             git commit -qm "Opinion-text index: weekly rebuild" && git push -q origin HEAD:main && exit 0
             sleep 20
           done

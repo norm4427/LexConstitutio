@@ -255,7 +255,7 @@
     const F = store.get(), ids = Object.keys(F);
     const tabs = window.LexResearch && LexResearch.trailTabs ? LexResearch.trailTabs('following') : '';
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><span>Following</span></div>
-      <h1>Following</h1><p>Cases, doctrines, statutes and circuit splits you follow, with what changed since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag, and a doctrine, statute or split from the button near the top of its page.</p>${tabs}</div>`;
+      <h1>Following</h1><p>Cases, doctrines, statutes, circuit splits and searches you follow, with what changed since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag, a doctrine, statute or split from the button near the top of its page, and a search of the opinions from its results.</p>${tabs}</div>`;
     // doctrines, statutes, splits and courts of appeals news come from app-alerts.js (LexFollow), drawn under the cases
     const more = () => { const el = document.getElementById('lfw-more'); if (!el) return; (window.LexFollow ? Promise.resolve() : (window.LexCore ? LexCore.loadScriptOnce('app-alerts.js') : Promise.reject())).then(() => window.LexFollow && LexFollow.section(el)).catch(() => {}); };
     if (!ids.length) {

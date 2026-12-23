@@ -88,6 +88,13 @@
     }
     return { list: L.slice(0, max), typed };
   }
+  /* A question in plain words as a search that every match has to satisfy (app-follow-search.js): { ast, words }, or null */
+  async function every(text, X) {
+    const words = wordsOf(text, X);
+    if (!words.length) return null;
+    const R = await reader(words, X), ask = words.length > 4 ? R.fewer(words) : words;
+    return { ast: R.ast(ask), words: ask };
+  }
   const inState = (st, text) => leaders('state', { st }, text);
 
   /* Every state or circuit: { say, typed, ast, hits, words, map: court's name -> its candidates, best first } */
@@ -215,5 +222,5 @@
     <p><button class="btn btn-ghost btn-sm" type="button" data-csv hidden>Download as a spreadsheet (CSV)</button></p>
     <p class="sx-op-source">${MODES[by].note}</p>`;
 
-  window.LexSurvey = { mount, html, inState, leaders, _forms: forms };
+  window.LexSurvey = { mount, html, inState, leaders, every, _forms: forms };
 })();

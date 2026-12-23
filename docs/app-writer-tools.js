@@ -336,7 +336,7 @@
       const b = e.target.closest('[data-sc],[data-sq]'); if (!b) return;
       const s = found[+(b.dataset.sc || b.dataset.sq)], key = L.keep(await L.caseSource(s.row));
       const cite = { s: key, pin: L.pinFor(s, 0, s.t.length), paren: window.LexWriterCite.opinionParen(s.a, s.k) };
-      L.insert(b.dataset.sq != null ? { quote: s.t.replace(/^[“"]|[”"]$/g, ''), cite: Object.assign({ sig: '' }, cite) } : { cite: Object.assign({ sig: 'See' }, cite) });
+      L.insert(b.dataset.sq != null ? { quote: L.unwrap(s.t), cite: Object.assign({ sig: '' }, cite) } : { cite: Object.assign({ sig: 'See' }, cite) });
     });
 
     // --- authorities, and the articles closest to the draft

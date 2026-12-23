@@ -363,6 +363,8 @@
     let order = [], citeOrder = [], saved = null, lastIns = null, filter = 'all', open = null, results = [], projTimer = 0, saveTimer = 0;
     const toast = m => { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600); };
     const inner = s => s.replace(/“([^”]*)”/g, '‘$1’').replace(/"([^"]*)"/g, '‘$1’');
+    // the quotation marks around a passage go, those inside it stay
+    const unwrap = s => /^[“"][^“”"]*[”"]$/.test(s) ? s.slice(1, -1) : s.replace(/^[“"](?=[^“”"]*$)|(?<=^[^“”"]*)[”"]$/g, '');
     const onSave = [];
     const newId = p => p + (st.n++).toString(36);
 
@@ -851,7 +853,7 @@
         const x = row ? await caseSource(row) : d.court ? SRC().circuitSource({ id: d.id, title: d.name, meta: [d.court, d.cite, d.year].join(' · ') }) : null;
         if (!x) return;
         if (!x.short) x.short = CITE().caseShort(x.name);
-        insert({ quote: t.replace(/^[“"](?=[^“”"]*$)|(?<=^[^“”"]*)[”"]$/g, ''), cite: { s: keep(x), pin: d.page ? String(d.page) : '', sig: '', paren: '' } });
+        insert({ quote: unwrap(t), cite: { s: keep(x), pin: d.page ? String(d.page) : '', sig: '', paren: '' } });
         return;
       }
       const qx = e.target.closest('[data-qx]');
@@ -870,7 +872,7 @@
         const row = lower ? null : (results.find(r => r.x.k === 'c' && r.x.id === box.dataset.pas) || {}).row || await caseRow(box.dataset.pas);
         if (!row && !lower) return;
         const key = keep(lower || await caseSource(row));
-        insert({ quote: t.replace(/^[“"]|[”"]$/g, ''), cite: { s: key, pin: pinFor(s, from, to), sig: '', paren: CITE().opinionParen(s.a, s.k) } });
+        insert({ quote: unwrap(t), cite: { s: key, pin: pinFor(s, from, to), sig: '', paren: CITE().opinionParen(s.a, s.k) } });
       }
     });
     $('wr-sf').addEventListener('submit', e => { e.preventDefault(); clearTimeout(search.t); open = null; search($('wr-q').value); });
@@ -974,7 +976,7 @@
     function goMarker(fid) { show('write'); backTo(fid); }
     return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app,
       goNote, goMarker, noteText, caseIndex, opinion: (id, x) => x && x.ct ? lowerOpinion(x) : pagedOpinion(id), srcHref, toast, schedule,
-      addPane, tab, onSave, load, keepNotes, keep, quiet: () => { searchTok++; clearTimeout(search.t); $('wr-rc').textContent = ''; }, sentences, pinFor, whoOf, caseRow, caseSource, articleRecord, articleSource };
+      addPane, tab, unwrap, onSave, load, keepNotes, keep, quiet: () => { searchTok++; clearTimeout(search.t); $('wr-rc').textContent = ''; }, sentences, pinFor, whoOf, caseRow, caseSource, articleRecord, articleSource };
   }
 
   const EXTRAS = ['app-writer-sources.js', 'app-writer-tools.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; outline, find, versions and Word import; the cite and quote check and the export; each adds a view through LexWriter.extend
