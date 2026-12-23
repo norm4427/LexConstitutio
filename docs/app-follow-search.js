@@ -14,8 +14,8 @@
   const write = F => { try { localStorage.setItem(KEY, JSON.stringify(F)); return true; } catch (e) { return false; } };
   const idOf = p => { const o = new URLSearchParams(); for (const k of FIELDS) if (p[k]) o.set(k, p[k]); return o.toString(); };
   const isState = id => new URLSearchParams(id).get('type') === 'stateop';
-  // the build of the index now on the site: the small list of recent decisions names it
-  const base = state => C.loadData(state ? 'statetext-recent' : 'optext-recent', state ? 'STATETEXT_RECENT' : 'OPTEXT_RECENT').then(R => R.base);
+  // the build of the index now on the site
+  const base = state => C.loadData(state ? 'statetext-meta' : 'optext-meta', state ? 'STATETEXT_META' : 'OPTEXT_META').then(M => M.base);
 
   /* Runs a followed search over the decisions since b.from; b null for a first look. Returns the new record. */
   async function run(id, b) {

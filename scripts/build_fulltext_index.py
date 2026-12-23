@@ -405,21 +405,27 @@ def clear_out(out):
 
 
 def write_recent(name, var, base, dates):
-    """docs/data/<name>.js: the opinions of the year before the newest one, {base, from, d: "<gap>.<days>,..."} in base 36: the gap
-    from the opinion before, and the days since `from`. A search limited to recent months reads these numbers instead of every
+    """docs/data/<name>.js, in base 36: {base, y: "<opinions>.<year>,...", from, d: "<gap>.<days>,..."}. y is the year of every
+    opinion, as runs of opinions from the same year. d is the opinions of the year before the newest one: the gap from the
+    opinion before, and the days since `from`. A search limited to recent months reads these numbers instead of every
     match's row, and a followed search (docs/app-follow-search.js) finds what is new. dates: 'YYYY-MM-DD' or '' for each opinion,
     or 'YYYY' for the Supreme Court's, which count as `from` when their year reaches it."""
     from datetime import date, timedelta
     day = lambda s: date(*map(int, s.split('-')))
     start = max(d for d in dates if len(d) == 10 and d <= time.strftime('%Y-%m-%d'))
     start = day(start) - timedelta(days=365)
-    out, last = [], 0
+    out, last, runs = [], 0, []
+    for d in dates:
+        if runs and runs[-1][1] == d[:4]:
+            runs[-1][0] += 1
+        else:
+            runs.append([1, d[:4]])
     for n, d in enumerate(dates):
         if d and d >= start.isoformat()[:len(d)]:
             out.append(b36(n - last) + '.' + b36((day(d) - start).days if len(d) == 10 else 0))
             last = n
     with open(os.path.join(D, name), 'w', encoding='utf-8', newline='') as f:
-        f.write('window.%s=%s;' % (var, json.dumps({'base': base, 'from': start.isoformat(), 'd': ','.join(out)}, separators=(',', ':'))))
+        f.write('window.%s=%s;' % (var, json.dumps({'base': base, 'y': ','.join(b36(n) + '.' + b36(int(y or 0)) for n, y in runs), 'from': start.isoformat(), 'd': ','.join(out)}, separators=(',', ':'))))
     return len(out)
 
 

@@ -1021,7 +1021,8 @@
     const found = [];
     const s1 = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
     // Terms and connectors (app-boolean.js): the index says which opinions can match, then each one is read against all of it.
-    let ast = null, sq = q, all = false, weak = '', extra = [];
+    let ast = null, sq = q, all = false, weak = '', extra = [], said = '';
+    const newest = root.dataset.newest !== undefined;
     if (q && window.LexBool && LexBool.detect(q)) {
       try {
         ast = LexBool.parse(q);
@@ -1036,12 +1037,22 @@
       } catch (e) { status.textContent = e.message; return; }
     }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
+    // newest first lists every match, so plain words have to stand together in one paragraph
+    if (newest && q && !ast) try {
+      await core().loadScriptOnce('app-state-survey.js');
+      await text.ensure();
+      const e = await LexSurvey.every(q, text);
+      if (!e) throw Error('Enter a word that says what to look for.');
+      ast = e.ast;
+      sq = e.words.join(' ');
+      said = e.words.length > 1 ? `${e.words.slice(0, -1).join(', ')} and ${e.words.at(-1)}, in any form, in one paragraph` : e.words[0];
+    } catch (e) { error(e); return; }
     // whether the number of matches is every one there is
     const label = (exact, why) => `<span class="sx-lab${exact ? ' on' : ''}" title="${esc(why)}">${exact ? 'Exact' : 'Approximate'}</span> `;
     function say() {
       const lost = failed ? ` ${fmt(failed)} could not be loaded.` : '';
       if (!all) {
-        status.innerHTML = label(false, 'The opinions most likely to match were checked. Others may match too.') + esc((ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+        status.innerHTML = label(false, 'The opinions most likely to match were checked. Others may match too.') + esc((ast ? said ? 'Looking for ' + said + '. ' : 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
           ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : ''));
         return;
       }
@@ -1049,7 +1060,7 @@
       const found = hits.exact ? `${s1(hits.n, 'opinion')} match${hits.n === 1 ? 'es' : ''}.` : !left ? `${matched ? s1(matched, 'opinion') + ' match' + (matched === 1 ? 'es' : '') : 'No opinion matches'}. Every one of the ${fmt(hits.n)} that could match was read.`
         : `${fmt(matched)} match${matched === 1 ? '' : 'es'} in the first ${fmt(checked)} opinions read, of ${fmt(hits.n)} that could match.`;
       const why = failed ? 'Some opinions couldn’t be loaded.' : hits.note ? hits.note : !hits.exact && left ? 'More opinions could match and haven’t been read yet.' : '';
-      status.innerHTML = label(!why, why || (hits.exact ? 'The word index lists every opinion that matches.' : 'Every opinion that could match was read.')) + `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
+      status.innerHTML = label(!why, why || (hits.exact ? 'The word index lists every opinion that matches.' : 'Every opinion that could match was read.')) + `<b>${found}</b> <span class="sx-tc">${esc(said || LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
     }
     const seenAll = root.querySelector('[data-all]');
     async function show(batch) {
@@ -1057,6 +1068,7 @@
       checked += batch.length;
       await text.snippets(batch, sq, { n: batch.length, fixed: hits.fixed, filters, bool: ast });
       if (!root.isConnected) return;
+      if (hits.newest) batch.sort((x, y) => y.date.localeCompare(x.date));
       failed += batch.failed || 0;
       matched += batch.length;
       found.push(...batch.map(c => [c.href, c.title]));
@@ -1088,7 +1100,7 @@
     if (!q) { status.textContent = 'Enter words or a phrase to search opinion text and footnotes.'; return; }
     try {
       if (ast) {
-        hits = await text.bool(ast, { limit: 24, filters, extra });
+        hits = await text.bool(ast, { limit: 24, filters, extra, newest });
         if (hits.list) all = true;
         else weak = ` ${hits.common.length === 1 ? `“${hits.common[0].replace(/"/g, '')}” is` : hits.common.map(w => `“${w.replace(/"/g, '')}”`).join(' and ') + ' are'} in too many opinions to list them all, so a match can be missed. Add a less common word to search every opinion.`;
       }
@@ -1135,9 +1147,10 @@
       if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention' || type === 'stateop') {
-      if (!params.get('st') && !params.get('court')) body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], [by, by === 'state' ? 'State by state' : 'Circuit by circuit']].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
+      const one = params.get('st') || params.get('court');
+      body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], ['new', 'Newest first'], ...(one ? [] : [[by, by === 'state' ? 'State by state' : 'Circuit by circuit']])].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
       if (survey) body += '<section aria-label="Court by court" class="sx-group sbs" data-ss><p role="status">Looking through the decisions…</p></section>';
-      else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
+      else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}"${params.get('by') === 'new' ? ' data-newest' : ''}>
         <p role="status">Checking opinion text…</p><div data-fs></div>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
         <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts →</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
