@@ -8,7 +8,7 @@
   // a decision that says so: the site's page when it has one, else CourtListener's
   function source([court, year, name, cite, to]) {
     const parts = String(to).split('/'), own = parts.length > 1;
-    const href = !own ? `https://www.courtlistener.com/opinion/${encodeURIComponent(to)}/x/` : parts.length === 3 && /^ca|^cafc/.test(to) ? `#/circuit/${to}` : `#/case/${to}`;
+    const href = !own ? `https://www.courtlistener.com/opinion/${encodeURIComponent(to)}/x/` : parts.length === 3 && /^ca|^cafc/.test(to) ? `#/circuit/${to}` : parts[0] === 'o' ? `#/appeals/${parts[1]}` : `#/case/${to}`;   // o/: a decision the site only describes (app-older.js)
     const when = [court === 'U.S.' || /U\.S\./.test(cite) ? '' : court, year || ''].filter(Boolean).join(' ');
     return `<a href="${esc(href)}"${own ? '' : ' target="_blank" rel="noopener"'}><i>${esc(name || 'A decision')}</i>${cite ? `, ${esc(cite)}` : ''}${when ? ` (${esc(when)})` : ''}${own ? '' : ' ↗'}</a>`;
   }
@@ -45,5 +45,5 @@
       return [d[0], d[1], d[1] > 1 ? `${C.fmt(d[1])} decisions` : [court, year].filter(Boolean).join(' ')];
     }).catch(() => null);
   }
-  window.LexDescribed = { mount, top };
+  window.LexDescribed = { mount, top, item };
 })();

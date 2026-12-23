@@ -120,6 +120,12 @@
         ${d ? `<p class="cpv-s"><span class="cpv-src">Described by later courts · ${esc(d[2])}</span>${esc(short(d[0], 260))}</p>` : ''}
         ${k ? '' : '<p class="cpv-note">No flag does not mean the case is still good law.</p>'}`;
     }), 'Open the decision'],
+    [/^#\/appeals\/([\w.-]+)(?:\/(\d+))?/, (k, i) => window.LexCore.loadScriptOnce('app-older.js').then(() => window.LexOlder.at(k)).then(L => {
+      const r = L[(+i || 1) - 1], d = r && r[5][0];
+      return r ? `<b class="cpv-n">${esc(r[0])}</b><div class="cpv-m">${esc(r[1])} · ${esc(k.replace(/-/g, ' '))} · ${r[2].slice(0, 4)}</div>
+        ${d ? `<p class="cpv-s"><span class="cpv-src">Described by later courts · ${d[1] > 1 ? `${d[1]} decisions` : esc([d[2][0][0], d[2][0][1]].filter(Boolean).join(' '))}</span>${esc(short(d[0], 260))}</p>` : ''}
+        <p class="cpv-note">The opinion isn’t on this site. Check that the decision is still good law.</p>` : '';
+    }), 'See how later courts describe it'],
     [/^#\/state-court\/(\w+)\/(\d{4})\/(\w+)/, (st, y, id) => {
       const key = `${st}-${y.slice(0, 3)}0`, bulk = (dir, glob) => window[glob] && window[glob][key] ? Promise.resolve() : loadScript(`${window.LexCore.bulkUrl(`${dir}/${key}.js`)}?v=${window.LC_VER || ''}`);
       window.STATE_IX = window.STATE_IX || {};
@@ -162,7 +168,7 @@
   // links that get a card: any case link in the page body, except the opinion reader's own (it has its cards), tabs and
   // buttons, and links to the case already open
   function target(el) {
-    const a = el && el.closest && el.closest('a[href^="#/case/"], a[href^="#/circuit/ca"], a[href^="#/state-court/"], a[href^="#/code/"], a[href^="#/corner/constitution?c="], a[href^="#/doctrines/"]');
+    const a = el && el.closest && el.closest('a[href^="#/case/"], a[href^="#/circuit/ca"], a[href^="#/appeals/"], a[href^="#/state-court/"], a[href^="#/code/"], a[href^="#/corner/constitution?c="], a[href^="#/doctrines/"]');
     if (!a || !a.closest('#app') || a.closest('.op-reader, .op-pop, .subtabs, .seg, .case-tabs, [role="tablist"], .btn, nav, .cpv-off, .crumbs, .code-pn, .code-toc, .code-leaves')) return null;
     const href = a.getAttribute('href');
     if (!href.startsWith('#/case/')) return other(href) && !location.hash.startsWith(href) && a.textContent.length < 90 ? a : null;   // a long link already says it
