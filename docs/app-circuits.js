@@ -761,8 +761,7 @@
   /* Supreme Court case page, Citations tab: published constitutional decisions of the courts of appeals that cite the case */
   function mountCited(el, scId) {
     if (!el) return;
-    loadData('circuit-sc-cites', 'CIRCUIT_SC').then(M => {
-      const refs = (M && M[scId]) || [];
+    LexCore.circuitCites(scId).then(refs => {
       if (!refs.length || !el.isConnected) return;
       const keys = [...new Set(refs.map(r => r[0]))];
       return Promise.all(keys.map(k => { const i = k.lastIndexOf('-'); return loadYear(k.slice(0, i), k.slice(i + 1)).catch(() => []); })).then(() => {

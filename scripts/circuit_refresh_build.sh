@@ -8,6 +8,7 @@ python -u scripts/link_panels.py                    # the new opinions' judges, 
 python -u scripts/build_circuit_judges.py --counts
 if [ -n "$(git status --porcelain -- docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js)" ]; then
   python -u scripts/build_search_v2.py
+  python -u scripts/build_circuit_sc.py
 fi
 # rescore #/circuits/watchlist with the model in docs/data/cert-score.js (the fit runs on the PC)
 python -u scripts/build_cert_score.py --score || { echo "cert score skipped"; git checkout -q -- docs/data/cert-score.js; }

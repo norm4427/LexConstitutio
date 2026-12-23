@@ -94,17 +94,21 @@
   }
 
   let shared;
-  function search(root, cases, index) {
+  function search(root) {
     const input = root.querySelector('input'), results = root.querySelector('.cmp-results');
-    if (!shared) shared = cases.filter(c => {
-      const refs = index[c.id];
-      return refs?.length > 1 && refs.some(([k]) => k.split('-')[0] !== refs[0][0].split('-')[0]);
-    }).map(c => ({ c, key: norm(c.n + ' ' + cite(c)) }));
-    input.placeholder = `Search ${fmt(shared.length)} shared cases by name or citation`;
-    input.oninput = () => {
+    // the list of cases loads when the reader turns to the box
+    const load = () => shared || (shared = Promise.all([window.LexCore.caseNames(), loadData('circuit-sc/shared', 'CSC_SHARED')]).then(([sc, ids]) => {
+      const both = new Set(ids.split(' '));
+      return sc.cases.filter(c => both.has(c.id)).map(c => ({ c, key: norm(c.n + ' ' + cite(c)) }));
+    }).catch(e => { shared = null; throw e; }));
+    input.onfocus = () => load().catch(() => {});
+    input.oninput = async () => {
       const q = norm(input.value);
       results.hidden = !q;
       if (!q) return;
+      let shared;
+      try { shared = await load(); } catch { results.innerHTML = '<p>Couldn’t load the list of cases. Check your connection and type again.</p>'; return; }
+      if (norm(input.value) !== q) return;
       const words = q.split(' ');
       const hits = shared.filter(x => words.every(w => x.key.includes(w)));
       hits.sort((a, b) => Number(b.key.includes(q)) - Number(a.key.includes(q)));
@@ -174,20 +178,20 @@
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span>Compare</div>
       ${courtSwitch('compare')}<h1>Compare circuits</h1>
       <p>Read how two courts of appeals cite the same Supreme Court decision, or <a href="#/search?type=mention&by=circuit">compare every circuit on your own question</a>.</p></div>
-      <div class="wrap cc-body cmp"><div class="cmp-search"><input type="search" class="input" aria-label="Find a Supreme Court precedent" disabled>
+      <div class="wrap cc-body cmp"><div class="cmp-search"><input type="search" class="input" aria-label="Find a Supreme Court precedent" placeholder="Search Supreme Court cases by name or citation">
         <div class="cmp-examples">${examples.map(([id, name]) => `<a class="tag" href="${esc(href(id))}">${name}</a>`).join('')}</div></div>
         <div class="cmp-results" aria-live="polite" hidden></div><div class="cmp-view">${loading}</div>
         <p class="cmp-source">Public-domain opinions from <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project) and the courts’ own feeds. Passages can include arguments or separate opinions. Check the full text for context. <a href="#/splits">Browse reported splits →</a></p>
       </div></div>`;
     const root = app.querySelector('.cmp'), target = root.querySelector('.cmp-view');
     try {
-      const [sc, index] = await Promise.all([window.LexCore.caseNames(), loadData('circuit-sc-cites', 'CIRCUIT_SC')]);
+      search(root);
+      const id = params.get('case') || examples[0][0];
+      const [sc, refs] = await Promise.all([window.LexCore.casesOf([id]), window.LexCore.circuitCites(id)]);
       if (!root.isConnected) return;
-      search(root, sc.cases, index);
-      root.querySelector('input').disabled = false;
-      const c = sc.cases.find(x => x.id === (params.get('case') || examples[0][0]));
+      const c = sc.cases.find(x => x.id === id);
       if (!c) { target.innerHTML = '<p>That precedent was not found. Search for another case above.</p>'; return; }
-      compare(target, c, index[c.id] || [], params);
+      compare(target, c, refs, params);
       const title = () => { if (root.isConnected) document.title = `${c.n} · Compare circuits · Lex Constitutio`; };
       if (document.readyState === 'complete') requestAnimationFrame(title);
       else window.addEventListener('load', title, { once: true });
