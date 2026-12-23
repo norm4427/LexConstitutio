@@ -629,5 +629,363 @@
     "conspir|indict|count|jury|offen"
    ]
   ]
+ },
+ "28/2680": {
+  "cite": "Tort Claims Act|FTCA|§§? ?26(?:7[1-9]|80)\\b|§ ?1346\\(b\\)|§ ?421 of the Act",
+  "since": 1946,
+  "min": 4,
+  "skip": {
+   "Discretionary": [
+    "Bush v."
+   ],
+   "Property": [
+    "Millbrook"
+   ],
+   "State law": [
+    "Moor v."
+   ]
+  },
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "Discretionary functions",
+    "discretionary[- ]function|discretion|policy (?:judgment|decision|consideration|analysis)s?|planning (?:level|stage)|operational level|§ ?2680\\(a\\)",
+    "discretion|policy|planning|judgment"
+   ],
+   [
+    "Service members and the Feres rule",
+    "Feres|incident to (?:military )?service|service(?:man|men|member|members|woman)\\b|military (?:discipline|personnel|service)|armed forces|superior officer|Veterans",
+    "Feres|incident|military|service|soldier|armed"
+   ],
+   [
+    "Property held by officers and the mails",
+    "detention of (?:any )?(?:goods|property)|law enforcement officer|customs (?:or excise|duties|service|officer)|§ ?2680\\([bc]\\)|negligent transmission|loss, miscarriage|postal matter",
+    "detention|customs|law enforcement officer|postal|mail"
+   ],
+   [
+    "Intentional torts and misrepresentation",
+    "assault|battery|§ ?2680\\(h\\)|misrepresentation|intentional tort|false (?:imprisonment|arrest)|deceit|malicious prosecution",
+    "assault|batter|misrepresent|intentional"
+   ],
+   [
+    "Employees and independent contractors",
+    "independent contractor|contractor(?:s)? with the United States|employee of the (?:Government|United States)|control (?:the )?(?:detailed )?physical performance|scope of (?:his |their |the )?(?:office|employment)|day-to-day operations",
+    "contractor|employee|scope|control"
+   ],
+   [
+    "State law and the private person standard",
+    "private (?:individual|person|party|part(?:y|ies))|law of the place|state (?:tort )?law|like circumstances|punitive damages|choice[- ]of[- ]law|absolute liability|strict liability|uniquely governmental",
+    "private|law of the place|state law|State|punitive|liab"
+   ],
+   [
+    "Claims, deadlines and exhaustion",
+    "exhaust|administrative (?:claim|remed)|§ ?2401\\(b\\)|§ ?2675|statute of limitations|equitabl[ey] toll|accru(?:e|es|al|ed)|time[- ]barred|six months|two years|jurisdictional",
+    "exhaust|limitation|toll|accru|administrative|month|years|jurisdiction"
+   ],
+   [
+    "The judgment bar and suits against employees",
+    "judgment bar|§ ?2676|Bivens|exclusive(?:ness)? (?:of )?remedy|exclusive remedy|Westfall Act|§ ?2679|res judicata|personal(?:ly)? (?:immun|liab)",
+    "judgment|Bivens|exclusive|Westfall|immun|remedy"
+   ],
+   [
+    "Claims arising abroad",
+    "foreign country|§ ?2680\\(k\\)|headquarters|Antarctica|arising in a foreign|foreign law|extraterritorial",
+    "foreign|headquarters|sovereign|Antarctica"
+   ]
+  ]
+ },
+ "18/924": {
+  "cite": "§§? ?924\\b|Armed Career Criminal Act|ACCA\\b",
+  "since": 1968,
+  "min": 3,
+  "skip": {
+   "Violent": [
+    "Fischer"
+   ],
+   "Stacked": [
+    "United States v. Ursery",
+    "United States v. One Assortment",
+    "United States v. Johnson"
+   ],
+   "Crimes of violence": [
+    "Bondi"
+   ],
+   "What the jury": [
+    "Parke"
+   ]
+  },
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "Using, carrying or possessing a firearm",
+    "us(?:e|es|ed|ing) (?:of )?(?:a |the )?(?:firearm|gun)|carr(?:y|ies|ied|ying) (?:a |the )?(?:firearm|gun|weapon)|active employment|uses or carries|brandish|discharge|in furtherance|during and in relation",
+    "use|carr|brandish|discharg|possess|furtherance"
+   ],
+   [
+    "Stacked and consecutive sentences",
+    "consecutive(?:ly)?|concurrent(?:ly)?|second or subsequent|in addition to the punishment|double jeopardy|twice|minimum sentence is otherwise|except to the extent",
+    "consecutive|concurrent|subsequent|addition|cumulat|minimum"
+   ],
+   [
+    "Crimes of violence under section 924(c)",
+    "crimes? of violence|§ ?924\\(c\\)\\(3\\)|elements clause|drug trafficking crime",
+    "crime of violence|crimes of violence|elements|force|drug trafficking"
+   ],
+   [
+    "Violent felonies and the force and residual clauses",
+    "violent felon(?:y|ies)|residual clause|physical force|serious potential risk|reckless|purposeful|vague|§ ?924\\(e\\)\\(2\\)\\(B\\)",
+    "violent|force|residual|risk|reckless|vague"
+   ],
+   [
+    "Burglary and the categorical approach",
+    "burglar(?:y|ies)|generic|categorical approach|modified categorical|divisible|charging document|plea (?:agreement|colloquy)|Shepard|Taylor",
+    "burglar|generic|categorical|element|document"
+   ],
+   [
+    "Serious drug offenses",
+    "serious drug offen[sc]es?|controlled substances?|maximum term of imprisonment|schedules?\\b|§ ?924\\(e\\)\\(2\\)\\(A\\)",
+    "drug|substance|maximum"
+   ],
+   [
+    "Different occasions",
+    "occasions?\\b|criminal episode|sequential|committed on",
+    "occasion|episode"
+   ],
+   [
+    "What the jury must find",
+    "sentencing factor|Apprendi|element(?:s)? of (?:the|an|a separate) (?:offense|crime)|beyond a reasonable doubt|mandatory minimum|Sixth Amendment|by (?:a|the) jury|judicial factfinding|separate crime",
+    "jury|element|factor|doubt|Sixth"
+   ]
+  ]
+ },
+ "9/2": {
+  "cite": "Arbitration Act|\\b9 U\\. ?S\\. ?C\\.",
+  "since": 1925,
+  "min": 2,
+  "skip": {
+   "State law": [
+    "Quackenbush",
+    "Ruhrgas",
+    "Rush Prudential"
+   ]
+  },
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "State law and preemption",
+    "state (?:law|court|statute|legislature)s?|pre-?empt|equal footing|grounds as exist at law|general(?:ly applicable)? contract|unconscionab|supremacy",
+    "state|State|pre-?empt|revocation|contract|unconscion"
+   ],
+   [
+    "Class and collective arbitration",
+    "class (?:arbitration|action|proceeding|procedure|waiver|-?wide)s?|classwide|class-wide|collective(?:ly| action| proceeding)|bilateral arbitration",
+    "class|collective|bilateral"
+   ],
+   [
+    "Who decides whether a dispute is arbitrable",
+    "arbitrab(?:le|ility)|gateway|delegation (?:clause|provision)|sever(?:able|ability)|clearly and unmistakabl|for the (?:court|arbitrator)s? to (?:decide|resolve)|who (?:decides|should decide)|procedural questions",
+    "arbitrab|arbitrator|court|delegat|sever"
+   ],
+   [
+    "Claims under federal statutes",
+    "statutory (?:claim|right|cause)s?|Securities (?:Exchange )?Act|Sherman Act|antitrust|RICO|ADEA|Wilko|contrary congressional command|vindicat(?:e|ion|ing)|waiver of (?:judicial|the right)|inherent conflict",
+    "statut|vindicat|congress|judicial|waive"
+   ],
+   [
+    "Interstate and maritime commerce",
+    "involving commerce|affecting commerce|interstate commerce|commerce power|maritime transaction|evidencing a transaction|Commerce Clause",
+    "commerce|transaction|maritime"
+   ],
+   [
+    "Workers’ contracts and the transportation exemption",
+    "contracts? of employment|seamen|railroad employees|class of workers|transportation workers?|exempt(?:ion|s|ed)?\\b|§ ?1\\b",
+    "worker|employment|seamen|exempt|transport"
+   ],
+   [
+    "Review of awards",
+    "vacat(?:e|ed|ur|ing)|confirm(?:ed|ing|ation)?\\b|modify(?:ing)?|manifest disregard|§§? ?(?:9|10|11)\\b|award",
+    "award|vacat|confirm|review"
+   ],
+   [
+    "Stays, orders to arbitrate and waiver",
+    "\\bstay(?:s|ed|ing)?\\b|compel(?:ling)? arbitration|order (?:compelling|directing)|§ ?[34]\\b|§ ?16\\b|interlocutory|litigation conduct|prejudice|waive(?:d|r)?",
+    "stay|compel|appeal|waive|prejudice|order"
+   ]
+  ]
+ },
+ "15/78j": {
+  "cite": "§ ?10 ?\\(b\\)|10b-5",
+  "since": 1934,
+  "min": 2,
+  "need": "10b-5|Exchange Act",
+  "skip": {
+   "Material": [
+    "Denver Area"
+   ],
+   "In connection": [
+    "Ruckelshaus"
+   ]
+  },
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "Scienter",
+    "scienter|intent(?:ional(?:ly)?)? to|state of mind|negligen(?:t|ce)|strong inference|reckless(?:ness)?|knowing(?:ly)?",
+    "scienter|intent|state of mind|negligen|inference"
+   ],
+   [
+    "Material facts and omissions",
+    "material(?:ity|ly)?\\b|reasonable (?:investor|shareholder)|total mix|half-truth|duty to disclose|pure omission|probability",
+    "material|omission|disclos|investor|total mix"
+   ],
+   [
+    "Reliance and fraud on the market",
+    "relian(?:ce|t)|rel(?:y|ied) (?:up)?on|fraud[- ]on[- ]the[- ]market|efficient market|price impact|class certification|Rule 23|predominat",
+    "relian|relied|rely|market|price|class"
+   ],
+   [
+    "Loss causation and damages",
+    "loss causation|economic loss|proximate(?:ly)? cause|causal connection|inflated (?:purchase )?price|out-of-pocket|damages",
+    "loss|damages|inflated|caus"
+   ],
+   [
+    "Who can be sued",
+    "aid(?:ing|ed|er|ers)?[- ](?:and|or)[- ]abet|secondary (?:actor|liability|violator)|make(?:s|r)? (?:a|the|any) (?:untrue )?statement|maker|scheme liability|§ ?20\\(|control(?:ling)? person|primary (?:liability|violator)",
+    "aid|abet|maker|secondary|liab|make"
+   ],
+   [
+    "Insider trading",
+    "insider(?:s)?\\b|tippe(?:e|es|r|rs)|nonpublic|misappropriat|abstain|fiduciary dut",
+    "insider|tipp|nonpublic|misappropriat|disclose|abstain"
+   ],
+   [
+    "In connection with a purchase or sale",
+    "in connection with|purchas(?:er|ers|e|es) (?:or|and|nor) (?:sell|sale)|Birnbaum|coincide|actual purchaser",
+    "connection|purchase|sale"
+   ],
+   [
+    "Deception and corporate mismanagement",
+    "manipulat(?:ive|ion)|decept(?:ive|ion)|mismanagement|breach of (?:fiduciary|trust)|short-form merger|unfair(?:ness)?",
+    "manipulat|decept|deceiv|fiduciary|unfair"
+   ],
+   [
+    "Foreign transactions",
+    "extraterritorial|foreign (?:exchange|securities|transaction|countr|purchaser|nation|conduct)|domestic (?:exchange|transaction)|abroad",
+    "foreign|domestic|extraterritorial|abroad"
+   ],
+   [
+    "Time limits",
+    "statute of limitations|limitations period|discover(?:y|ed|s)?\\b|1-?(?:and-3)?-?year|time[- ]?bar|repose|tolling",
+    "limitation|discover|year|time|repose"
+   ]
+  ]
+ },
+ "42/1988": {
+  "cite": "§ ?1988|Attorney[’']?s?[’']? Fees Awards Act|prevailing party",
+  "since": 1976,
+  "min": 3,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "Prevailing parties",
+    "prevail(?:ing|ed|s)? (?:part|plaintiff)|prevailed|catalyst|material(?:ly)? alter|judicial imprimatur|consent decree|nominal damages|preliminary injunction|enforceable judgment",
+    "prevail|alter|judgment|decree|relief"
+   ],
+   [
+    "Calculating a reasonable fee",
+    "lodestar|hourly rate|reasonable (?:hourly )?rate|prevailing market|contingen(?:t|cy)|enhance(?:ment|d)?|multiplier|upward adjustment|hours reasonably",
+    "lodestar|rate|hour|contingen|enhance|market"
+   ],
+   [
+    "Degree of success",
+    "degree of success|results? obtained|limited success|partial(?:ly)? success|unsuccessful claims?|excellent results|related claims",
+    "success|results|proportion"
+   ],
+   [
+    "Prevailing defendants",
+    "prevailing defendant|frivolous|vexatious|without foundation|bad faith",
+    "defendant|frivolous|groundless|foundation|bad faith"
+   ],
+   [
+    "Settlements and offers of judgment",
+    "settle(?:ment|d|s)?\\b|Rule 68|offer(?:s)? of judgment|waive(?:r)?|simultaneous negotiation",
+    "settle|offer|waive|Rule 68"
+   ],
+   [
+    "Costs and expert fees",
+    "expert(?:s)? (?:witness(?:es)?|fee|service)s?|paralegal|witness fees|taxable costs|§ ?1920",
+    "expert|witness|costs|paralegal"
+   ],
+   [
+    "Work outside the lawsuit",
+    "administrative (?:proceeding|hearing)s?|proceeding to enforce|independent action|solely to recover|optional",
+    "proceeding|administrative|enforce"
+   ],
+   [
+    "States, officials and judges",
+    "Eleventh Amendment|official capacity|sovereign immunity|against (?:a |the )?States?|judicial immunity|legislative immunity|judicial officer",
+    "State|immun|Eleventh|official"
+   ]
+  ]
+ },
+ "29/207": {
+  "cite": "Fair Labor Standards Act|FLSA|Wage and Hour",
+  "since": 1938,
+  "min": 3,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "topics": [
+   [
+    "Hours worked",
+    "workweek|hours worked|principal activit|preliminary|postliminary|waiting time|travel(?:ing)? time|donning|doffing|integral and indispensable|time spent|portal|on duty",
+    "work|time|activit|hours|portal"
+   ],
+   [
+    "The regular rate and overtime pay",
+    "regular rate|time and (?:a|one)[- ]half|one and one-half|overtime (?:premium|compensation|pay)|premium|guarante(?:e|ed)|fluctuating",
+    "regular rate|overtime|rate|premium"
+   ],
+   [
+    "White-collar and outside sales exemptions",
+    "executive|administrative,? (?:or|and) professional|professional (?:employee|capacity)|bona fide|salary basis|outside sales(?:man|men|person)?|highly compensated|exempt employee",
+    "executive|administrative|professional|salary|sales"
+   ],
+   [
+    "Other exemptions",
+    "§ ?13\\b|§ ?213|exemption(?:s)?|retail (?:or service )?establishment|agricultur(?:e|al)|seam[ae]n|service establishment|salesman, partsman|area of production",
+    "exempt|retail|agricultur|establishment"
+   ],
+   [
+    "Who is an employee or employer",
+    "economic realit(?:y|ies)|independent contractor|suffer or permit|definition of .{0,4}employ|joint employer|trainees?|volunteer|homework|without (?:promise|expectation) of",
+    "employ|contractor|trainee|volunteer"
+   ],
+   [
+    "Commerce and production for commerce",
+    "production of goods|engaged in commerce|interstate commerce|goods for commerce|closely related|process or occupation necessary|enterprise|local (?:business|activit)",
+    "commerce|production|enterprise"
+   ],
+   [
+    "State and local governments",
+    "State(?:s)? and (?:their )?(?:political|local)|local government|public (?:agency|agencies|employer)|compensatory time|traditional governmental|Tenth Amendment|sovereign immunity|§ ?7\\(o\\)|state sovereignty",
+    "State|public|compensatory|govern"
+   ],
+   [
+    "Suits, waiver and remedies",
+    "liquidated damages|collective action|similarly situated|§ ?16\\(|§ ?216|willful|statute of limitations|release|waive[rd]?|injunction|retaliat|filed any complaint",
+    "damages|collective|willful|waive|release|injunction|suit|complaint"
+   ]
+  ]
  }
 }

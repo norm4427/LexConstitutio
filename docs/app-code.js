@@ -110,7 +110,7 @@
   const holdings = () => local('holdings', () => window.USC_HOLD).catch(() => ({}));
   function holdHtml(rows) {
     if (!rows || !rows.length) return '';
-    return `<div class="code-hold"><h4>Supreme Court holdings on this section <small>(as stated by the Court, supremecourt.gov)</small></h4>${rows.slice(0, 6).map(r => `<p><a href="#/case/${esc(r[0])}">${esc(r[1])}</a> (${r[2]}): ${esc(r[3])}</p>`).join('')}${rows.length > 6 ? `<p class="muted-line">And ${rows.length - 6} more; see Notes of decisions.</p>` : ''}</div>`;
+    return `<div class="code-hold"><h2>Supreme Court holdings on this section <small>(as stated by the Court, supremecourt.gov)</small></h2>${rows.slice(0, 6).map(r => `<p><a href="#/case/${esc(r[0])}">${esc(r[1])}</a> (${r[2]}): ${esc(r[3])}</p>`).join('')}${rows.length > 6 ? `<p class="muted-line">And ${rows.length - 6} more; see Notes of decisions.</p>` : ''}</div>`;
   }
   function flagHtml(rows) {
     if (!rows || !rows.length) return '';
@@ -866,7 +866,7 @@
           ? `Summary from Wikipedia (<a href="${esc(sp.wiki.url)}" target="_blank" rel="noopener">${esc(sp.wiki.title || sp.n)}</a>, CC BY-SA 4.0). `
           : '';
         host.innerHTML = `<section class="code-curated panel" aria-label="Curated statute overview">
-          <h4>${esc(sp.n)} · Overview &amp; landmark cases</h4>
+          <h2>${esc(sp.n)} · Overview &amp; landmark cases</h2>
           ${sp.blurb ? `<p class="code-curated-blurb">${esc(sp.blurb)}</p>` : ''}
           ${cids.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(cids.length)})</summary><ul>${top}</ul>${cids.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(cids.length)} cases →</a></p>` : ''}</details>` : ''}
           <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page →</a></p>
@@ -1000,8 +1000,8 @@
   }
 
   // notes of decisions by issue (scripts/build_issue_notes.py), for sections whose subsections do not separate the cases
-  const ISSUE_WIDE = { '18/1341': 'mail and wire fraud', '29/158': 'unfair labor practices and the National Labor Relations Act', '29/1132': 'ERISA', '5/706': 'the Administrative Procedure Act’s review provisions', '15/1': 'the Sherman Act and related antitrust law', '52/10301': 'the Voting Rights Act' };
-  const BY_ISSUE = ['5/706', '15/1', '18/1341', '29/158', '29/1132', '28/2254', '42/1983', '42/2000e-2', '52/10301'];
+  const ISSUE_WIDE = { '9/2': 'the Federal Arbitration Act', '15/78j': 'section 10(b) and Rule 10b-5', '28/2680': 'the Federal Tort Claims Act', '29/207': 'the Fair Labor Standards Act', '42/1988': 'attorney’s fees for the prevailing party', '18/1341': 'mail and wire fraud', '29/158': 'unfair labor practices and the National Labor Relations Act', '29/1132': 'ERISA', '5/706': 'the Administrative Procedure Act’s review provisions', '15/1': 'the Sherman Act and related antitrust law', '52/10301': 'the Voting Rights Act' };
+  const BY_ISSUE = ['5/706', '9/2', '15/1', '15/78j', '18/924', '18/1341', '28/2254', '28/2680', '29/158', '29/207', '29/1132', '42/1983', '42/1988', '42/2000e-2', '52/10301'];
   const issueSeg = (t, k, on) => `<div class="seg usc-ndseg"><a class="${on ? 'on' : ''}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions' })}">By issue</a><a class="${on ? '' : 'on'}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions', nd: 'sub' })}">All courts, by subsection</a></div>`;
   function paneIssues(pane, t, k, params) {
     const f = `${t}_${k}`;

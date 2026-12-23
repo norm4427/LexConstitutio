@@ -19,7 +19,7 @@
 .qm-today { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-bottom: 18px; padding: 16px 20px; border-radius: 16px; background: var(--bg-elev); border: 1px solid var(--line); }
 .qm-today b { display: block; font: 400 30px/1 var(--serif); }
 .qm-today span { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
-.qm-group h3 { font: 500 20px var(--serif); margin: 26px 0 10px; }
+.qm-group h2 { font: 500 20px var(--serif); margin: 26px 0 10px; }
 .qm-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
 .qm-deck { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px; transition: all .15s; }
 .qm-deck:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }

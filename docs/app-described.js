@@ -35,5 +35,15 @@
       el.hidden = false;
     }).catch(() => {});
   }
-  window.LexDescribed = { mount };
+  // the most repeated description of one decision, for the cards on case links (app-preview.js): [text, how many say so, who says so]
+  function top(id, folder) {
+    const n = shard(id), V = folder === 'described' ? 'DESCRIBED' : 'DESCRIBED_CIR';
+    return C.loadScriptOnce(C.bulkUrl(`${folder}/${n}.js`)).then(() => {
+      const r = ((window[V] || {})[n] || {})[id], d = r && r[1][0];
+      if (!d) return null;
+      const [court, year] = d[2][0];
+      return [d[0], d[1], d[1] > 1 ? `${C.fmt(d[1])} decisions` : [court, year].filter(Boolean).join(' ')];
+    }).catch(() => null);
+  }
+  window.LexDescribed = { mount, top };
 })();

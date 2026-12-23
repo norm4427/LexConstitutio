@@ -2,7 +2,9 @@
 
 data/notes_topics.json lists, for each section, its issues in reading order: [heading, pattern, words the quoted sentence
 must have]; "short" or "cite" is how opinions name the section, "min" how often one must, "hits" how many sentences an issue
-needs in one opinion, "misread" words that rule a sentence out (another statute, or a scan error in the section number). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
+needs in one opinion, "misread" words that rule a sentence out (another statute, or a scan error in the section number), "skip" cases found on
+reading to be under the wrong issue ({start of the heading: [start of the case name]}), "need" words the opinion must have
+somewhere (another act can have a section with the same number). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
 (not a concurrence or dissent). A case goes under an issue when its opinion returns to that issue again and again, not when it
 mentions it once, and it gets one sentence copied from the opinion, with its page.
 
@@ -43,7 +45,7 @@ def mentions(spec):
                 continue
             seen.add(f)
             s = open(os.path.join(d, f), encoding='utf-8').read()
-            if not re.search(n or spec['cite'], s):
+            if not re.search(n or spec['cite'], s) or spec.get('need') and not re.search(spec['need'], s):
                 continue
             cid, op = P.load_op(os.path.join(d, f))
             k = sum(len(pat.findall(p[0])) for o in op['ops'] if o['k'] in OWN for p in o['p'])
@@ -108,6 +110,8 @@ def build(key, spec, names, counts):
         ranked = sorted((i for i in range(len(tops)) if len(hits[i]) >= (few if k > 1 else 2 * few) and len(hits[i]) >= spec.get('share', SHARE) * top), key=lambda i: -len(hits[i]))[:PER_CASE]
         for i in ranked:
             b, n = note(hits[i], tops[i][2], bad), names[cid]
+            if any(tops[i][0].startswith(h) and n['n'].startswith(tuple(v)) for h, v in spec.get('skip', {}).items()):
+                continue
             cite = n.get('citUS') or n.get('cit') or ''
             m = re.match(r'\d+ (?:U\. ?S\.|S\. ?Ct\.)', op.get('cite') or '')
             other = m.group(0) if m and not cite.startswith(m.group(0)) else ''   # pages of the text belong to another reporter

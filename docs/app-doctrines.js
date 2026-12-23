@@ -23,7 +23,7 @@
     return `<div class="dmap${big ? ' dmap-big' : ''}" role="list">${X.groups.map(([gid, gname]) => {
       const ds = majors(X).filter(d => d[2] === gid);
       return `<div class="dmap-g" style="${groupStyle(X.groups, gid)}" role="listitem">
-        <h3 class="dmap-gh"><i aria-hidden="true"></i>${esc(gname)}</h3>
+        <${big ? 'h2' : 'h3'} class=\"dmap-gh\"><i aria-hidden="true"></i>${esc(gname)}</${big ? 'h2' : 'h3'}>
         <div class="dmap-tiles">${ds.map(d => {
           const n = d[4] + d[5], k = Math.sqrt(n / max), w = Math.round(90 + 140 * k), h = Math.round(58 + 46 * k);
           return `<a class="dmap-t" href="#/doctrines/${esc(d[0])}" style="flex:${w} 1 ${w}px;min-height:${h}px" data-tip="${esc(d[3])}" data-n="${fmt(d[4])} cases · ${fmt(d[5])} articles">
