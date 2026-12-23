@@ -148,7 +148,9 @@ LIG = str.maketrans({'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬀ': 'ff', 'ﬃ': 'ffi', 'ﬄ':
 
 
 def unwrap_hyphen(t):
-    return re.sub(r'(\w)-\n(?=[a-z])', r'\1', t.translate(LIG))
+    t = re.sub(r'\b(one) ?-\n?(?=hundredths)', r'\1-', t.translate(LIG))      # numbers keep their hyphen: "thirty-one"
+    t = re.sub(r'\b((?:twen|thir|for|fif|six|seven|eigh|nine)ty)-\n(?=(?:one|two|three|four|five|six|seven|eight|nine|first|second|third)\b)', r'\1-', t)
+    return re.sub(r'(\w)-\n(?=[a-z])', r'\1', t)
 
 
 SC = {'in force': '', 'repealed': 'repealed', 'renumbered': 'renumbered', 'reserved': 'reserved', 'omitted': 'omitted', 'expired': 'expired',

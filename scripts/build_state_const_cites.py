@@ -510,7 +510,7 @@ def reader_texts(st):
             walk(x[3]) if isinstance(x[3], list) else n.add(x[3])
     walk(O['tree'])
     S = {}
-    for i in sorted(n):
+    for i in sorted(n, key=str):
         S.update(json.loads(re.search(r'\]\s*=\s*(\{.*\});?\s*$', get(f'{R2_TEXT}{st}cons/{i}.js').decode('utf-8'), re.S).group(1)))
     return S
 
