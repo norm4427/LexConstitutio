@@ -263,7 +263,7 @@
   // a hearing: [GovInfo package, title, first day held, committees, pages, last day held if another]
   function hearHtml(h) {
     const [pkg, title, d, cm, pg, d2] = h;
-    return `<li>${ext(hearUrl(pkg), title || pkg)}<div class="m">${[d ? 'held ' + esc(fmtDate(d)) + (d2 ? ' to ' + esc(fmtDate(d2)) : '') : '', esc(cm || ''), pg ? fmt(pg) + ' pages' : ''].filter(Boolean).join(' · ')} · ${ext(hearPdf(pkg), 'PDF')}</div></li>`;
+    return `<li>${ext(hearUrl(pkg), title || pkg)}<div class="m">${[d ? 'Held ' + esc(fmtDate(d)) + (d2 ? ' to ' + esc(fmtDate(d2)) : '') : '', esc(cm || ''), pg ? fmt(pg) + ' pages' : ''].filter(Boolean).join(' · ')} · ${ext(hearPdf(pkg), 'PDF')}</div></li>`;
   }
 
   /* ------------------------------------------------------------ the panel on an act page */

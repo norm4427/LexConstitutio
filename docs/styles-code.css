@@ -418,6 +418,7 @@ a.act-ref { text-decoration-style: dotted; }
 .fb-status .m, .fb-page .m { color: var(--ink-3); font-size: 13px; }
 .fb-summary { white-space: pre-line; line-height: 1.6; }
 .fb-stmt { font-size: 14px; color: var(--ink-2); }
+.fb-subj .chip { max-width: 100%; white-space: normal; height: auto; }
 .fb-subj .chip { margin: 0 4px 6px 0; font-size: 12px; padding: 3px 10px; }
 .fb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; }
 .fb-table th, .fb-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }

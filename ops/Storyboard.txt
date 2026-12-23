@@ -156,7 +156,8 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    #/survival?court=ca (Duet, Dec 23, PR #288), rebuilt weekly with the citing lists. Done.
 3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee
    reports and hearings by topic, linked to the act pages, marked as proposals.
-   Status: live at #/bills since Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress). Left: hearings.
+   Status: live at #/bills since Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress).
+   Printed hearings on each bill added Dec 23 (PLANS/duet-bill-hearings.md). Done.
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.
