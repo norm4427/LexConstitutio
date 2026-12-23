@@ -26,10 +26,13 @@ const WANT = [
   ['gerrymandering', 'Gerrymandering'], ['can felons vote', 'Voting'], ['voter ID laws', 'Voter ID'], ['stop and frisk', 'Stop and frisk'], ['geofence warrants', 'Tracking'],
   ['vaccine mandates', 'vaccination'], ['book bans', 'Speech at school'], ['teacher fired for facebook post', 'government employees'], ['separation of church and state', 'Church and state'],
   ['homeless camping bans', 'Homelessness'], ['solitary confinement', 'Solitary confinement'], ['major questions doctrine', 'Major questions'], ['stare decisis', 'Overruling'],
-  ['does the first amendment apply to private companies', 'private companies'], ['assisted suicide', 'right to die'], ['separation of powers removal power', 'power to remove']];
+  ['does the first amendment apply to private companies', 'private companies'], ['assisted suicide', 'right to die'], ['separation of powers removal power', 'power to remove'],
+  ['Can my spouse be forced to testify against me?', 'husband or wife'], ['Can the government read my mail?', 'Opening the mail'], ['Can the government take my passport?', 'Passports'],
+  ['Can I sue my state in federal court?', 'Suing a state'], ['Can a state sue the federal government?', 'States suing'], ['Can a tribe prosecute a non-Indian?', 'Crimes on tribal land'],
+  ['Can police search my garage?', 'Searching a garage'], ['Can I wear a political shirt to vote?', 'Political clothing'], ['Can TV cameras be in a courtroom?', 'Cameras']];
 // searches that name something else: no card
 const NOT = ['Roe v. Wade', '410 U.S. 113', 'Antonin Scalia', 'Marbury', 'Karoline Leavitt', 'bankruptcy', 'patent claim construction', '42 U.S.C. 1983', 'Akhil Amar',
-  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'ERISA preemption of state insurance regulation'];
+  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'Trademark law', 'ERISA preemption of state insurance regulation'];
 let bad = 0;
 for (const [q, w] of WANT) { const g = find(q); if (!g.includes(w)) { bad++; console.log(`  "${q}": ${g || '(none)'}, wanted ${w}`); } }
 for (const q of NOT) { const g = find(q); if (g) { bad++; console.log(`  "${q}": ${g}, wanted none`); } }
