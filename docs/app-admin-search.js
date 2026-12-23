@@ -122,7 +122,8 @@
   async function paragraphs(id, row) {
     const [, kind, rid, , , , , more] = row;
     if (id === 'decisions' && kind !== 'gao') {
-      const T = await json(`${OPS}agency/${kind}/tx/${enc(rid)}.json`);
+      let T;
+      try { T = await json(`${OPS}agency/${kind}/tx/${enc(rid)}.json`); } catch (e) { if (more) return [{ t: more }]; throw e; }   // listed without its text: the agency's summary
       let page = 0;
       return T.p.map((x, i) => { if (x[2]) page = x[2]; return { t: x[0] === 'row' ? x[1].join(' ') : flat(x[1]), page, i }; }).concat((T.f || []).map(x => ({ t: Array.isArray(x) ? flat(x) : String(x) })));
     }
