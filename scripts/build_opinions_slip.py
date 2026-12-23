@@ -627,6 +627,23 @@ def one_line_ruling(ops):
 PRINT = 'data/opinions_from_print'
 
 
+def tidy_one(ops, page):
+    """A short per curiam: the page number at the foot of its first page is not a paragraph, and the next opinion's caption is not its end."""
+    for o in ops:
+        for i in range(len(o['p']) - 2, 0, -1):
+            if o['p'][i][0] == str(page) and not re.search(r'[.?!:][”"’)]*$', o['p'][i - 1][0]):
+                x, y = o['p'][i - 1], o['p'][i + 1]
+                n = len(x[0]) + 1
+                marks = lambda q: [[m[0] + n, *m[1:]] for m in q]                # noqa: E731
+                spans = lambda q: [[m[0] + n, m[1] + n, *m[2:]] for m in q]      # noqa: E731
+                o['p'][i - 1:i + 2] = [[x[0] + ' ' + y[0], x[1] + (marks(y[1]) or [[n, str(page + 1)]]), x[2] + marks(y[2]), x[3] + spans(y[3]), x[4] + spans(y[4]), *x[5:]]]
+        at = next((i for i, q in enumerate(o['p']) if q[0].endswith('SUPREME COURT OF THE UNITED STATES')), None)
+        if at is not None and re.match(r'Nos?\. .*Decided', o['p'][-1][0]):
+            o['p'][at][0] = o['p'][at][0][:-len('SUPREME COURT OF THE UNITED STATES')].strip()
+            del o['p'][at + 1:]
+    return ops
+
+
 def do_one(cid, path, first=None, last=None):
     c = next(c for c in b.load_js('docs/data/scotus.js', 'cases') if c['id'] == cid)
     if first:
@@ -637,7 +654,12 @@ def do_one(cid, path, first=None, last=None):
         path = os.path.join(tempfile.mkdtemp(), 'case.pdf')
         part.save(path)
     vol, page, ops = build_layout(c, path, b.Linker())
-    d = {'v': 1, 'cite': f'{vol} U.S. {page}', 'first': page or 0, 'src': src_of(fetch_url(c.get('pdf') or '')), 'ops': ops}
+    ops = tidy_one(ops, page)
+    src = src_of(fetch_url(c.get('pdf') or ''))
+    m = re.match(r'(\d+) U\.S\. (\d+)$', c.get('citUS') or c.get('cit') or '')
+    if not page and m and m.group(1) == str(vol):   # a slip opinion, numbered from 1: its cite is the case list's, and it has no page numbers
+        page, src = int(m.group(2)), SRC.replace('preliminary print', 'slip opinion')
+    d = {'v': 1, 'cite': f'{vol} U.S. {page}', 'first': page or 0, 'src': src, 'ops': ops}
     __import__('opinion_cleanup').clean_doc(d, 'scotus')
     os.makedirs(PRINT, exist_ok=True)
     with open(f"{PRINT}/{cid.replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
