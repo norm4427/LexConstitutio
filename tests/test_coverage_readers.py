@@ -109,7 +109,7 @@ class Readers(unittest.TestCase):
         self.assertFalse(links.keys() & read("sc-lower")["c"].keys())
         self.assertEqual(links["1965/759"][2], 1297557)
         self.assertEqual(links["1962/155"][2], 4968043)
-        self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/2372587")
+        self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/7386217")   # 2372587 is its second copy
         self.assertEqual(links["2004/03-923"][3], "#/state-court/il/2003/3134982")
         self.assertEqual(links["2013/12-536"], ["D.D.C.", "893 F. Supp. 2d 133", 2661728, None])
         for court, citation, cluster, local in links.values():
