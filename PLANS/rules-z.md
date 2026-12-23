@@ -1,5 +1,15 @@
 # State court rules from Montana through Wyoming
 
+## Dec 23, 2026 · Virginia (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Virginia stays link-only, with the directory entry already in `data/rules-z-links.json`.
+
+The Supreme Court of Virginia hosts the complete, currently effective adopted rule text as one court PDF, [rulesofcourt.pdf](https://www.vacourts.gov/static/courts/scv/rulesofcourt.pdf), linked from its [Rules page](https://www.vacourts.gov/courts/scv/rules); that page also posts individual amendment orders and tracked-change versions one rule at a time. The court's [robots.txt](https://www.vacourts.gov/robots.txt) (read Dec 23, 2026) is a standard Drupal file that bars only `/admin/`, `/search/`, `/user/` and similar paths, not `/static/` or `/courts/`. Kiro's web reader opened these pages, but its Python request, sent with Python's default user agent, got HTTP 403, for robots.txt as well. Kiro treated that as a stop and did not retry with another agent. The rule text itself was not downloaded.
+
+Other official host checked: the General Assembly's [law.lis.virginia.gov](https://law.lis.virginia.gov/) allows generic agents (robots.txt Crawl-delay 10, only GPTBot blocked), and the court page says the rules appear as Volume 11 of the Code of Virginia. But the Law Portal lists no Rules-of-Court collection (only Code, Administrative Code, Constitution, Charters, Authorities, Compacts and Uncodified Acts), and its footer reads "© Copyright Commonwealth of Virginia. All rights reserved," with no reuse carve-out. Under the project's rules, unclear reuse terms mean stop.
+
+No adapter, test or state-materials file is added for Virginia in this run. Revisit if the court host starts allowing automated requests.
+
 ## Dec 23, 2026 · New York (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1, corrected in Claude Code's review. No rule text was collected. New York stays link-only, with the directory entry already in `data/rules-z-links.json`.
@@ -85,4 +95,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Virginia stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Washington and Wisconsin still need separate permission and extraction reviews.
