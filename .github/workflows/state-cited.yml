@@ -1,0 +1,137 @@
+# Who cites each state decision outside its own court (scripts/build_state_cited_by.py): other states and lower courts from the
+# extracts of "State courts build" (artifacts cl-<key>), the courts of appeals and the Supreme Court from the opinions on R2.
+# Lists go to R2 (opinions/state/cited/). By hand, after build_state_cite_index.py has run on new state decisions.
+name: State citing lists
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs whose cl-* artifacts to read, separated by commas (empty = read none)
+        default: '50976447864,50976450793,50976453354'
+      read_run:
+        description: Run whose xc-* artifacts to add, when courts were read before
+        default: ''
+      upload:
+        description: Put the lists on R2 and commit the counts
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: state-cited
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  RCLONE_CONFIG_R2_TYPE: s3
+  RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      courts: ${{ steps.l.outputs.courts }}
+    steps:
+      - id: l
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: |
+          for r in ${RUNS//,/ }; do gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?per_page=100" --jq '.artifacts[] | select((.expired | not) and (.name | startswith("cl-"))) | {st: .name[3:], run: (.workflow_run.id | tostring)}'; done > /tmp/c
+          echo "courts=$(jq -cs . /tmp/c)" >> "$GITHUB_OUTPUT"; jq -s length /tmp/c
+  read:
+    needs: plan
+    if: needs.plan.outputs.courts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        c: ${{ fromJSON(needs.plan.outputs.courts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/
+            /docs/app-state-cites.js
+            /site-data/state-cites/
+          sparse-checkout-cone-mode: false
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-${{ matrix.c.st }}
+          path: data/raw/statecourts/cl/${{ matrix.c.st }}
+          run-id: ${{ matrix.c.run }}
+          github-token: ${{ github.token }}
+      - run: python -u scripts/build_state_cited_by.py --read "${{ matrix.c.st }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'xc-${{ matrix.c.st }}', path: data/raw/statecourts/xc, retention-days: 90}
+  federal:
+    needs: plan
+    if: needs.plan.outputs.courts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Opinions
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          F="--s3-no-check-bucket --transfers 64 --checkers 64 --stats 60s --stats-one-line --include *.js"
+          set -f; rclone copy r2:opinions/scotus/op /tmp/us $F; rclone copy r2:opinions/circuit/op /tmp/ca $F
+          # stored gzipped
+          find /tmp/us /tmp/ca -name '*.js' -print0 | xargs -0 -P4 -n500 python3 -c "
+          import gzip, sys
+          for p in sys.argv[1:]:
+              b = open(p, 'rb').read()
+              if b[:2] == b'\x1f\x8b':
+                  open(p, 'wb').write(gzip.decompress(b))"
+      - run: |
+          python -u scripts/build_state_cited_by.py --read-us /tmp/us
+          python -u scripts/build_state_cited_by.py --read-ca /tmp/ca
+      - uses: actions/upload-artifact@v4
+        with: {name: xc-federal, path: data/raw/statecourts/xc, retention-days: 90}
+  build:
+    needs: [plan, read, federal]
+    if: always() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'xc-*', path: data/raw/statecourts/xc, merge-multiple: true, run-id: '${{ inputs.read_run || github.run_id }}', github-token: '${{ github.token }}'}
+      - run: |
+          ls data/raw/statecourts/xc | wc -l
+          python -u scripts/build_state_cited_by.py --build
+          tar -czf /tmp/state-cited.tgz data/raw/state_cited docs/data/state-cited-meta.js; ls -la /tmp/state-cited.tgz
+      - uses: actions/upload-artifact@v4
+        with: {name: state-cited, path: /tmp/state-cited.tgz, retention-days: 30, compression-level: 0}
+      - name: Upload to R2
+        if: inputs.upload
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python -u scripts/r2_opinions_sync.py state-cited || python -u scripts/r2_opinions_sync.py state-cited
+          rclone size r2:opinions/state/cited
+      - name: Commit
+        if: inputs.upload
+        run: |
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp docs/data/state-cited-meta.js /tmp/meta.js
+          sh scripts/wait_publish.sh
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            cp /tmp/meta.js docs/data/state-cited-meta.js
+            sh scripts/stamp.sh code
+            git add docs/data/state-cited-meta.js docs/index.html
+            git commit -qm "State citing lists: rebuilt" && git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1
