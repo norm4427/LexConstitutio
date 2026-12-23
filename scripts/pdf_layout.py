@@ -24,6 +24,8 @@ except ImportError:          # older PyMuPDF
 AUTH = re.compile(r"^(?:Chief Justice|Justice) [A-Z][^.]{2,260}?(?:, |\. )?(delivered|announced|concurring|dissenting|filed)\b[^\n]*?\.[*†‡]*$", re.I)
 START = re.compile(r"^(?:(?:Chief Justice|Justice) [A-Z][\w’'.-]+ (?:delivered|announced)\b|per curiam\.$)", re.I)
 SLUG = re.compile(r'^\d{3}US\d+ Unit: ')      # the typesetter's line at the head of some preliminary prints
+LEAD = re.compile(r'^(?:Chief Justice|Justice|per curiam\.$)', re.I)
+LEAD_ORDERS = re.compile(r'^(?:(?:Statement|Opinion|Memorandum) of )?(?:The )?(?:Chief Justice|Justice)\b')
 START_ANY = re.compile(r"^(?:Chief Justice|Justice) [A-Z][\w’'.-]+(?:,? (?:with whom|delivered|announced)|, (?:concurring|dissenting))\b", re.I)
 CITE_AS = re.compile(r"Cite as: (\d+) U\. ?S\. (\d+|_+|–+|—+)")
 WIDE_F = 0.47                # glyph width / type size: "f" is 0.33 (italic too), "fi" and "fl" are 0.56
@@ -203,11 +205,15 @@ def note_start(L, base):
     return m.group(1) if m and base + 4 < L.x < base + 16 else None
 
 
-def parse(path, fix, join=None, log=None, cite=None):
+def parse(path, fix, join=None, log=None, cite=None, pages=None, auth=None):
     """cite: (volume, first page) to use when the print itself does not give them; join(w1, w2): does
-    a hyphen at a line end break one word (asked only of PDFs without soft hyphens)"""
-    doc = pymupdf.open(path)
-    pages = [page_lines(p, fix) for p in doc]
+    a hyphen at a line end break one word (asked only of PDFs without soft hyphens); pages: the lines to read instead of a file,
+    with auth, the pattern of the lines that begin an opinion (short_rulings_pdf.py: opinions among the Court's orders)"""
+    own = pages is not None
+    if not own:
+        pages = [page_lines(p, fix) for p in pymupdf.open(path)]
+    auth, start = auth or AUTH, auth or START
+    lead = LEAD_ORDERS if own else LEAD
     soft = sum(L.ch[-1][0] == '\xad' for ls in pages for L in ls)
     Para.join = join if join and soft < len(pages) else None
     n = collections.Counter()
@@ -221,7 +227,9 @@ def parse(path, fix, join=None, log=None, cite=None):
         m, m2 = re.search(r'Volume (\d+) U\. ?S\.', t), re.search(r'\bPages? (\d+)', t)
         if m and m2 and vol is None:
             vol, first = int(m.group(1)), int(m2.group(1))
-    if vol is None and cite and pages[0] and re.match(r'^%d OCTOBER TERM' % cite[1], pages[0][0].text()):
+    if own:
+        vol, first = cite
+    elif cite and vol is None and pages[0] and re.match(r'^%d OCTOBER TERM' % cite[1], pages[0][0].text()):
         vol, first = cite
     ops, cur, para = [], None, None
     open_note = None            # the note a page foot is in the middle of: Para, or None for counsel notes
@@ -290,17 +298,17 @@ def parse(path, fix, join=None, log=None, cite=None):
             L = body[i]
             t = L.text()
             if cur is None:
-                if t != 'PER CURIAM.' and (L.size < big - 0.8 or not START.match(t)):
+                if t != 'PER CURIAM.' and (L.size < big - 0.8 or not (lead if own else start).match(t)):
                     i += 1
                     continue
             lab = None
-            if re.match(r'^(?:Chief Justice|Justice|per curiam\.$)', t, re.I) and (L.x > base + 4 or cur is None):
+            if lead.match(t) and (L.x > base + 4 or cur is None):
                 for take in range(1, 7):
                     q = Para()
                     for x in body[i:i + take]:
                         q.add(x)
                     lab = q.finish()[0]
-                    if AUTH.match(lab) or re.match(r'^per curiam\.$', lab, re.I):
+                    if auth.match(lab) or re.match(r'^per curiam\.$', lab, re.I):
                         break
                     lab = None
                 if not lab and L.size >= big - 0.8 and len(body) - i < 7 and START_ANY.match(t) and body[-1].text()[-1:] not in '.':

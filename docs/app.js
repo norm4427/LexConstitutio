@@ -1484,8 +1484,14 @@
       if (k && k.sp) x[3] = (casesAt(cases, k).find(y => !y.sp) || k).id;
     }
   };
+  // the Cases list with the shorter rulings mixed in by date (off unless the reader ticks the box; app-rulings.js)
+  let shortList = null;
+  const withShort = S => shortList ? Promise.resolve(shortList) : loadScriptOnce('app-rulings.js').then(() => window.LexRulings.load()).then(R => {
+    const L = R.map(r => ({ id: 'r/' + r[0], n: r[2], cit: r[3], dec: r[4], y: +r[4].slice(0, 4), d: r[5], q: [r[7], ...r[6]].join(' '), ru: r }));
+    return (shortList = { ...S, cases: [...S.cases, ...L].sort((a, b) => (b.dec || String(b.y)).localeCompare(a.dec || String(a.y))) });
+  }).catch(() => S);
   function viewScotus(params) {
-    const full = () => withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT)));
+    const full = () => withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => Promise.all([loadData('case-tags', 'CASE_TAGS').catch(() => ({})), params.get('short') === '1' ? withShort(S) : S]).then(([CT, S2]) => renderScotus(S2, params, I, CT)));
     // the plain list opens from its first page (data/scotus-first.js, scripts/build_browse.py); the whole list follows for filters and paging
     if (window.SCOTUS || [...params].some(([k, v]) => v && !(k === 'page' && v === '1'))) return full();
     const token = routeToken;
@@ -1498,7 +1504,7 @@
   }
   function renderScotus(S, params, I, CT, first) {   // first: totals for the whole list when S holds only its first page
     CT = CT || {};
-    const st = { q: params.get('q') || '', tag: params.get('tag') || '', sub: params.get('sub') || '', era: params.get('era') || '', audio: params.get('audio') === '1', con: params.get('con') === '1', sort: params.get('sort') || 'newest', page: Math.max(1, +params.get('page') || 1) };
+    const st = { q: params.get('q') || '', tag: params.get('tag') || '', sub: params.get('sub') || '', era: params.get('era') || '', audio: params.get('audio') === '1', con: params.get('con') === '1', short: params.get('short') === '1', sort: params.get('sort') || 'newest', page: Math.max(1, +params.get('page') || 1) };
     const pq = parseQuery(st.q);
     const era = ERAS.find(e => e.id === st.era);
     const filt = (skipTag) => S.cases.filter(c => {
@@ -1523,18 +1529,19 @@
     const total = first ? first.n : list.length;
     const page = Math.min(st.page, Math.max(1, Math.ceil(total / PAGE_SIZE)));
     const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    const go = patch => { const s = Object.assign({}, st, { page: 1 }, patch); location.hash = hashFor('scotus', { q: s.q, tag: s.tag, sub: s.sub, era: s.era, audio: s.audio ? 1 : '', con: s.con ? 1 : '', sort: s.sort !== 'newest' ? s.sort : '', page: s.page > 1 ? s.page : '', v: s.v }); };
+    const go = patch => { const s = Object.assign({}, st, { page: 1 }, patch); location.hash = hashFor('scotus', { q: s.q, tag: s.tag, sub: s.sub, era: s.era, audio: s.audio ? 1 : '', con: s.con ? 1 : '', short: s.short ? 1 : '', sort: s.sort !== 'newest' ? s.sort : '', page: s.page > 1 ? s.page : '', v: s.v }); };
     const tagName = t => topicById[t]?.name || t;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
         <h1>Supreme Court decisions</h1>
-        <p>${fmt(first ? first.n : S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labeled.</span></p>${scotusTabs('decided')}</div>
+        <p>${fmt(first ? first.n : S.cases.filter(c => !c.ru).length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labeled.</span></p>${scotusTabs('decided')}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search cases</h4><form id="sc-form"><input class="input" id="sc-q" type="search" value="${esc(st.q)}" placeholder="Case name, issue, docket…"></form></div>
           <div class="side-block"><h4>Show</h4>
             <label class="check"><input type="checkbox" id="sc-audio" ${st.audio ? 'checked' : ''}> Argued cases (audio)</label>
             <label class="check"><input type="checkbox" id="sc-con" ${st.con ? 'checked' : ''}> Constitutional questions</label>
+            <label class="check" title="Summary rulings, opinions in chambers and dissents from denials"><input type="checkbox" id="sc-short" ${st.short ? 'checked' : ''}> Include <a href="#/rulings">shorter rulings</a></label>
           </div>
           <div class="side-block"><h4>Court</h4><ul class="tree">
             <li><a href="#" data-era="" class="${!st.era ? 'on' : ''}"><span>All eras</span></a></li>
@@ -1550,7 +1557,7 @@
           </ul></div>` : ''}
         </aside>
         <div>
-          <div class="toolbar"><div class="count"><button class="btn btn-ghost btn-sm filter-toggle" id="filter-toggle">Filters</button> <span id="sc-count"><b>${fmt(total)}</b> case${total === 1 ? '' : 's'}</span></div>
+          <div class="toolbar"><div class="count"><button class="btn btn-ghost btn-sm filter-toggle" id="filter-toggle">Filters</button> <span id="sc-count"><b>${fmt(total)}</b> case${total === 1 ? '' : 's'}${st.short ? ' and rulings' : ''}</span></div>
             <div class="sc-tools"><div class="seg" role="group" aria-label="Sort">
               <button data-sort="newest" class="${st.sort === 'newest' ? 'on' : ''}">Newest</button>
               <button data-sort="oldest" class="${st.sort === 'oldest' ? 'on' : ''}">Oldest</button>
@@ -1563,6 +1570,7 @@
       </div></div>`;
     document.getElementById('sc-form').addEventListener('submit', e => { e.preventDefault(); go({ q: document.getElementById('sc-q').value.trim() }); });
     document.getElementById('sc-audio').addEventListener('change', e => go({ audio: e.target.checked }));
+    document.getElementById('sc-short').addEventListener('change', e => go({ short: e.target.checked }));
     document.getElementById('sc-con').addEventListener('change', e => go({ con: e.target.checked }));
     app.querySelectorAll('[data-era]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go({ era: a.dataset.era }); }));
     app.querySelectorAll('[data-tag]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go({ tag: a.dataset.tag }); }));
@@ -1574,6 +1582,7 @@
   const topPct = m => { const v = (1 - m[1]) * 100; return v < 0.1 ? v.toFixed(2) : v.toFixed(1); };
   const impactTitle = m => m[3] ? `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'} (CourtListener citation data; decided after the Caselaw Access Project's data ends, so no PageRank)` : `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'}; citation PageRank in the top ${topPct(m)}% of American cases (Caselaw Access Project)`;
   function caseCard(c, m) {
+    if (c.ru) return window.LexRulings.card(c.ru);
     const summary = c.ds || c.h || c.q || '';
     return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(c) : ''}
       <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
@@ -5624,7 +5633,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', rulings: 'scotus', ruling: 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5720,6 +5729,7 @@
       case 'advocates': case 'advocate': { const tk = routeToken; loadScriptOnce('app-advocates.js').then(() => { if (tk === routeToken) window.LexAdvocates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'rulings': case 'ruling': { const tk = routeToken; loadScriptOnce('app-rulings.js').then(() => { if (tk === routeToken) window.LexRulings.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'survival': { const tk = routeToken; loadScriptOnce('app-survival.js').then(() => { if (tk === routeToken) window.LexSurvival.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'compare': { const tk = routeToken; loadScriptOnce('app-compare.js').then(() => { if (tk === routeToken) window.LexCompare.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -6103,7 +6113,7 @@
      was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
-    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
+    const ASOF_ROUTE = { scotus: 'scotus', rulings: 'rulings', ruling: 'rulings', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
       issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines', asof: 'overruled', authority: 'points-meta' };
