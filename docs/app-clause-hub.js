@@ -186,7 +186,7 @@
   function statesTodayBody(id, SFC) {
     if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length)
       return statesLink(id) && `<section class="ac-sec ach ach-states" id="acs-states-today"><h4>How the states word this</h4><p>${statesLink(id)}</p></section>`;
-    const rows = SFC.clauses[id];
+    const rows = SFC.clauses[id].map(r => { const [loc, t, n] = (SFC.provisions || {})[`${r.st}/${r.k}`] || [r.k, '']; return { ...r, loc, t, n }; });
     const stMeta = SFC.states || {};
     const cards = rows.map(r => {
       const st = stMeta[r.st] || { name: r.st.toUpperCase(), code: '' };
@@ -201,15 +201,18 @@
         ${r.n ? `<p class="ach-st-note">${esc(r.n)} ${TL_AI}</p>` : ''}
         ${href ? `<a class="link-arrow" href="${href}">Read section &amp; state cases →</a>` : ''}
       </article>`;
-    }).join('');
+    });
+    // the first few in view, the rest one tap away, so the sections below stay in reach
+    const list = cs => `<div class="ach-st-list">${cs.join('')}</div>`, keep = cards.length > 5 ? 4 : cards.length;
     const stateNames = [...new Set(rows.map(r => (stMeta[r.st] || { name: r.st }).name))].join(', ');
     const credits = [...new Set(rows.map(r => (stMeta[r.st] || {}).credit).filter(Boolean))].join('; ');
     return `<section class="ac-sec ach ach-states" id="acs-states-today">
       <h4>How the states word this <small>${esc(stateNames)} · today’s text</small></h4>
       <p class="ac-intro">Today’s state constitution provisions matched to this federal clause. The matches and the one-line notes are the site’s own, made by an AI model and checked against the official text. The 1791 and 1868 counterparts are a separate section.</p>
-      <div class="ach-st-list">${cards}</div>
+      ${list(cards.slice(0, keep))}
+      ${keep < cards.length ? `<details class="ach-st-more"><summary>Show ${cards.length - keep} more</summary>${list(cards.slice(keep))}</details>` : ''}
       ${statesLink(id) ? `<p>${statesLink(id)}</p>` : ''}
-      <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (AI-made and checked, plus keyword rules), not an official table of counterparts. More states will be added once their constitutions are built. Updated ${esc(SFC.built || '')}.</p>
+      <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (AI-made and checked, plus keyword rules), not an official table of counterparts. Updated ${esc(SFC.built || '')}.</p>
     </section>`;
   }
 
