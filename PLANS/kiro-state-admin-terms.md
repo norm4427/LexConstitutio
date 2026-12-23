@@ -34,9 +34,18 @@ Dates are the date each page was read.
 | OR | https://secure.sos.state.or.us/oard/ruleSearch.action | https://sos.oregon.gov/archives/Pages/oregon_bulletin.aspx | https://sos.oregon.gov/Pages/terms-and-conditions.aspx | "provided \"as is\" and without warranties of any kind" | code host robots unknown (earlier file: HTTP 426) | unclear | 2026-12-23 |
 | ID | https://adminrules.idaho.gov/rules/current/ | https://adminrules.idaho.gov/bulletin/ | https://adminrules.idaho.gov/rules/current/ (page footer) | "2026 Division of Financial Management. All rights reserved." | no robots.txt (404) | restricted | 2026-12-23 |
 | MO | https://www.sos.mo.gov/adrules/csr/csr | https://www.sos.mo.gov/adrules/moreg/moreg | none found (Internet Privacy Policy only; no terms/reuse page) | I did not find | allows (disallows only /BusinessEntity/, /utility/Tiff2PDFKit/, death certs) | unclear | 2026-12-23 |
-| KS | https://rules.ks.gov/ | https://sos.ks.gov/publications/kansas-register.html | not opened (rules.ks.gov is a JS app; no terms page found) | allows (rules.ks.gov: `Disallow:` empty) | unclear | 2026-12-23 |
+| KS | https://rules.ks.gov/ | https://sos.ks.gov/publications/kansas-register.html | not opened (rules.ks.gov is a JS app; no terms page found) | I did not find | allows (rules.ks.gov: `Disallow:` empty) | unclear | 2026-12-23 |
 | NM | https://www.srca.nm.gov/nmac-home/ | https://www.srca.nm.gov/new-mexico-register/ | https://www.srca.nm.gov/nmac-home/ (page footer) | "Copyright 2025. All Rights Reserved." | allows (`Disallow:` empty) | restricted | 2026-12-23 |
 | ND | https://www.ndlegis.gov/agency-rules/north-dakota-administrative-code | https://www.ndlegis.gov/agency-rules/administrative-code-supplements | none found (no terms/copyright statement on the code page) | I did not find | allows (standard Drupal robots; code path not disallowed) | unclear | 2026-12-23 |
+| WV | https://apps.sos.wv.gov/adlaw/csr/ | https://apps.sos.wv.gov/adlaw/register/ (earlier: HTTP 403, not fetched) | none found (no terms/copyright statement on the CSR search page) | I did not find | allows (code path /adlaw/csr/ not disallowed) | unclear | 2026-12-23 |
+| MI | https://ars.apps.lara.state.mi.us/AdminCode/AdminCode | https://ars.apps.lara.state.mi.us/MiRegister/Issues | none found (code page shows only an accessibility note) | I did not find | no robots.txt (404) | unclear | 2026-12-23 |
+| NE | https://rules.nebraska.gov/ | same site | not opened (JS app; no terms page found) | I did not find | allows (`Disallow:` empty) | unclear | 2026-12-23 |
+| MT | https://rules.mt.gov/ | same site | not opened (JS app; no terms page found) | I did not find | allows (`Disallow:` empty) | unclear | 2026-12-23 |
+| MD | https://dsd.maryland.gov/Pages/COMARHome.aspx (text host: regs.maryland.gov) | https://dsd.maryland.gov/Pages/MarylandRegister.aspx | https://dsd.maryland.gov/Pages/COMARHome.aspx (page text) | "the printed version of COMAR is the official and enforceable text" | allows (dsd: disallows only SharePoint internals) | unclear | 2026-12-23 |
+| RI | https://rules.sos.ri.gov/ | same site | login gate at the code root (RICR Login); no terms page found | "RICR Login / Please sign in" | no robots.txt (404) | blocked | 2026-12-23 |
+| CT | https://eregulations.ct.gov/eRegsPortal/ | same site | not opened (earlier record: F5 bot-protection script on every page) | not opened (bot protection; no further requests) | not read (bot protection) | blocked | 2026-12-22 (earlier record) |
+| SC | https://www.scstatehouse.gov/coderegs/statmast.php | https://www.scstatehouse.gov/state_register.php | https://www.scstatehouse.gov/coderegs/statmast.php (DISCLAIMER) | "may be copied from this website ... without need for permission" | allows (code path /coderegs/ not disallowed) | clear reuse | 2026-12-23 |
+| IA | https://www.legis.iowa.gov/law/administrativeRules | https://www.legis.iowa.gov/law/administrativeRules/bulletinSupplementListings | Disclaimer link on the admin-rules page (page not opened here; earlier review read it) | earlier review: disclaimer limits photographs only (rule text official) | allows (disallows only /chambers/) | clear reuse | 2026-12-23 (robots/landing); earlier record for the disclaimer |
 
 ## Notes
 
@@ -49,3 +58,15 @@ Dates are the date each page was read.
   page governs the SOS sites but says nothing about reuse of the rules text in the part read.
 - **FL:** the landing page links "Privacy Policies" and an "Accessibility Statement" but no terms-of-use/reuse
   page; the Privacy page URL was not guessed (a guessed URL returned HTTP 500 and was not pursued).
+- **SC:** the code page's DISCLAIMER grants reuse of the unannotated text; only the printed annotated Code is the
+  official version. Code path robots-allowed. Best clear-reuse candidate seen so far.
+- **IA:** robots.txt and the admin-rules landing were read firsthand (code path open, only `/chambers/` closed).
+  The Disclaimer page itself was not re-opened here (a guessed URL 404'd); the earlier direct-review record
+  (`ops/state-admin-codes.csv`) read it as limiting photographs only, with the rule text official — clear reuse.
+- **MD:** the official online home of COMAR moved to `regs.maryland.gov` (March 2026), which the earlier file
+  recorded as carrying `content-signal` lines (`ai-input`, `ai-train`) in `robots.txt` — an owner policy call
+  before any automated download. The printed COMAR is the official, enforceable text and is sold. Verdict unclear.
+- **RI:** the code root `rules.sos.ri.gov/` served a "RICR Login" sign-in page. Treated as a block: no further
+  requests sent to that host. A public RICR reader may exist at another path, but it was not reached.
+- **CT:** not fetched here. The earlier direct record (`ops/state-admin-codes.csv`, Dec 22) found an F5
+  bot-protection script on every page of `eregulations.ct.gov`; treated as a block, no requests sent.
