@@ -64,13 +64,30 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
     // the browser's own way out of full screen leaves focus mode too
     await right.locator('.lf-btn').first().click();
     await right.locator('.lf-bar').waitFor();
-    if (await page.evaluate(() => !!document.fullscreenElement)) {
+    if (on.fs) await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 });   // full screen comes a moment after the click
+    if (on.fs) {
       await page.evaluate(() => document.exitFullscreen());
       await page.waitForTimeout(500);
       check(!(await right.locator('.lf-bar').count()) && !(await page.evaluate(() => document.body.classList.contains('ws-fx'))), 'leaving full screen leaves focus mode and brings the sides back');
     } else {
       await right.locator('.lf-x').click();
       console.log('     (full screen not granted here: the browser-exit check is skipped)');
+    }
+    if (on.fs) {
+      // left again at once, before the browser has gone full screen: it must not stay in full screen
+      await page.waitForTimeout(400);
+      const f = page.frames().find(x => /embed=1#\/corner\/constitution/.test(x.url()));
+      await right.locator('.lf-btn').first().click();
+      await f.evaluate(() => window.LexFocus.exit());
+      await page.waitForTimeout(1000);
+      check(!(await page.evaluate(() => !!document.fullscreenElement || document.body.classList.contains('ws-fx'))), 'leaving at once does not leave the browser in full screen');
+      // the page in the side is replaced while in focus mode: the sides come back
+      await right.locator('.lf-btn').first().click();
+      await right.locator('.lf-bar').waitFor();
+      await f.evaluate(() => location.reload());
+      await right.locator('.lf-btn').first().waitFor({ timeout: 20000 });
+      await page.waitForTimeout(500);
+      check(!(await page.evaluate(() => !!document.fullscreenElement || document.body.classList.contains('ws-fx'))), 'a page replaced while in focus mode brings the sides back');
     }
     await ctx.close();
 

@@ -103,6 +103,7 @@
   function hook(t) {
     let w;
     try { w = t.frame.contentWindow; void w.document; } catch (e) { return; }
+    if (fx && fx.win === w) fxClear();   // the page in focus mode was replaced by another: its way out went with it
     if (t.place) { const a = t.place; t.place = null; restorePlace(w, a, y => { t.placedY = y; }); }
     w.addEventListener('click', e => {
       const href = linkTarget(e);
@@ -469,7 +470,9 @@
       try {
         const r = req.call(root);
         fx.fs = true;
-        if (r && r.catch) { const mine = fx; r.catch(() => { mine.fs = false; }); }   // no click to allow it, or the browser said no: the side still fills the window
+        const mine = fx;
+        // left focus mode before the browser got there: don't stay in full screen; if the browser says no, the side still fills the window
+        if (r && r.then) r.then(() => { if (fx !== mine && !fx && fsEl()) document.exitFullscreen().catch(() => {}); }, () => { mine.fs = false; });
       } catch (e) { fx.fs = false; }
     }
   }
