@@ -426,7 +426,7 @@ python scripts/journal_sites.py          # same for Yale, Penn, Columbia, Virgin
 bash scripts/harvest_recent.sh           # repository/WordPress journals: records added since 2023 (SINCE=YYYY-MM-DD to change), then
 powershell -File scripts/build.ps1 -SourcesFile data/raw/recent_sources.tsv -OutFile data/raw/recent_articles.js   # (recent_sources.tsv = the oai/wp rows of sources.tsv)
 python scripts/merge_recent.py           #   adds the pieces the index doesn't have yet
-python scripts/refresh_cites.py          # citation counts: every DOI article, then title searches newest first (re-run daily; cached 30 days)
+python scripts/refresh_cites.py          # citation counts: every DOI article, then title searches newest first (re-run daily; cached 30 days). scripts/cite_match.py holds the rule for whether a found record is the article (also used by cite_lookup.py and abstracts_fetch.py)
 python scripts/abstracts_fetch.py lookup|apply|stats   # abstracts and citation counts the article index lacks, from OpenAlex, Crossref, landing pages and COCI (cached in data/raw/abstracts/; lookup never writes articles.js, apply does)
 python scripts/fill_meta.py              # fills missing article authors, volumes and cut-off abstracts from Crossref, OpenAlex and the journal's own page (cached in data/raw/fill_meta/; strict title/year match, leaves gaps rather than guessing)
 python scripts/open_copies.py            # free repository copies for JSTOR-only articles (OpenAlex; ~1,000 lookups a day without an account, cached)
