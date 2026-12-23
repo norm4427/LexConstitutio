@@ -4,9 +4,6 @@
 # Run by hand, first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
 name: Bills that did not become law
 on:
-  push:
-    branches: [claude/project-thread-r301ho]
-    paths: [.github/workflows/failed-bills.yml]
   workflow_dispatch:
     inputs:
       upload:
@@ -72,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: failed-bills-data, path: data/raw/uscode/bills, retention-days: 7}
       - name: Upload
-        if: inputs.upload || contains(github.event.head_commit.message, '[upload bills]')
+        if: inputs.upload
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
