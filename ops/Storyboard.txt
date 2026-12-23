@@ -88,7 +88,7 @@ ban means note it and move on.
    NY (Dec 23: nycourts.gov returns 403; Open Legislation's RULES type is only the legislature's house rules).
 2. State administrative code terms (kiro/state-admin-terms): read each state's terms page for its code and register and
    record it in PLANS/kiro-state-admin-terms.md. Check only. Status: checked Dec 23, all 50 states have a row: 1 clear reuse
-   (SC, already built), 27 unclear, 4 restricted as worded, 13 blocked, 5 vendor-hosted. The owner decides on the 27 and 4.
+   (SC, already built), 22 unclear, 9 restricted as worded, 13 blocked, 5 vendor-hosted. The owner decides on the 22 and 9.
 3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
    TX, FL and NY need the owner. Status: open
 
