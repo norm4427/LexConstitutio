@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1804-007":[2,{"Indiana":[1,{"1990":1},[["in",1998,"854112","Indiana Wholesale Wine & Liquor Co. v. State Ex Rel. Indiana Alcoholic Beverage Commission","695 N.E.2d 99",20]]],"Nevada":[1,{"2010":1},[["nv",2010,"2356754","State v. Castaneda","126 Nev. 478",38]]]}]});

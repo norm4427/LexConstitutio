@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1821-008":[2,{"Pennsylvania":[2,{"2010":2},[["pasup",2015,"2795871","Commonwealth v. Haynes","2015 PA Super 94",8],["pasup",2013,"5147389","Commonwealth v. Rose","2013 PA Super 305",5]]]}]});

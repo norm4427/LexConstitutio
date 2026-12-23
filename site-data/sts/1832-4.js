@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1832-042":[1,{"Iowa":[1,{"2010":1},[["iaapp",2018,"4534461","The Carroll Aiport Commission (Operating the Arthur N. Neu Municipal Airport v. Loren W. Danner and Pan Danner","",0]]]}]});

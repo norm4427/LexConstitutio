@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1796-015":[2,{"Iowa":[1,{"2020":1},[["iaapp",2026,"10918525","State of Iowa v. Kyle John Roberts","",0]]],"California":[1,{"2000":1},[["caapp",2004,"2281706","Central California Power Agency No. 1 v. County of Sonoma","122 Cal. App. 4th 1614",0]]]}]});

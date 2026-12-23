@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1860-005":[1,{"Louisiana":[1,{"1960":1},[["laapp",1965,"1730017","Terrebonne Parish School Board v. Texaco, Inc.","178 So. 2d 428",7]]]}]});

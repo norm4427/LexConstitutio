@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1830-057":[2,{"Pennsylvania":[1,{"1960":1},[["pa",1960,"2373095","Commonwealth v. Western Union Telegraph Co.","400 Pa. 337",0]]],"Alaska":[1,{"2020":1},[["ak",2021,"5313412","Tera Bunton, Personal Representative of the Estate of Helen A. Lingley v. Alaska Airlines, Inc. and Dan Kane","482 P.3d 367",2]]]}]});

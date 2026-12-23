@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"2025/24-568":[1,{"Texas":[1,{"2020":1},[["tx",2026,"10851659","Texas Department of State Health Services and Dr. Jennifer A. Shuford, in Her Official Capacity as Commissioner of the Texas Department o…","",0]]]}]});

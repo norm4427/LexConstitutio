@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1846-033":[1,{"Texas":[1,{"2010":1},[["txapp",2015,"4291234","in Re: A Purported Lien or Claim Against Helvetia Asset Recovery, Inc.","",0]]]}]});

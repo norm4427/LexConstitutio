@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"2025/24-1287":[1,{"California":[1,{"2020":1},[["caapp",2026,"10981178","Holtz v. Moreles","",0]]]}]});

@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1816-020":[1,{"Ohio":[1,{"1970":1},[["ohapp",1972,"3972331","A. B. Jac, Inc. v. Liquor Control Commission","31 Ohio App. 2d 9",2]]]}]});

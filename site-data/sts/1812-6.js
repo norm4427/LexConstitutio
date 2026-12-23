@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1812-037":[1,{"Wyoming":[1,{"1910":1},[["wy",1913,"6707729","Grover Irrigation & Land Co. v. Lovella Ditch, Reservoir & Irrigation Co.","21 Wyo. 204",23]]]}]});

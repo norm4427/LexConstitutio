@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1853-032":[1,{"Mississippi":[1,{"1950":1},[["ms",1950,"1694453","Craig v. Mercy Hospital-Street Memorial","209 Miss. 427",4]]]}]});

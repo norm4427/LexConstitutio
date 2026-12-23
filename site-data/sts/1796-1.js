@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"1789-1850/3us199":[2,{"Alabama":[1,{"1980":1},[["al",1983,"1737719","State v. Manley","441 So. 2d 864",6]]],"Oklahoma":[1,{"2020":1},[["ok",2020,"4806723","IN RE: STATE QUESTION No. 807, INITIATIVE PETITION No. 423","2020 OK 57",6]]]}]});

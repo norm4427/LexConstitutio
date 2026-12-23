@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1867-022":[2,{"Wisconsin":[1,{"2010":1},[["wi",2012,"8238703","State v. Williams","2012 WI 59",14]]],"West Virginia":[1,{"2010":1},[["wv",2013,"894279","SER Tobby Lynn Small v. Hon. Russell M. Clawges, Jr.","231 W. Va. 301",6]]]}]});
