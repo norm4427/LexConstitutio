@@ -29,5 +29,17 @@ for (const [w, k] of window.DEFINED_CIR_IX.t) {
   if (R.length !== Math.min(40, k)) { bad++; console.log(`  ${w}: ${k} appeals decisions in the index, ${R.length} in its file`); }
   for (const r of R) if (!/^ca(\d+|dc|fc)\/\d{4}\/\w+$/.test(r[0]) || !r[1] || !r[4]) { bad++; console.log(`  ${w}: bad row ${JSON.stringify(r).slice(0, 120)}`); }
 }
+// and the same definitions by decision, each in the file its id hashes to
+const BY = path.join(ROOT, '..', 'site-data', 'defined-by');
+let own = 0;
+for (let k = 0; k < 128; k++) {
+  (0, eval)(fs.readFileSync(path.join(BY, k + '.js'), 'utf8'));
+  for (const [id, L] of Object.entries(window.DEFINED_BY[k])) {
+    let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 65521;
+    own += L.length;
+    if (h % 512 % 128 !== k) { bad++; console.log(`  ${id}: in the wrong file`); }
+  }
+}
+if (own !== window.DEFINED_CIR_IX.n) { bad++; console.log(`  ${own} definitions by decision, the index says ${window.DEFINED_CIR_IX.n}`); }
 console.log(`defined words: ${window.DEFINED.t.length} words, ${n} definitions; ${window.DEFINED_CIR_IX.t.length} words in the courts of appeals${bad ? `; ${bad} problems` : ''}`);
 process.exit(bad ? 1 : 0);

@@ -121,5 +121,21 @@
       });
     }).catch(() => null);
   }
-  window.LexDefined = { view, box, quotes, _ask: ASK };
+  /* on an appeals decision's own Overview: the words it defines, from site-data/defined-by/ */
+  function mount(el, id) {
+    let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 65521;   // shard() in scripts/build_parentheticals.py
+    const k = h % 512 % 128;
+    return C.loadScriptOnce(C.bulkUrl(`defined-by/${k}.js`)).then(() => {
+      const L = (window.DEFINED_BY[k] || {})[id];
+      if (!L || !el || !el.isConnected) return;
+      const li = ([w, text, page, op], i) => `<li${i > 2 ? ' hidden' : ''}><p>${mark(text, w)}</p>
+        <div class="m"><a href="${esc(H(w))}">How courts define “${esc(w)}”</a>${page ? ` · <a href="#/circuit/${esc(id)}?tab=opinion&pg=${page}">page ${page}</a>` : ''}${FROM[op] ? ` · ${FROM[op]}` : ''}</div></li>`;
+      el.className = 'described';
+      el.innerHTML = `<h2>${L.length === 1 ? 'A word' : 'Words'} this decision defines</h2><ul>${L.map(li).join('')}</ul>${L.length > 3 ? `<button type="button" class="btn btn-ghost btn-sm">Show all ${L.length}</button>` : ''}`;
+      const b = el.querySelector('button');
+      if (b) b.onclick = () => { el.querySelectorAll('li[hidden]').forEach(l => { l.hidden = false; }); b.remove(); };
+      el.hidden = false;
+    }).catch(() => {});
+  }
+  window.LexDefined = { mount, view, box, quotes, _ask: ASK };
 })();

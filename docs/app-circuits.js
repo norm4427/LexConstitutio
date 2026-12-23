@@ -259,6 +259,7 @@
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
           <div id="cc-described" hidden></div>
+          <div id="cc-defines" hidden></div>
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
           <div id="cc-score" hidden></div>
@@ -283,6 +284,7 @@
       const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, docket: e.no, date: e.d, court: bbCourt(of), pin });
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
       loadScriptOnce('app-described.js').then(() => window.LexDescribed.mount(document.getElementById('cc-described'), `${court}/${y}/${id}`, 'described-cir')).catch(() => {});
+      if (!e.trial) loadScriptOnce('app-defined.js').then(() => window.LexDefined.mount(document.getElementById('cc-defines'), `${court}/${y}/${id}`)).catch(() => {});
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       if (!e.trial) mountScore(document.getElementById('cc-score'), court, id);
