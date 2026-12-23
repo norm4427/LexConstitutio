@@ -61,7 +61,7 @@
   };
   // boards of the states, at #/code/state-agency/<set>
   Object.assign(SETS, {
-    wvgb: { tab: 'West Virginia public employees', state: true, wait: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
+    wvgb: { tab: 'West Virginia public employees', state: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
       intro: n => `Find and read ${n} decisions of the West Virginia Public Employees Grievance Board, which hears state, school and university workers' disputes over dismissal, discipline, hiring, pay and transfers.`,
       hint: 'A name, a docket number, or words such as suspension', rx: /(?!)/, name: n => n, who: b => b, paren: r => `W. Va. Pub. Employees Grievance Bd. ${r[3]}`,
       no: () => '', site: 'pegb.wv.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
@@ -80,7 +80,7 @@
       intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, state jobs and fines.`,
       hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
       no: r => r[4], site: 'oah.nc.gov', file: "office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
-      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Addresses, telephone numbers and certificates of service are left out." }
+      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Home addresses, telephone numbers and certificates of service are left out where they could be found." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
