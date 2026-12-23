@@ -176,7 +176,8 @@ def main():
         return
     good, seen = [], set()
     for r in rows:
-        if r[0] in names and sound(r[4]) and (r[0], r[4]) not in seen:
+        known = all(P._V[w] >= 8 for w in re.findall(r'[a-z]{4,}', r[2]))   # a word few other opinions have is a scan error
+        if r[0] in names and known and sound(r[4]) and (r[0], r[4]) not in seen:
             seen.add((r[0], r[4]))
             good.append(r)
     to = one_name([r[2] for r in good])
