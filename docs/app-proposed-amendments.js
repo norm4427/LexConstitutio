@@ -84,15 +84,7 @@
       if (!panel || open() !== id || panel.querySelector('#acs-amendments')) return;
       const html = renderSection(id, unit, D);
       if (!html) return;
-      const before = panel.querySelector('#acs-founding, #acs-statutes, #acs-usc');
-      if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
-      const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'amendments'; a.textContent = 'Ratification & proposals';
-        const at = before && nav.querySelector(`[data-sec="${before.id.slice(4)}"]`);
-        nav.insertBefore(a, at || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-amendments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      }
+      C.clauseSection(panel, 'amendments', 'Ratification & proposals', html);
     }).catch(() => { /* optional section */ });
   }
 

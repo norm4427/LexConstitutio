@@ -24,13 +24,7 @@
       const html = `<section class="ac-sec" id="acs-outside"><h4>Outside commentary</h4>
         <ul class="mini-list">${items.join('')}</ul>
         <p class="attrib">Links only. Checked ${esc(C.fmtDate(D.built))}.</p></section>`;
-      panel.insertAdjacentHTML('beforeend', html);
-      const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'outside'; a.textContent = 'Outside commentary';
-        nav.appendChild(a);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-outside')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      }
+      C.clauseSection(panel, 'outside', 'Outside commentary', html);
     }).catch(() => { /* optional section */ });
   }
 

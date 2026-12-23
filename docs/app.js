@@ -4274,6 +4274,19 @@
     }
     if (mode === 'dict') mountWordInspector(K);
   }
+  // A clause page's sections come from several files that load side by side: each goes to its own place, whichever arrives first
+  const CLAUSE_ORDER = ['overview', 'commentary', 'cases', 'scholarship', 'state-cases', 'connected', 'timeline', 'states-today', 'statecp', 'drafting', 'amendments', 'founding', 'statutes', 'usc', 'congress', 'outside'];
+  function clauseSection(panel, id, label, section) {   // section: its HTML or element, with id "acs-<id>"
+    const after = CLAUSE_ORDER.slice(CLAUSE_ORDER.indexOf(id) + 1);
+    const next = after.map(k => panel.querySelector('#acs-' + k)).find(Boolean);
+    if (typeof section !== 'string') panel.insertBefore(section, next || null);
+    else if (next) next.insertAdjacentHTML('beforebegin', section); else panel.insertAdjacentHTML('beforeend', section);
+    const nav = panel.querySelector('.ac-nav');
+    if (!nav) return;
+    const a = document.createElement('a'); a.href = '#'; a.dataset.sec = id; a.textContent = label;
+    nav.insertBefore(a, after.map(k => nav.querySelector(`[data-sec="${k}"]`)).find(Boolean) || null);
+    a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
   function clausePanel(c) {
     const jname = id => journalById[id]?.name || '';
     const secs = [];
@@ -6172,7 +6185,7 @@
   function citeCounts(el) {
     if (el && el.querySelector('[data-cites]:empty')) loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.badges(el)).catch(() => {});
   }
-  window.LexCore = { usCit, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { usCit, clauseSection, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;

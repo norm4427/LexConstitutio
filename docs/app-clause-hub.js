@@ -208,37 +208,20 @@
       opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), opt('state-federal-clauses', 'STATE_FED_CLAUSES'), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, SFC, TL]) => {
       const panel = document.getElementById('ac-panel');
       if (!panel || open() !== id) return;
-      const before = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
-      const nav = panel.querySelector('.ac-nav');
-      const addNav = (secId, label, beforeEl) => {
-        if (!nav || nav.querySelector(`[data-sec="${secId}"]`)) return;
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = secId; a.textContent = label;
-        nav.insertBefore(a, (beforeEl && nav.querySelector(`[data-sec="${beforeEl.id.slice(4)}"]`)) || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + secId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      };
       if (!panel.querySelector('#acs-connected')) {
         const html = body(id, X, DI, L, P, A);
-        if (html) {
-          if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
-          addNav('connected', 'Connected', before);
-        }
+        if (html) C.clauseSection(panel, 'connected', 'Connected', html);
       }
       if (TL && !panel.querySelector('#acs-timeline')) {
         const tlHtml = timelineBody(TL);
         if (tlHtml) {
-          const tlBefore = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
-          if (tlBefore) tlBefore.insertAdjacentHTML('beforebegin', tlHtml); else panel.insertAdjacentHTML('beforeend', tlHtml);
-          addNav('timeline', 'Timeline', tlBefore);
+          C.clauseSection(panel, 'timeline', 'Timeline', tlHtml);
           wireTimeline(panel.querySelector('#acs-timeline'));
         }
       }
       if (SFC && !panel.querySelector('#acs-states-today')) {
         const stHtml = statesTodayBody(id, SFC);
-        if (stHtml) {
-          const stBefore = panel.querySelector('#acs-statecp, #acs-counterparts, #acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
-          if (stBefore) stBefore.insertAdjacentHTML('beforebegin', stHtml); else panel.insertAdjacentHTML('beforeend', stHtml);
-          addNav('states-today', 'States today', stBefore);
-        }
+        if (stHtml) C.clauseSection(panel, 'states-today', 'States today', stHtml);
       }
       // state court decisions filed under the clause's place in the Constitution (site/sts/, scripts/build_state_sc_cites.py)
       const unit = (X.c[id] || [])[0];
@@ -248,9 +231,7 @@
         box.innerHTML = `<h4>State court decisions${many ? ` <small>${esc(X.c[id][2])}, all clauses</small>` : ''}</h4><div></div>`;
         LexCitator.mountClauseStates(box.lastElementChild, unit).then(ok => {
           if (!ok || open() !== id || !panel.isConnected || panel.querySelector('#acs-state-cases')) return;
-          const at = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
-          if (at) at.before(box); else panel.append(box);
-          addNav('state-cases', 'State cases', at);
+          C.clauseSection(panel, 'state-cases', 'State cases', box);
         });
       }
     }).catch(() => { /* the panel works without this section */ });
