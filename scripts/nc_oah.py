@@ -381,7 +381,7 @@ def quiet(s, homes):
         return '[number left out]' if m.group()[0].isdigit() else '[address left out]'
     def phone(m):
         near = s[max(0, m.start() - 110):m.end() + 40]
-        return m.group() if re.search(r'Office|Clerk|[Pp]lease|[Cc]ontact|Services|Division|Department|more information', near) and not re.search(r'\b(?:cell|mobile|home)\b', near) else '[telephone number left out]'
+        return m.group() if re.search(r'Office|Clerk|[Pp]lease|[Cc]ontact|Services|Division|Department|more information', near) and not re.search(r'\b(?:cell|mobile|home|(?:contact|call) me)\b', near) else '[telephone number left out]'
     s = re.sub(PHONE, phone, s)
     s = re.sub(r'\b\d{3}-\d\d-\d{4}\b', '[number left out]', s)
     s = re.sub(r'(\b(?:DOB|D\.O\.B\.|[Dd]ate of [Bb]irth|[Bb]irth ?date|born on)[^.;\d]{0,25}?)(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+ \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]+ \d{4})', r'\1[date left out]', s)
