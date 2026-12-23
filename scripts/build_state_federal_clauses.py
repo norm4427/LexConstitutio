@@ -762,7 +762,6 @@ def main():
                 clauses[slug].append({
                     'st': st,
                     'k': k,
-                    'fk': cx[slug][0],
                     'loc': loc,
                     't': title,
                     'q': q,
@@ -788,7 +787,6 @@ def main():
                     clauses[slug].append({
                         'st': st,
                         'k': k,
-                        'fk': cx[slug][0],
                         'loc': loc,
                         't': title,
                         'q': excerpt(body, 340),
@@ -804,11 +802,17 @@ def main():
         return (state_order_idx.get(e['st'], 99), sec_order.get(e['st'], {}).get(e['k'], 9999))
 
     out_clauses = {slug: sorted(rows, key=sort_key) for slug, rows in sorted(clauses.items())}
+    # a provision's place, heading and note are stored once, though it may answer to several federal clauses (a smaller download)
+    provisions = {}
+    for rows in out_clauses.values():
+        for e in rows:
+            provisions[f'{e["st"]}/{e["k"]}'] = [e['loc'], e['t']] + ([e['n']] if e.get('n') else [])
     payload = {
-        'v': 1,
+        'v': 2,
         'built': today,
         'states': states_out,
-        'clauses': out_clauses,
+        'provisions': provisions,
+        'clauses': {slug: [{f: e[f] for f in ('st', 'k', 'q', 'm')} for e in rows] for slug, rows in out_clauses.items()},
     }
 
     js = 'window.STATE_FED_CLAUSES=' + json.dumps(payload, ensure_ascii=False, separators=(',', ':')) + ';'

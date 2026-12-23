@@ -186,7 +186,7 @@
   function statesTodayBody(id, SFC) {
     if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length)
       return statesLink(id) && `<section class="ac-sec ach ach-states" id="acs-states-today"><h4>How the states word this</h4><p>${statesLink(id)}</p></section>`;
-    const rows = SFC.clauses[id];
+    const rows = SFC.clauses[id].map(r => { const [loc, t, n] = (SFC.provisions || {})[`${r.st}/${r.k}`] || [r.k, '']; return { ...r, loc, t, n }; });
     const stMeta = SFC.states || {};
     const cards = rows.map(r => {
       const st = stMeta[r.st] || { name: r.st.toUpperCase(), code: '' };

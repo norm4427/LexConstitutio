@@ -19,8 +19,8 @@ const seenByState = {};
 for (const [slug, rows] of Object.entries(SFC.clauses)) {
   assert.ok(CX.c[slug], `Unknown federal slug: ${slug}`);
   for (const r of rows) {
-    assert.equal(r.fk, CX.c[slug][0], `Mismatched federal key for ${slug}`);
-    assert.ok(r.q && r.loc && r.t && (r.m === 'checked' || r.m === 'rule'));
+    const [loc, t, n] = SFC.provisions[`${r.st}/${r.k}`];
+    assert.ok(r.q && loc && t && (r.m === 'rule' || (r.m === 'checked' && n)));
     assert.ok(SFC.states[r.st], `Unknown state metadata for ${r.st}`);
     seenByState[r.st] = (seenByState[r.st] || 0) + 1;
   }
