@@ -114,16 +114,24 @@ def main():
             if c not in keys or REP.fullmatch(f'{v} {rep} {pg}').group(2) != 'F.':
                 keys[c] = k
     # a decision entered twice at its cite is one decision; two different ones that share a page stay apart
-    at, head = collections.defaultdict(list), {}
+    at, head, when = collections.defaultdict(list), {}, {}
     for c in sorted(keys, key=lambda c: (not cl[c][3], int(c))):               # those with a name first
         mine = set(B.content(cl[c][3]))
         for o in at[keys[c]]:
             if cl[o][0] == cl[c][0] and (mine & set(B.content(cl[o][3])) or cl[o][1] == cl[c][1] or not mine and cl[o][1][:4] == cl[c][1][:4]):
                 head[c] = o
+                when[o].append(cl[c][1])
                 break
         else:
             at[keys[c]].append(c)
-            head[c] = c
+            head[c], when[c] = c, [cl[c][1]]
+    # an amended opinion is entered again under its own, later date: the date nearest the rest of the volume is the one it is cited by
+    day = lambda d: int(d[:4]) * 365 + int(d[5:7] or 1) * 30 + int(d[8:10] or 1)  # noqa: E731
+    vol = collections.defaultdict(list)
+    for c, k in keys.items():
+        vol[k.rsplit('-', 1)[0]].append(day(cl[c][1]))
+    mid = {v: sorted(d)[len(d) // 2] for v, d in vol.items()}
+    when = {c: min(d, key=lambda x: (abs(day(x) - mid[keys[c].rsplit('-', 1)[0]]), x)) for c, d in when.items()}
     B._G['link'].update({k: f'{v}/{k}' for k, v in site.items() if k in cl})
     op = {r[0]: r[1] for r in B.table('opinions')}
     by, _rows = collections.defaultdict(set), collections.defaultdict(list)
@@ -149,7 +157,7 @@ def main():
         return
     rec, names = collections.defaultdict(lambda: collections.defaultdict(list)), collections.defaultdict(list)
     for c in sorted(keep, key=lambda c: (-len(by[c]), int(c))):
-        k, (court, date, _, name) = keys[c], cl[c]
+        k, (court, _, _, name), date = keys[c], cl[c], when[c]
         name = B.neat([COURTS[court], 0, name, '', ''])[2]
         if not name:
             continue

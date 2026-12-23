@@ -25,6 +25,8 @@ const { find, key, at } = window.LexOlder;
   }
   // a name on the other side, a common word or a name nobody has finds nothing
   for (const q of ['zyzzyx v smith', 'qualified immunity', '1 F.2d 1']) assert.equal((await find(q)).length, 0, q);
+  // an amended opinion keeps the year it is cited by
+  for (const [k, y] of [['312-F.3d-1052', '2002'], ['181-F.3d-1017', '1999'], ['154-F.3d-865', '1998']]) assert.equal((await at(k))[0][2].slice(0, 4), y, k);
   // every record: the parts the page shows, a whole description with its source
   let n = 0, d = 0;
   for (let i = 0; i < 512; i++) {
