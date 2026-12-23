@@ -16,6 +16,12 @@ DATA, SITE = os.path.join(ROOT, 'docs', 'data'), os.path.join(ROOT, 'site-data')
 R2 = 'https://opinions.lexconstitutio.com/'
 
 
+def stored():
+    """the folders of docs/data the site reads from R2 (scripts/r2_site_data.py)"""
+    s = open(os.path.join(ROOT, 'docs', 'index.html'), encoding='utf-8').read()
+    return re.findall(r"'([a-z-]+)'", re.search(r'window\.LC_STORED = \[([^\]]*)\]', s).group(1))
+
+
 def js(path):
     with open(os.path.join(DATA, path), encoding='utf-8') as f:
         s = f.read()
@@ -50,6 +56,7 @@ def collections():
         ('op-r2', 'Other Supreme Court opinions', op['base'], [i.replace('/', '_') + '.js' for i in op['r2']], len(op['r2'])),
         ('citator', 'Later decisions citing each case', 'citator', years('citator-index.js'), None),
         ('headnotes', 'Headnotes', 'headnotes', years('headnotes-index.js'), None),
+        ('circuit-index', 'Courts of appeals decisions, by court and year', 'circuit-index', sorted(os.listdir(os.path.join(DATA, 'circuit-index'))), n['circuit']),
         ('precedents', 'Precedents', 'precedents', years('precedents-index.js'), None),
         ('summaries', 'Case summaries', 'summaries', years('summaries-index.js'), None),
         ('aibriefs', 'AI-generated briefs', 'aibriefs', years('aibriefs-index.js'), None),
@@ -95,13 +102,15 @@ def head(url):
 
 
 def main(live=None, write=False):
-    bad, rows = [], []
+    bad, rows, kept = [], [], stored()
     for name, what, where, files, records in collections():
         row = {'name': name, 'what': what, 'files': len(files)}
         if records:
             row['records'] = records
         if not files:
             bad.append(f'{name}: its index lists no files')
+        if live is not None and where in kept:
+            where = R2 + f'site/data/{where}/'
         if where.startswith('http'):
             row['address'] = where
             if live is not None:
@@ -119,7 +128,7 @@ def main(live=None, write=False):
                 bad.append(f'{name}: {len(lost)} of {len(files)} files missing, such as {", ".join(lost[:3])}')
             if cut:
                 bad.append(f'{name}: {len(cut)} files cut short, such as {", ".join(cut[:3])}')
-            row['address'] = f'data/{where}/'
+            row['address'] = R2 + f'site/data/{where}/' if where in kept else f'data/{where}/'
             row['bytes'] = sum(os.path.getsize(p) for p in paths if os.path.exists(p))
         rows.append(row)
     if write:

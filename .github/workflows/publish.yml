@@ -15,6 +15,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: publish-site
   cancel-in-progress: false
@@ -46,6 +47,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+      - name: Let the copies in storage go first   # pages read some folders from R2 (site-data.yml): new pages must not meet old copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-data.yml/runs?branch=main&per_page=10" --jq '[.workflow_runs[] | select(.status != "completed")] | length' || echo 0)
+            [ "$n" = 0 ] && break
+            sleep 15
+          done
       - id: d
         uses: actions/deploy-pages@v4
         continue-on-error: true
