@@ -28,14 +28,15 @@ def groups():
     return out
 
 
-def main():
+def main(todo=None):
+    """todo: [(prefix, {key: path})] of another collection in the same bucket (build_failed_bills.py); default groups()."""
     import boto3
     from botocore.config import Config
     s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
                       aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto',
                       config=Config(max_pool_connections=32, retries={'max_attempts': 5, 'mode': 'standard'}))
     check = '--check' in sys.argv
-    for prefix, files in groups():
+    for prefix, files in todo or groups():
         if not files:
             sys.exit(f'{prefix}: nothing built')
         have = {}

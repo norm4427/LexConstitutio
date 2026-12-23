@@ -10,23 +10,33 @@ GPO's MODS lists each bill the hearing names, as <bill congress= type= number= c
 bill is named on the hearing's cover or title page (the hearing was on that bill, or the markup took it up); "BODY"
 means it is named somewhere in the printed text. The site uses the two separately and says which is which.
 
+Both readings are checked before they are used. A cover number that is really the committee's serial number ("Serial
+No. 113-HR2" of the Ways and Means Human Resources subcommittee), or that sits on an appropriations volume for another
+year or another agency, doesn't count (cover_ok). A number in the text is read as the hearing's own Congress even where
+the speaker meant an older bill, so a mention counts only where the bill's own title stands next to the number in the
+printed text (says_title); --mentions fetches the text and keeps the words around each number.
+
     python scripts/build_bill_hearings.py --fetch      read the sitemaps and fetch the MODS records that are new or
                                                        changed since the last run (about 31,000 for the 108th-119th
                                                        Congresses; a few hours the first time, minutes after that)
+    python scripts/build_bill_hearings.py --mentions   fetch the text of the hearings that name a bill only in their text
+                                                       and keep the words around each number (about 14,000 the first time)
     python scripts/build_bill_hearings.py --check      counts, and a few bills with their hearings
 
 The fetch keeps only what the pages need, one JSON line per hearing, in data/raw/chrg/hearings.jsonl (gitignored,
 about 25 MB). scripts/build_failed_bills.py --build reads it (by_bill() below) and adds the hearings to each bill.
 """
-import argparse, collections, json, os, re, sys, threading, time, urllib.error, urllib.request
+import argparse, collections, html, json, os, re, sys, threading, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'chrg')
 CACHE = os.path.join(RAW, 'hearings.jsonl')
+MENTIONS = os.path.join(RAW, 'mentions.jsonl')
 INDEX = 'https://www.govinfo.gov/sitemap/CHRG_sitemap_index.xml'
 MODS = 'https://www.govinfo.gov/metadata/pkg/{}/mods.xml'
+HTM = 'https://www.govinfo.gov/content/pkg/{0}/html/{0}.htm'
 FIRST, LAST = 108, 119              # the Congresses of the bills collection (BILLSTATUS starts with the 108th)
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 NS = '{http://www.loc.gov/mods/v3}'
@@ -170,6 +180,143 @@ def fetch():
     print(f'done: {done[0]:,} fetched, {done[1]} not read; {sum(1 for p in recs if p in listed):,} hearings cached', flush=True)
 
 
+# ------------------------------------------------------------------ the words around each bill number in the text
+NUMBER = {'hr': r'H\.?\s?R\.?', 's': r'S\.?', 'hjres': r'H\.?\s?J\.?\s?Res\.?', 'sjres': r'S\.?\s?J\.?\s?Res\.?'}
+AROUND, KEEP = 220, 6                # characters kept on each side of a number; places kept per bill
+
+
+def windows(txt, t, n):
+    """The text around the first few places that name bill type t number n. Whether they mean this bill is says_title's to judge."""
+    out, end = [], -1
+    for m in re.finditer(rf'(?<![A-Za-z.\-]){NUMBER[t]}\s?(?:No\.?\s?)?{n}(?![\d-])', txt, re.I):
+        if m.start() < end:
+            continue
+        out.append(txt[max(0, m.start() - AROUND):m.end() + AROUND])
+        end = m.end() + AROUND
+        if len(out) == KEEP:
+            break
+    return out
+
+
+def load_mentions():
+    out = {}
+    if os.path.exists(MENTIONS):
+        with open(MENTIONS, encoding='utf-8') as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    out[r['id']] = r
+    return out
+
+
+def fetch_mentions():
+    recs, have = load_cache(), load_mentions()
+    want = {}
+    for h in recs.values():
+        cover = {(c, t, n) for c, t, n, x in h['b'] if x == 'C'}
+        b = sorted({(c, t, n) for c, t, n, x in h['b'] if t in NUMBER} - cover)
+        if b and not h.get('nom'):
+            want[h['id']] = b
+    todo = [p for p in sorted(want) if p not in have or have[p].get('lm') != recs[p].get('lm')]
+    print(f'{len(want):,} hearings name a bill only in their text; {len(todo):,} texts to fetch', flush=True)
+    lock, done = threading.Lock(), [0, 0]
+    with open(MENTIONS, 'a', encoding='utf-8', newline='\n') as out:
+        def one(pkg):
+            raw = get(HTM.format(pkg))
+            time.sleep(PAUSE)
+            if not raw:
+                with lock:
+                    done[1] += 1          # no text version, or not read: tried again on the next run
+                return
+            txt = WS.sub(' ', html.unescape(re.sub(r'<[^>]+>', ' ', raw.decode('utf-8', 'replace'))))
+            m = {f'{c}-{t}-{n}': w for c, t, n in want[pkg] for w in [windows(txt, t, n)] if w}
+            with lock:
+                out.write(json.dumps({'id': pkg, 'lm': recs[pkg].get('lm'), 'm': m}, ensure_ascii=False, separators=(',', ':')) + '\n')
+                done[0] += 1
+                if done[0] % 500 == 0:
+                    out.flush()
+                    print(f'{done[0]:,} texts read, {done[1]} not read', flush=True)
+        with ThreadPoolExecutor(WORKERS) as ex:
+            list(ex.map(one, todo))
+    print(f'done: {done[0]:,} texts read, {done[1]} not read', flush=True)
+
+
+# words that say nothing about which bill is meant
+COMMON = set("""act acts bill bills resolution joint amend amends amended amendment amendments title code united states other purposes
+purpose provide provides providing require requires establish extend certain national federal american america americans
+secretary department section congress house senate improve improvement reform protection protect program programs under this
+that with from their which would shall more make making support better first second public service services relating respect
+through into have been year fiscal authorize authorization reauthorization appropriations internal revenue 1986 health care
+prohibit direct increase security veterans legislation committee introduced representative senator including include""".split())
+OTHER_CONGRESS = re.compile(r'\b(\d{2,3})(?:st|nd|rd|th)\s+Cong', re.I)
+
+
+def norm(s):
+    return WS.sub(' ', re.sub(r'[^a-z0-9 ]+', ' ', re.sub(r"['\u2019]", '', s.lower()))).strip()
+
+
+def title_forms(titles):
+    """What to look for: each short title without its year ('newborn act'), and each title's telling words."""
+    names, words = set(), []
+    for t in titles:
+        x = re.sub(r'^(?:the|a|an) ', '', re.sub(r' (?:of )?(?:19|20)\d\d$', '', norm(t)))
+        if not x:
+            continue
+        if x.endswith(' act') and len(x) > 6:
+            names.add(x)
+        w = {y for y in x.split() if len(y) >= 4 and y not in COMMON}
+        if w:
+            words.append(w)
+    return names, words
+
+
+def says_title(c, forms, ctx):
+    """True when one of the places names the bill by its own title as well as its number: the short title itself, or at
+    least three of its telling words (two when it has only two). A place that cites another Congress doesn't count."""
+    names, words = forms
+    for w in ctx:
+        if any(int(x) != c for x in OTHER_CONGRESS.findall(w)):
+            continue
+        n = f' {norm(w)} '
+        if any(f' {x} ' in n for x in names):
+            return True
+        have = set(n.split())
+        if any(len(x) >= 2 and len(x & have) >= min(3, len(x)) for x in words):
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ which cover numbers count
+FY = re.compile(r'fiscal years? (?:ending september 30, )?(20\d\d)', re.I)
+FY_OTHER = re.compile(r'appropriations act, (20\d\d)', re.I)
+AGENCY = set("""agriculture rural food drug commerce justice science judiciary defense military construction veterans energy
+water homeland interior environment labor education legislative branch foreign operations export transportation treasury
+housing financial columbia""".split())
+
+
+def cover_ok(bill, row_):
+    """Whether a cover number really is this bill. bill: {'type', 'n', 'own': its titles in one string}."""
+    title, comm, own = row_[1].lower(), row_[3].lower(), bill['own'].lower()
+    if windows(title, bill['type'], bill['n']):
+        return True                    # the hearing's title gives the number itself
+    # Ways and Means numbered its Human Resources hearings "Serial No. 113-HR2": not H.R. 2
+    if bill['type'] == 'hr' and int(bill['n']) <= 30 and 'ways and means' in comm:
+        return False
+    # GPO's cover reading slips most on the printed appropriations volumes, which name the year's spending bills: a digit
+    # read wrong lands on an unrelated bill (S. 2836, a heritage area, for the D.C. bill S. 2826). Such a cover counts
+    # only for a spending bill of the same year and agency.
+    if 'committee on appropriations' in comm or re.search(r'appropriations (?:for|,)', title) and 'authorization' not in title and 'to authorize' not in title:
+        if 'appropriation' not in own:
+            return False
+        a, b = set(FY.findall(title)), set(FY.findall(own)) | set(FY_OTHER.findall(own))
+        if a and b and not a & b:
+            return False
+        x, y = AGENCY & set(norm(title).split()), AGENCY & set(norm(own).split())
+        if x and y and not x & y:
+            return False
+    return True
+
+
 def committee_label(h):
     """'House Committee on Natural Resources, Subcommittee on Indian and Insular Affairs' (several joined by '; ')."""
     ch = {'H': 'House', 'S': 'Senate', 'J': 'Joint'}
@@ -198,10 +345,11 @@ def vocabulary(recs):
 
 
 def row(h, words=None):
-    """A hearing as the bill page shows it: [package, title, first day held, committees, pages]."""
+    """A hearing as the bill page shows it: [package, title, first day held, committees, pages, last day if another]."""
     t = mend(h['t'], words)
     t = t if len(t) <= 400 else t[:399].rsplit(' ', 1)[0] + '\u2026'
-    return [h['id'], t, (h['d'] or [''])[0], committee_label(h), h.get('pg') or 0]
+    d = h['d'] or ['']
+    return [h['id'], t, d[0], committee_label(h), h.get('pg') or 0] + ([d[-1]] if d[-1] != d[0] else [])
 
 
 def by_bill(path=CACHE):
@@ -242,9 +390,12 @@ def check():
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--fetch', action='store_true')
+    ap.add_argument('--mentions', action='store_true')
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     if a.fetch:
         fetch()
+    if a.mentions:
+        fetch_mentions()
     if a.check:
         check()

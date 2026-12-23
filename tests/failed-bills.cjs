@@ -110,7 +110,7 @@ const tick = () => new Promise(r => setTimeout(r, 5));
   assert.match(h, /CHRG-118hhrg50001/);
   assert.match(h, /&lt;AND&gt;/);                            // hearing titles are escaped too
   assert.match(h, /held 2023-01-18 · House Committee on Energy and Commerce, Subcommittee on Energy · 64 pages/);
-  assert.match(h, /Named in other hearings <small>1/);
+  assert.match(h, /Mentioned in other hearings <small>1/);
   assert.match(h, /CHRG-118shrg50002\/pdf\/CHRG-118shrg50002\.pdf/);
   assert.doesNotMatch(h, /lists no committee step/);
   rec.flags = ['heard', 'stage-from-hearing']; rec.stage = 1;

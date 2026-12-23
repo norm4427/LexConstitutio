@@ -223,8 +223,8 @@
     else sections.push(`<h2>What it would have done</h2><p class="muted-line">The Congressional Research Service wrote no summary of this bill. Its title: ${esc(R.official || R.title)}</p>`);
     if (R.text && R.text.length) sections.push(`<h2>Text <small>${fmt(R.text.length)} version${R.text.length === 1 ? '' : 's'}</small></h2><ul class="mini-list">${R.text.map(v => `<li>${ext(`${GI}app/details/BILLS-${v[2]}`, v[0])}${v[1] ? ` <span class="m">${esc(fmtDate(v[1]))}</span>` : ''}</li>`).join('')}</ul>`);
     const H = R.hear || {};
-    if (H.on && H.on.length) sections.push(`<h2>Hearings on it <small>${fmt(H.on.length)}</small></h2><p class="muted-line">Printed hearings and markups whose cover names this bill, as GovInfo's record of each one reads it. A hearing may have taken up other bills too.${(R.flags || []).includes('stage-from-hearing') ? ' The bill status record lists no committee step, so the hearing is what counts it as committee action here.' : ''}</p><ul class="mini-list fb-hear">${H.on.map(hearHtml).join('')}</ul>`);
-    if (H.nin) sections.push(`<h2>Named in other hearings <small>${fmt(H.nin)}</small></h2><details class="lh-more"${H.nin <= 3 && !(H.on && H.on.length) ? ' open' : ''}><summary>Show the hearings</summary><p class="muted-line">Printed hearings that mention this bill somewhere in their text, not on the cover: a witness or member referred to it. ${H.nin > H.in.length ? `The first ${fmt(H.in.length)} by date. ` : ''}Nomination hearings are left out.</p><ul class="mini-list fb-hear">${H.in.map(hearHtml).join('')}</ul></details>`);
+    if (H.on && H.on.length) sections.push(`<h2>Hearings on it <small>${fmt(H.on.length)}</small></h2><p class="muted-line">Printed hearings and markups whose cover names this bill, as GovInfo's record of each one reads it. A hearing may have taken up other bills too.${H.on.some(h => R.intro && (h[5] || h[2]) && (h[5] || h[2]) < R.intro) ? ' Some were held before the bill was introduced.' : ''}${(R.flags || []).includes('stage-from-hearing') ? ' The bill status record lists no committee step, so the hearing is what counts it as committee action here.' : ''}</p><ul class="mini-list fb-hear">${H.on.map(hearHtml).join('')}</ul>`);
+    if (H.nin) sections.push(`<h2>Mentioned in other hearings <small>${fmt(H.nin)}</small></h2><details class="lh-more"${H.nin <= 3 && !(H.on && H.on.length) ? ' open' : ''}><summary>Show the hearings</summary><p class="muted-line">Printed hearings that give this bill's number and title in their text, not on the cover. ${H.nin > H.in.length ? `The first ${fmt(H.in.length)} by date. ` : ''}Nomination hearings are left out.</p><ul class="mini-list fb-hear">${H.in.map(hearHtml).join('')}</ul></details>`);
     if (R.actions && R.actions.length) sections.push(`<h2>Steps it took <small>${fmt(R.nact || R.actions.length)}</small></h2><ul class="lh-list fb-actions">${R.actions.map(a => `<li><b>${esc(fmtDate(a[0]))}</b> ${esc(a[1])}</li>`).join('')}</ul>${R.nact > R.actions.length ? `<p class="m">The last ${fmt(R.actions.length)} steps; Congress.gov lists them all.</p>` : ''}`);
     if (R.amdt && R.amdt.length) sections.push(`<h2>Amendments offered <small>${fmt(R.amdt.length)}</small></h2><details class="lh-more"${R.amdt.length <= 8 ? ' open' : ''}><summary>Show the amendments</summary><ul class="mini-list fb-amdt">${R.amdt.map(a => { const u = amdtUrl(c, a[0], a[1]); return `<li>${u ? ext(u, amdtCite(a[0], a[1])) : esc(amdtCite(a[0], a[1]))}${a[3] ? ` <span class="m">${esc(a[3])}</span>` : ''}<div>${esc(a[2] || '')}</div>${a[5] ? `<div class="m">${a[4] ? esc(fmtDate(a[4])) + ': ' : ''}${esc(a[5])}</div>` : ''}</li>`; }).join('')}</ul></details>`);
     if (R.reports && R.reports.length) sections.push(`<h2>Committee reports</h2><ul class="mini-list">${R.reports.map(r => { const u = reportUrl(r); return `<li>${u ? ext(u, r) : esc(r)}</li>`; }).join('')}</ul>`);
@@ -241,7 +241,7 @@
         ${R.short && R.title !== R.short ? `<p class="m">${esc(R.title)}</p>` : ''}
         ${status}
         ${sections.join('')}
-        <p class="attrib">Bill status, actions and text versions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summary, policy area and subjects by the Congressional Research Service; cost estimates by the Congressional Budget Office. ${R.hear ? ' Hearings: GovInfo\'s Congressional Hearings collection, matched by the bill numbers GovInfo records for each printed hearing.' : ''} Public domain. Stages are read from the recorded actions${(R.flags || []).includes('stage-from-hearing') ? ' and the hearings' : ''}; Congress.gov has the full record.</p>
+        <p class="attrib">Bill status, actions and text versions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summary, policy area and subjects by the Congressional Research Service; cost estimates by the Congressional Budget Office.${R.hear ? ' Hearings: GovInfo\'s Congressional Hearings collection, matched by the bill numbers GovInfo records for each printed hearing.' : ''} Public domain. Stages are read from the recorded actions${(R.flags || []).includes('stage-from-hearing') ? ' and the hearings' : ''}; Congress.gov has the full record.</p>
       </div>
       <aside>
         <div class="panel"><h4>Details</h4><dl class="kv">
@@ -260,10 +260,10 @@
       </aside></div></div>`;
   }
 
-  // a hearing: [GovInfo package, title, first day held, committees, pages]
+  // a hearing: [GovInfo package, title, first day held, committees, pages, last day held if another]
   function hearHtml(h) {
-    const [pkg, title, d, cm, pg] = h;
-    return `<li>${ext(hearUrl(pkg), title || pkg)}<div class="m">${[d ? 'held ' + esc(fmtDate(d)) : '', esc(cm || ''), pg ? fmt(pg) + ' pages' : ''].filter(Boolean).join(' · ')} · ${ext(hearPdf(pkg), 'PDF')}</div></li>`;
+    const [pkg, title, d, cm, pg, d2] = h;
+    return `<li>${ext(hearUrl(pkg), title || pkg)}<div class="m">${[d ? 'held ' + esc(fmtDate(d)) + (d2 ? ' to ' + esc(fmtDate(d2)) : '') : '', esc(cm || ''), pg ? fmt(pg) + ' pages' : ''].filter(Boolean).join(' · ')} · ${ext(hearPdf(pkg), 'PDF')}</div></li>`;
   }
 
   /* ------------------------------------------------------------ the panel on an act page */

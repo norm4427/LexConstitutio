@@ -32,8 +32,9 @@ Outputs (all files are single-line `window.X = ...;` scripts):
                                       stage]]}: the bills that CRS marks as identical or related to the bill that became
                                       that law (act ids as on #/act/<id>: pl-117-58); fnv1a(law id) % 64.
 Hearings (PLANS/duet-bill-hearings.md): when scripts/build_bill_hearings.py --fetch has filled data/raw/chrg/, each
-record gets "hear": {"on": hearings that name the bill on their cover, "in": the first 30 that name it only in their
-text, "nin": how many do}, each hearing [GovInfo package, title, date held, committees, pages]. A bill named on a
+record gets "hear": {"on": hearings that name the bill on their cover, "in": the first 30 that name it, number and
+title, only in their text, "nin": how many do}, each hearing [GovInfo package, title, first day held, committees, pages,
+last day held if another]. A bill named on a
 hearing's cover gets the flag "heard" (index letter h); one whose actions show no committee step is counted as
 committee action and gets "stage-from-hearing" too (letter s).
 Bill ids: "<congress>-<type>-<number>", e.g. 118-hr-2, 117-sjres-4.
@@ -308,22 +309,31 @@ def parse(c, t, raw, look):
 IN_MAX = 30
 
 
-def add_hearings(rec, hear):
-    """Attach the printed hearings GovInfo links to this bill (build_bill_hearings.by_bill())."""
+def add_hearings(rec, hear, said=None):
+    """Attach the printed hearings GovInfo links to this bill (build_bill_hearings.by_bill()); said is load_mentions().
+    Covers that don't fit the bill are left out, and a mention counts only where the text gives the bill's title too."""
     h = hear.get(rec['id'])
     if not h:
         return
-    # GPO's cover reading slips most on the printed appropriations volumes, which name the year's spending bills on the
-    # cover: a number read wrong there lands on an unrelated bill (S. 2836, a heritage area, for the D.C. bill S. 2826).
-    # Such a cover counts only for a bill that is itself an appropriations bill; otherwise it is kept as a mention.
-    own = ' '.join(rec.get(k) or '' for k in ('title', 'short', 'official')).lower()
-    on = [x for x in h['on'] if 'appropriation' not in x[1].lower() or 'appropriation' in own]
-    mention = sorted(h['in'] + [x for x in h['on'] if x not in on], key=lambda r: (r[2], r[0]))
-    h = {'on': on, 'in': mention}
-    rec['hear'] = {'on': h['on'], 'in': h['in'][:IN_MAX], 'nin': len(h['in'])}
-    if h['on']:
+    titles = [rec.get(k) or '' for k in ('title', 'short', 'official')]
+    bill = {'type': rec['type'], 'n': rec['n'], 'own': ' '.join(titles)}
+    last = lambda x: x[5] if len(x) > 5 else x[2]
+    on = [x for x in h['on'] if BH.cover_ok(bill, x)]
+    forms, ins = None, []
+    for x in h['in']:
+        ctx = ((said or {}).get(x[0]) or {}).get('m', {}).get(rec['id'])
+        if not ctx or (last(x) and rec['intro'] and last(x) < rec['intro']):
+            continue                   # held before the bill had its number: the speaker meant another one
+        forms = forms or BH.title_forms(titles)
+        if BH.says_title(rec['c'], forms, ctx):
+            ins.append(x)
+    if not on and not ins:
+        return
+    rec['hear'] = {'on': on, 'in': ins[:IN_MAX], 'nin': len(ins)}
+    if on:
         rec['flags'].append('heard')
-        if rec['stage'] == 0:
+        # a hearing held before the bill was introduced isn't a step the bill took
+        if rec['stage'] == 0 and any(last(x) >= rec['intro'] for x in on):
             rec['stage'] = 1
             rec['flags'].append('stage-from-hearing')
 
@@ -336,7 +346,7 @@ def build(only=None):
     enacted = {}                       # (c, 'hr-2') -> ('Public Law', '118-5')
     failed = collections.defaultdict(list)
     totals = collections.defaultdict(lambda: collections.Counter())
-    hear = BH.by_bill()
+    hear, said = BH.by_bill(), BH.load_mentions()
     print(f'hearings: {len(hear):,} bills named in GovInfo hearing records' if hear else
           'hearings: none (run scripts/build_bill_hearings.py --fetch to add them)', flush=True)
     for c in (only or CONGRESSES):
@@ -362,7 +372,7 @@ def build(only=None):
                         enacted[(c, f"{t}-{rec['n']}")] = law
                         totals[c]['enacted'] += 1
                         continue
-                    add_hearings(rec, hear)
+                    add_hearings(rec, hear, said)
                     failed[c].append(rec)
             print(f'{c} {t}: {totals[c]["all"]} so far, {len(failed[c])} not enacted', flush=True)
 
@@ -446,8 +456,15 @@ def add_menu_line(path=None):
 
 
 def upload():
-    import r2_statutes_sync as R
-    R.main(['bills'])
+    if os.environ.get('R2_ACCESS_KEY_ID'):          # the "Bills that did not become law" workflow
+        import r2_statute_history as H
+        files = lambda *parts: {'usc/bills/' + os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, '/'): os.path.join(d, f)
+                                for p in parts for d, _, fs in os.walk(os.path.join(OUT, p)) for f in fs if f.endswith('.js')}
+        # the bills first, the lists that point to them last
+        H.main([('usc/bills/rec/', files('rec')), ('usc/bills/bylaw/', files('bylaw')), ('usc/bills/idx/', files('idx'))])
+    else:
+        import r2_statutes_sync as R
+        R.main(['bills'])
     summ = read_summary()
     summ['live'] = True
     write_js(SUM, 'LC_BILLS_SUM', summ)
