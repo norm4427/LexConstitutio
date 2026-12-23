@@ -17,12 +17,11 @@ historical state constitutions, CRS reports, crawlable record links and the firs
 - [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs and 44 postings from 2021–2026;
   1,360 volume records, volumes 1–6 with reviewed indexes (PLANS/codex-coverage.md). Left: check outstanding openings
   in volumes 7–35 and fill gaps after volume 44.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 14 have opinion text,
-  including ten selections in volume 1 and three in volume 2. Continue transcribing constitutional opinions
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 19 have opinion text,
+  including ten selections in volume 1, three in volume 2 and five in volume 3. Continue transcribing constitutional opinions
   from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 94 direct
-  links (data/decision-below.tsv). Of the ten that needed hand matching, eight (Mapp, Blakely and six more) are matched in
-  Duet's PR #411 (in review); Sorrell and Hyatt are left for the PC. Continue the remaining docket. Don't edit
+- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 102 direct
+  links (data/decision-below.tsv). Two are left: Norfolk Southern v. Sorrell and Franchise Tax Board v. Hyatt (2016). Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
   carry and marijuana are live (marijuana Dec 22: 25 adult, 18 medical, 3 neither; KS, MS, PA, TN, WI not classified).
@@ -110,6 +109,13 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
+- official links on state session law pages (PR 419, PLANS/duet-statutory-research.md, round 4). Until step 2 runs, readers see no new links.
+  1. python scripts/check_state_law_links.py, read what each link gave, then the same with --write (14 states, about 5 minutes).
+     A state site that refuses stays a candidate; don't work around it.
+  2. python scripts/state_session_laws.py --check, then --upload (California, Minnesota and Virginia need only this step).
+  3. commit data/state_laws/links.json. (The page code is already live; no stamp needed.)
+- decisions below: find Norfolk Southern v. Sorrell (170 S.W.3d 35) and Franchise Tax Board v. Hyatt (130 Nev. 662) with the
+  CourtListener key or bulk data, and add them to HAND in scripts/decision_below.py.
 - 50-state surveys: quote check and publish each issue Codex finishes (permitless carry and marijuana are live).
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from

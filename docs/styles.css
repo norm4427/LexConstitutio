@@ -554,6 +554,10 @@ body.ws-on #app, body.ws-on .footer, body.ws-on > .np, body.ws-on > .hl-pop { di
 .ws.dragging iframe { pointer-events: none; }
 .ws.dragging { user-select: none; }
 .ws { position: relative; }
+/* focus mode in one side (app-split.js focusFrame): that side fills the whole window, over the header and the other side */
+body.ws-fx .ws-pane.fx { position: fixed; inset: 0; z-index: 1000; }
+body.ws-fx .ws-pane.fx .ws-bar { display: none; }
+body.ws-fx .ws-div, body.ws-fx .ws-pane:not(.fx), body.ws-fx > .topbar, body.ws-fx > .oc-btn, body.ws-fx > .oc-menu, body.ws-fx > .oc-panel { visibility: hidden; }
 .ws-new { position: absolute; top: 0; right: 0; bottom: 0; width: 38%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); border-left: 3px dashed var(--accent); z-index: 5; }
 /* Originalist's Corner: the sources grouped by section, first row shown ("View all" opens the rest) */
 .src-group { margin-top: 26px; }
