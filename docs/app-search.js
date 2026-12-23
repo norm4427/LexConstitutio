@@ -791,7 +791,7 @@
   };
   function interpretation(R) {
     if (R.cited) return 'Reading this as a citation.';
-    if (!R.best) return R.q ? 'Showing everything that matches, closest first.' : '';
+    if (!R.best || (R.plain && !(R.best.key || R.best.whole))) return R.q ? 'Showing everything that matches, closest first.' : '';
     const b = R.best, k = (KIND[b.type] || (() => b.type))(b);
     return `Best guess: you mean ${k}${R.info && R.info.fuzzy ? ' (spelling corrected)' : ''}.`;
   }
@@ -1145,9 +1145,10 @@
         if (R.cited) body += window.LexCiteJump.card(R.cited);
         const law = R.law && !R.cited && !(R.best && (R.best.key || R.best.whole)) ? window.LexPlain.lawCard(R.law) : '', lawFirst = law && (!start || window.LexPlain.asksLaw(q));
         if (lawFirst) body += law;
-        if (R.best) body += bestCard(R);
+        // the topic goes before a record that only shares the search's words ("interstate compact" and a case named for one)
         if (start) body += window.LexPlain.card(start, R.issue);
-        else if (R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
+        if (R.best) body += bestCard(R);
+        if (!start && R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
         if (law && !lawFirst) body += law;
       }
       for (const t of ORDER) {
