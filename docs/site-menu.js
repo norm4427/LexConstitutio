@@ -56,7 +56,8 @@
         ['circuits', '#/circuits', 'Circuit decisions', 'Federal appeals decisions by circuit', { tab: 'Decisions', words: 'circuit courts appeals' }],
         ['splits', '#/splits', 'Circuit splits', 'Questions the circuits answer differently'],
         ['compare', '#/circuits/compare', 'Compare circuits', 'Two circuits on the same question'],
-        ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court']] },
+        ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court'],
+        ['casurvival', '#/survival?court=ca', 'Precedent survival', 'How long circuit precedents stand before being overruled', { tab: 'Survival', on: /^#\/survival\?(.*&)?court=ca(&|$)/, words: 'lifespan overruled abrogated en banc' }]] },
       { label: 'Specialty courts', pages: [['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },

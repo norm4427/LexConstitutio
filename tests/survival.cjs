@@ -74,6 +74,7 @@ for (const end of ENDS) for (const by of ['court', 'area', 'doc']) {
   assert(!/\sd="[^"]*[^-\d.,MHVLZ "][^"]*"/.test(h.replace(/<title>[^<]*<\/title>/g, '')), `${end}/${by}: path data is clean`);
   assert(h.includes('says nothing') || h.includes('say nothing'), 'the page says it is not a verdict on one case');
   if (end === 'odl') assert(h.includes('AI-checked'), 'limited events carry the AI mark');
+  assert(h.includes('href="#/survival?court=ca"'), 'a switch to the courts of appeals');
 }
 // picking groups: up to four, unknown keys ignored
 V.view(new URLSearchParams({ by: 'area', g: 'area:1,area:3,nope' }));
