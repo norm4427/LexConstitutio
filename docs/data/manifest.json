@@ -111,10 +111,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 7977,
-   "records": 248332,
+   "files": 8123,
+   "records": 257690,
    "address": "data/sx/",
-   "bytes": 60001728
+   "bytes": 61294251
   },
   {
    "name": "article-words",
@@ -192,6 +192,12 @@
    "address": "https://opinions.lexconstitutio.com/site/csc/"
   },
   {
+   "name": "site/described",
+   "what": "Files served from storage: described",
+   "files": 512,
+   "address": "https://opinions.lexconstitutio.com/site/described/"
+  },
+  {
    "name": "site/executive",
    "what": "Files served from storage: executive",
    "files": 528,
@@ -214,6 +220,18 @@
    "what": "Files served from storage: page-cites",
    "files": 512,
    "address": "https://opinions.lexconstitutio.com/site/page-cites/"
+  },
+  {
+   "name": "site/points",
+   "what": "Files served from storage: points",
+   "files": 555,
+   "address": "https://opinions.lexconstitutio.com/site/points/"
+  },
+  {
+   "name": "site/rulings",
+   "what": "Files served from storage: rulings",
+   "files": 257,
+   "address": "https://opinions.lexconstitutio.com/site/rulings/"
   },
   {
    "name": "site/state-const",

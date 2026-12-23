@@ -36,6 +36,7 @@
       groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
+        ['rulings', '#/rulings', 'Shorter rulings', 'Summary rulings, opinions in chambers and dissents from denials', { on: /^#\/rulings?(\/|\?|$)/, words: 'summary affirmance in chambers denied statement respecting orders' }],
         ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
         ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }],
         ['pair', '#/compare', 'Compare two cases', 'Two decisions side by side, and the later ones that cite both', { tab: 'Compare', words: 'side by side versus' }]] },
@@ -125,6 +126,7 @@
         ['ask', '#/ask', 'Research assistant', 'Ask a question and get passages that answer it', { words: 'ai question' }],
         ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
         ['opinion-search', '#/search?type=mention&court=scotus', 'Opinion search', 'Search the full text of opinions', { words: 'full text' }],
+        ['authority', '#/authority', 'Find authority', 'State a legal point and get the cases courts cite for it', { words: 'proposition support parenthetical holding that cases for' }],
         ['finder', '#/finder', 'Case finder', 'Find cases by vote, issue, author or outcome', { words: 'advanced search' }]] },
       { label: 'Write', pages: [
         ['write', '#/write', 'Article writer', 'Draft with citations from the site', { words: 'editor paper footnotes' }],
