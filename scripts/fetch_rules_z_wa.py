@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw/rules-z/wa"
 SITE = "https://www.courts.wa.gov"
 INDEX = SITE + "/court_rules/"
-TERMS = SITE + "/court_rules/"
+TERMS = SITE + "/?fa=home.notice"
 DATE = "2026-12-23"
 UA = "Mozilla/5.0 (compatible)"
 PIN = "ae5dc9d66e610ac3c0f1b6d558db150e5e8d8330ceff2af5d51a0a18ffe7c11e"  # list HTML + every rule PDF
@@ -72,6 +72,13 @@ HISTORY_BLOCK = re.compile(r"^\s*\[(?:" + HISTORY_VERB + r")\b[^\]]*\]", re.M)
 STATUS = re.compile(
     r"\[(?:RESERVED|RESCINDED|REPEALED|DELETED|ABROGATED|OMITTED|EXPIRED"
     r"|VACATED|TRANSFERRED|SUSPENDED|WITHDRAWN|MOVED)[^\]]*\]", re.I)
+
+# "subsections (b)(4) and" / "(5) of this rule": a cross-reference wrapped onto a line that looks like a new subsection.
+# A real new subsection follows a blank line, which leaves a space before the line break.
+CROSS_REFERENCE = re.compile(
+    r"(\b(?:(?:sub)?sections?|(?:sub)?paragraphs?|rules?|RAP|CrR|CR|ER|GR|RCW|under|in|by|of|to|with|per)"
+    r"(?:\s+[\d.A-Z]*\d[\w.]*(?<!\.)(?:\(\w{1,4}\))*|\s+(?:\(\w{1,4}\))+)?(?:,?\s*(?:\(\w{1,4}\))+)*,?(?:\s*(?:and|or|through))?)"
+    r"\n(?=\(\w{1,4}\))")
 
 
 def fetch(url, name, robots):
@@ -122,10 +129,11 @@ def clean(text):
         body.append(line.rstrip())
     joined = "\n".join(body)
     # These PDFs never split words, so a hyphen at a line end is a real one.
-    joined = re.sub(r"(?<=\w)-[ \t]*\n[ \t]*(?=[a-z])", "-", joined)
+    joined = re.sub(r"(?<=\w)-[ \t]*\n[ \t]*(?=[a-z0-9])", "-", joined)
     # Rejoin wrapped lines, keeping subsection markers ( (a) (1) (A) (i) ) and
     # the status marker on their own line.
     joined = re.sub(r"[ \t]*\n[ \t]*(?!\([a-zA-Z0-9]{1,4}\)|\[|Standard \d+(?:\.\d+)?\.\s+[A-Z\[])", " ", joined)
+    joined = CROSS_REFERENCE.sub(r"\1 ", joined)
     joined = re.sub(r"[ \t]{2,}", " ", joined)
     joined = re.sub(r"\n{2,}", "\n", joined).strip()
     return joined
