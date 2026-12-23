@@ -265,23 +265,44 @@ NEWLINE_HEADS = {'ne', 'ms', 'ia', 'va', 'ar', 'ky', 'co', 'mo'}
 CONNECT = re.compile(r'(?:[,;:\u2014\u2013-]|\b(?:and|or|of|the|to|for|in|on|by|with|a|an|from|upon|its|their|his|her|against|between|into|as|at|not|be|nor|any|all|other|such))$', re.I)
 
 
+def ky_text(heading, text):
+    """Kentucky's §§ 39, 142 and 157b print the end of the heading again as the first line of the text."""
+    first, _, rest = (text or '').partition('\n')
+    words = lambda t: re.sub(r'\W+', ' ', t).lower().strip()
+    return rest if rest and words(first) and words(heading or '').endswith(' ' + words(first)) else text
+
+
 def fix_heading(st, heading, text):
     """PDF copies break long headings at the line end and carry the rest into the text: rejoin them."""
     heading, text = (heading or '').strip(), (text or '').strip()
     if st == 'tn':         # no section headings in Tennessee's constitution: the first line was taken for one
         return '', (heading + '\n' + text).strip() if heading and not re.match(r'^\[?(?:Repealed|Deleted)', heading) else text
+    first, _, rest = text.partition('\n')
+    if st == 'ms' and first.strip() == 'required to vote':      # § 249-A
+        return f'{heading} {first.strip()}', rest.strip()
     spill = heading and (text[:1].islower() or CONNECT.search(heading))
     if not heading and st in ('me', 'wy', 'ga'):
         spill = True
     if not spill:
         return heading, text
-    first, _, rest = text.partition('\n')
     if st in NEWLINE_HEADS and len(first) < 160 and re.search(r'[.\]]$', first.strip()):
         return (heading + ' ' + first).strip(), rest.strip()
     m = re.search(r'(?<!\bpro tem)(?<!\bU\.S)(?<!\bSt)(?<!\bNo)\.\s+(?=[A-Z(\u201c"\[])', text[:260])
     if m:
         return (heading + ' ' + ' '.join(text[:m.start() + 1].split())).strip(), text[m.end():].strip()
     return heading, text
+
+
+# Missouri sections whose text the dataset left out, copied from the Revisor of Statutes (revisor.mo.gov, read December 23, 2026).
+MO_ADD = {
+    'IV-23': 'The fiscal year of the state and all its agencies shall be the twelve months beginning on the first day of July in each year. The '
+             'general assembly shall make appropriations for one or two fiscal years, and the sixty-third general assembly shall also make '
+             'appropriations for the six months ending June 30, 1945. Every appropriation law shall distinctly specify the amount and purpose of '
+             'the appropriation without reference to any other law to fix the amount or purpose.\nSource: Const. of 1875, Art. X, § 19.',
+    'VI-29': 'The moneys arising from any loan, debt, or liability contracted by the state, or any county, city, or other political subdivision, '
+             'shall be applied to the purposes for which they were obtained, or to the repayment of such debt or liability, and not otherwise.\n'
+             'Source: Const. of 1875, Art. X, § 20.',
+}
 
 
 # Colorado articles whose text the dataset left out, copied from the Office of Legislative Legal Services' Colorado Revised
@@ -357,7 +378,7 @@ def recs_tq(st):
                         problems.append(('nokey', c['cite']))
                     continue
                 seen.add(k)
-                recs.append(Rec(path, k, f'§ {k}.', c['heading'], c['text'], status_of(c['status'], c['heading'], c['text'] or '')))
+                recs.append(Rec(path, k, f'§ {k}.', html.unescape(c['heading'] or ''), ky_text(c['heading'], c['text']), status_of(c['status'], c['heading'], c['text'] or '')))
             continue
         part = None
         if lvl == 'amendment' and st in ('ia', 'ga'):        # misread articles XI and XII
@@ -470,6 +491,9 @@ def recs_tq(st):
             heading, text = fix_heading(st, heading, text)
             if st == 'ia' and re.fullmatch(r'[IVXL]+-1', key) and re.match(r'^\d+[A-Z]?\.\n', text):
                 text = ''              # the dataset kept only the article's list of sections here
+            if st == 'mo' and key in MO_ADD and not text.strip():
+                text = MO_ADD[key]
+                problems.append(('from the Revisor of Statutes', key))
             if st in ('ia', 'ms') and not text.strip():
                 text = from_official(st, key.split('-')[1], heading)
                 if text:
