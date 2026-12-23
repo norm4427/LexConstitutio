@@ -22,6 +22,7 @@ Outputs (OUT, default data/raw/optext/; --local writes docs/data/optext/ for a t
              "v" + base64 of variable-length gaps (7 bits a byte, low first, high bit = more), whichever is shorter
   d-<n>.js   window.LT_D=window.LT_D||{};LT_D[n]=[[title, meta, kind, loc, prior], ...]  (DOCBLOCK documents per file)
              kind 0 = Supreme Court (loc = case id, e.g. "1900-1940/188us321"), 1 = court of appeals (loc = "ca1/2019/123")
+  docs/data/optext-recent.js  window.OPTEXT_RECENT = the opinions of the last year (write_recent below); statetext-recent.js for the states
   docs/data/optext-meta.js  window.OPTEXT_META = {v, N, avgdl, cap, shards, block, base, cbase, built, counts, circuits: {court: [first, end)}}
 Upload: python scripts/r2_opinions_sync.py search   (data/raw/optext -> r2:opinions/search/optext/, gzip-encoded)
 
@@ -403,6 +404,25 @@ def clear_out(out):
     os.makedirs(full)
 
 
+def write_recent(name, var, base, dates):
+    """docs/data/<name>.js: the opinions of the year before the newest one, {base, from, d: "<gap>.<days>,..."} in base 36: the gap
+    from the opinion before, and the days since `from`. A search limited to recent months reads these numbers instead of every
+    match's row, and a followed search (docs/app-follow-search.js) finds what is new. dates: 'YYYY-MM-DD' or '' for each opinion,
+    or 'YYYY' for the Supreme Court's, which count as `from` when their year reaches it."""
+    from datetime import date, timedelta
+    day = lambda s: date(*map(int, s.split('-')))
+    start = max(d for d in dates if len(d) == 10 and d <= time.strftime('%Y-%m-%d'))
+    start = day(start) - timedelta(days=365)
+    out, last = [], 0
+    for n, d in enumerate(dates):
+        if d and d >= start.isoformat()[:len(d)]:
+            out.append(b36(n - last) + '.' + b36((day(d) - start).days if len(d) == 10 else 0))
+            last = n
+    with open(os.path.join(D, name), 'w', encoding='utf-8', newline='') as f:
+        f.write('window.%s=%s;' % (var, json.dumps({'base': base, 'from': start.isoformat(), 'd': ','.join(out)}, separators=(',', ':'))))
+    return len(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--local', action='store_true')
@@ -485,6 +505,8 @@ def main():
     name, var = ('statetext-meta.js', 'STATETEXT_META') if a.state else ('optext-meta.js', 'OPTEXT_META')
     with open(os.path.join(D, name), 'w', encoding='utf-8', newline='') as f:
         f.write('window.' + var + '=' + json.dumps(meta, separators=(',', ':')) + ';')
+    iso = [re.search(r'\b(\d{4}(?:-\d\d-\d\d)?)$', d[2]) for d in docs]
+    write_recent(name.replace('meta', 'recent'), var.replace('META', 'RECENT'), base, [m.group(1) if m else '' for m in iso])
     log('documents table %.1f MB; wrote docs/data/%s; done' % (dbytes / 1e6, name))
 
 

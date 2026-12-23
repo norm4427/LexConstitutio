@@ -1138,7 +1138,7 @@
       if (!params.get('st') && !params.get('court')) body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], [by, by === 'state' ? 'State by state' : 'Circuit by circuit']].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
       if (survey) body += '<section aria-label="Court by court" class="sx-group sbs" data-ss><p role="status">Looking through the decisions…</p></section>';
       else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
-        <p role="status">Checking opinion text…</p>
+        <p role="status">Checking opinion text…</p><div data-fs></div>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
         <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts →</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
         </section>`;
@@ -1176,6 +1176,10 @@
       if (target === location.hash) view(new URLSearchParams(target.split('?')[1]));
       else location.hash = target;
     });
+    if (q && !survey && (type === 'mention' || type === 'stateop') && !params.get('before')) C.loadScriptOnce('app-follow-search.js').then(() => {
+      const el = app.querySelector('[data-fs]');
+      if (el) LexFollowSearch.mount(el, { ...values(), type, q }, [...app.querySelectorAll('.sx-op-filters select, .sx-op-filters input')].filter(x => x.value && x.name !== 'before').map(x => x.name === 'after' ? 'from ' + x.value : x.tagName === 'SELECT' ? x.selectedOptions[0].textContent : x.value));
+    }).catch(() => {});
     if (survey) C.loadScriptOnce('app-state-survey.js').then(() => { const el = app.querySelector('[data-ss]'); if (!el) return; el.innerHTML = LexSurvey.html(by); LexSurvey.mount(el, q, values(), by); }).catch(() => { const el = app.querySelector('[data-ss] [role=status]'); if (el) el.textContent = 'The decisions couldn’t load. Try searching again.'; });
     else if (type === 'mention' || type === 'stateop') opinionResults(app.querySelector(`[data-sx-group=${type}]`), q, values(), R, type);
     if (type === 'stateop' && !STC) C.loadData('state-courts', 'STATE_COURTS').then(D => {

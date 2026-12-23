@@ -237,6 +237,8 @@
      app-doctrines.js and, for split pages, watchSplit()).
    - check() runs on every visit when anything is followed: it sets the dot on the My list star and the count in its
      menu, and once a session shows a small notice that names what changed.
+   - Searches of the opinions (q:) are followed from the search page; app-follow-search.js runs them again and keeps
+     the new matches, listed here with their passages.
    - section() adds the doctrines, statutes and splits, and the courts of appeals news for followed cases, to #/following.
    - feedFor() gives the feed for a saved article search when one exists (one topic, one journal or one clause). */
 (function () {
@@ -251,7 +253,8 @@
     j: { one: 'justice', href: id => `#/justice/${id}` },
     k: { one: 'clause', href: id => `#/corner/constitution?c=${id}`, feed: id => 'clause-' + id },
     i: { one: 'state issue', href: id => `#/states/${id}` },
-    a: { one: 'author', href: id => `#/author/${id}` }
+    a: { one: 'author', href: id => `#/author/${id}` },
+    q: { one: 'search', href: id => `#/search?${id}` }      // a search of the opinions: app-follow-search.js keeps its record
   };
   const FLAGS = { r: 'Overruled', p: 'Overruled in part', o: 'Limited', y: 'Questioned' };
   const CERT = { P: 'is pending', D: 'was denied', G: 'was granted', R: 'was granted and decided without argument', V: 'was granted; the judgment was vacated and sent back', X: 'was dismissed' };
@@ -280,7 +283,7 @@
     }));
   }
   function digest(keys) {
-    const regs = keys.filter(k => k[0] === 'r'), rest = keys.filter(k => k[0] !== 'r');
+    const regs = keys.filter(k => k[0] === 'r'), rest = keys.filter(k => k[0] !== 'r' && k[0] !== 'q');
     return Promise.all([Promise.all([...new Set(rest.map(shardOf))].map(loadShard)), regs.length ? regSigs(regs) : null])
       .then(([, R]) => R ? Object.assign({}, window.FOLLOW || {}, R) : (window.FOLLOW || {}));
   }
@@ -301,6 +304,7 @@
   function changes(k, was, now) {
     const out = [], kind = k[0];
     if (!was) return out;
+    if (kind === 'q') return (was.fresh || []).length ? [{ k: 'new', t: `${plural(was.fresh.length, 'new decision')} match${was.fresh.length === 1 ? 'es' : ''}` }] : out;
     if (!now && kind === 'c') now = [0, 0, ''];   // the digest leaves out cases nothing cites or flags
     if (!now && kind === 'r') return out;          // the eCFR couldn't be asked this time
     if (!now && (kind === 'j' || kind === 'k' || kind === 'i' || kind === 'a')) return out;   // awaiting PC follow-data rebuild
@@ -395,7 +399,7 @@
   }
   function setSeen(keys, D) {
     const F = read(KEY);
-    keys.forEach(k => { const v = F[k] || {}; v.b = D[k] || (k[0] === 'c' ? [0, 0, ''] : null); v.t = Date.now(); F[k] = v; });
+    keys.forEach(k => { const v = F[k] || {}; v.b = k[0] === 'q' ? Object.assign({}, v.b, { fresh: [] }) : D[k] || (k[0] === 'c' ? [0, 0, ''] : null); v.t = Date.now(); F[k] = v; });
     return write(KEY, F);
   }
 
@@ -460,10 +464,15 @@
       try { shown = !!sessionStorage.getItem(NOTICE); } catch (e) {}
       if (!quiet && changed.length && !shown && !/^#\/following/.test(location.hash)) notice(changed);
       if (!changed.length) document.getElementById('lfw-notice')?.remove();
+      if (!quiet) searches(3);
       return rows;
     }).catch(() => []).finally(() => { checking = null; });
     return checking;
   }
+  // followed searches run again once a newer index is out: a few on a visit (none on a data-saving connection), all of them on #/following
+  const searches = max => Object.keys(read(KEY)).some(k => k.startsWith('q:')) && window.LexCore && !(max < 9 && navigator.connection?.saveData)
+    ? new Promise(res => (window.requestIdleCallback || setTimeout)(res)).then(() => window.LexCore.loadScriptOnce('app-follow-search.js')).then(() => window.LexFollowSearch.update(max))
+      .then(r => { if (r.changed && max < 9) setTimeout(() => check(), 0); return r; }).catch(() => ({ failed: 1 })) : Promise.resolve({});
   function notice(changed) {
     try { sessionStorage.setItem(NOTICE, '1'); } catch (e) {}
     document.getElementById('lfw-notice')?.remove();
@@ -478,7 +487,7 @@
   }
 
   /* ---------------------------------------------------------------- #/following (app-flags.js draws the cases) */
-  function section(host) {
+  function section(host, again) {
     if (!host) return;
     withChanges().then(rows => {
       if (!host.isConnected) return;
@@ -487,24 +496,36 @@
       // the case list above already shows Supreme Court changes; add only what it doesn't say
       const caseNews = rows.filter(r => r.key[0] === 'c').map(r => Object.assign({}, r, { ch: r.ch.filter(x => x.cc) })).filter(r => r.ch.length);
       const nCh = others.filter(r => r.ch.length).length + caseNews.length;
-      const groups = [['d', 'Doctrines'], ['j', 'Justices'], ['k', 'Clauses'], ['a', 'Authors'], ['s', 'Statutes'], ['i', 'State issues'], ['r', 'Regulations'], ['p', 'Circuit splits']];
+      const groups = [['d', 'Doctrines'], ['j', 'Justices'], ['k', 'Clauses'], ['a', 'Authors'], ['s', 'Statutes'], ['i', 'State issues'], ['r', 'Regulations'], ['p', 'Circuit splits'], ['q', 'Searches of opinions']];
       const row = r => {
         const K = KINDS[r.key[0]], id = r.key.slice(2);
         const feed = K.feed && window.FEEDS && window.FEEDS.feeds.some(f => f.id === K.feed(id)) ? K.feed(id) : '';
         return `<li><a class="t" href="${esc(K.href(id))}">${esc(r.l)}</a><div class="m">followed since ${esc(day(r.t))}${feed ? ` · <a href="feeds/${esc(feed)}.xml">feed</a>` : ''}
-          <button type="button" class="lcf-x" data-lfw-x="${esc(r.key)}" aria-label="Stop following ${esc(r.l)}" title="Stop following">×</button></div>${changeHtml(r.ch)}</li>`;
+          <button type="button" class="lcf-x" data-lfw-x="${esc(r.key)}" aria-label="Stop following ${esc(r.l)}" title="Stop following">×</button></div>${changeHtml(r.ch)}${r.key[0] === 'q' ? found(r) : ''}</li>`;
+      };
+      // the new decisions of a followed search, newest first
+      const found = r => {
+        const L = r.b && r.b.fresh || [], item = f => `<li><a class="t" href="${esc(f[0])}">${esc(f[1])}</a><div class="m">${esc(f[2])}</div>${f[3] ? `<p class="lfw-snip">${f[3]}</p>` : ''}</li>`;
+        return !L.length ? '' : `<ul class="mini-list lfw-found">${L.slice(0, 5).map(item).join('')}</ul>${L.length > 5 ? `<details class="lfw-more"><summary>${fmt(L.length - 5)} more</summary><ul class="mini-list lfw-found">${L.slice(5).map(item).join('')}</ul></details>` : ''}
+          <button type="button" class="btn btn-ghost btn-sm" data-lfw-seen="${esc(r.key)}">Mark as seen</button>`;
       };
       host.innerHTML = `<section class="lfw-section">
         ${caseNews.length ? `<h2>Courts of appeals news for followed cases</h2><ul class="mini-list lcf-following">${caseNews.map(r => `<li><a class="t" href="${esc(KINDS.c.href(r.key.slice(2)))}">${esc(r.l)}</a>${changeHtml(r.ch)}</li>`).join('')}</ul>` : ''}
         ${groups.map(([k, h]) => { const rs = others.filter(r => r.key[0] === k); return rs.length ? `<h2>${h}</h2><ul class="mini-list lcf-following">${rs.map(row).join('')}</ul>` : ''; }).join('')}
         ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> item${others.length === 1 ? '' : 's'} followed · <b>${fmt(nCh)}</b> with changes</div>
           ${nCh ? '<button type="button" class="btn btn-ghost btn-sm" id="lfw-seen-all">Mark these as seen</button>' : ''}</div>` : ''}
-        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a justice, a constitutional clause, an author, a major federal statute, a state-survey issue, a part of the Code of Federal Regulations or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, courts of appeals decisions citing followed cases, and the eCFR's record of changes to followed regulations; change detection for justices, clauses, state issues and authors starts once the follow digest is rebuilt), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
+        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a justice, a constitutional clause, an author, a major federal statute, a state-survey issue, a part of the Code of Federal Regulations, a circuit split or a search of the opinions from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, courts of appeals decisions citing followed cases, and the eCFR's record of changes to followed regulations; change detection for justices, clauses, state issues and authors starts once the follow digest is rebuilt), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
       </section>`;
       host.querySelectorAll('[data-lfw-x]').forEach(b => b.addEventListener('click', () => { const G = read(KEY); delete G[b.dataset.lfwX]; write(KEY, G); section(host); check(true); }));
+      host.querySelectorAll('[data-lfw-seen]').forEach(b => b.addEventListener('click', () => { setSeen([b.dataset.lfwSeen], D); section(host, 1); check(true); }));
       const all = host.querySelector('#lfw-seen-all');
       if (all) all.addEventListener('click', () => { setSeen([...others, ...caseNews].filter(r => r.ch.length).map(r => r.key), D); section(host); check(true); });
       check(true);
+      if (!again) searches(99).then(r => {
+        if (!host.isConnected) return;
+        if (r.changed) section(host, 1);
+        else if (r.failed) host.querySelector('.lfw-section .attrib')?.insertAdjacentHTML('beforebegin', '<p class="muted-line" role="status">Some followed searches couldn’t be checked. Reload to try again.</p>');
+      });
     }).catch(() => { if (host.isConnected) host.innerHTML = '<p class="muted-line">Couldn’t check what you follow. Reload to try again.</p>'; });
   }
 

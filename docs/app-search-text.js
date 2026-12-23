@@ -30,6 +30,7 @@
 */
 (function () {
   'use strict';
+  if (window.LexText) return;      // index.html loads this file; pages that ask for it again must not lose the lists already read
   const core = () => window.LexCore;
   // must match scripts/build_fulltext_index.py (STOP and words())
   const STOP = new Set(('a an and are as at be been but by for from had has have he her his i if in into is it its may might more must ' +
@@ -292,12 +293,30 @@
     if (!FT.courts || !filters.st && !filters.level) return null;
     return Object.values(FT.courts).filter(c => (!filters.st || c[2] === filters.st) && (!filters.level || c[3] === filters.level));
   }
+  /* The opinions of the last year ({from, day: opinion -> date; a Supreme Court opinion only by its year}, scripts/build_fulltext_index.py write_recent), so that a search
+     limited to recent months needn't read the row of every match; null when the list belongs to another build of the index. */
+  let recentP = null;
+  function recent() {
+    return recentP || (recentP = core().loadData(cfg.meta.replace('meta', 'recent'), cfg.global.replace('META', 'RECENT')).then(R => {
+      if (R.base !== FT.base) return null;
+      const day = new Map(), t0 = Date.parse(R.from + 'T00:00:00Z');
+      let d = 0;
+      for (const e of R.d.split(',')) { const i = e.indexOf('.'); d += b36(e.slice(0, i)); day.set(d, new Date(t0 + b36(e.slice(i + 1)) * 864e5).toISOString().slice(0, 10)); }
+      return { from: R.from, day };
+    }).catch(() => null));
+  }
+  // that list, when the search asks for nothing older
+  async function recentFor(filters) {
+    const a = filters && bound(filters.after, false), R = a ? await recent() : null;
+    return R && a >= bound(R.from, false) ? R : null;
+  }
   async function candidates(rows, filters) {
     const { court, after, before } = filters;
     if (filters.author && !/[a-z0-9]/.test(fold(filters.author))) throw Error('Enter a justice or judge’s name.');
     const a = bound(after, false), b = bound(before, true);
     if (a && b && a > b) throw Error('The start date must be on or before the end date.');
-    const sc = c => c.d < (FT.counts.scotus || 0), span = spans(filters);
+    const sc = c => c.d < (FT.counts.scotus || 0), span = spans(filters), late = await recentFor(filters);
+    if (late) rows = rows.filter(c => late.day.has(c.d) && (sc(c) || late.day.get(c.d) >= a));   // the Supreme Court's exact dates are checked below
     const all = rows.filter(c => span ? span.some(([x, y]) => c.d >= x && c.d < y) : !court || (court === 'scotus') === sc(c));
     const supreme = all.filter(sc);
     const flags = { majority: [1], plurality: [1], concurrence: [2], dissent: [3], part: [2, 3] }[filters.optype];
@@ -349,11 +368,11 @@
       P = respell(P, alts);
       return P.fixed ? loadShards(P.bis) : null;
     }).then(async () => {
-      // within one state, words whose lists were cut are looked up in full
-      const span = spans(opt.filters || {}), more = span && {};
-      if (span) await Promise.all(P.words.map(async w => {
+      // within one court or the last year, words whose lists were cut are looked up in full
+      const span = spans(opt.filters || {}), late = await recentFor(opt.filters), more = (span || late) && {};
+      if (more) await Promise.all(P.words.map(async w => {
         const L = list(w), F = L && L.n < L.df && await fullList(w);
-        if (F) more[w] = [...F].filter(d => span.some(([a, b]) => d >= a && d < b));
+        if (F) more[w] = [...F].filter(d => (!span || span.some(([a, b]) => d >= a && d < b)) && (!late || late.day.has(d)));
       }));
       const R = rank(P, null, more);
       if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
@@ -728,7 +747,7 @@
     return items;
   }
 
-  return { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure, units, list, load: loadShards, get FT() { return FT; } };
+  return { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure, units, list, load: loadShards, recent, get FT() { return FT; } };
   }
   const MAIN = opinionEngine({ meta: 'optext-meta', global: 'OPTEXT_META', P: 'LT_P', D: 'LT_D', F: 'LT_F', W: 'OPTEXT_WORDS', words: (m, k) => window.lcUrl('data/optext-words/' + k + '.js') });
   // the state courts' opinions (scripts/build_fulltext_index.py --state)
@@ -937,8 +956,8 @@
   }
 
   // engine: for other indexes in the same format (app-admin-search.js)
-  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
-    state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, get FT() { return STATE.FT; } },
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, recent: MAIN.recent, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
+    state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, recent: STATE.recent, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };

@@ -20,3 +20,7 @@
 [data-theme="dark"] .lcf-changes .lcf-ch-new { background: #3fb95026; color: #7ddc8a; }
 [data-theme="dark"] .lcf-changes .lcf-ch-neg { background: #e7662426; color: #f0a060; }
 @media print { .lfw-notice, .lfw-box { display: none; } }
+/* new decisions of a followed search */
+.lfw-found { margin: 6px 0 8px; padding-inline-start: 12px; border-inline-start: 2px solid var(--line); }
+.lfw-found .lfw-snip { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.lfw-more summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
