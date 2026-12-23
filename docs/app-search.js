@@ -821,6 +821,7 @@
     };
     function render(R, q) {
       const picks = [];
+      if (R.cited) picks.push({ type: 'clause', kind: R.cited.kicker, title: R.cited.h2, meta: R.cited.meta || R.cited.text, href: R.cited.href });
       if (R.best) picks.push(R.best);
       const per = {}, all = [];
       for (const t of ORDER) if (t !== 'article' && !TEXT.has(t)) for (const c of R.groups[t] || []) all.push(c);
@@ -834,10 +835,10 @@
       }
       for (const a of (R.groups.article || []).slice(0, picks.length < 4 ? 3 : 1)) picks.push(a);
       items = picks.slice(0, 8);
-      const rows = items.map((c, i) => `<a class="sx-item${i === 0 && R.best === c ? ' best' : ''}" id="${id}-i${i}" role="option" aria-selected="false" href="${esc(c.href)}" data-i="${i}">
+      const rows = items.map((c, i) => `<a class="sx-item${i === 0 && (R.cited || R.best === c) ? ' best' : ''}" id="${id}-i${i}" role="option" aria-selected="false" href="${esc(c.href)}" data-i="${i}">
         <span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span>
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
-        <span class="sx-kind">${TYPES[c.type].label}</span></a>`).join('');
+        <span class="sx-kind">${esc(c.kind || TYPES[c.type].label)}</span></a>`).join('');
       // a page of the site with that name ("petitions", "flashcards")
       const pages = (window.LexMenu ? LexMenu.find(q, true) : []).slice(0, 2).map(x => `<a class="sx-ask sx-page" href="${esc(x.page[1])}"><b>${esc(x.page[2])}</b> page in ${esc(x.section.label)} →</a>`).join('');
       const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
@@ -848,7 +849,10 @@
       const q = input.value.trim();
       if (q.length < 2) return close();
       const my = ++token;
-      search(q, { typeahead: true }).then(R => { if (my !== token || (document.activeElement !== input && box.hidden)) return; render(R, q); }).catch(() => {});
+      search(q, { typeahead: true }).then(R => { if (my !== token || (document.activeElement !== input && box.hidden)) return; render(R, q);
+        // a typed citation: its provision goes first, unless the reader is already on a row
+        cited(q).then(c => { if (c && my === token && !box.hidden && act < 0) { R.cited = c; render(R, q); } });
+      }).catch(() => {});
     }
     input.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(update, 90); });
     // start the word list (sx/vocab.js) while the first letters are typed
@@ -910,6 +914,8 @@
   // a search that may be a citation to a provision, not to a case (app-cite-jump.js reads it): "art i sec 8", "rule 12(b)(6)", "Cal. Penal Code 187"
   const CITED = /§|\b(?:const|art(?:icle)?|am(?:end(?:ment)?|dt)|rules?|fr(?:cp|crp|crmp|e|ap)|fed(?:\. ?|eral |eralist\b| )(?:r|papers?|no|\d)?|federalist|title|sec(?:tion)?|u\.? ?s\.? ?c|c\.? ?f\.? ?r|code|r\.?c\.?w|m\.?c\.?[la]|o\.?r\.?[sc]|[khn]\.?r\.?s|rsmo|[mg]\.?g?\.?l|a\.?r\.?s|o\.?c\.?g\.?a|sdcl|nmsa|ndcc|laws?|stat(?:utes?)?|ilcs|c\.?p\.?l\.?r|[a-z]\.?[a-z]\.?s\.?a?|pmbl|preamble)\b/i;
   const looksCited = q => q.length < 90 && q.split(/\s+/).length <= 11 && !/"|\sv\.?\s/i.test(q) && CITED.test(q) && (/\d/.test(q) || /\b(?:art(?:icle)?|am(?:end(?:ment)?|dt))\b\.? *(?:[ivx]+\b|one|two|three|four|five|six|seven)|preamble|pmbl|supp.*\br/i.test(q) || /^(?:the )?[a-z-]+(?:th|st|nd|rd|first|second|third) amendment$/i.test(q));
+  // the provision a typed citation names (app-cite-jump.js find()), or null
+  const cited = q => !looksCited(q) ? Promise.resolve(null) : Promise.race([core().loadScriptOnce('app-cite-jump.js').then(() => window.LexCiteJump.find(q)), new Promise(f => setTimeout(f, 4000, null))]).catch(() => null);
   function bestCard(R) {
     const b = R.best, T0 = TYPES[b.type];
     const same = (R.groups[b.type] || []).filter(x => x !== b);
@@ -1259,11 +1265,11 @@
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
     const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q), window.LexPlain.law(q)])).catch(() => null);
     // the provision a typed citation names; the results don't wait long for it
-    const cite = type || !q || !looksCited(q) ? null : Promise.race([C.loadScriptOnce('app-cite-jump.js').then(() => window.LexCiteJump.find(q)), new Promise(f => setTimeout(f, 4000, null))]).catch(() => null);
+    const cite = type || !q ? null : cited(q);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
       [R.plain, R.issue, R.law] = await plain || [];
-      const cited = await cite;
-      if (cited) { if (R.best && /^(?:clause|statute)$/.test(R.best.type)) cited.rel = related(R); R.cited = cited; R.plain = R.issue = R.best = null; }
+      const cj = await cite;
+      if (cj) { if (R.best && /^(?:clause|statute)$/.test(R.best.type)) cj.rel = related(R); R.cited = cj; R.plain = R.issue = R.best = null; }
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
@@ -1289,7 +1295,7 @@
     }).catch(e => { if (active()) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 
-  window.LexSmart = { _looksCited: looksCited, wants, view, search, analyze, ensureIndex, ensureCases, attachTypeahead, TYPES, _norm: norm, _toks: toks, _parse: parse,
+  window.LexSmart = { cited, wants, view, search, analyze, ensureIndex, ensureCases, attachTypeahead, TYPES, _norm: norm, _toks: toks, _parse: parse,
     _debug: { get M() { return M; }, T, W_F, B_F, COV_F } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDropdown); else setupDropdown();
 })();
