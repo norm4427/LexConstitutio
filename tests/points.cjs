@@ -15,4 +15,6 @@ if (fs.existsSync(path.join(root, 'site-data/points/d-0.js'))) {
   ok(w.PT_D[last].length === M.N - last * M.block, 'the last block is short');
   for (const d of w.PT_D[0]) ok(/^[A-Z][^]*[.”]$/.test(d[0]) && (d[0].match(/“/g) || []).length === (d[0].match(/”/g) || []).length && d[2] > 0 && d[3].includes('/'), 'a bad description: ' + d[0]);
 }
-console.log(`points: ${M.N} descriptions of ${M.cases} cases`);
+const C = JSON.parse(read('docs/data/points-cir-meta.js').replace(/^[^=]*=/, '').replace(/;$/, ''));
+ok(C.N > 80000 && C.cases > 30000 && C.k1 === M.k1 && C.shards === M.shards, 'the courts of appeals index is too small');
+console.log(`points: ${M.N} descriptions of ${M.cases} cases; ${C.N} of ${C.cases} appeals decisions`);
