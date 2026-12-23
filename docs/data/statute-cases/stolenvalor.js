@@ -1,0 +1,1 @@
+window["STATUTE_CASES_stolenvalor"]={"c":[["2011/11-210","United States v. Alvarez","567 U.S. 709",2012,"A case in which the Court found that the Stolen Valor Act violated the First Amendment.",10]],"o":[],"n":0};

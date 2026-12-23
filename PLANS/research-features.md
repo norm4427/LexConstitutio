@@ -121,3 +121,5 @@ appeals, hearings for the bills section)
     to appeals decisions get a card with that description and any reversal.
 52. SHIPPED Dec 23: accessibility round two: headings in order on browse, flashcards, doctrines, Code sections and the Annotated Constitution;
     underlined links in statute source notes; names on the unlabelled table columns.
+53. SHIPPED Dec 23: Guide topics, statute pages, book pages, course outline weeks, Advanced doctrine parts and clause pages load only the records
+    they name (scripts/build_page_picks.py), not the 3 MB article list: a Guide topic went from 6.2 MB to 0.8 MB, a game from 2.6 to 1.3.

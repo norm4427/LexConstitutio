@@ -1,0 +1,1 @@
+window["STATUTE_CASES_hatch"]={"c":[["1940-1955/330us75","United Public Workers v. Mitchell","330 U.S. 75",1947,"A case in which the Court held that the Hatch Act does not unconstitutionally restrict the rights of employees of the federal government.",72]],"o":[],"n":0};

@@ -1,0 +1,1 @@
+window["STATUTE_CASES_copa"]={"c":[["2001/00-1293","Ashcroft v. American Civil Liberties Union","535 U.S. 564",2002,"",7],["2003/03-218","Ashcroft v. American Civil Liberties Union","542 U.S. 656",2004,"",5]],"o":[],"n":0};

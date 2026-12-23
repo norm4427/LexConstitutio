@@ -1,0 +1,1 @@
+window["STATUTE_CASES_cra1957"]={"c":[["1959/549","Hannah v. Larche","363 U.S. 420",1960,"",23],["1959/398","United States v. Alabama","362 U.S. 602",1960,"",9]],"o":[["1965/22_orig","South Carolina v. Katzenbach","383 U.S. 301",1966,4],["1961/31","Hoyt v. Florida","368 U.S. 57",1961,2]],"n":2};

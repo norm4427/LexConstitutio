@@ -1,0 +1,1 @@
+window["STATUTE_CASES_ieepa"]={"c":[["1980/80-2078","Dames & Moore v. Regan","453 U.S. 654",1981,"",18],["2025/24-1287","Learning Resources, Inc. v. Trump","607 U.S. 229",2026,"A case in which the Court held that the International Emergency Powers Act, 50 U.S.C. § 1701 (“IEEPA”), does not permit the president to impose tariffs.",0]],"o":[],"n":0};

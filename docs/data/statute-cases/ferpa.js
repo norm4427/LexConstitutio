@@ -1,0 +1,1 @@
+window["STATUTE_CASES_ferpa"]={"c":[["2001/01-679","Gonzaga University v. Doe","536 U.S. 273",2002,"",6],["2001/00-1073","Owasso Independent School District No. I-011 v. Falvo","534 U.S. 426",2002,"",1]],"o":[],"n":0};

@@ -1,0 +1,1 @@
+window["STATUTE_CASES_brady"]={"c":[["1996/95-1478","Printz v. United States","521 U.S. 898",1997,"A case in which the Court held that Congress could not require state agencies to perform federal duties under the Necessary and Proper Clause.",34]],"o":[],"n":0};
