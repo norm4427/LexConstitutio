@@ -494,9 +494,27 @@ def main():
         write('index.json', {'got': f.read().strip(), 'total': len(rows), 'texts': len(texts), 'vols': [[y, len(rs), y, y] for y, rs in sorted(years.items())]})
 
 
+
+def scan():
+    """Lists decisions whose built text may still hold a private address: numbers and places only, never the words, since the job's log is public."""
+    street, near_home = re.compile(STREET), re.compile(r'\b(?:mail|resid|sent|serv|addressed|home|lives?\b|living)', re.I)
+    found, folder = [], os.path.join(OUT, 'tx')
+    for f in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, f), encoding='utf-8') as h:
+            paras = [''.join(x if isinstance(x, str) else str(x[-1]) for x in p[1]) for p in json.load(h)['p']]
+        for i, x in enumerate(paras):
+            for m in street.finditer(x):
+                if i < 14 or i > len(paras) - 7 or near_home.search(x[max(0, m.start() - 120):m.start()]):
+                    found.append(f'{f[:-5]}:{i}{"" if OFFICE.search(x) or BUSINESS.search(x) else "*"}')
+    print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions; * means no office or business is named there')
+    print(' '.join(found))
+
+
 if __name__ == '__main__':
     if '--fetch' in sys.argv:
         fetch()
+    elif '--scan' in sys.argv:
+        scan()
     elif '--upload' in sys.argv:
         upload(OUT, 'agency/ncoah/')
     else:
