@@ -2,7 +2,8 @@
    A source is a small record kept in the draft (st.src): a case {k:'c', id, name, cite, docket, date, year, short} or an article
    {k:'a', id, au:[names], t, v, j, jn (journal abbreviation), fp, y}. The others: a court of appeals decision is a case with ct
      ("3d Cir."), a state decision one with its court ("Tex. Crim. App."; nc 1: the reporter names the court, so the
-     parenthetical doesn't; pd 1: a public domain cite, "1999 ME 110"); {k:'s'} a U.S. Code section (tt title, s section, nm act name); {k:'r'} a regulation (tt, s, pt 1 for a whole
+     parenthetical doesn't; pd 1: a public domain cite, "1999 ME 110"); {k:'s'} a U.S. Code section (tt title, s section, nm act name), a state
+     code's (st, cl "Cal. Penal Code", vol, at "§", s, y) or a federal rule (rl 1, cl "Fed. R. Civ. P.", s); {k:'r'} a regulation (tt, s, pt 1 for a whole
      part, y); {k:'u'} the Constitution (loc "art. I, § 8, cl. 3"; a state's has st "tx" and bb "Tex."); {k:'b'} a book (au, t, vol, ed, y); {k:'w'} a web page
      (au, t, site, d, url, seen); {k:'o'} any other source as typed (full, short; *stars* set italics). A citation in a footnote is {s: source key, pin, sig, paren}.
    render() walks the draft's citations in footnote order and picks the Bluebook form for each one:
@@ -102,8 +103,9 @@
 
   // statutes and regulations: a pin is a subsection, "(a)(1)"; "b" or "(b)" both work
   const sub = pin => { const p = String(pin || '').trim(); return p && !/^[(,\s]/.test(p) ? `(${p})` : p; };
-  const section = (x, c) => `${x.pt ? 'pt.' : '§'} ${x.s}${sub(c.pin)}`;
-  const statute = (x, c, short) => [R(`${!short && x.nm ? x.nm + ', ' : ''}${x.tt} U.S.C. ${section(x, c)}`)];
+  const section = (x, c) => `${x.cl ? (x.at || '').replace(/^.*, /, '') : x.pt ? 'pt.' : '§'} ${x.s}${sub(c.pin)}`.trim();
+  // state codes and federal rules (rules 12.3, 12.9.3): the name in small caps; a state code's year in the first citation only
+  const statute = (x, c, short) => x.cl ? [R((!short && x.nm ? x.nm + ', ' : '') + (x.vol ? x.vol + ' ' : '')), R(x.cl, { sc: true }), R(` ${x.at ? x.at + ' ' : ''}${x.s}${sub(c.pin)}${short || !x.y ? '' : ` (${x.y})`}`)] : [R(`${!short && x.nm ? x.nm + ', ' : ''}${x.tt} U.S.C. ${section(x, c)}`)];
   const regulation = (x, c, short) => [R(`${x.tt} C.F.R. ${section(x, c)}${short || !x.y ? '' : ` (${x.y})`}`)];
   const constitution = x => [R(`${x.bb || 'U.S.'} Const.`, { sc: true }), R(' ' + x.loc)];
   // rule 15: volume, author and title in small caps, the page, then the edition and year

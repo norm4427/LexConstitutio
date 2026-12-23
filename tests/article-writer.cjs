@@ -195,4 +195,31 @@ assert.deepEqual(T.fitPages(mixed, '570 U.S. 744').ops[0].p[0][1], [[0, '749'], 
 assert.equal(mixed.ops[0].p[0][1].length, 3);
 const sct = T.fitPages({ cite: '136 S. Ct. 1540', first: 1540, ops: [{ k: 'majority', p: [['A sentence that is long enough to count here.', [[0, '1547']]]] }] }, '578 U.S. 330');
 assert.equal(T.sentences(sct)[0].pg, null);
+// state codes and federal rules: the name in small caps, the year in the first citation only, the pin after the section
+{
+  const S = window.LexWriterSources, P = c => S.lawParts(c);
+  assert.deepEqual(P('17-A M.R.S. § 201'), { cl: 'Me. Stat.', at: 'tit. 17-A, §', s: '201' });
+  assert.deepEqual(P('18 Pa.C.S. § 6109'), { vol: '18', cl: 'Pa. Cons. Stat.', at: '§', s: '6109' });
+  assert.deepEqual(P('720 ILCS 5/24-1'), { vol: '720', cl: 'Ill. Comp. Stat.', at: '', s: '5/24-1' });
+  assert.deepEqual(P('Mass. Gen. Laws ch. 140, § 131'), { cl: 'Mass. Gen. Laws', at: 'ch. 140, §', s: '131' });
+  assert.deepEqual(P('Md. Code Ann., Crim. Law § 4-203'), { cl: 'Md. Code Ann., Crim. Law', at: '§', s: '4-203' });
+  assert.deepEqual(P('La. Civ. Code art. 2315'), { cl: 'La. Civ. Code', at: 'art.', s: '2315' });
+  assert.deepEqual(P('Fed. R. Civ. P. 12'), { cl: 'Fed. R. Civ. P.', at: '', s: '12' });
+  assert.deepEqual(P('N.Y. C.P.L.R. 3211'), { cl: 'N.Y. C.P.L.R.', at: '', s: '3211' });
+  // a pin is filled in only where the path can be trusted
+  const nb = (p, ...l) => [0, p, l.map(x => `<b class="usc-num">(${x})</b> `).join('') + 'words'];
+  assert.deepEqual(S.surePaths([nb('a', 'a'), nb('a/1', '1'), nb('b', 'b'), nb('b/1', '1')]), [true, true, true, true]);
+  assert.deepEqual(S.surePaths([nb('a', 'a'), nb('a/1', '1'), nb('a/1', '1'), nb('b/1', 'b', '1')]), [true, false, false, true]);
+  assert.deepEqual(S.surePaths([nb('b', 'b'), [0, '', '(b–1) (1) “Crime” includes:'], nb('b/i', 'i'), nb('c', 'c')]), [true, true, false, true]);
+  assert.deepEqual(S.surePaths([nb('1/a', '1a'), nb('1/a/2', '2'), nb('2', '2')]), [false, false, true]);
+  const law = (id, c, o) => Object.assign({ k: 's', id }, P(c), o);
+  const src2 = { a: law('me17a/201', '17-A M.R.S. § 201', { st: 'me', y: '2026' }), b: law('28a/Civil-12', 'Fed. R. Civ. P. 12', { rl: 1 }) };
+  const items = [{ id: 1, fn: 1, s: 'a', pin: '(1)(A)', cap: true }, { id: 2, fn: 2, s: 'a', pin: '(2)', cap: true }, { id: 3, fn: 3, s: 'b', pin: '(b)(6)', sig: 'See', cap: true }, { id: 4, fn: 4, s: 'a', pin: '', cap: true }];
+  const o = W.render(items, src2), say = i => W.text(o[i].runs);
+  assert.equal(say(1), 'Me. Stat. tit. 17-A, § 201(1)(A) (2026)');
+  assert.equal(say(2), 'Id. § 201(2)');
+  assert.equal(say(3), 'See Fed. R. Civ. P. 12(b)(6)');
+  assert.equal(say(4), 'Me. Stat. tit. 17-A, § 201');
+  assert.ok(o[1].runs.find(r => r.sc && r.t === 'Me. Stat.'));
+}
 console.log('article-writer: ok');

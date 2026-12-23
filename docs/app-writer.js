@@ -670,7 +670,7 @@
         if (x.k === 'c' && v.nm != null && v.nm.trim()) x.name = v.nm.trim();
         if (SRC().KINDS[x.k]) {   // the record itself; its id stays, so every footnote that cites it follows
           const r = SRC().read(x.k, v);
-          if (!r.err) { const id = x.id, seen = x.seen; if (x.k !== 's' || !('nm' in r.x)) delete x.nm; Object.assign(x, r.x, { id }, seen ? { seen } : {}); }
+          if (!r.err) { const id = x.id, seen = x.seen; if (x.k !== 's' || !('nm' in r.x)) delete x.nm; if (x.k === 's') for (const f of ['tt', 'st', 'cl', 'vol', 'at', 'y', 'rl']) delete x[f]; Object.assign(x, r.x, { id }, seen ? { seen } : {}); }
         }
         if (x.k === 'a' && v.fp != null) x.fp = /^\d{1,5}$/.test(v.fp.trim()) ? +v.fp.trim() : x.fp;
         drawCites(); schedule();
@@ -712,6 +712,8 @@
       const add = x => { const k = x.row ? 'c:' + x.row[0] : x.src ? srcKey(x.src.x) : 'a:' + x.art.id; if (!seen.has(k)) { seen.add(k); out.push(x); } };
       try {
         const more = SRC().find(q).catch(() => []);   // statutes, regulations, clauses, circuit decisions, library books
+        if (/\d/.test(q)) await SRC().ready();      // the parser of state codes
+        if (tok !== searchTok) return;
         const typed = SRC().typed(q);
         if (typed) (await more).forEach(m => add({ src: m }));
         const CI = await caseIndex();
@@ -762,7 +764,7 @@
       $('wr-rc').textContent = q && q.length > 1 ? `${list.length} result${list.length === 1 ? '' : 's'}` : '';
       if (!q || q.length < 2) {
         deep = null;
-        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 661 S.W.2d 497, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, the Fourth Amendment, or Tex. Const. art. I, § 23. Name a state to search its constitution: “Texas constitution bear arms”.</p>`;
+        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 661 S.W.2d 497, 42 U.S.C. § 1983, Cal. Penal Code § 187, Fed. R. Civ. P. 12(b)(6), 29 C.F.R. § 1910.1, art. I, § 8, the Fourth Amendment, or Tex. Const. art. I, § 23. Name a state to search its constitution: “Texas constitution bear arms”.</p>`;
         return;
       }
       const D = defs && filter !== 'a' && filter !== 'l' ? `<article class="wr-card"><div class="wr-kind"><span>How courts define “${esc(defs.w)}”</span></div>
@@ -774,7 +776,7 @@
           : x.k !== 'a' ? (x.k === 'b' ? [CITE().authorList(x.au), x.y].filter(Boolean).join(' · ') : r.meta || '') : [CITE().authorList(x.au), [x.v, x.jn, x.fp].filter(Boolean).join(' '), x.y].filter(Boolean).join(' · ');
         let body = '';
         if (isO) {
-          if (!/^[ac]$/.test(x.k)) body = r.text && r.text.length ? `<div class="wr-pas-box" data-text="${esc(k)}">${r.text.map((t, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(t)}</p><div class="wr-pasm"><span>${esc(SRC().title(x))}</span><button type="button" class="btn btn-ghost btn-sm" data-qx="${j}" title="Select part of the text first to quote only that part">Insert quote</button></div></div>`).join('')}</div>`
+          if (!/^[ac]$/.test(x.k)) body = r.text && r.text.length ? `<div class="wr-pas-box" data-text="${esc(k)}">${partsOf(r).map(j => [r.text[j], j]).map(([t, j]) => `<div class="wr-pas" data-j="${j}"><p>${esc(t)}</p><div class="wr-pasm"><span>${esc(SRC().title(x) + ((r.pins || [])[j] || ''))}${r.pins && r.pins[j] === null ? ' · add the subsection yourself' : ''}</span><button type="button" class="btn btn-ghost btn-sm" data-qx="${j}" title="Select part of the text first to quote only that part">Insert quote</button></div></div>`).join('')}${r.pins && r.text.length > SHOWN ? `<form class="wr-osrch" data-in="${esc(k)}"><input type="search" aria-label="Search this section" placeholder="Search this section’s ${r.text.length} parts" value="${esc(r.tq || '')}"><button class="btn btn-ghost btn-sm">Search</button></form>` : ''}</div>`
             : x.k === 'b' ? '<p class="wr-muted">The citation leaves out the edition. Click it in the footnote to add the edition you used and its page.</p>' : '<p class="wr-muted">Click the citation in the footnote to add a subsection.</p>';
           else if (x.k === 'c') body = (r.sum ? `<p class="wr-info"><b>${esc(r.lab || 'Summary')}</b>${esc(r.sum.length > 700 ? r.sum.slice(0, 699) + '…' : r.sum)}</p>` : '')
             + `<div class="wr-pas-box" data-pas="${esc(x.id)}"><p class="wr-muted">Looking for passages in the opinion…</p></div>`;
@@ -793,6 +795,22 @@
       const box = res.querySelector('[data-pas]');
       if (box) drawPassages(box, box.dataset.pas, $('wr-q').value);
     }
+    /* The parts of a section to show, as places in r.text: those with the words searched for in it, else the subsection the cite names
+       and what is under it, else its first parts. */
+    const SHOWN = 8;
+    function partsOf(r) {
+      const all = r.text.map((t, j) => j);
+      if (!r.pins) return all;
+      const ws = String(r.tq || '').toLowerCase().split(/\s+/).filter(Boolean);
+      if (ws.length) return all.filter(j => ws.every(w => ((r.pins[j] || '') + ' ' + r.text[j]).toLowerCase().includes(w))).slice(0, 12);
+      const under = r.pin ? all.filter(j => (r.pins[j] || '').startsWith(r.pin)) : [];
+      return (under.length ? under : all).slice(0, SHOWN);
+    }
+    res.addEventListener('submit', e => {
+      const k = e.target.dataset.in, r = k && results.find(r => srcKey(r.x) === k); if (!r) return;
+      e.preventDefault(); r.tq = e.target.querySelector('input').value.trim(); drawResults($('wr-q').value.trim());
+      const i = res.querySelector('[data-in] input'); if (i) i.focus({ preventScroll: true });
+    });
     /* decisions of the courts below, found by what their opinions say; read only when asked for: {q, where, busy, more, err} */
     let deep = null, exact = false, deepWhere = 'circuit';
     const STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
@@ -859,7 +877,7 @@
       const qx = e.target.closest('[data-qx]');
       if (qx) {
         const r = results.find(r => srcKey(r.x) === qx.closest('[data-text]').dataset.text), t = r && r.text[+qx.dataset.qx]; if (!t) return;
-        insert({ quote: picked(qx.closest('.wr-pas').querySelector('p'), t).t, cite: { s: keep(r.x), pin: '', sig: '', paren: '' } });
+        insert({ quote: picked(qx.closest('.wr-pas').querySelector('p'), t).t.replace(r.pins ? /(?:[;,]\s*(?:or|and)|[;,:—])\s*$/ : /$^/, ''), cite: { s: keep(r.x), pin: (r.pins && r.pins[+qx.dataset.qx]) || '', sig: '', paren: '' } });
         return;
       }
       const qb = e.target.closest('[data-qt]');

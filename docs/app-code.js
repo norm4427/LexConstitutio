@@ -45,7 +45,16 @@
   const titles = () => local('titles', () => window.USC_TITLES).then(T => { RP = (T.rp || '') + '&b=' + (T.built || ''); return T; });
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
-  const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
+  const states = () => local('states', () => window.USC_STATES).then(mdCites).catch(() => ({}));
+  // Maryland's articles arrive without the name each is cited by (Bluebook table T1.3)
+  const MD = { ab: 'Alco. Bev. & Cannabis', ag: 'Agric.', bo: 'Bus. Occ. & Prof.', br: 'Bus. Reg.', ca: 'Corps. & Ass’ns', cj: 'Cts. & Jud. Proc.', cl: 'Com. Law', cp: 'Crim. Proc.', cr: 'Crim. Law', cs: 'Corr. Servs.',
+    ec: 'Econ. Dev.', ed: 'Educ.', el: 'Elec. Law', en: 'Env’t', et: 'Est. & Trusts', fi: 'Fin. Inst.', fl: 'Fam. Law', gp: 'Gen. Prov.', hg: 'Health-Gen.', ho: 'Health Occ.', hs: 'Hous. & Cmty. Dev.', hu: 'Hum. Servs.',
+    in: 'Ins.', le: 'Lab. & Empl.', lg: 'Local Gov’t', lu: 'Land Use', nr: 'Nat. Res.', ps: 'Pub. Safety', pu: 'Pub. Util.', rp: 'Real Prop.', sf: 'State Fin. & Proc.', sg: 'State Gov’t', sp: 'State Pers. & Pens.',
+    tg: 'Tax-Gen.', tp: 'Tax-Prop.', tr: 'Transp.' };
+  function mdCites(S) {
+    ((S.md || {}).titles || []).forEach(x => { const n = MD[x.t.slice(2)]; if (!x.cite && n) x.cite = `Md. Code Ann., ${n}`; });
+    return S;
+  }
   const unconst = () => local('unconst', () => window.USC_UNCONST).catch(() => ({}));
   // sections with earlier editions and legislative history on file (scripts/build_usc_history.py, app-usc-history.js, app-leghist.js)
   // one list per title (h<title>.js)
@@ -255,6 +264,8 @@
     // a public law: its act page (app-acts.js)
     const pl = /^(?:pub(?:lic)?\.?\s*l(?:aw)?\.?|p\.?\s?l\.?)\s*(?:no\.?\s*)?(\d{2,3})\s*[-–‑]\s*(\d{1,4})$/i.exec(String(v || '').trim());
     if (pl && !window.LEX_ACTS_OFF) return `#/act/pl-${+pl[1]}-${+pl[2]}`;
+    const cplr = window.USC_STATES?.ny && /^(?:N\.?\s?Y\.?\s*)?C\.?\s?P\.?\s?L\.?\s?R\.?\s*(?:§+|rule|sec(?:tion|\.)?)?\s*(\d{3,5}(?:-[a-z])?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(String(v || '').trim());
+    if (cplr) return secHref('nycvp', cplr[1].toUpperCase(), (cplr[2].match(/\w+/g) || []).join('/'));
     let m = /^(\d{1,2}[aA]?)\s*(?:U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?|USC|usc)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-zA-Z]*(?:[-–]\d+[a-zA-Z]*)*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
     const la = /^(?:La\.?|Louisiana)\s*(?:(C\.?\s*C\.?|Civ(?:il)?\.?\s*Code)|(C\.?\s*C\.?\s*P\.?|Code\s*(?:of\s*)?Civ(?:il)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*Cr\.?\s*P\.?|Code\s*(?:of\s*)?Crim(?:inal)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*E\.?|Code\s*(?:of\s*)?Evid(?:ence)?\.?)|(Ch\.?\s*C\.?|Child(?:ren['’]s)?\.?\s*Code))(?:\s*Ann\.?)?,?\s*art(?:icle)?s?\.?\s*(201-300|\d+(?:\.\d+)*)(?![\w–‑-]|\.\d)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
@@ -1327,5 +1338,19 @@
     return Promise.all([titles(), states()]).then(() => Promise.all([byCase(group).catch(() => ({})), unconst()]))
       .then(([M, UN]) => ({ rows: (M && M[id]) || [], href: refHref, cite: refCite, unc: r => (UN || {})[r] || null }));
   }
-  window.LexCode = { view, mountCase, mountArticle, parseCite, caseRefs };
+  /* A section for other pages (the article writer): {t, k, cite, h heading, st status, law (what the state's copy is current to),
+     state, b: its blocks [depth, subsection path, html], more: other versions printed under the same number}; null when there is none */
+  async function section(t, k) {
+    await Promise.all([titles(), states()]);
+    const J = jur(t), f = flat(await outline(t));
+    let i = f.at[k];
+    if (i === undefined) i = f.leaves.findIndex(l => l.k.toLowerCase() === String(k).toLowerCase());
+    const L = f.leaves[i];
+    if (!L) return null;
+    const s = (await shard(t, L.sh))[L.k] || {};
+    return { t, k: L.k, cite: cite(t, L.k), h: L.h, st: L.st || '', law: J ? [J.through, J.law].filter(Boolean).join(' ') : '', state: J ? J.key : '', b: s.b || [], more: (s.versions || []).length };
+  }
+  // the lists parseCite needs for state codes
+  const ready = () => Promise.all([titles(), states()]);
+  window.LexCode = { view, mountCase, mountArticle, parseCite, caseRefs, section, ready, cite };
 })();
