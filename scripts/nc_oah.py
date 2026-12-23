@@ -444,6 +444,7 @@ def discreet(items):
             s = re.sub(r'(?:\s*,)+(?=\s*(?:[,.]|$))', '', squash(ADDRESS.sub(' ', t))).strip(' ,;')
             s = re.sub(r'\s+(?=[,.](?:\s|$))', '', s)
             s = alone(HOUSE.sub('[number left out]', ROUTE.sub('[number left out]', s)))
+            s = re.sub(r'\s*[-–,.]?\s*\b(?:Lane )?(?:Apartment|Apt)\.? ?#?\w?-?\d+\w?\b', '', s)
             if LONE.match(s) or not s:
                 continue
             if s != t.strip(' ,;'):
