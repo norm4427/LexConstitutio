@@ -72,6 +72,8 @@ def join(keep, e, cite):
     nos = [set(re.findall(r'\d{2,4}-\d{2,6}', x.get('no') or '')) for x in (keep, e)]
     if nos[1] > nos[0]:
         keep['no'] = e['no']
+    elif nos[0] and not {x.removeprefix('20') for x in nos[1]} & {x.removeprefix('20') for x in nos[0]}:      # decided together under two numbers
+        keep['no'] = ', '.join([keep['no']] + sorted(nos[1]))[:60]
     keep['sc'] = ((keep.get('sc') or []) + [x for x in e.get('sc') or [] if x not in (keep.get('sc') or [])])[:12]
     for f in ('cn', 'k', 'rv', 'au', 'ai', 'pi', 'a', 'x', 'u', 'f', 'j'):
         if e.get(f) and not keep.get(f):
@@ -428,6 +430,16 @@ def main():
         if t != s:
             print(os.path.basename(f), 'links renewed')
             open(f, 'w', encoding='utf-8', newline='').write(t)
+
+    def once(o, f):                              # the watchlist scored both copies
+        n = 0
+        for L in [v for v in o.values() if isinstance(v, list) and v and isinstance(v[0], list) and len(v[0]) > 3 and str(v[0][0]).startswith('ca')]:
+            seen = set()
+            keep = [r for r in L if not (r[1] in seen or seen.add(r[1]))]
+            n += len(L) - len(keep)
+            L[:] = keep
+        return n > 0
+    edit('docs/data/cert-score.js', once)
     open('docs/data/ddc/ids.js', 'w', encoding='utf-8', newline='').write('window.DDC_IDS=' + dumps(sorted(int(x.split('/')[2]) for x in trial)) + ';\n')
     moved = {i: path(i) for i in to}
     open('docs/data/circuit-moved.js', 'w', encoding='utf-8', newline='').write('window.CIRCUIT_MOVED=' + dumps(dict(sorted(moved.items()))) + ';\n')
