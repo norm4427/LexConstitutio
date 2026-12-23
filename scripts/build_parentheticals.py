@@ -9,6 +9,7 @@
   python scripts/build_parentheticals.py --circuit-list       (GitHub Actions) the appeals decisions described, data/raw/paren/circuit-files.txt
   python scripts/build_parentheticals.py --circuits DIR       (GitHub Actions) the same for them, from their opinion files in DIR
                                       -> data/raw/paren/points-circuits.json
+  python scripts/build_parentheticals.py --circuits-write     from that file (the artifact): site-data/described-cir/<0-511>.js (DESCRIBED_CIR)
 
 The dumps are read as they download; no copy is kept. The text of the opinions is not kept either.
 
@@ -373,6 +374,9 @@ if __name__ == '__main__':
         do_extract()
     elif '--circuit-list' in sys.argv or '--circuits' in sys.argv:
         do_circuits(sys.argv[-1], '--circuit-list' in sys.argv)
+    elif '--circuits-write' in sys.argv:
+        with open(RAW + '/points-circuits.json', encoding='utf-8') as f:
+            write('site-data/described-cir', 'DESCRIBED_CIR', {i: [n, out[:SHOW]] for i, (n, out) in json.load(f).items()})
     elif '--build' in sys.argv:
         do_build(sys.argv[sys.argv.index('--show') + 1] if '--show' in sys.argv else '')
     else:

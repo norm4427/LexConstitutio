@@ -1071,6 +1071,7 @@
         if (start) body += window.LexPlain.card(start);
       }
       for (const t of ORDER) {
+        if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
         if (!counts[t] || (tc || tcBad) && t === 'mention') continue;
         // under a "Start here" card, leave out records that only share a stray word with the question
         const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
@@ -1162,6 +1163,14 @@
         renderView(q, type, R, params);
         window.scrollTo(0, y);
       });
+      // the cases later courts cite for the point the words state
+      if (!(window.LexBool && LexBool.detect(q))) C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).then(h => {
+        if (!h || !active() || document.getElementById('sx-refine-q')?.value !== q) return;
+        R.points = h;
+        const y = window.scrollY;
+        renderView(q, type, R, params);
+        window.scrollTo(0, y);
+      }).catch(() => {});
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {

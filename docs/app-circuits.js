@@ -233,6 +233,7 @@
             ${e.rv && byId.get(e.rv[0]) ? (() => { const r = byId.get(e.rv[0]); return `<dt>Supreme Court review</dt><dd>${esc(DISP[e.rv[1]] ? DISP[e.rv[1]].charAt(0).toUpperCase() + DISP[e.rv[1]].slice(1) : 'Reviewed')} in <a href="#/case/${esc(r.id)}"><i>${esc(r.n)}</i></a>${r.cit ? ', ' + esc(r.cit) : ''}${r.dec ? ' (' + esc(r.dec.slice(0, 4)) + ')' : ''}<span class="muted-line" style="font-size:12px;display:block">Disposition from the Supreme Court Database</span></dd>`; })() : ''}
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
+          <div id="cc-described" hidden></div>
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
           <div id="cc-score" hidden></div>
@@ -256,6 +257,7 @@
       // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite
       const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, docket: e.no, date: e.d, court: bbCourt(court), pin });
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
+      loadScriptOnce('app-described.js').then(() => window.LexDescribed.mount(document.getElementById('cc-described'), `${court}/${y}/${id}`, 'described-cir')).catch(() => {});
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       mountScore(document.getElementById('cc-score'), court, id);
