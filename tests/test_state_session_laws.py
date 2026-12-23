@@ -2,6 +2,7 @@
 same fixture in tests/state-laws.cjs. Run: python3 -m unittest tests.test_state_session_laws"""
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -9,6 +10,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
 import state_session_laws as S  # noqa: E402
 
 FIX = os.path.join(os.path.dirname(__file__), 'fixtures', 'state_law_lines.json')
+# real history items with the link the state's code prints beside them (Minnesota Statutes, Code of Virginia, California
+# Codes, from the site's mirror Dec 23, 2026); 'same' says whether the printed link is the one links.json builds
+LINKFIX = os.path.join(os.path.dirname(__file__), 'fixtures', 'state_law_links.json')
 
 
 class Lines(unittest.TestCase):
@@ -32,6 +36,44 @@ class Lines(unittest.TestCase):
                          [('ga136-hb195', 'House Bill 195, 136th General Assembly', 2025, 'a')])
         self.assertEqual(self.p('wv', 'Acts, 2011, 4^th Ex. Sess., Ch. 1.'), [('2011-es4-ch1', 'Acts 2011 4th Ex. Sess., Ch. 1', 2011, 'e')])
         self.assertEqual(self.p('nv', 'Added to NRS by 1975, 1345'), [])
+
+    def test_links_on_real_laws(self):
+        def norm(u):
+            u = re.sub(r'^http://', 'https://', u.strip().split('#')[0])
+            return re.sub(r'\+hil$', '', re.sub(r'^https://(legacylis|lis)\.virginia\.gov/cgi-bin', 'https://legacylis.virginia.gov/cgi-bin', u, flags=re.I))
+        F = json.load(open(LINKFIX, encoding='utf-8'))
+        for x in F:
+            P = S.parse(x['st'], x['text'])
+            if x['st'] == 'ca':
+                got = next((S.ca_link(law, y, x['text'], b, x['printed']) for law, _, y, _, _, b in P if S.ca_link(law, y, x['text'], b, x['printed'])), '')
+            else:
+                got = S.law_link(x['st'], P[0][0], P[0][2])
+            self.assertEqual(got, x['link'], x['text'])
+            self.assertEqual(bool(got) and got == norm(x['printed']), x['same'], x['text'])
+        self.assertGreaterEqual(sum(x['same'] for x in F), 180)
+
+    def test_link_patterns(self):
+        self.assertEqual(S.law_link('mn', '2010-c240', 2010), 'https://www.revisor.mn.gov/laws/2010/0/240/')
+        self.assertEqual(S.law_link('mn', '1sp2019-c4', 2019), 'https://www.revisor.mn.gov/laws/2019/1/4/')
+        self.assertEqual(S.law_link('mn', 'ex1959-c85', 1959), 'https://www.revisor.mn.gov/laws/1959/1/85/')
+        self.assertEqual(S.law_link('va', '2005-c839', 2005), 'https://legacylis.virginia.gov/cgi-bin/legp604.exe?051+ful+CHAP0839')
+        self.assertEqual(S.law_link('va', '1962-c584', 1962), '')       # before the Legislative Information System
+        self.assertEqual(S.law_link('va', '2025-c140', 2025), '')       # bill pages from 2025 need the bill number
+        # untested candidates are never used by the build
+        self.assertEqual(S.law_link('wi', '2023-a19', 2023), '')
+        C = S.load_links(status=('candidate',))
+        self.assertEqual(S.law_link('wi', '2023-a19', 2023, C), 'https://docs.legis.wisconsin.gov/2023/related/acts/19')
+        self.assertEqual(S.law_link('mi', '2024-act12', 2024, C), 'https://www.legislature.mi.gov/documents/2023-2024/publicact/pdf/2024-PA-0012.pdf')
+        self.assertEqual(S.law_link('nj', '2023-c1', 2023, C), 'https://pub.njleg.gov/bills/2022/PL23/1_.PDF')
+        self.assertEqual(S.law_link('fl', 'ch-2001-45', 2001, C), 'https://laws.flrules.org/2001/45')
+        self.assertEqual(S.law_link('fl', 'ch-81-142', 1981, C), '')
+
+    def test_ca_bill_link(self):
+        line = 'Amended (as amended by Stats. 2024, Ch. 497, Sec. 3) by Stats. 2025, Ch. 67, Sec. 2. (AB 1170) Effective January 1, 2026.'
+        u = 'https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1170'
+        P = S.parse('ca', line)
+        self.assertEqual([S.ca_link(law, y, line, b, u) for law, _, y, _, _, b in P], ['', u])
+        self.assertEqual(S.ca_link('2009-es3-ch18', 2009, 'Stats. 2009, 3rd Ex. Sess., Ch. 18. (SB 89)', 37, u), '')
 
     def test_buckets_match_js(self):
         self.assertEqual(S.bucket('1947-ch103'), S.fnv('1947-ch103') % 64)

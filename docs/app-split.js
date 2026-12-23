@@ -103,6 +103,7 @@
   function hook(t) {
     let w;
     try { w = t.frame.contentWindow; void w.document; } catch (e) { return; }
+    if (fx && fx.win === w) fxClear();   // the page in focus mode was replaced by another: its way out went with it
     if (t.place) { const a = t.place; t.place = null; restorePlace(w, a, y => { t.placedY = y; }); }
     w.addEventListener('click', e => {
       const href = linkTarget(e);
@@ -245,6 +246,7 @@
     if (S.ws) S.ws.querySelectorAll('.ws-pane').forEach((el, k) => el.classList.toggle('focus', k === S.focus));
   }
   function exit(route) {
+    fxClear();
     // where the reader is in the side that is left, before its frame goes
     const last = S.panes.flatMap(p => p.tabs).find(t => t.route === route);
     let place = null, moved = true;
@@ -433,5 +435,57 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore); else restore();
 
-  window.LexSplit = { back: () => goBack(S.focus), open: route => openTab(route, S.on ? (S.focus === 0 ? 1 : 0) : 1), sideRule, state: S };
+  /* Focus mode in one side's page (app-focus.js) takes the whole screen: that side fills the window over the header, the
+     other side and the tab bars, and the browser goes full screen. Leaving focus mode (× or Esc in the page, or the browser's
+     own way out of full screen) brings the two sides back as they were. Nothing moves in the page, so no frame reloads.
+     A link followed inside the focused text turns focus off and on again for the next view (app-focus.js): keep = true holds
+     the full screen for a moment so it isn't dropped in between (the browser only allows it on a click). */
+  let fx = null;   // { win, pane, fs (this page turned full screen on), tmr }
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  function fxClear() {
+    if (!fx) return;
+    const { pane, fs, tmr } = fx;
+    clearTimeout(tmr); fx = null;
+    if (pane) pane.classList.remove('fx');
+    document.body.classList.remove('ws-fx');
+    if (fs && fsEl()) { try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    layout();
+  }
+  function focusFrame(win, on, keep) {
+    if (!on) {
+      if (!fx || fx.win !== win) return;
+      if (keep) { clearTimeout(fx.tmr); fx.tmr = setTimeout(fxClear, 6500); } else fxClear();
+      return;
+    }
+    const p = S.panes.find(q => q.tabs.some(t => { try { return t.frame.contentWindow === win; } catch (e) { return false; } }));
+    if (!p || !p.el) return;
+    if (fx && fx.win === win && fx.pane === p.el) { clearTimeout(fx.tmr); fx.tmr = 0; return; }
+    fxClear();
+    fx = { win, pane: p.el, fs: false, tmr: 0 };
+    p.el.classList.add('fx');
+    document.body.classList.add('ws-fx');
+    closeCtx();
+    const root = document.documentElement, req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (req && !fsEl()) {
+      try {
+        const r = req.call(root);
+        fx.fs = true;
+        const mine = fx;
+        // left focus mode before the browser got there: don't stay in full screen; if the browser says no, the side still fills the window
+        if (r && r.then) r.then(() => { if (fx !== mine && !fx && fsEl()) document.exitFullscreen().catch(() => {}); }, () => { mine.fs = false; });
+      } catch (e) { fx.fs = false; }
+    }
+  }
+  // the browser's own way out of full screen (Esc, F11, its button) leaves focus mode too
+  const fsGone = () => {
+    if (!fx || !fx.fs || fsEl()) return;
+    fx.fs = false;
+    const w = fx.win;
+    try { if (w.LexFocus && w.LexFocus.active()) return w.LexFocus.exit(); } catch (e) {}
+    fxClear();
+  };
+  document.addEventListener('fullscreenchange', fsGone);
+  document.addEventListener('webkitfullscreenchange', fsGone);
+
+  window.LexSplit = { back: () => goBack(S.focus), open: route => openTab(route, S.on ? (S.focus === 0 ? 1 : 0) : 1), sideRule, state: S, focusFrame };
 })();
