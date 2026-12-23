@@ -322,7 +322,7 @@
         }
       }
       if (after?.length === 10 || before?.length === 10) {
-        const S = await core().loadData('scotus', 'SCOTUS');
+        const S = await core().caseNames();
         dates = new Map(S.cases.map(c => [c.id, c.dec || String(c.y)]));
       }
     }
