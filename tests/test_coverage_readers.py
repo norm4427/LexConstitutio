@@ -85,6 +85,22 @@ class Readers(unittest.TestCase):
             self.assertEqual("\n\n".join(row["text"]), (source / (key + ".txt")).read_text(encoding="utf8").strip())
             self.assertIn("WIRT" if page == 200 else "BERRIEN", row["text"][-1])
 
+    def test_third_ag_volume(self):
+        source = DATA.parents[1] / "data/executive"
+        entries = read("executive/ag-3")
+        catalog = {r["id"]: r for r in read("executive/index")["rows"]}
+        for suffix, page, signer in (("590431", 268, "BUTLER"), ("708093", 320, "BUTLER"), ("941665", 422, "GRUNDY"),
+                                     ("961316", 431, "GRUNDY"), ("1435542", 635, "GILPIN")):
+            key = "ag-3-" + suffix
+            row = entries[key]
+            self.assertEqual(row["kind"], "Opinion")
+            self.assertTrue(row["url"].endswith(f"003.pdf#page={page}"))
+            self.assertEqual("\n\n".join(row["text"]), (source / (key + ".txt")).read_text(encoding="utf8").strip())
+            self.assertIn(signer, row["text"][-1])
+            dated = [p for p in row["text"] if p.startswith("ATTORNEY GENERAL'S OFFICE")]
+            self.assertEqual(len(dated), 1)
+            self.assertIn(catalog[key]["date"][:4], dated[0])
+
     def test_reviewed_decisions_match_reader(self):
         from scripts.decision_below import canon, reviewed
 
