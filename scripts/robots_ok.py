@@ -5,7 +5,7 @@ In Python:  import robots_ok
             robots_ok.open_url(url, ua, 120)    # the same check, then urlopen, following only redirects that are allowed
 In a shell: python scripts/robots_ok.py <url> <user agent>      # exit code 0 = allowed, 1 = barred or not known
 
-robots.txt refused (401, 403) or failing (5xx) counts as barred; a missing one (other 4xx) allows everything.
+robots.txt refused (401, 403, 429) or failing (5xx) counts as barred; a missing one (other 4xx) allows everything.
 As of Dec 22, 2026 every Digital Commons repository checked (over 200 feeds in our lists) bars /do/, which holds its OAI record feed
 (/do/oai/), so harvest.sh, harvest_recent.sh, journal_harvest.py, repo_copies.py and archive_copies.py skip those journals.
 """
@@ -19,7 +19,7 @@ def robots(site, ua):
         with urllib.request.urlopen(urllib.request.Request(site + '/robots.txt', headers={'User-Agent': ua}), timeout=30) as r:
             rp.parse(r.read().decode('utf-8', 'replace').splitlines())
     except urllib.error.HTTPError as e:
-        rp.disallow_all, rp.allow_all = e.code in (401, 403) or e.code >= 500, 404 <= e.code < 500
+        rp.disallow_all, rp.allow_all = e.code in (401, 403, 429) or e.code >= 500, 404 <= e.code < 500 and e.code != 429
     return rp
 
 
