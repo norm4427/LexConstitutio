@@ -18,6 +18,16 @@ assert.deepEqual(regs('8 C.F.R. § 103.3(a); 40 C.F.R. pt. 60; 8 CFR 103.3').map
 assert.ok(sameName('State v. McDonald', 'State v. McDonald') && sameName('Smith v. State', 'SMITH v. THE STATE') && sameName('State v. R.J.', 'State v. Jones'));
 assert.ok(!sameName('Harper v. State', 'Lovett v. State'));
 
+// statutes and rules: only what the parser knows counts, "§ 922(g)(2)" stands for the section cited before it, "Id. § 187(b)" keeps its subsection
+const typed = s => { const m = /^(18 U\.S\.C\.|Fed\. R\. Civ\. P\.|Cal\. Penal Code) (?:§ )?([\d.]+)((?:\(\w+\))*)$/.exec(s); return m && { x: { k: 's', s: m[2], id: m[1] + m[2] }, pin: m[3] }; };
+const law = '"who is a fugitive from justice of any kind" 18 U.S.C. § 922(d)(4). "it shall be unlawful for any person" § 922(g)(2). See § 555(a) and Fed. R. Civ. P. 8(a)(2). ' +
+  '"Murder is the unlawful killing of a human being" Cal. Penal Code § 187(a). "This section shall not apply here" Id. § 187(b).';
+const L = cites(law, typed);
+assert.deepEqual(L.filter(c => c.k === 'law').map(c => [c.x.s, c.sub]), [['922', '(d)(4)'], ['922', '(g)(2)'], ['8', '(a)(2)'], ['187', '(a)'], ['187', '(b)']]);
+assert.equal(L.find(c => c.k === 'id').sub, '(b)');
+assert.deepEqual(quotes(law, L).map(q => [q.src.k, q.src.x.s]), [['law', '922'], ['law', '922'], ['law', '187'], ['law', '187']]);
+assert.equal(cites(law).filter(c => c.k === 'law').length, 0);
+
 // which opinion a quotation comes from, and whether the brief says so
 const T = window.LexBriefCheck._test;
 const at = (t, c) => { const i = t.indexOf('"'); return T.signal(t, i, t.indexOf(c) + c.length); };

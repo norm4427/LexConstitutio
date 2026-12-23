@@ -46,3 +46,17 @@ left of Humphrey's, we overrule it."; Louisiana v. Callais only by its holding l
 - Run `python scripts/build_timelines.py` and `python scripts/build_connected.py` so the new steps reach doctrine
   timelines and the Connected panel (same as batch 1).
 - No PC or R2 step.
+
+## Review (Claude Code, Dec 23)
+
+- All 36 quotations read in context. Ramos: a half-sentence was replaced by the Court's next sentence.
+- Callais was read in full and gets its own step: it rewrote the Gingles vote-dilution test, so the 1986 step is now
+  "Narrowed" by it, "The standard today" states the changed test, and a second open question sets out the Court and Kagan.
+- Slaughter was read in full: why the FTC's powers are executive, and what the Court left open (the Federal Reserve, judges
+  of courts such as the Tax Court). Learning Resources v. Trump (2026) added to the major questions step.
+- Also corrected: Colegrove (dismissal affirmed), Panama and Schechter ("no intelligible principle"), the open question on
+  state officers. `PAGE` in `doctrine_evolution.py` fixes the U.S. Reports page of two quotations (Miranda, Reynolds)
+  whose page marks are wrong in the site's text.
+- `build_connected.py`: cases decided together share a citation, which made SFFA v. Harvard and Axon lose their links once
+  their companions were added. `LEAD` names the case that takes them.
+- `build_timelines.py` and `build_connected.py` were run after the merge.

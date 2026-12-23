@@ -155,10 +155,12 @@
 
   /* ------------------------------------------------------------ labels */
   const rule = k => /^(App|Civil|Evid|Crim)-(.+)$/.exec(k);
+  // the supplemental rules after Federal Rule of Civil Procedure 87: A to G (admiralty and forfeiture), SS1 to SS8 (Social Security review)
+  const supp = r => r[1] === 'Civil' && /^(?:[A-G]|SS\d)$/.test(r[2]);
   function label(t, k) {
     if (/^vt\d+appendix$/.test(t)) return 'Ch. ' + k.replace('/', ', § ');
     const r = rule(k);
-    if (r) return 'Rule ' + r[2];
+    if (r) return supp(r) ? (r[2].startsWith('SS') ? 'Social Security Rule ' : 'Supplemental Rule ') + r[2].replace('SS', '') : 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
     if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const x = consX(jur(t), k); if (x) return x[0]; const c = CK(t, k); if (c) return consRef(jur(t), c)[0]; }
     { const J = jur(t); if (J && J.codes && jt(J, t).art) return 'Art. ' + k; }
@@ -166,7 +168,7 @@
   }
   function cite(t, k, sub) {
     const r = rule(k), s = sub ? sub.split('/').map(x => `(${x})`).join('') : '';
-    if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
+    if (r) return `${RULES[r[1]][0]} ${supp(r) ? (r[2].startsWith('SS') ? 'Supp. Soc. Sec. R. ' : 'Supp. R. ') + r[2].replace('SS', '') : r[2]}${s}`;
     const J = jur(t);
     if (/^vt\d+appendix$/.test(t)) return jt(J, t).cite + ' ' + label(t, k) + s;
     if (J?.key === 'me' && !/cons$/.test(t)) return jt(J, t).num + ' M.R.S. \u00a7 ' + k + s;
@@ -514,6 +516,9 @@
       const s = { civ: 'Civil', frcp: 'Civil', crim: 'Crim', frcrp: 'Crim', evid: 'Evid', fre: 'Evid', app: 'App', frap: 'App' }[m[1].toLowerCase()];
       return secHref(s === 'Crim' ? '18a' : '28a', `${s}-${m[2]}`, (m[3].match(/\w+/g) || []).join('/'));
     }
+    // "Supp. R. G(2)" or "Supplemental Rule C(6)": the admiralty and forfeiture rules after Federal Rule of Civil Procedure 87
+    m = /^(?:fed\.?\s?r\.?\s?civ\.?\s?p\.?,?\s*)?supp(?:lemental|\.)?\s?(adm(?:iralty|\.)?\s?|soc(?:ial|\.)\s?sec(?:urity|\.)\s?)?r(?:ule|\.)?\s?([a-g]|\d)\b((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
+    if (m && /\d/.test(m[2]) === /^soc/i.test(m[1] || '')) return secHref('28a', 'Civil-' + (/\d/.test(m[2]) ? 'SS' + m[2] : m[2].toUpperCase()), (m[3].match(/\w+/g) || []).join('/'));
     return null;
   }
 

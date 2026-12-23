@@ -52,3 +52,13 @@ PDF checks. Summaries, step choices and open questions are Claude's and carry th
 - Pork Producers: the Gorsuch passage on weighing is shown as a plurality opinion; the open-question text says he wrote
   for three Justices on that point.
 - Not touched: ops/Storyboard.txt, HANDOFF.md, the build script.
+
+## Review (Claude Code, Dec 23)
+
+- All 47 quotations read in context: words, page and Justice are right. Three were swapped for ones that support their step
+  better (Wayfair on nexus, Pork Producers on effects outside the state, Roper on the Court's own judgment); see the script.
+- Summaries corrected against the opinions: Lucas (remanded on state property law), Miranda (one of the four judgments was
+  affirmed), Scalia's Dickerson dissent, Wayfair (vacated and remanded), Trop (a plurality; Brennan on another ground),
+  Pork Producers (six Justices kept Pike), Roper (O'Connor did use her own judgment), Williamson County (finality rule
+  stands), Cedar Point (its exceptions), Massachusetts v. EPA. Injury in fact is no longer marked "Replaced" by Lujan.
+- `build_timelines.py` and `build_connected.py` were run after the merge.
