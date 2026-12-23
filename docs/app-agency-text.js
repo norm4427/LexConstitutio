@@ -76,7 +76,7 @@
       hint: 'A name, a case number, or words such as retaliation', rx: /(?!)/, name: n => n, who: b => b, paren: r => `Cal. P.E.R.B. ${r[3]}`,
       no: r => r[4], site: 'perb.ca.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
       later: "Descriptions and later history are the Board's own notes. Decisions marked not precedential, and some others, are only listed." },
-    ncoah: { tab: 'North Carolina administrative judges', state: true, dated: true, wait: true, title: 'North Carolina administrative law judge decisions', years: true, home: 'https://www.oah.nc.gov/administrative-law-judge-decisions', by: 'North Carolina Office of Administrative Hearings', sum: 'Issue',
+    ncoah: { tab: 'North Carolina administrative judges', state: true, dated: true, title: 'North Carolina administrative law judge decisions', years: true, home: 'https://www.oah.nc.gov/administrative-law-judge-decisions', by: 'North Carolina Office of Administrative Hearings', sum: 'Issue',
       intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, state jobs and fines.`,
       hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
       no: r => r[4], site: 'oah.nc.gov', file: "Office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
