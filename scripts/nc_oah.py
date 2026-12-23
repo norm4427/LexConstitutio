@@ -238,13 +238,26 @@ def listed():
                                       'note': next((v for w, v in (('remand', 'On remand'), ('amended', 'Amended'), ('part', 'Partial decision')) if w in note.lower()), '')}
     p = os.path.join(RAW, 'new.json')
     for k, x in (json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}).items():
+        if x['what'].startswith('IN:'):     # a paper a party filed, not the judge's
+            continue
         what = re.sub(r'^OUT: ?(?:Final Decision (?=Order|Grant|Deny|Dismiss))?|\s*\((?:[A-Z ]+|General)\)$', '', x['what'].replace('MTD', 'Motion to Dismiss').replace('MSJ', 'Summary Judgment'))
         out[k] = {'id': k, 'nos': [f"{x['no'][:2]} {x['no'][2:5]} {x['no'][5:]}"], 'day': x['day'], 'y': int(x['day'][:4]), 'one': x['one'], 'two': x['two'],
                   'judge': re.sub(r'(?<=[a-z])(?=(?:II|III|IV|Jr)$)', ' ', x['judge']), 'kind': x['kind'].replace(' (Article 3)', ''), 'url': x['url'], 'note': '' if re.fullmatch('(?:Final )?Decision', what) else what}
     return sorted(out.values(), key=lambda r: (r['day'], r['id']))
 
 
+def nameonly(s):
+    """A party's name without the address or account number some petitioners typed after (or before) it."""
+    place = r'(?:[\s,]+(?:[A-Z][\w.]*[\s,]+){0,3}(?:NC|N\.C\.|North Carolina|FL|SC|VA|GA|TN|NY)(?:,? \d{5}(?:-\d{4})?)?)?'
+    s = re.sub(r'(?:Principal Address: ?)?(?<![#\w-])' + STREET + r'(?: [NSEW]\b)?(?:,? (?:Suite|Ste|Apt|Unit|Lot|#) ?[\w-]+)*' + place, ' ', s)
+    s = re.sub(r',? \d{2,5} [A-Z][a-z]+ [A-Z][a-z]+$', '', s)     # "5401 Orchard Pond"
+    s = re.sub(r'(?:[A-Z][a-z]+,? )(?:NC|North Carolina),? \d{5}(?:-\d{4})?', ' ', s)
+    s = re.sub(r'(?:' + PHONE + r'|\bSubscriber ID:? ?\w+|\b(?:SSN|DOB):? ?[\d/-]+|[\w.+-]+@[\w.-]+\w)', ' ', s)
+    return re.sub(r'(?:\s*,(?=\s*,)|\s+[.,]*$)', '', re.sub(r'\s+', ' ', s)).strip(' ,;')
+
+
 def party(s):
+    s = nameonly(s) or 'Petitioner'
     s = re.sub(r'\bN\. ?C\.? (?=[A-Z])', 'N.C. ', re.sub(r'\bNc\b', 'NC', tidy(s)) if len(s) > 12 else squash(s)).strip(' ,;')
     return re.sub(r'\b(?:T/A|t/a|D/B/A|d/b/a|T/a|D/b/a)\b', lambda m: m.group().lower(), s)
 
@@ -347,6 +360,11 @@ ZIPPED = re.compile(r"(?:(?<![\w$§.,-])(?:\d{1,5}[A-Za-z]?|P\.? ?O\.? ?Box)\b(?
 ROUTE = re.compile(r"(?<![\w$§.,-])\d{2,5}(?= (?:(?:N\.? ?C\.?|U\.? ?S\.?|Old|State) )?(?:(?:Highway|Hwy\.?|Rural Road|State Road|SR) ?#?\d{1,4}\b|(?:N\.?C\.?|U\.?S\.?) \d{1,4} (?:North|South|East|West|[NSEW]\b)))")
 
 
+def alone(s):
+    """"John Doe, pro se 40 Breezy Heights Marlboro, New York 12542": the address after "pro se" goes."""
+    return re.sub(r'(\b[Pp]ro [Ss]e\b|\bPRO SE\b)[\s,]+(?:\d|P\.? ?O\.? ?Box|\[(?:address|number))(?:(?! For Respondent| Respondent| Attorney).)*', r'\1', s) if len(s) < 260 else s
+
+
 def quiet(s, homes):
     """One passage of the decision itself: homes' addresses go, and other house numbers unless the sentence is about a business or office."""
     def home(m):
@@ -395,7 +413,6 @@ def quiet(s, homes):
         x = re.sub(r'(listed the address as\W{1,3})\d{1,5} (?!Mail)[^”"]{4,80}?(?=[”"])', lambda m: m.group() if re.search('(?i)New Hope|Blair Dr|Mail Service|MSC', m.group()) else m.group(1) + '[address left out]', x)
         x = SENT.sub(sent, x)
         x = re.sub(r'(\b(?:resid(?:es|ed|ing)|liv(?:es|ed|ing)|home|address)\b[^.;,]{0,50}? )Lot \d+\b', r'\1[address left out]', x)
-        x = re.sub(r'(\b[Pp]ro [Ss]e\b|\bPRO SE\b)[\s,]+(?:\d|P\.? ?O\.? ?Box)(?:(?! For Respondent| Respondent).)*', r'\1', x) if len(x) < 260 else x
         x = ROUTE.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[number left out]', x)
         x = ZIPPED.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[address left out]' if m.start('state') > m.start() else m.group('state'), x)
         x = re.sub(r',? \b(?:Apartment|Apt\.?) ?#?(?:[A-Z]?-?\d+[A-Z]?|[A-Z])\b(?! (?:unit|building|complex))', '', x)
@@ -421,6 +438,7 @@ def discreet(items):
         if on or block or ADDRESS.search(t) and re.search(r'\bPETITIONER\b|\b[Pp]ro [Ss]e\b|PRO SE', t):
             s = re.sub(r'(?:\s*,)+(?=\s*(?:[,.]|$))', '', squash(ADDRESS.sub(' ', t))).strip(' ,;')
             s = re.sub(r'\s+(?=[,.](?:\s|$))', '', s)
+            s = alone(HOUSE.sub('[number left out]', ROUTE.sub('[number left out]', s)))
             if LONE.match(s) or not s:
                 continue
             if s != t.strip(' ,;'):
@@ -429,7 +447,7 @@ def discreet(items):
             s = re.sub(r'[\w.+-]+@[\w.-]+\w', '[e-mail address left out]', t)
             if LONE.match(s):   # the end of a sentence like "mailed to the petitioner at", set on its own line
                 continue
-            s = quiet(s, homes)
+            s = alone(quiet(s, homes))
             runs = [(s, False)] if s != t else runs
         if t.endswith('Administrative Law Judge') and len(t) < 90:   # the initials an electronic signature prints before the judge's name
             m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
@@ -603,6 +621,8 @@ def scan():
             paras = [''.join(x if isinstance(x, str) else str(x[-1]) for x in p[1]) for p in json.load(h)['p']]
         for i, x in enumerate(paras):
             found += [f'{f[:-5]}:{i}'] * len(places(x))
+    with open(os.path.join(OUT, 'names.json'), encoding='utf-8') as h:
+        found += [f'{k}:name' for k, v in json.load(h).items() if re.search(STREET + '|' + PHONE + r'|(?:NC|Carolina),? \d{5}|Subscriber', v[0])]
     print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address with no office or business named beside it')
     print(' '.join(found))
     with open(os.path.join(ROOT, 'scripts', 'nc_oah_checked.txt'), encoding='utf-8') as h:
