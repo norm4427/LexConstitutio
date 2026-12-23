@@ -1648,3 +1648,38 @@
 = Suing gun makers | second-amendment | Protection of Lawful Commerce in Arms Act
 ~! sue/suing/lawsuit*/liable gun/guns/firearm*/weapon* maker*/manufactur*/compan*/seller*/store*/dealer*/industry
 > Smith & Wesson Brands @ 2025
+
+= Questioning children | self-incrimination, miranda-exceptions | juvenile custodial interrogation Miranda waiver age
+~! juvenile*/minor*/child*/kid*/teen* miranda/interrogat*/confess*/questioned/questioning
+~ police question*/interview* child*/kid*/minor*/teen*/juvenile*/student*
+> J.D.B. v. North Carolina @ 2011; Fare v. Michael C. @ 1979; In re Gault @ 1967; Haley v. Ohio @ 1948; Yarborough v. Alvarado @ 2004
+
+= Employee benefit plans and state law | preemption | ERISA preemption relates to employee benefit plan
+~! erisa preempt*/state/states/relate*
+~ state law* employee/health/pension/benefit* plan*/insur* preempt*/erisa
+> Shaw v. Delta Air Lines @ 1983; New York State Conference of Blue Cross @ 1995; Gobeille v. Liberty Mutual @ 2016; Rutledge v. Pharmaceutical Care @ 2020; Aetna Health @ 2004
+
+= What substantially affects interstate commerce | commerce-clause | substantial effects test aggregate economic activity
+~! substantial*/aggregat* effect*/affect* test/commerce/interstate/economic/doctrine
+> Wickard v. Filburn @ 1942; United States v. Lopez @ 1995; United States v. Morrison @ 2000; Gonzales v. Raich @ 2005
+
+= State laws that reach into foreign affairs | preemption, war-foreign-affairs | dormant foreign affairs preemption
+~! foreign affair*/policy/relation* preempt*/state law*/laws
+> Garamendi @ 2003; Zschernig v. Miller @ 1968; Crosby v. National Foreign Trade Council @ 2000; Hines v. Davidowitz @ 1941
+
+= Conditions on building permits | takings | exactions essential nexus rough proportionality
+~! exaction*
+~! rough proportional*
+~ essential nexus
+~ permit*/build*/develop* condition*/fee/fees/easement* taking*/land/property
+> Nollan v. California Coastal Commission @ 1987; Dolan v. City of Tigard @ 1994; Koontz v. St. Johns River @ 2013; Sheetz v. County of El Dorado @ 2024
+
+= Groups that choose their members | expressive-association | freedom of association expressive intimate
+~! expressive/intimate association*
+~ group*/club*/organization* exclud*/refus*/choos*/reject* member*
+> Boy Scouts of America v. Dale @ 2000; Roberts v. United States Jaycees @ 1984; Advancement of Colored People v. Alabama @ 1959; Christian Legal Society @ 2010
+
+= What counts as a search | fourth-amendment, digital-privacy | reasonable expectation of privacy
+~! expect* privacy
+~ what/counts/is/when fourth amendment search
+> Katz v. United States @ 1967; Smith v. Maryland @ 1979; United States v. Jones @ 2012; Carpenter v. United States @ 2018; Florida v. Jardines @ 2013

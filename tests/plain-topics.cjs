@@ -32,7 +32,7 @@ const WANT = [
   ['Can police search my garage?', 'Searching a garage'], ['Can I wear a political shirt to vote?', 'Political clothing'], ['Can TV cameras be in a courtroom?', 'Cameras']];
 // searches that name something else: no card
 const NOT = ['Roe v. Wade', '410 U.S. 113', 'Antonin Scalia', 'Marbury', 'Karoline Leavitt', 'bankruptcy', 'patent claim construction', '42 U.S.C. 1983', 'Akhil Amar',
-  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'Trademark law', 'ERISA preemption of state insurance regulation'];
+  'Federalist 78', 'maritime lien', 'tax court', 'Miranda Fricker', 'Reconstructing Section 2', 'Harvard Law Review', 'antitrust merger', 'Trademark law'];
 let bad = 0;
 for (const [q, w] of WANT) { const g = find(q); if (!g.includes(w)) { bad++; console.log(`  "${q}": ${g || '(none)'}, wanted ${w}`); } }
 for (const q of NOT) { const g = find(q); if (g) { bad++; console.log(`  "${q}": ${g}, wanted none`); } }

@@ -257,7 +257,7 @@
       P.usVol = +USVOL_RE.exec(s)[1]; cut(USVOL_RE);
     }
     // docket numbers: "No. 24-5004", "02-1472", "19-35420"
-    while ((m = /(?:\bnos?\.?\s*)?(?:^|[^\w-])(\d{1,2}-\d{1,6}(?:-[a-z]{1,4})?)(?![\w-])/i.exec(s))) {
+    while (!/\b(?:pub(?:lic)?\.?\s*l(?:aw|\.)?|p\.\s?l\.)\s*(?:no\.?\s*)?\d/i.test(s) && (m = /(?:\bnos?\.?\s*)?(?:^|[^\w-])(\d{1,2}-\d{1,6}(?:-[a-z]{1,4})?)(?![\w-])/i.exec(s))) {
       const d = m[1].toLowerCase(), z = d.replace(/^(\d{2})-0+(\d)/, '$1-$2');
       P.keys.push({ key: '#d' + d, W: 11, kind: 'docket', alt: z !== d ? '#d' + z : '' });
       P.info.docket = m[1];
@@ -790,6 +790,7 @@
     analogue: () => 'a historical analogue subject', journal: () => 'a law journal'
   };
   function interpretation(R) {
+    if (R.cited) return 'Reading this as a citation.';
     if (!R.best) return R.q ? 'Showing everything that matches, closest first.' : '';
     const b = R.best, k = (KIND[b.type] || (() => b.type))(b);
     return `Best guess: you mean ${k}${R.info && R.info.fuzzy ? ' (spelling corrected)' : ''}.`;
@@ -906,6 +907,9 @@
     }
     return out.join('');
   }
+  // a search that may be a citation to a provision, not to a case (app-cite-jump.js reads it): "art i sec 8", "rule 12(b)(6)", "Cal. Penal Code 187"
+  const CITED = /§|\b(?:const|art(?:icle)?|am(?:end(?:ment)?|dt)|rules?|fr(?:cp|crp|crmp|e|ap)|fed(?:\. ?|eral |eralist\b| )(?:r|papers?|no|\d)?|federalist|title|sec(?:tion)?|u\.? ?s\.? ?c|c\.? ?f\.? ?r|code|r\.?c\.?w|m\.?c\.?[la]|o\.?r\.?[sc]|[khn]\.?r\.?s|rsmo|[mg]\.?g?\.?l|a\.?r\.?s|o\.?c\.?g\.?a|sdcl|nmsa|ndcc|laws?|stat(?:utes?)?|ilcs|c\.?p\.?l\.?r|[a-z]\.?[a-z]\.?s\.?a?|pmbl|preamble)\b/i;
+  const looksCited = q => q.length < 90 && q.split(/\s+/).length <= 11 && !/"|\sv\.?\s/i.test(q) && CITED.test(q) && (/\d/.test(q) || /\b(?:art(?:icle)?|am(?:end(?:ment)?|dt))\b\.? *(?:[ivx]+\b|one|two|three|four|five|six|seven)|preamble|pmbl|supp.*\br/i.test(q) || /^(?:the )?[a-z-]+(?:th|st|nd|rd|first|second|third) amendment$/i.test(q));
   function bestCard(R) {
     const b = R.best, T0 = TYPES[b.type];
     const same = (R.groups[b.type] || []).filter(x => x !== b);
@@ -1132,7 +1136,8 @@
           <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${href(q, 'mention')}">Search the opinions →</a></div></div></section>`;
         if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
       } else {
-        const law = R.law && !(R.best && (R.best.key || R.best.whole)) ? window.LexPlain.lawCard(R.law) : '', lawFirst = law && (!start || window.LexPlain.asksLaw(q));
+        if (R.cited) body += window.LexCiteJump.card(R.cited);
+        const law = R.law && !R.cited && !(R.best && (R.best.key || R.best.whole)) ? window.LexPlain.lawCard(R.law) : '', lawFirst = law && (!start || window.LexPlain.asksLaw(q));
         if (lawFirst) body += law;
         if (R.best) body += bestCard(R);
         if (start) body += window.LexPlain.card(start, R.issue);
@@ -1140,7 +1145,7 @@
         if (law && !lawFirst) body += law;
       }
       for (const t of ORDER) {
-        if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
+        if (t === (R.best || R.cited || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
         if (!counts[t] || (tc || tcBad) && t === 'mention') continue;
         // under a "Start here" card, leave out records that only share a stray word with the question
         const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
@@ -1253,8 +1258,12 @@
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
     const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q), window.LexPlain.law(q)])).catch(() => null);
+    // the provision a typed citation names; the results don't wait long for it
+    const cite = type || !q || !looksCited(q) ? null : Promise.race([C.loadScriptOnce('app-cite-jump.js').then(() => window.LexCiteJump.find(q)), new Promise(f => setTimeout(f, 4000, null))]).catch(() => null);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
       [R.plain, R.issue, R.law] = await plain || [];
+      const cited = await cite;
+      if (cited) { if (R.best && /^(?:clause|statute)$/.test(R.best.type)) cited.rel = related(R); R.cited = cited; R.plain = R.issue = R.best = null; }
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
@@ -1265,7 +1274,7 @@
         window.scrollTo(0, y);
       });
       // how opinions define the word, and the cases later courts cite for the point the words state
-      if (!(window.LexBool && LexBool.detect(q))) Promise.all([C.loadScriptOnce('app-defined.js').then(() => window.LexDefined.box(q)).catch(() => ''), C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q, { loose: !R.plain && !R.best })).catch(() => '')]).then(([d, p]) => {
+      if (!(window.LexBool && LexBool.detect(q))) Promise.all([C.loadScriptOnce('app-defined.js').then(() => window.LexDefined.box(q)).catch(() => ''), C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q, { loose: !R.plain && !R.best && !R.cited })).catch(() => '')]).then(([d, p]) => {
         const h = d + p;
         if (!h || !active() || document.getElementById('sx-refine-q')?.value !== q) return;
         R.points = h;
@@ -1280,7 +1289,7 @@
     }).catch(e => { if (active()) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 
-  window.LexSmart = { wants, view, search, analyze, ensureIndex, ensureCases, attachTypeahead, TYPES, _norm: norm, _toks: toks, _parse: parse,
+  window.LexSmart = { _looksCited: looksCited, wants, view, search, analyze, ensureIndex, ensureCases, attachTypeahead, TYPES, _norm: norm, _toks: toks, _parse: parse,
     _debug: { get M() { return M; }, T, W_F, B_F, COV_F } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDropdown); else setupDropdown();
 })();
