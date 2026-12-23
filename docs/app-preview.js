@@ -4,7 +4,8 @@
    article pages) shows a small card: the case name, court, citation and year, a short statement of the holding with its
    source (supremecourt.gov, Oyez, the U.S. Reports syllabus or headnotes, or a labelled AI-generated brief), and the
    citator flag with a reminder that no flag does not mean good law. When there is no summary, the card gives
-   the description later courts repeat most (app-described.js). Courts of appeals decisions get a card with that and their flag.
+   the description later courts repeat most (app-described.js). Courts of appeals decisions get a card with that and their flag;
+   state decisions one with the court, the citation and the clauses they turn on.
    The opinion reader keeps its own cards
    (app-opinion.js). Links to a U.S. Code section, a clause of the Constitution or a doctrine page get a card too: what it is
    and its opening words (data/prev/, scripts/build_link_previews.py: the most-cited sections; doctrines-index.js). Only on devices with a mouse: on touch screens a tap still opens the link.
@@ -85,6 +86,14 @@
   }
 
   const ORD = { 1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', 5: 'Fifth', 6: 'Sixth', 7: 'Seventh', 8: 'Eighth', 9: 'Ninth', 10: 'Tenth', 11: 'Eleventh' };
+  // am14s1 -> Fourteenth Amendment, a1s8c3 -> Art. I, § 8, cl. 3 (the clause ids of the state and circuit lists)
+  const ORD2 = { ...ORD, 12: 'Twelfth', 13: 'Thirteenth', 14: 'Fourteenth', 15: 'Fifteenth', 16: 'Sixteenth', 17: 'Seventeenth', 18: 'Eighteenth', 19: 'Nineteenth' };
+  const clauseName = k => {
+    let m = /^am(\d+)/.exec(k);
+    if (m) return ORD2[m[1]] ? ORD2[m[1]] + ' Amendment' : `Amendment ${m[1]}`;
+    m = /^a(\d)(?:s(\d+))?(?:c(\d+))?$/.exec(k);
+    return m ? `Art. ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][m[1]]}${m[2] ? ', § ' + m[2] : ''}${m[3] ? ', cl. ' + m[3] : ''}` : '';
+  };
   // the other kinds: [address pattern, how to make the card, what the link at the foot says]
   const once = (file, get) => (get() ? Promise.resolve(get()) : loadScript(`data/${file}.js`).then(get));
   const card = (name, meta, body) => `<b class="cpv-n">${esc(name)}</b><div class="cpv-m">${esc(meta)}</div>${body ? `<p class="cpv-s">${esc(body)}</p>` : ''}`;
@@ -111,6 +120,20 @@
         ${d ? `<p class="cpv-s"><span class="cpv-src">Described by later courts · ${esc(d[2])}</span>${esc(short(d[0], 260))}</p>` : ''}
         ${k ? '' : '<p class="cpv-note">No flag does not mean the case is still good law.</p>'}`;
     }), 'Open the decision'],
+    [/^#\/state-court\/(\w+)\/(\d{4})\/(\w+)/, (st, y, id) => {
+      const key = `${st}-${y.slice(0, 3)}0`, bulk = (dir, glob) => window[glob] && window[glob][key] ? Promise.resolve() : loadScript(`${window.LexCore.bulkUrl(`${dir}/${key}.js`)}?v=${window.LC_VER || ''}`);
+      window.STATE_IX = window.STATE_IX || {};
+      return Promise.all([window.LexCore.loadData('state-courts', 'STATE_COURTS'), bulk('state-court-index', 'STATE_IX'), bulk('state-treat', 'STATE_TREAT').catch(() => {})]).then(([D]) => {
+        const e = (window.STATE_IX[key] || []).find(x => String(x.i) === id), o = D.courts[st];
+        if (!e || !o) return '';
+        const t = ((window.STATE_TREAT || {})[key] || {})[id], k = t && t[0] !== 'g' ? t[0] : '';
+        const on = [...new Set((e.k || []).map(clauseName).filter(Boolean))].slice(0, 3);
+        return `<b class="cpv-n">${esc(e.n)}</b><div class="cpv-m">${esc([o.name, e.c, y].filter(Boolean).join(' · '))}</div>
+          ${k ? `<p class="cpv-flag"><span class="lcf lcf-${k}" aria-hidden="true"></span><b>${esc(t[1])}.</b></p>` : ''}
+          ${on.length ? `<p class="cpv-s"><span class="cpv-src">U.S. Constitution</span>${esc(on.join('; '))}</p>` : ''}
+          ${k ? '' : '<p class="cpv-note">No flag does not mean the case is still good law.</p>'}`;
+      });
+    }, 'Open the decision'],
     [/^#\/corner\/constitution\?c=([\w-]+)$/, id => once('prev/clause', () => window.PREV_clause).then(D => D[id] ? card(...D[id]) : ''), 'Open the clause'],
     [/^#\/doctrines\/([\w-]+)$/, id => once('doctrines-index', () => window.DOCTRINES_INDEX).then(X => { const d = X.d.find(x => x[0] === id); return d ? card(d[1], 'Doctrine', d[3]) : ''; }), 'Open the doctrine page']
   ];
@@ -139,7 +162,7 @@
   // links that get a card: any case link in the page body, except the opinion reader's own (it has its cards), tabs and
   // buttons, and links to the case already open
   function target(el) {
-    const a = el && el.closest && el.closest('a[href^="#/case/"], a[href^="#/circuit/ca"], a[href^="#/code/"], a[href^="#/corner/constitution?c="], a[href^="#/doctrines/"]');
+    const a = el && el.closest && el.closest('a[href^="#/case/"], a[href^="#/circuit/ca"], a[href^="#/state-court/"], a[href^="#/code/"], a[href^="#/corner/constitution?c="], a[href^="#/doctrines/"]');
     if (!a || !a.closest('#app') || a.closest('.op-reader, .op-pop, .subtabs, .seg, .case-tabs, [role="tablist"], .btn, nav, .cpv-off, .crumbs, .code-pn, .code-toc, .code-leaves')) return null;
     const href = a.getAttribute('href');
     if (!href.startsWith('#/case/')) return other(href) && !location.hash.startsWith(href) && a.textContent.length < 90 ? a : null;   // a long link already says it
