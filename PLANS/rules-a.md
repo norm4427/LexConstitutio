@@ -1,5 +1,13 @@
 # State court rules from Alabama through Missouri
 
+## Dec 23, 2026 · Florida (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Florida stays link-only.
+
+The Supreme Court of Florida adopts the state's court rules. Both of the court's sites ban generic automated agents in robots.txt (read Dec 23, 2026): [supremecourt.flcourts.gov/robots.txt](https://supremecourt.flcourts.gov/robots.txt) and [www.flcourts.gov/robots.txt](https://www.flcourts.gov/robots.txt) each set `User-agent: *` to `Disallow: /` (the `Allow: /` that follows belongs only to named bots such as Googlebot and Bingbot). Under the project's rules a robots ban means stop for the state; the block was not worked around, and no rule page on either host was requested.
+
+The Legislature's statutes site and the Florida Bar's site were not opened. I did not find an official host that permits automated collection of the rule text. Florida remains the directory link already in `data/rules-a-links.json` (the court's Court Rules & Other Documents page). No adapter, test or state-materials file is added for FL in this run. Revisit if an official source's robots policy changes.
+
 ## Dec 22, 2026 · Illinois evidence
 
 The [Illinois Supreme Court index](https://www.illinoiscourts.gov/courts-supreme-court-illinois-rules-of-evidence/) links 61 adopted evidence rules. Rule 407 is reserved. Each record links to the court resource that redirects to the signed PDF on the court’s Azure storage. The court’s robots file permits the index and resource paths. The separate storage root returned HTTP 401 for robots.txt. The court-linked PDFs were publicly accessible without credentials. No restriction on reuse of judicial rules appeared on the index. Only promulgated rule text is included under the [government edicts doctrine](https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf#page=37). Commentary, adoption histories, page labels and signatures are excluded.
@@ -40,5 +48,6 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Arizona, Florida, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Arizona, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Florida stays link-only (Dec 23, 2026 section above).
 - Colorado, Kansas and Kentucky still need a verified public rules index or alternative official source. The reviewed results included amendment notices, explanatory resources and third-party references.
