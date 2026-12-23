@@ -444,5 +444,190 @@
   ],
   "hits": 3,
   "share": 0.4
+ },
+ "29/158": {
+  "cite": "§ ?8 ?\\((?:a|b|c|d|e|f|g)\\)|§ ?158 ?\\(|unfair labor practices?|National Labor Relations Act|Wagner Act",
+  "since": 1935,
+  "min": 4,
+  "hits": 3,
+  "share": 0.4,
+  "misread": "",
+  "topics": [
+   [
+    "Interference, restraint and coercion",
+    "§ ?8 ?\\(a\\) ?\\(1\\)|interfer(?:e|es|ing|ence) with|coerc(?:e|es|ion|ive)|threats? (?:of|to)|employer(?:’s)? (?:speech|free speech)|interrogat|benefits? (?:conferred|granted)|concerted activit",
+    "interfer|coerc|threat|concerted|restrain"
+   ],
+   [
+    "Employer-dominated unions",
+    "§ ?8 ?\\(a\\) ?\\(2\\)|company union|dominat(?:e|ed|ion)|labor organization within|minority union",
+    "dominat|support|minority|company"
+   ],
+   [
+    "Discrimination to discourage union membership",
+    "§ ?8 ?\\(a\\) ?\\(3\\)|§ ?8 ?\\(3\\)|discourag|encourag|discriminat(?:ion|e|ory) (?:in|against|with)|anti-?union (?:animus|motiv|purpose)|discharg(?:e|ed|ing) (?:for|because|of)|antiunion",
+    "discourag|encourag|discriminat|discharg|motiv|animus"
+   ],
+   [
+    "Lockouts, replacements and strikers’ rights",
+    "lockout|lock(?:ed|ing)? out|replacement|strikers?|reinstatement|right to strike",
+    "lockout|replac|strike|reinstat"
+   ],
+   [
+    "The duty to bargain in good faith",
+    "good[- ]faith|§ ?8 ?\\(a\\) ?\\(5\\)|§ ?8 ?\\(d\\)|refus(?:al|ed|ing) to bargain|duty to bargain|collective(?:ly)? bargain|impasse|unilateral",
+    "bargain|good faith|good-faith|impasse|unilateral"
+   ],
+   [
+    "Mandatory subjects of bargaining",
+    "mandatory (?:subject|bargaining)|terms and conditions of employment|wages, hours|subcontract|contracting out|permissive subject|management(?:’s)? prerogative|partial closing",
+    "mandatory|terms and conditions|subject|wages|contract"
+   ],
+   [
+    "Majority support, authorization cards and bargaining orders",
+    "authorization cards?|bargaining order|majority (?:status|support)|good[- ]faith (?:doubt|uncertainty)|successor(?:ship)?|presumption of majority|recognition",
+    "card|majority|successor|recogni"
+   ],
+   [
+    "Union restraint, fines and discipline",
+    "§ ?8 ?\\(b\\) ?\\(1\\)|union (?:discipline|fines?|rules?)|fin(?:e|es|ed|ing) (?:of )?(?:members?|employees?|supervisors?)|resign",
+    "fine|disciplin|resign|restrain|member"
+   ],
+   [
+    "Secondary boycotts and picketing",
+    "§ ?8 ?\\(b\\) ?\\(4\\)|secondary (?:boycott|activit|picket|pressure)|neutral employer|common situs|consumer picketing|hot cargo|§ ?8 ?\\(e\\)|work preservation|handbill|picket(?:ing|ed|s)?",
+    "secondary|picket|boycott|neutral|handbill|preserv|hot cargo"
+   ],
+   [
+    "Union security, dues and agency fees",
+    "union[- ]security|agency (?:shop|fees?)|union shop|closed shop|hiring hall|dues|initiation fees",
+    "security|agency|dues|fee|hiring hall|union shop|closed shop"
+   ],
+   [
+    "Jurisdictional disputes and featherbedding",
+    "§ ?8 ?\\(b\\) ?\\(4\\) ?\\(D\\)|jurisdictional (?:dispute|strike)|§ ?10 ?\\(k\\)|featherbedding|§ ?8 ?\\(b\\) ?\\(6\\)|not performed",
+    "jurisdictional|featherbed|work|10"
+   ],
+   [
+    "Preemption of state law",
+    "pre-?empt(?:ed|ion|s)?|Garmon|state (?:court|law)s? (?:jurisdiction|action)|primary jurisdiction|arguably (?:protected|prohibited|subject)",
+    "pre-?empt|state|arguably|primary"
+   ],
+   [
+    "The Board’s remedies and review of its orders",
+    "back[- ]?pay|remedial (?:power|authority|order)|effectuate the policies|cease and desist|substantial evidence|enforce(?:ment)? of the (?:Board|order)",
+    "remed|back ?pay|substantial evidence|enforce|effectuate"
+   ]
+  ]
+ },
+ "29/1132": {
+  "cite": "ERISA|Employee Retirement Income Security Act",
+  "since": 1974,
+  "min": 6,
+  "hits": 3,
+  "share": 0.4,
+  "misread": "",
+  "topics": [
+   [
+    "Preemption of state law",
+    "pre-?empt(?:s|ed|ion|ive)?|“?relate(?:s)? to”?|connection with|§ ?514|§ ?1144|saving clause|deemer clause|regulat(?:e|es|ing) insurance",
+    "pre-?empt|relate|insurance|connection"
+   ],
+   [
+    "Claims for benefits and how courts review denials",
+    "de novo|abuse of discretion|arbitrary and capricious|§ ?502\\(a\\)\\(1\\)\\(B\\)|§ ?1132\\(a\\)\\(1\\)\\(B\\)|deferen(?:ce|tial)|discretionary authority|conflict of interest|treating physician|denial of benefits",
+    "review|discretion|deferen|conflict|benefit|physician"
+   ],
+   [
+    "Equitable relief",
+    "(?:appropriate |other )?equitable relief|§ ?502\\(a\\)\\(3\\)|§ ?1132\\(a\\)\\(3\\)|equitable lien|constructive trust|restitution|reimbursement|make-whole|surcharge|legal relief",
+    "equitable|restitution|lien|legal relief|trust"
+   ],
+   [
+    "Fiduciary duties and imprudent investments",
+    "fiduciar(?:y|ies)|pruden(?:t|ce)|breach of (?:fiduciary )?(?:duty|trust)|duty of loyalty|imprudent|ESOP|excessive fees|plan sponsor",
+    "fiduciar|pruden|loyal|breach"
+   ],
+   [
+    "Prohibited transactions",
+    "prohibited transactions?|§ ?406|§ ?1106|party in interest|parties in interest|§ ?408|transfer of (?:employer )?(?:real )?property",
+    "prohibited|party in interest|parties in interest|406|1106"
+   ],
+   [
+    "Who may sue: participants, beneficiaries and standing",
+    "standing|“?participants?”? (?:means|or beneficiar)|may bring (?:a|an) (?:civil )?(?:action|suit)|assignee|former employees?|cause of action|injury in fact|limitations? (?:period|provision)|actual knowledge|exhaust",
+    "standing|participant|sue|action|limitation|knowledge|injury"
+   ],
+   [
+    "Retaliation and interference with benefits",
+    "§ ?510|§ ?1140|interfer(?:e|ing|ence) with the attainment|discharg(?:e|ed|ing)|retaliat",
+    "510|1140|interfer|discharg|attain"
+   ],
+   [
+    "Vesting, forfeiture and accrued benefits",
+    "vest(?:ed|ing)?\\b|nonforfeitable|forfeitur|accrued benefits?|anti-?cutback|§ ?204\\(g\\)|early retirement|lifetime|offset|suspension",
+    "vest|forfeit|accru|cutback|retire"
+   ],
+   [
+    "Spouses, creditors and assignment of benefits",
+    "alienat|anti-?alienation|assign(?:ed|ment)? or alienat|QDRO|qualified domestic relations|garnish|surviving spouse|divorc|bankruptcy|community property",
+    "alienat|assign|spouse|domestic|garnish|creditor|bankrupt|divorc"
+   ],
+   [
+    "Which plans are covered",
+    "church plans?|“?employee (?:welfare )?benefit plans?”?|working owners?|severance|vacation|multiple employer|one-time|ongoing administrative|definition of “?employee",
+    "plan|church|owner|employee"
+   ],
+   [
+    "Terminating plans and multiemployer withdrawal",
+    "withdrawal liability|multiemployer|MPPAA|PBGC|plan termination|terminat(?:e|ion|ing) (?:of )?(?:a |the )?plan|surplus|reversion|guarant",
+    "withdraw|multiemployer|terminat|PBGC|surplus"
+   ]
+  ]
+ },
+ "18/1341": {
+  "cite": "§§? ?134[136]|mail[- ](?:and|or) wire[- ]fraud|(?:mail|wire)[- ]fraud|scheme or artifice|use of the mails to defraud|§ ?215 of the (?:Penal|Criminal) Code|§ ?338\\b|§ ?5480",
+  "since": 1872,
+  "min": 4,
+  "hits": 3,
+  "share": 0.4,
+  "misread": "",
+  "topics": [
+   [
+    "A scheme to defraud and intent",
+    "scheme(?:s)? (?:or artifice )?to defraud|intent(?:ion)? to (?:defraud|deceive)|good faith|false (?:representation|pretense|promise)s?|artifice|materia(?:l|lity)\\b",
+    "scheme|intent|defraud|material|false|good faith"
+   ],
+   [
+    "Money or property",
+    "money or property|property (?:right|interest)s?|intangible property|confidential (?:business )?information|traditional(?:ly)? (?:recognized )?property|right to control|regulatory (?:power|interest|authority)|licens|tax revenue|fraudulent[- ]inducement|economic loss",
+    "property|money|control|information"
+   ],
+   [
+    "Honest services",
+    "honest[- ]services|§ ?1346|intangible right|brib(?:e|es|ery)|kickback|undisclosed self-dealing|good government|McNally",
+    "honest|intangible|brib|kickback"
+   ],
+   [
+    "Use of the mails",
+    "for the purpose of executing|incident to an essential|use of the mails|mailings?|in furtherance|cause(?:d|s)? (?:the |to be )?(?:mail|deliver)|post[- ]?office|mail(?:ed|s)?\\b",
+    "mail|execut|deliver|post"
+   ],
+   [
+    "Public officials and federalism",
+    "public (?:official|officer|office|corruption)s?|state (?:and local )?(?:official|officer|government)s?|federalis[mt]|local (?:government|official)|federal(?:ize|ly)? (?:criminal|crim)",
+    "official|office|federal|local|state|government"
+   ],
+   [
+    "RICO suits built on mail and wire fraud",
+    "RICO|racketeering|§ ?196[24]|pattern of racket",
+    "RICO|racketeer|caus|relian|relied|pattern"
+   ],
+   [
+    "Conspiracy, counts and proof",
+    "conspir(?:acy|e|ed|ators?)|separate offen[sc]es?|variance|single scheme|counts? of (?:the )?indictment",
+    "conspir|indict|count|jury|offen"
+   ]
+  ]
  }
 }

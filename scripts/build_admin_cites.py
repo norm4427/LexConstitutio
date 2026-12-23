@@ -77,7 +77,7 @@ class Records:
         self.start[rep][int(v)].setdefault(int(p), []).append(key)
 
     def load(self):
-        for s in A.SETS:
+        for s in A.sets():
             for i, n in A.read(f'agency/{s}/names.json').items():
                 k = f'ag/{s}/{i}'
                 self.info[k] = (n[0], int(n[2] or 0))
@@ -347,7 +347,7 @@ def main():
         for rows in pool.imap_unordered(one_opinion, jobs, 100):
             take(rows)
         print(f'{len(jobs)} opinions ({circuits} courts of appeals), {len(errors)} unreadable {errors[:2]}; {time.time() - t0:.0f}s', flush=True)
-        for rows in pool.imap_unordered(one_agency, [(s, v) for s in A.SETS for v in A.volumes(s)]):
+        for rows in pool.imap_unordered(one_agency, [(s, v) for s in A.sets() for v in A.volumes(s)]):
             take(rows)
         print(f'agency decisions read; {time.time() - t0:.0f}s', flush=True)
         if not a.no_regs:

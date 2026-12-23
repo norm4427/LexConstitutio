@@ -2,7 +2,8 @@
    - Outline (pane tab): the draft's headings with the words in each part, and notes to yourself typed as [[like this]].
    - Find and replace, in the text and the footnotes.
    - Versions: up to 8 copies of the draft in this browser (cl-draftv:<id>), one kept by itself every 20 minutes of writing.
-   - Find support: opinion sentences closest to the sentence at the cursor, from the decisions the research index ranks for it.
+   - Find support: the cases later courts cite for a point like the sentence at the cursor, then the opinion sentences closest to it,
+     from the decisions the research index ranks for it.
    - Authorities (view): every source the draft cites, by kind, with its footnotes; copied as text or formatted.
    - Closest articles (in the Authorities view): articles on the site nearest to the draft's title, headings and vocabulary.
    - Word import (the drafts page): a .docx with its headings, lists, quotations, italics and footnotes.
@@ -305,22 +306,27 @@
       L.tab('s');
       if (words(q) < 4) { res.innerHTML = '<p class="wr-muted">Click in a sentence of your text first, or select one.</p>'; return; }
       L.quiet();   // drops a search still running
-      const head = `<div class="wr-suph"><b>Closest passages to</b> <q>${esc(q.length > 180 ? q.slice(0, 179) + '…' : q)}</q></div>`;
+      const head = `<div class="wr-suph"><b>Support for</b> <q>${esc(q.length > 180 ? q.slice(0, 179) + '…' : q)}</q></div>`;
       res.innerHTML = head + '<p class="wr-muted">Reading opinions…</p>';
       let list = [];
+      // the cases later courts cite for the point (app-authority.js), above the passages; they show even when the passages fail
+      const often = window.LexCore.loadScriptOnce('app-authority.js').then(() => Promise.all([window.LexAuthority.find(q), window.LexCore.loadData('overruled', 'OVERRULED').catch(() => null)]))
+        .then(async ([A, O]) => { const fate = window.LexAuthority.fates(O), top = A.list.slice(0, 4), rs = await Promise.all(top.map(g => L.caseRow(g.id))); return top.map((g, i) => ({ g, row: rs[i], fate: fate[g.id] })).filter(x => x.row); }).catch(() => []);
       try {
         const R = await window.LexAsk._search(q), ids = [...new Set((R.res || []).filter(r => r.d.k === 'c').map(r => r.d.r[0]))].slice(0, 10);
         const ops = await Promise.all(ids.map(id => L.opinion(id)));
         const all = []; ops.forEach((d, i) => { if (d) for (const s of L.sentences(d)) if (s.t.length < 700) all.push(Object.assign({ id: ids[i] }, s)); });
         const per = {}; list = rank(q, all).filter(s => (per[s.id] = (per[s.id] || 0) + 1) <= 2).slice(0, 10);
-      } catch (e) { if (my === tok) res.innerHTML = head + '<p class="wr-muted">The search could not load. Check the connection and try again.</p>'; return; }
-      const rows = await Promise.all(list.map(s => L.caseRow(s.id)));
+      } catch (e) { if (!(await often).length) { if (my === tok) res.innerHTML = head + '<p class="wr-muted">The search could not load. Check the connection and try again.</p>'; return; } }
+      const rows = await Promise.all(list.map(s => L.caseRow(s.id))), cited = await often;
       if (my !== tok) return;
       found = list.map((s, i) => Object.assign(s, { row: rows[i] })).filter(s => s.row);
-      res.innerHTML = head + (found.length ? '<p class="wr-muted">Matched by their words, from the ten most relevant decisions. Read each in context: a close match can cut against you.</p>'
-        + found.map((s, i) => `<article class="wr-card"><div class="wr-kind"><span>${esc(L.whoOf(s))}</span></div><a class="wr-rt" href="#/case/${esc(s.id)}?tab=opinion" target="_blank" rel="noopener">${esc(s.row[1])}</a><div class="wr-meta">${esc([s.row[2], s.row[3], s.pg != null ? 'at ' + s.pg : ''].filter(Boolean).join(' · '))}</div>
+      const near = found.slice(), lead = cited.length ? `<p class="wr-muted">Cases courts cite for a point like this, in those courts’ words. <a href="${esc(window.LexCore.hashFor('authority', { q }))}" target="_blank" rel="noopener">See more</a></p>` + cited.map(x => `<article class="wr-card"><div class="wr-kind"><span>${x.fate ? esc(x.fate) : 'Cited for this point'}</span></div><a class="wr-rt" href="#/case/${esc(x.g.id)}" target="_blank" rel="noopener">${esc(x.row[1])}</a><div class="wr-meta">${esc([x.row[2], x.row[3]].filter(Boolean).join(' · '))}</div>
+          <div class="wr-pas"><p>${esc(x.g.points[0].title)}</p></div><div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-sr="${found.push({ row: x.row }) - 1}">Insert citation</button></div></article>`).join('') : '';
+      res.innerHTML = head + lead + (near.length ? '<p class="wr-muted">Matched by their words, from the ten most relevant decisions. Read each in context: a close match can cut against you.</p>'
+        + near.map((s, i) => `<article class="wr-card"><div class="wr-kind"><span>${esc(L.whoOf(s))}</span></div><a class="wr-rt" href="#/case/${esc(s.id)}?tab=opinion" target="_blank" rel="noopener">${esc(s.row[1])}</a><div class="wr-meta">${esc([s.row[2], s.row[3], s.pg != null ? 'at ' + s.pg : ''].filter(Boolean).join(' · '))}</div>
           <div class="wr-pas"><p>${esc(s.t)}</p></div><div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-sc="${i}">Insert citation</button><button type="button" class="btn btn-ghost btn-sm" data-sq="${i}">Insert quote</button></div></article>`).join('')
-        : '<p class="wr-muted">No opinion on the site has a sentence close to this one. Try a sentence with more of the legal terms, or search above.</p>');
+        : lead ? '' : '<p class="wr-muted">No opinion on the site has a sentence close to this one. Try a sentence with more of the legal terms, or search above.</p>');
       res.scrollTop = 0;
     };
     res.addEventListener('mousedown', e => { if (e.target.closest('[data-sc],[data-sq],[data-sr]')) e.preventDefault(); });

@@ -22,10 +22,10 @@ const artById = new Map(ARTS.map(a => [a.id, a]));
 const C = { articleList: () => ARTS, journalName: j => j };
 const els = {};
 const document = { getElementById: id => els[id] || (els[id] = { id, innerHTML: '', isConnected: true }) };
-const make = new Function('C', 'esc', 'fmt', 'hashFor', 'loadData', 'window', 'document', 'location', 'renderPending', 'renderSplits', 'renderAppeals',
+const make = new Function('C', 'esc', 'fmt', 'hashFor', 'loadData', 'window', 'document', 'location', 'renderPending', 'renderSplits', 'renderAppeals', 'renderRules',
   `${helpers}\n${matText}\nreturn { renderMaterial };`);
 const location = { hash: '' };
-const { renderMaterial } = make(C, esc, fmt, hashFor, loadData, win, document, location, () => {}, () => {}, () => {});
+const { renderMaterial } = make(C, esc, fmt, hashFor, loadData, win, document, location, () => {}, () => {}, () => {}, () => {});
 const body = () => ({ innerHTML: '', isConnected: true, addEventListener() {} });
 const names = html => [...html.matchAll(/<a class="t" href="#\/(case|article)\/([^"]+)">/g)].map(m => decodeURIComponent(m[2]));
 const section = (html, h) => html.split('<h2>' + h + '</h2>')[1] || '';

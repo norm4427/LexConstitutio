@@ -60,6 +60,20 @@ class Cites(unittest.TestCase):
 
 
 class Corpus(unittest.TestCase):
+    def test_unpublished_state_set(self):
+        """a state board whose index isn't on R2 yet is left out, and a federal one is an error"""
+        import io, tempfile, urllib.error
+        from unittest import mock
+
+        def missing(url, tries=5):
+            raise urllib.error.HTTPError(url, 404, 'Not Found', {}, io.BytesIO())
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(A, 'RAW', d), mock.patch.object(A, 'get', missing):
+            with mock.patch.object(A, 'SETS', []):
+                A.fetch_agency()
+                self.assertEqual(A.sets(), [])
+            with self.assertRaises(urllib.error.HTTPError):
+                A.fetch_agency()
+
     def test_js(self):
         self.assertEqual(A.js('window.X=window.X||{};window.X[1994]=[["a = {b}"]];'), [['a = {b}']])
         self.assertEqual(A.js('(window.G = window.G || {})[2024] = {"a":["x"]}'), {'a': ['x']})

@@ -58,11 +58,11 @@
   for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
   const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
   const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
-                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal'];
+                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling'];
   const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/',
                  clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/',
                  doctrine: '#/doctrines/', issue: '#/issue/', split: '#/split/', stateconst: '#/state-constitution/',
-                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', author: '#/author/', article: '#/article/' };
+                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', ruling: '#/ruling/', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
@@ -552,8 +552,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
-  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
+  const ORDER = ['case', 'ruling', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, ruling: 4, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'code', 'arttext']);
   const FULL = 100;
@@ -725,6 +725,7 @@
   const PERSON = SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>');
   const TYPES = {
     case: { label: 'Supreme Court', plural: 'Supreme Court cases', icon: SCALES },
+    ruling: { label: 'Shorter ruling', plural: 'Shorter Supreme Court rulings', icon: SCALES },
     circuit: { label: 'Court of appeals', plural: 'Courts of appeals', icon: SCALES },
     justice: { label: 'Justice', plural: 'Justices', icon: PERSON },
     judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
@@ -754,7 +755,7 @@
   const KIND = {
     case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
     circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
-    justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
+    ruling: () => 'a shorter Supreme Court ruling', justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
     statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', stateact: () => 'a state act', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
     doctrine: () => 'a constitutional doctrine', issue: () => 'a legal issue', split: () => 'a circuit split',
     stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document',
@@ -1070,6 +1071,7 @@
         if (start) body += window.LexPlain.card(start);
       }
       for (const t of ORDER) {
+        if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
         if (!counts[t] || (tc || tcBad) && t === 'mention') continue;
         // under a "Start here" card, leave out records that only share a stray word with the question
         const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
@@ -1161,6 +1163,14 @@
         renderView(q, type, R, params);
         window.scrollTo(0, y);
       });
+      // the cases later courts cite for the point the words state
+      if (!(window.LexBool && LexBool.detect(q))) C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).then(h => {
+        if (!h || !active() || document.getElementById('sx-refine-q')?.value !== q) return;
+        R.points = h;
+        const y = window.scrollY;
+        renderView(q, type, R, params);
+        window.scrollTo(0, y);
+      }).catch(() => {});
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {

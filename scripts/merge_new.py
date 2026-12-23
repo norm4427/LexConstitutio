@@ -1,7 +1,7 @@
 """Merge the additional journals' constitutional-law articles (scripts/sources_new.tsv) into site-data/articles/articles.js.
 
 Input: data/raw/new_articles.js (build.ps1 -SourcesFile scripts/sources_new.tsv -OutFile data/raw/new_articles.js)
-       data/raw/lrc/cites.json      (cite_lookup.py: OpenAlex citation counts by title)
+       data/raw/lrc/cites2.json     (cite_lookup.py: OpenAlex citation counts by title)
        data/raw/lrc/relevance.json  (local_llm_relevance.py: local-model check of the articles that matched weakly)
 Owner's rule (Dec 14, 2026; PLANS/more-journals.md): every constitutional-law article, as for the journals already indexed.
 An article is added when local_llm_relevance.strong() holds (specialist journal, repository subject, constitutional term in
@@ -87,7 +87,7 @@ def unlink_questia(arts):
 def main():
     head, d = load('site-data/articles/articles.js')
     _, n = load('data/raw/new_articles.js')
-    cites = json.load(open('data/raw/lrc/cites.json', encoding='utf-8')) if os.path.exists('data/raw/lrc/cites.json') else {}
+    cites = json.load(open('data/raw/lrc/cites2.json', encoding='utf-8')) if os.path.exists('data/raw/lrc/cites2.json') else {}
     rel = load_store()
     wp = {line.split('\t')[0] for line in open('scripts/sources_new.tsv', encoding='utf-8') if '\twp\t' in line}
     new_ids = {j['id'] for j in n['journals']}
