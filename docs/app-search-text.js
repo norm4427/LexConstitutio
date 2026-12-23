@@ -673,7 +673,7 @@
         last = b;
       }
       return html + esc(t.slice(last, r)) + (r < t.length ? ' …' : '');
-    }).join(' ');
+    }).join(' ').replace(/ … … /g, ' … ');
   }
 
   // Verify every displayed match. Candidates outside the requested batch and
@@ -725,7 +725,7 @@
     return items;
   }
 
-  return { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure, units, list, get FT() { return FT; } };
+  return { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure, units, list, load: loadShards, get FT() { return FT; } };
   }
   const MAIN = opinionEngine({ meta: 'optext-meta', global: 'OPTEXT_META', P: 'LT_P', D: 'LT_D', F: 'LT_F', W: 'OPTEXT_WORDS', words: (m, k) => window.lcUrl('data/optext-words/' + k + '.js') });
   // the state courts' opinions (scripts/build_fulltext_index.py --state)
@@ -935,7 +935,7 @@
 
   // engine: for other indexes in the same format (app-admin-search.js)
   window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
-    state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, get FT() { return STATE.FT; } },
+    state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };

@@ -568,10 +568,10 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'ruling', 'circuit', 'statecase', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
-  const SHOW = { case: 6, ruling: 4, circuit: 6, statecase: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
+  const ORDER = ['case', 'ruling', 'circuit', 'statecase', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'stateop', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, ruling: 4, circuit: 6, statecase: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, stateop: 4, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
-  const TEXT = new Set(['mention', 'code', 'arttext']);
+  const TEXT = new Set(['mention', 'stateop', 'code', 'arttext']);
   const FULL = 100;
 
   function search(q0, opts) {
@@ -764,6 +764,7 @@
     guide: { label: 'Guide topic', plural: 'Guide', icon: SVG('<path d="M12 4 2 9l10 5 10-5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>') },
     corner: { label: 'Originalist’s Corner', plural: 'Corner', icon: SVG('<path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2zM11 9h5M11 13h5"/>') },
     work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
+    stateop: { label: 'State court decision', plural: 'State court decisions', icon: SCALES },
     mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
     code: { label: 'In the U.S. Code', plural: 'In the U.S. Code', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><text x="10.5" y="14" text-anchor="middle" font-size="9" font-family="serif" stroke="none" fill="currentColor">§</text>') },
     arttext: { label: 'In article text', plural: 'In article text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 9h5M8 12h5"/>') },
@@ -917,7 +918,7 @@
   }
   function group(t, R, q, list, n) {
     const shown = list.slice(0, SHOW[t]);
-    const more = t === 'mention' ? 'Search and filter opinions' : t === 'code' ? 'Search the U.S. Code' : t === 'arttext' ? 'Search article texts' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
+    const more = t === 'mention' ? 'Search and filter opinions' : t === 'stateop' ? 'Search state court decisions' : t === 'code' ? 'Search the U.S. Code' : t === 'arttext' ? 'Search article texts' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
     return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
   // best guesses a "Start here" card says better: a subject, not one named record
@@ -933,7 +934,20 @@
         ${field('Decided from', 'after', 'Year or YYYY-MM-DD')}
         ${field('Decided to', 'before', 'Year or YYYY-MM-DD')}
       </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order. Terms and connectors work too: AND, OR, NOT, /s (same sentence), /p (same paragraph), /3 (within three words), word! for any ending and ( ) to group, as in <i>qualified /s immunity NOT police</i>.</span>
-        <a href="${href(params.get('q') || '', 'mention')}">Clear filters</a></div>`;
+        <a href="${href(params.get('q') || '', 'mention')}">Clear filters</a> <a href="${href(params.get('q') || '', 'stateop')}">Search state courts instead</a></div>`;
+  }
+  let STC = null;       // data/state-courts.js, for the names in the State list
+  const stateNames = () => STC ? [...new Set(Object.values(STC.courts).map(c => c.state))].sort() : [];
+  function stateFilters(params) {
+    const st = params.get('st') || '', lv = params.get('level') || '';
+    const field = (label, k) => `<label>${label}<input class="input" form="sx-refine" name="${k}" placeholder="Year or YYYY-MM-DD" value="${esc(params.get(k) || '')}"></label>`;
+    return `<div class="sx-op-filters sx-op-four">
+        <label>State<select class="select" form="sx-refine" name="st"><option value="">All states</option>${(stateNames().length ? stateNames() : [st].filter(Boolean)).map(n => `<option${n === st ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>Court<select class="select" form="sx-refine" name="level">${[['', 'All courts'], ['high', 'Highest court'], ['app', 'Appeals courts']].map(([v, n]) => `<option value="${v}"${v === lv ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        ${field('Decided from', 'after')}
+        ${field('Decided to', 'before')}
+      </div><div class="sx-op-help"><span>Searches the names and full text of the state decisions on this site. Use quotes for a phrase. NEAR/5, AND, OR, NOT, /s, /p, word! and ( ) work as in the search of federal opinions.</span>
+        <a href="${href(params.get('q') || '', 'stateop')}">Clear filters</a> <a href="${href(params.get('q') || '', 'mention')}">Search federal opinions instead</a></div>`;
   }
   function codeFilters(params) {
     return `<div class="sx-op-filters sx-code-filters">
@@ -994,11 +1008,12 @@
   }
   // Keep the ranked candidate count separate from the matches verified in the
   // reader. A filter may rule out every opinion in one batch but not the next.
-  async function opinionResults(root, q, filters, R) {
-    const text = window.LexText, status = root.querySelector('[role=status]'), more = root.querySelector('button');
+  async function opinionResults(root, q, filters, R, type = 'mention') {
+    const text = type === 'stateop' ? window.LexText && LexText.state : window.LexText, status = root.querySelector('[role=status]'), more = root.querySelector('button');
     const asof = core().app.querySelector('[data-asof="optext"]');
+    if (!text) { status.textContent = 'The opinion text couldn’t load. Try searching again.'; return; }
     text.ensure().then(meta => {
-      if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
+      if (asof && meta.built) asof.textContent = (meta.courts ? `${fmt(meta.N)} decisions of ${Object.keys(meta.courts).length} state courts. ` : '') + 'Opinion index updated ' + core().fmtDate(meta.built);
     }).catch(() => {});
     let checked = 0, matched = 0, failed = 0, hits;
     const found = [];
@@ -1115,11 +1130,11 @@
       }
       if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
-    } else if (type === 'mention') {
-      body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
+    } else if (type === 'mention' || type === 'stateop') {
+      body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
         <p role="status">Checking opinion text…</p>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
-        <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
+        <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts →</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
         </section>`;
     } else if (type === 'code') {
       body = `<section aria-label="U.S. Code results" class="sx-group" data-sx-group="code">
@@ -1140,9 +1155,9 @@
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>${type === 'mention' ? 'Search opinion text' : type === 'code' ? 'Search the U.S. Code' : type === 'arttext' ? 'Search article texts' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : SMALL[type] ? `<p class="asof" data-asof="${type}text"></p>` : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
+      <h1>${type === 'mention' ? 'Search opinion text' : type === 'stateop' ? 'Search state court decisions' : type === 'code' ? 'Search the U.S. Code' : type === 'arttext' ? 'Search article texts' : `Results for “${esc(q)}”`}</h1>${type === 'mention' || type === 'stateop' ? '<p class="asof" data-asof="optext"></p>' : SMALL[type] ? `<p class="asof" data-asof="${type}text"></p>` : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
       <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${TEXT.has(type) ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
-      ${type === 'mention' ? opinionFilters(params) : type === 'code' ? codeFilters(params) : type === 'arttext' ? artFilters(params) : ''}
+      ${type === 'mention' ? opinionFilters(params) : type === 'stateop' ? stateFilters(params) : type === 'code' ? codeFilters(params) : type === 'arttext' ? artFilters(params) : ''}
       ${chips}${q ? '<div id="review-bar"></div>' : ''}</div>
       <div class="sx-wrap">${body}</div>`;
     if (q && !TEXT.has(type)) C.review({ label: `“${q}”${type ? ' · ' + TYPES[type].plural : ''}`, total: type ? counts[type] : total,
@@ -1155,8 +1170,32 @@
       if (target === location.hash) view(new URLSearchParams(target.split('?')[1]));
       else location.hash = target;
     });
-    if (type === 'mention') opinionResults(app.querySelector('[data-sx-group=mention]'), q, values(), R);
+    if (type === 'mention' || type === 'stateop') opinionResults(app.querySelector(`[data-sx-group=${type}]`), q, values(), R, type);
+    if (type === 'stateop' && !STC) C.loadData('state-courts', 'STATE_COURTS').then(D => {
+      STC = D;
+      const sel = app.querySelector('select[name=st]'), v = params.get('st') || '';
+      if (sel) sel.innerHTML = '<option value="">All states</option>' + stateNames().map(n => `<option${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    }).catch(() => {});
     if (SMALL[type]) smallResults(type, app.querySelector(`[data-sx-group=${type}]`), q, values());
+  }
+
+  // The best opinions for the mixed results: federal ('mention') or state ('stateop'). An index error shows on the type's own page only.
+  async function opinionMixed(type, text, q, R, active, redraw) {
+    const n = SHOW[type];
+    try {
+      const conn = window.LexBool && LexBool.detect(q), ph = !conn && window.LexBool ? text.phrases(q) : null;
+      const ast = conn ? LexBool.parse(q) : ph ? LexBool.parse(ph.q) : null, sq = ast ? LexBool.retrieval(ast) : q;
+      if (!sq) return;
+      let hits = ast ? await text.bool(ast, { limit: n * 3, extra: ph ? ph.extra : [] }) : null;
+      if (!hits || !hits.list) hits = await text.search(sq, { limit: ast ? n * 2 : n, alts: ast ? [] : R.ws });
+      if (!active() || !hits.list.length) return;
+      await text.snippets(hits.list, sq, { n: ast ? n * 3 : n, fixed: hits.fixed, bool: ast });
+      hits.list.splice(n);
+      if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
+      R.groups[type] = hits.list;
+      R.counts[type] = hits.list.length;
+      redraw();
+    } catch { /* The type's own page reports index errors without obscuring record results. */ }
   }
 
   // The first few U.S. Code sections or article passages for the mixed results, verified in their text like the opinions.
@@ -1207,24 +1246,10 @@
         renderView(q, type, R, params);
         window.scrollTo(0, y);
       }).catch(() => {});
+      if (LexText.state) opinionMixed('stateop', LexText.state, q, R, active, () => { const y = window.scrollY; renderView(q, type, R, params); window.scrollTo(0, y); });
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
-      try {
-        const conn = window.LexBool && LexBool.detect(q), ph = !conn && window.LexBool ? LexText.phrases(q) : null;
-        const ast = conn ? LexBool.parse(q) : ph ? LexBool.parse(ph.q) : null, sq = ast ? LexBool.retrieval(ast) : q;
-        if (!sq) return;
-        let hits = ast ? await LexText.bool(ast, { limit: SHOW.mention * 3, extra: ph ? ph.extra : [] }) : null;
-        if (!hits || !hits.list) hits = await LexText.search(sq, { limit: ast ? SHOW.mention * 2 : SHOW.mention, alts: ast ? [] : R.ws });
-        if (!active() || !hits.list.length) return;
-        await LexText.snippets(hits.list, sq, { n: ast ? SHOW.mention * 3 : SHOW.mention, fixed: hits.fixed, bool: ast });
-        hits.list.splice(SHOW.mention);
-        if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
-        R.groups.mention = hits.list;
-        R.counts.mention = hits.list.length;
-        const y = window.scrollY;
-        renderView(q, type, R, params);
-        window.scrollTo(0, y);
-      } catch { /* The opinion tab reports index errors without obscuring record results. */ }
+      opinionMixed('mention', LexText, q, R, active, () => { const y = window.scrollY; renderView(q, type, R, params); window.scrollTo(0, y); });
     }).catch(e => { if (active()) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 

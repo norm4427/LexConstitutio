@@ -160,7 +160,7 @@ appeals, hearings for the bills section)
     decision under review on 498 Supreme Court case pages, from the last line of the U.S. Reports syllabus.
 74. SHIPPED Dec 23: hover cards on links to state decisions.
 75. SHIPPED Dec 23: excerpts under text search results show the passage where the searched words come together, not the first place one of them stands.
-76. IN PROGRESS: full-text search of the state courts' opinions (type=stateop, scripts/optext_job.py --state, workflow state-index.yml).
+76. SHIPPED Dec 23: full-text search of 468,620 state court decisions (#/search?type=stateop, scripts/optext_job.py --state, workflow state-index.yml), by state, court level and date.
 77. SHIPPED Dec 23: state citations. 656,000 reporter citations lead to their state decision from opinions, the search box and Check a brief, which also compares name and year and shows the good-law mark (scripts/build_state_cite_index.py).
 78. SHIPPED Dec 23: tables of authorities link state decisions on the site with their good-law marks, and state decisions have one too.
 79. SHIPPED Dec 23: "Cited by" on state decisions from every other court (scripts/build_state_cited_by.py, workflow state-cited.yml, lists on R2 under state/cited/).
@@ -168,5 +168,6 @@ appeals, hearings for the bills section)
 81. SHIPPED Dec 23: clause pages of the Annotated Constitution list the state decisions filed under the clause, leading ones first, by state and decade.
 82. SHIPPED Dec 23: 11,870 state case names out of capitals (scripts/case_names.py); clause pages keep one section order (LexCore.clauseSection); Words defined
    groups decisions that repeat a definition; nothing on the site is printed smaller than 11px.
-83. NEXT: a question that names a state also gets that state's decisions in the research assistant (statesFor in docs/app-assistant.js, ready in
-   /mnt/project-files/work/stateui.patch; ships with #76).
+83. SHIPPED Dec 23: a question that names a state also gets that state's decisions in the research assistant, its highest court first (statesFor in docs/app-assistant.js).
+84. SHIPPED Dec 23: lighter pages. Rare search words load only when needed (sx/vocab-rare.js); case pages no longer fetch every decision's list of regulations,
+   the state code list or, for cases outside the citation graph, the full case list (data/cfr/bycase/). NEXT: scotus-lite.js (600 KB) on case pages, #/compare.

@@ -98,6 +98,7 @@
   .sx-head:has(.sx-op-filters) .sx-types .on { order: -1; }
   .sx-op-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sx-op-filters label:nth-child(3) { grid-column: 1 / -1; }
+  .sx-op-four label:nth-child(3) { grid-column: auto; }
   .sx-op-filters :is(input, select), .sx-refine input.input { font-size: 16px; padding: 8px; }
   .sx-op-filters input::placeholder { font-size: 12px; }
 }
