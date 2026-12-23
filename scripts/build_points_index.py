@@ -6,18 +6,19 @@ cite it (scripts/build_parentheticals.py), so a legal point finds the cases cour
 
 The words are split, weighted and stored as in the search inside opinions (scripts/build_fulltext_index.py explains the format):
   p-<n>.js  PT_P[n] = {"word": [descriptions with it, "postings"]}
-  d-<n>.js  PT_D[n] = [[description, "Case, 475 U.S. 469 (1986)", decisions saying so, case id, prior, [the first of them], bad history when it has any (appeals)], ...]
+  r-<n>.js  PT_D[n] = [[description, "Case, 475 U.S. 469 (1986)", decisions saying so, case id, prior, [the first of them], bad history when it has any (appeals)], ...]
 """
 import argparse, collections, hashlib, json, math, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 os.chdir(ROOT)
-from build_fulltext_index import words, fnv, LEVELS, K1, B, DOCBLOCK  # noqa: E402  one tokenizer for every index
+from build_fulltext_index import words, fnv, LEVELS, K1, B  # noqa: E402  one tokenizer for every index
 from build_article_text_search import postings  # noqa: E402
 from build_case_passages import load_js  # noqa: E402
 
 SHARDS = 256
+ROWS = 32         # descriptions per r- file: a search reads forty scattered ones, so small files save about a megabyte
 CIR = {'cadc': 'D.C. Cir.', 'cafc': 'Fed. Cir.', 'ca1': '1st Cir.', 'ca2': '2d Cir.', 'ca3': '3d Cir.', **{f'ca{n}': f'{n}th Cir.' for n in range(4, 12)}}
 
 
@@ -98,8 +99,8 @@ def main():
     say = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))  # noqa: E731
     for k in range(SHARDS):
         files[f'p-{k}.js'] = f'window.{v}_P=window.{v}_P||{{}};{v}_P[{k}]={say(shards.get(k, {}))};'
-    for b in range(0, len(D), DOCBLOCK):
-        files[f'd-{b // DOCBLOCK}.js'] = f'window.{v}_D=window.{v}_D||{{}};{v}_D[{b // DOCBLOCK}]={say(D[b:b + DOCBLOCK])};'
+    for b in range(0, len(D), ROWS):
+        files[f'r-{b // ROWS}.js'] = f'window.{v}_D=window.{v}_D||{{}};{v}_D[{b // ROWS}]={say(D[b:b + ROWS])};'
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f not in files:
@@ -109,7 +110,7 @@ def main():
         seen.update(s.encode())
         with open(f'{OUT}/{f}', 'w', encoding='utf-8', newline='\n') as h:
             h.write(s)
-    meta = {'v': seen.hexdigest()[:10], 'N': len(D), 'cases': len({d[3] for d in D}), 'avgdl': round(avg, 1), 'cap': len(D), 'shards': SHARDS, 'block': DOCBLOCK,
+    meta = {'v': seen.hexdigest()[:10], 'N': len(D), 'cases': len({d[3] for d in D}), 'avgdl': round(avg, 1), 'cap': len(D), 'shards': SHARDS, 'block': ROWS, 'rows': 'r',
             'levels': LEVELS, 'k1': K1, 'b': B, 'generated': time.strftime('%Y-%m-%d')}
     with open(META, 'w', encoding='utf-8', newline='\n') as h:
         h.write(f'window.POINTS{"_CIR" if cir else ""}_META={say(meta)};')

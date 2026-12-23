@@ -31,6 +31,14 @@ PDF = {
 }
 
 
+# Pages of the U.S. Reports for quotations where the site's text has lost or wrong page marks: (case id, first words) ->
+# page, read from the Library of Congress copy.
+PAGE = {
+    ('1965/759', 'Prior to any questioning'): '444',
+    ('1963/23', 'Legislators represent people'): '562',
+}
+
+
 def Q(cid, text, who=''):
     return (cid, text, who)
 
@@ -1003,4 +1011,1150 @@ E['confrontation'] = dict(
              'Justice Thomas would apply the Clause only to statements with the formality of testimony.',
              [Q(SMITH_AZ, 'the Arizona Court of Appeals should consider on remand whether the statements at issue have the '
                           'requisite formality and solemnity to qualify as testimonial.', 'concurrence:Thomas')])]),
+    ])
+
+
+# ---- Added Dec 23, 2026 (third round, batch 1): takings, standing, Miranda, the dormant Commerce Clause and cruel and
+# unusual punishment. Picks and summaries by Claude; the page labels every summary AI.
+
+MAHON, PENN_CENTRAL, LORETTO, LUCAS = '1900-1940/260us393', '1977/77-444', '1981/81-244', '1991/91-453'
+AGINS, LINGLE, NOLLAN, DOLAN, KOONTZ, SHEETZ = '1979/79-602', '2004/04-163', '1986/86-133', '1993/93-518', '2012/11-1447', '2023/22-1074'
+BERMAN, MIDKIFF, KELO = '1940-1955/348us26', '1983/83-141', '2004/04-108'
+WILLIAMSON, KNICK, CEDAR_POINT = '1984/84-4', '2018/17-647', '2020/20-107'
+
+E['takings'] = dict(
+    arc='The Takings Clause first reached only physical appropriation. Pennsylvania Coal Co. v. Mahon (1922) held that a '
+        'regulation that goes "too far" is a taking too, and Penn Central Transportation Co. v. New York City (1978) '
+        'turned that idea into a weighing of economic impact, investment-backed expectations and the character of the '
+        'government action. The Court then added rules that need no weighing: a permanent physical occupation (Loretto, '
+        '1982) and a regulation that wipes out all economically beneficial use (Lucas, 1992) are takings. Lingle v. '
+        'Chevron (2005) dropped a test that asked whether a regulation substantially advances a legitimate interest. '
+        'Nollan, Dolan, Koontz and Sheetz set limits on conditions attached to permits, and Cedar Point Nursery (2021) '
+        'treated a right of access granted to others as a physical taking. On public use, Kelo v. City of New London '
+        '(2005) upheld a taking for economic development.',
+    now='A physical appropriation, permanent occupation or granted right of access is generally a taking per se (Loretto, Cedar '
+        'Point), though not a stray trespass or most health and safety inspections. So is a regulation that deprives land of all economically beneficial use, unless background principles '
+        'of property law already forbade the use (Lucas). Other regulations are judged under Penn Central\'s factors. A '
+        'permit condition must have an essential nexus and rough proportionality to the project\'s impact (Nollan, '
+        'Dolan), including monetary and legislative conditions (Koontz, Sheetz). An owner may sue in federal court as soon '
+        'as the taking occurs (Knick).',
+    steps=[
+        S('too-far', '1922 to today', 'A regulation that goes too far (Mahon)', 'foundation',
+          'Mahon held that a Pennsylvania law forbidding coal mining that caused houses to sink took the coal company\'s '
+          'property, because it made mining certain coal commercially impracticable. Justice Brandeis dissented, '
+          'arguing that a restriction protecting the public from a noxious use is not a taking.',
+          cases=[MAHON],
+          quotes=[Q(MAHON, 'while property may be regulated to a certain extent, if '
+                           'regulation goes too far it will be recognized as a taking.')]),
+        S('penn-central', '1978 to today', 'Ad hoc factors (Penn Central)', 'current',
+          'Penn Central upheld New York City\'s landmarks law as applied to Grand Central Terminal, which barred an office '
+          'tower above the station. The Court named the factors that guide the inquiry and found that the railroad could '
+          'still use the terminal profitably.',
+          cases=[PENN_CENTRAL],
+          quotes=[Q(PENN_CENTRAL, 'The economic impact of the regulation on the claimant and, particularly, the extent to which '
+                                  'the regulation has interfered with distinct investment-backed expectations are, of '
+                                  'course, relevant considerations.')]),
+        S('per-se', '1982 to today', 'Rules without weighing (Loretto, Lucas)', 'current',
+          'Loretto held that a law requiring landlords to let a cable company install its equipment on their buildings '
+          'was a taking, however small the space. Lucas involved a South Carolina law that barred '
+          'a beachfront owner from building any house on his lots. The Court held that such a total loss of use is a taking '
+          'unless state property law already ruled the use out, and sent the case back to the state courts on that point.',
+          cases=[LORETTO, LUCAS],
+          quotes=[Q(LORETTO, 'a permanent physical occupation authorized by government is a taking without regard to the '
+                             'public interests that it may serve.'),
+                  Q(LUCAS, 'when the owner of real property has been called upon to sacrifice all economically beneficial '
+                           'uses in the name of the common good, that is, to leave his property economically idle, he has '
+                           'suffered a taking.')]),
+        S('advance', '1980 to 2005', '"Substantially advances a legitimate interest" (Agins)', 'abandoned',
+          'Agins v. City of Tiburon (1980) said a zoning law takes property if it does not substantially advance legitimate '
+          'state interests or denies the owner economically viable use. Lingle held that the first half of that test asks a due process question, not a takings one. A challenge to a regulation '
+          'must now rest on one of the other tests here.',
+          cases=[AGINS],
+          quotes=[Q(LINGLE, 'We conclude that this formula prescribes an inquiry in the nature of a due process, not a takings, '
+                            'test, and that it has no proper place in our takings jurisprudence.')]),
+        S('exactions', '1987 to today', 'Conditions on permits (Nollan, Dolan, Koontz, Sheetz)', 'current',
+          'Nollan held that California could not require owners to let the public walk along their beach as the price of a '
+          'permit to rebuild their house, because the condition had no connection to the project\'s effects. Dolan added that the condition must be '
+          'roughly proportional to those effects. Koontz (2013) applied the rules to demands for money and to permits '
+          'denied, and Sheetz (2024) applied them to conditions set by legislation.',
+          cases=[NOLLAN, DOLAN, KOONTZ, SHEETZ],
+          quotes=[Q(DOLAN, 'We think a term such as “rough proportionality” best encapsulates what we hold to be the '
+                           'requirement of the Fifth Amendment.')]),
+        S('ripeness', '1985 to 2019', 'Sue in state court first (Williamson County)', 'replaced',
+          'Williamson County held that an owner could not bring a federal takings claim until a state court had denied '
+          'compensation. Knick v. Township of Scott (2019) overruled that requirement. '
+          'Williamson County\'s other rule still stands: the agency must first reach a final decision on the property.',
+          cases=[WILLIAMSON],
+          quotes=[Q(KNICK, 'The state-litigation requirement of Williamson County is overruled.')],
+          by='access'),
+        S('access', '2019 to today', 'A right to invade, and a claim at once (Knick, Cedar Point)', 'current',
+          'Knick held that a property owner may sue in federal court as soon as the government takes property without '
+          'paying. Cedar Point Nursery held that a California rule giving union organizers access to farms for up to three '
+          'hours a day, 120 days a year, was a physical taking.',
+          cases=[KNICK, CEDAR_POINT],
+          quotes=[Q(CEDAR_POINT, 'The access regulation appropriates a right to invade the growers’ property and therefore '
+                                 'constitutes a per se physical taking.')]),
+        S('public-use', '1954 to today', 'Public use as public purpose (Berman, Midkiff, Kelo)', 'current',
+          'Berman v. Parker (1954) upheld the condemnation of a store in a blighted area of Washington, D.C. Midkiff (1984) '
+          'upheld Hawaii\'s transfer of land from lessors to tenants. Kelo upheld New London\'s taking of homes for a '
+          'development plan, reading "public use" as public purpose and deferring to the city\'s judgment.',
+          cases=[BERMAN, MIDKIFF, KELO],
+          quotes=[Q(KELO, 'Promoting economic development is a traditional and long-accepted function of government.')]),
+    ],
+    open=[
+        O('Does economic development count as a public use?',
+          'Kelo was decided five to four. Many states then limited takings for economic development by statute or '
+          'amendment, and the dissents argued that the Constitution itself forbids them.',
+          [P('Defer to the legislature',
+             'The majority read the clause to cover any public purpose and left it to legislatures to judge which takings '
+             'serve one.',
+             [Q(KELO, 'For more than a century, our public use jurisprudence has wisely eschewed rigid formulas and intrusive '
+                      'scrutiny in favor of affording legislatures broad latitude in determining what public needs justify the '
+                      'use of the takings power.')]),
+           P('Not a transfer to another private owner',
+             'Justice O\'Connor, for four Justices, would not allow a taking from one private owner for another merely '
+             'because the new use would bring in more taxes or jobs.',
+             [Q(KELO, 'Under the banner of economic development, all private property is now vulnerable to being taken and '
+                      'transferred to another private owner, so long as it might be upgraded', 'dissent:O’Connor')]),
+           P('Return to the original meaning',
+             'Justice Thomas would limit the clause to takings where the public will own or actually use the property.',
+             [Q(KELO, 'In my view, the Public Use Clause, originally understood, is a meaningful limit on the government’s '
+                      'eminent domain power.', 'dissent:Thomas')])]),
+    ])
+
+MELLON, FLAST, HEIN, DATA_PROC, SIERRA = '1900-1940/262us447', '1967/416', '2006/06-157', '1969/85', '1971/70-34'
+ALLEN_W, LUJAN, MASS_EPA, LEXMARK, SPOKEO, TRANSUNION = '1983/81-757', '1991/90-1424', '2006/05-1120', '2013/12-873', '2015/13-1339', '2020/20-297'
+
+E['standing'] = dict(
+    arc='Article III gives federal courts power over "cases" and "controversies." Massachusetts v. Mellon (1923) held that '
+        'a taxpayer\'s interest in how federal money is spent is too remote to support a suit, and for decades standing '
+        'turned on whether the plaintiff had a legal right at stake. Association of Data Processing v. Camp (1970) '
+        'replaced that inquiry with injury in fact and a zone-of-interests test, and Flast v. Cohen (1968) opened a narrow '
+        'door for taxpayers raising the Establishment Clause. Lujan v. Defenders of Wildlife (1992) stated the three '
+        'elements still used: injury in fact, causation and redressability. Spokeo (2016) and TransUnion (2021) held '
+        'that a statutory violation alone is not a concrete injury.',
+    now='A plaintiff must show an injury in fact that is concrete, particularized and actual or imminent, fairly traceable '
+        'to the defendant\'s conduct and likely to be redressed by a favorable decision (Lujan). A bare violation of a '
+        'statute is not enough without a concrete harm (TransUnion). Whether a statute gives a plaintiff a cause of action '
+        'is a question of statutory interpretation, not of standing (Lexmark).',
+    steps=[
+        S('direct-injury', '1923 to 1970', 'A direct injury, not one shared with people generally (Mellon)', 'foundation',
+          'Mellon turned away suits by Massachusetts and a taxpayer, Harriet Frothingham, against a federal program of grants '
+          'for maternal and infant health. The Court said a taxpayer\'s interest in the Treasury is shared with millions '
+          'and too remote. The bar on generalized grievances still stands.',
+          cases=[MELLON],
+          quotes=[Q(MELLON, 'The party who invokes the power must be able to show not only that the statute is invalid but '
+                            'that he has sustained or is immediately in danger of sustaining some direct injury as the result '
+                            'of its enforcement, and not merely that he suffers in some indefinite way in common with people '
+                            'generally.')]),
+        S('flast', '1968 to today', 'Taxpayers and the Establishment Clause (Flast, Hein)', 'narrowed',
+          'Flast let taxpayers challenge federal aid to religious schools, because the Establishment Clause limits the '
+          'spending power itself. Hein v. Freedom From Religion Foundation (2007) refused to extend Flast to spending by the '
+          'executive branch that Congress had not specifically directed.',
+          cases=[FLAST, HEIN],
+          quotes=[Q(FLAST, 'a taxpayer will have standing consistent with Article III to invoke federal judicial power when he '
+                           'alleges that congressional action under the taxing and spending clause is in derogation of those '
+                           'constitutional provisions which operate to restrict the exercise of the taxing and spending '
+                           'power.')]),
+        S('injury-in-fact', '1970 to today', 'Injury in fact, not a legal right (Data Processing)', 'foundation',
+          'Data Processing let data-processing companies challenge a ruling that allowed banks to compete with them. The '
+          'Court said the question was whether the plaintiffs were injured in fact and arguably within the zone of '
+          'interests the statute protects, not whether they had a legal right. Sierra Club v. Morton (1972) held that an '
+          'organization must show that it or its members are among the injured.',
+          cases=[DATA_PROC, SIERRA],
+          quotes=[Q(DATA_PROC, 'The first question is whether the plaintiff alleges that the challenged action has caused him '
+                               'injury in fact, economic or otherwise.')]),
+        S('lujan', '1992 to today', 'Three elements (Allen v. Wright, Lujan)', 'current',
+          'Allen v. Wright (1984) tied standing to the separation of powers. Lujan held that wildlife groups lacked standing '
+          'to challenge a rule limiting the Endangered Species Act to projects in the United States, because their members '
+          'had no concrete plans to visit the places affected abroad.',
+          cases=[ALLEN_W, LUJAN],
+          quotes=[Q(LUJAN, 'the irreducible constitutional minimum of standing contains three elements.'),
+                  Q(ALLEN_W, 'standing is built on a single basic idea—the idea of separation of powers.')]),
+        S('concrete', '2016 to today', 'A concrete harm, not a bare statutory violation (Spokeo, TransUnion)', 'current',
+          'Spokeo held that a plaintiff suing over a false online profile had to show a concrete injury, not only a '
+          'violation of the Fair Credit Reporting Act. TransUnion held that class members whose misleading credit files '
+          'were never sent to anyone had no standing to seek damages.',
+          cases=[SPOKEO, TRANSUNION],
+          quotes=[Q(TRANSUNION, 'No concrete harm, no standing.')]),
+        S('zone', '2014 to today', 'Zone of interests is a question of the statute (Lexmark)', 'current',
+          'Lexmark held that whether a plaintiff falls within a statute\'s zone of interests is a question of whether the '
+          'statute gives that plaintiff a cause of action, not a matter of "prudential standing."',
+          cases=[LEXMARK],
+          quotes=[Q(LEXMARK, 'Whether a plaintiff comes within “the ‘zone of interests’” is an issue that requires us to '
+                             'determine, using traditional tools of statutory interpretation, whether a legislatively '
+                             'conferred cause of action encompasses a particular plaintiff’s claim.')]),
+    ],
+    open=[
+        O('Do states get special solicitude?',
+          'Massachusetts v. EPA held that a state could challenge the EPA\'s refusal to regulate greenhouse gases, saying states are owed '
+          'special solicitude. The dissent saw no basis for treating states differently.',
+          [P('States are not normal litigants',
+             'The majority relied on Massachusetts\'s interest in its own coastline and its sovereign role.',
+             [Q(MASS_EPA, 'It is of considerable relevance that the party seeking review here is a sovereign State and not, as '
+                          'it was in Lujan, a private individual.')]),
+           P('The same test for everyone',
+             'Chief Justice Roberts, for four Justices, would have applied Lujan without any special rule for states.',
+             [Q(MASS_EPA, 'Relaxing Article III standing requirements because asserted injuries are pressed by a State, '
+                          'however, has no basis in our jurisprudence', 'dissent:Roberts')])]),
+        O('Who decides what counts as a concrete injury?',
+          'TransUnion held that courts, looking to harms traditionally recognized at law, decide what is concrete. The '
+          'dissent would give more weight to Congress\'s judgment in creating a right.',
+          [P('Courts, by analogy to traditional harms',
+             'The majority asked whether the asserted harm has a close relationship to one traditionally recognized as a '
+             'basis for a lawsuit.',
+             [Q(TRANSUNION, 'Only those plaintiffs who have been concretely harmed by a defendant’s statutory violation may sue '
+                            'that private defendant over that violation in federal court.')]),
+           P('Congress, by creating a right',
+             'Justice Thomas, for four Justices, would let a plaintiff sue over a violation of a private right Congress '
+             'created, as the common law allowed.',
+             [Q(TRANSUNION, 'Never before has this Court declared that legal injury is inherently insufficient to support '
+                            'standing.', 'dissent:Thomas')])]),
+    ])
+
+MIRANDA, HARRIS_NY, INNIS, QUARLES, DICKERSON, BERGHUIS, VEGA = '1965/759', '1970/206', '1979/78-1076', '1983/82-1213', '1999/99-5525', '2009/08-1470', '2021/21-499'
+
+E['self-incrimination'] = dict(
+    arc='Before 1966 the Court asked whether a confession was voluntary, looking at all the circumstances of the '
+        'questioning. Miranda v. Arizona (1966) held that the Fifth Amendment privilege applies in the police station and '
+        'required warnings before custodial interrogation. Later cases allowed unwarned statements to impeach a '
+        'defendant (Harris, 1971), created a public-safety exception (Quarles, 1984) and required suspects to invoke '
+        'their rights clearly (Berghuis, 2010). Dickerson v. United States (2000) held that Miranda is a constitutional '
+        'rule Congress cannot overrule, but Vega v. Tekoh (2022) held that a Miranda violation alone does not support a '
+        'suit for damages.',
+    now='Statements made in custodial interrogation are inadmissible in the prosecution\'s case in chief unless the suspect '
+        'was warned and waived the rights (Miranda, Dickerson). Exceptions cover impeachment and threats to public '
+        'safety, and a suspect must invoke the right to silence or to counsel unambiguously. A confession must also be '
+        'voluntary under due process.',
+    steps=[
+        S('voluntariness', '1936 to today', 'Voluntariness in all the circumstances', 'foundation',
+          'Before Miranda the Court excluded confessions obtained by force or by pressure that overbore the suspect\'s will, '
+          'under the Due Process Clause and the Fifth Amendment. Dickerson described this test, which still applies '
+          'alongside the warnings.',
+          cases=[DICKERSON],
+          quotes=[Q(DICKERSON, 'Over time, our cases recognized two constitutional bases for the requirement that a confession '
+                               'be voluntary to be admitted into evidence: the Fifth Amendment right against self-incrimination '
+                               'and the Due Process Clause of the Fourteenth Amendment.')]),
+        S('miranda', '1966 to today', 'Warnings before custodial interrogation (Miranda)', 'current',
+          'Miranda decided four cases together and ruled for the defendant in each, because statements taken without full '
+          'warnings had been used at trial. The Court held that custodial '
+          'interrogation is inherently coercive and set out the warnings that must precede it, unless other equally '
+          'effective safeguards are adopted.',
+          cases=[MIRANDA],
+          quotes=[Q(MIRANDA, 'Prior to any questioning, the person must be warned that he has a right to remain silent, that '
+                             'any statement he does make may be used as evidence against him, and that he has a right to the '
+                             'presence of an attorney, either retained or appointed.')]),
+        S('exceptions', '1971 to 2010', 'Exceptions and limits (Harris, Innis, Quarles, Berghuis)', 'narrowed',
+          'Harris let the prosecution use unwarned statements to impeach a defendant who testifies. Rhode Island v. Innis '
+          '(1980) defined interrogation to include words or actions the police should know are likely to draw an incriminating '
+          'response. Quarles allowed questions about a gun before warnings when public safety required it. Berghuis held '
+          'that a suspect who sat mostly silent for hours had not invoked the right to remain silent.',
+          cases=[HARRIS_NY, INNIS, QUARLES, BERGHUIS],
+          quotes=[Q(QUARLES, 'We conclude that the need for answers to questions in a situation posing a threat to the public '
+                             'safety outweighs the need for the prophylactic rule protecting the Fifth Amendment’s privilege '
+                             'against self-incrimination.')]),
+        S('dickerson', '2000 to today', 'A constitutional rule (Dickerson)', 'current',
+          'Dickerson struck down a 1968 federal statute that made voluntariness the only test for admitting confessions in '
+          'federal court. The Court declined to overrule Miranda.',
+          cases=[DICKERSON],
+          quotes=[Q(DICKERSON, 'Miranda announced a constitutional rule that Congress may not supersede legislatively.')]),
+        S('vega', '2022 to today', 'No damages for a Miranda violation alone (Vega v. Tekoh)', 'narrowed',
+          'Vega held that a man whose unwarned statement was used at his trial, and who was acquitted, could not sue the '
+          'officer under 42 U.S.C. § 1983 for the Miranda violation. The Court described the warnings as rules that protect '
+          'the Fifth Amendment right rather than the right itself.',
+          cases=[VEGA],
+          quotes=[Q(VEGA, 'a violation of Miranda does not necessarily constitute a violation of the Constitution')]),
+    ],
+    open=[
+        O('What kind of rule is Miranda?',
+          'Dickerson called Miranda a constitutional rule; Vega called it a prophylactic rule. The opinions disagree about '
+          'how the two descriptions fit together.',
+          [P('A constitutional rule',
+             'Dickerson held that Congress cannot replace the warnings with a voluntariness test.',
+             [Q(DICKERSON, 'we decline to overrule Miranda ourselves.')]),
+           P('Not required by the Constitution',
+             'Justice Scalia, dissenting in Dickerson, argued that later cases had already held that a violation of Miranda '
+             'is not a violation of the Constitution, so the Court had no ground for setting aside the statute.',
+             [Q(DICKERSON, 'today’s decision is not a reaffirmation of Miranda, but a radical revision of the most significant '
+                           'element of Miranda', 'dissent:Scalia')]),
+           P('A right that should carry a remedy',
+             'Justice Kagan, for three Justices in Vega, argued that a right the Constitution secures should support a suit '
+             'under § 1983.',
+             [Q(VEGA, 'The majority here, as elsewhere, injures the right by denying the remedy.', 'dissent:Kagan')])]),
+    ])
+
+COOLEY, DEAN_MILK, PIKE, COMPLETE_AUTO, PHILA_NJ = '1850-1900/53us299', '1940-1955/340us349', '1969/301', '1976/76-29', '1977/77-404'
+QUILL, WAYFAIR, PORK = '1991/91-194', '2017/17-494', '2022/21-468'
+
+E['dormant-commerce'] = dict(
+    arc='The Commerce Clause grants a power to Congress, but the Court has long read it to limit the states as well. '
+        'Cooley v. Board of Wardens (1852) let states regulate local subjects of commerce while national subjects were left '
+        'to Congress. In the twentieth century the Court turned to two questions that are still used: whether a state law '
+        'discriminates against interstate commerce, which is almost always fatal (Dean Milk, Philadelphia v. New Jersey), '
+        'and whether a neutral law burdens commerce clearly out of proportion to its local benefits (Pike, 1970). For '
+        'taxes, Complete Auto Transit (1977) set a four-part test, and South Dakota v. Wayfair (2018) overruled the rule '
+        'that a seller must be physically present before a state can make it collect sales tax. National Pork Producers v. '
+        'Ross (2023) refused to strike down a California law only because of its effects outside the state.',
+    now='A state law that discriminates against interstate commerce is virtually per se invalid, unless the state shows it '
+        'serves a legitimate local purpose that cannot be served by nondiscriminatory means. A neutral law may still fail '
+        'Pike balancing, though after Pork Producers the Justices are divided on how that weighing works. There is no '
+        'freestanding rule against laws with effects outside the state. A state tax must satisfy Complete Auto, and a '
+        'seller\'s economic and virtual contacts can be enough to require it to collect sales tax (Wayfair).',
+    steps=[
+        S('cooley', '1852 to the 1930s', 'National and local subjects (Cooley)', 'replaced',
+          'Cooley upheld a Pennsylvania law requiring ships in the port of Philadelphia to take on local pilots. The Court '
+          'said that subjects needing one uniform national rule belong to Congress alone, while local subjects such as '
+          'pilotage may be regulated by states until Congress acts.',
+          cases=[COOLEY],
+          quotes=[Q(COOLEY, 'Whatever subjects of this power are in their nature national, or admit only of one uniform system, '
+                            'or plan of regulation, may justly be said to be of such a nature as to require exclusive '
+                            'legislation by Congress.')],
+          by='discrimination'),
+        S('discrimination', '1951 to today', 'No discrimination against out-of-state commerce (Dean Milk, Philadelphia)',
+          'current',
+          'Dean Milk struck down a Madison, Wisconsin ordinance that kept out milk pasteurized more than five miles from the '
+          'city. Philadelphia v. New Jersey struck down New Jersey\'s ban on garbage from other states, holding that a state '
+          'may not isolate itself from the national economy.',
+          cases=[DEAN_MILK, PHILA_NJ],
+          quotes=[Q(PHILA_NJ, 'whatever New Jersey’s ultimate purpose, it may not be accomplished by discriminating against '
+                              'articles of commerce coming from outside the State unless there is some reason, apart from '
+                              'their origin, to treat them differently.')]),
+        S('pike', '1970 to today', 'Balancing for neutral laws (Pike)', 'current',
+          'Pike held that Arizona could not require a grower to pack its cantaloupes in the state, at a cost of about '
+          '$200,000 for a new plant, only so that they would carry an Arizona label.',
+          cases=[PIKE],
+          quotes=[Q(PIKE, 'Where the statute regulates evenhandedly to effectuate a legitimate local public interest, and its '
+                          'effects on interstate commerce are only incidental, it will be upheld unless the burden imposed on '
+                          'such commerce is clearly excessive in relation to the putative local benefits.')]),
+        S('quill', '1967 to 2018', 'Physical presence for sales tax collection (Quill)', 'replaced',
+          'Complete Auto Transit (1977) set a test that still applies: a state tax is valid if it applies to an activity with a substantial nexus '
+          'to the state, is fairly apportioned, does not discriminate and is fairly related to state services. Quill (1992) '
+          'kept an earlier rule that a state could not make a mail-order seller with no physical presence collect its '
+          'sales tax.',
+          cases=[COMPLETE_AUTO, QUILL],
+          quotes=[Q(WAYFAIR, 'the physical presence rule of Quill is unsound and incorrect.')],
+          by='wayfair'),
+        S('wayfair', '2018 to today', 'Economic and virtual contacts are enough (Wayfair)', 'current',
+          'Wayfair overruled Quill and held that a seller with no physical presence in South Dakota could have a substantial '
+          'nexus there. The state\'s law reached only sellers with more than $100,000 in sales or 200 transactions a year in the '
+          'state. The case went back to the state court for any other objections.',
+          cases=[WAYFAIR],
+          quotes=[Q(WAYFAIR, 'the nexus is clearly sufficient based on both the economic and virtual contacts respondents have with the State.')]),
+        S('pork', '2023', 'No rule against effects outside the state (Pork Producers)', 'narrowed',
+          'National Pork Producers rejected a challenge to California\'s Proposition 12, which bars the sale of pork from pigs confined in '
+          'small spaces, even though most such pork is raised elsewhere. The Court rejected a rule against laws with '
+          'extraterritorial effects, and the Justices divided over Pike balancing.',
+          cases=[PORK],
+          quotes=[Q(PORK, 'In our interconnected national marketplace, many (maybe most) state laws have the “practical effect of '
+                          'controlling” extraterritorial behavior.')]),
+    ],
+    open=[
+        O('Can judges weigh burdens against benefits?',
+          'In Pork Producers, Justice Gorsuch, for three Justices, said courts are not suited to weigh incommensurable '
+          'goods such as economic costs and moral concerns. Chief Justice Roberts, for four, would have let the challenge go forward under Pike. '
+          'Justices Sotomayor and Kagan agreed that courts can do the weighing but found no substantial burden alleged, so six '
+          'Justices kept the Pike test.',
+          [P('Not a judicial task',
+             'Justice Gorsuch would leave such weighing to legislatures.',
+             [Q(PORK, 'How is a court supposed to compare or weigh economic costs (to some) against noneconomic benefits (to '
+                      'others)?', 'plurality:Gorsuch')]),
+           P('Keep Pike balancing',
+             'Chief Justice Roberts would have held that the pork producers alleged a substantial burden on interstate '
+             'commerce.',
+             [Q(PORK, 'I would find that petitioners have plausibly alleged a substantial burden against interstate commerce',
+                'part:Roberts')])]),
+    ])
+
+TROP, FURMAN, GREGG, WOODSON, COKER, PENRY, STANFORD = '1956/70', '1971/69-5030', '1975/74-6257', '1975/75-5491', '1976/75-5444', '1988/87-6177', '1988/87-5765'
+ATKINS, ROPER, KENNEDY_LA, GRAHAM, MILLER_AL, BAZE, GLOSSIP, BUCKLEW = '2001/00-8452', '2004/03-633', '2007/07-343', '2009/08-7412', '2011/10-9646', '2007/07-5439', '2014/14-7955', '2018/17-8151'
+
+E['punishment'] = dict(
+    arc='Trop v. Dulles (1958) said the Eighth Amendment draws its meaning from "the evolving standards of decency that '
+        'mark the progress of a maturing society." Furman v. Georgia (1972) struck down the death penalty as then '
+        'administered, and Gregg v. Georgia (1976) allowed it again under statutes that guide the sentencer\'s discretion. '
+        'The Court then barred death for certain crimes and offenders by counting state laws and applying its own '
+        'judgment, overruling its own recent decisions for intellectually disabled offenders (Atkins, 2002) and juveniles '
+        '(Roper, 2005). For methods of execution, Baze, Glossip and Bucklew require a prisoner to show a feasible '
+        'alternative that would significantly reduce a substantial risk of severe pain.',
+    now='Death is a permitted punishment if the sentencing scheme guides discretion and allows individualized consideration '
+        '(Gregg, Woodson). It may not be imposed for a crime against a person that does not take a life (Kennedy v. '
+        'Louisiana), on juvenile offenders (Roper) or on intellectually disabled offenders (Atkins). Juveniles may not be '
+        'sentenced to life without parole for crimes other than homicide (Graham), or to mandatory life without parole '
+        '(Miller). A method of execution is cruel only if a known, available alternative would significantly reduce a '
+        'substantial risk of severe pain (Bucklew).',
+    steps=[
+        S('evolving', '1958 to today', 'Evolving standards of decency (Trop)', 'foundation',
+          'Trop struck down a law that took away the citizenship of wartime deserters. Four Justices called that a cruel and '
+          'unusual punishment; Justice Brennan supplied the fifth vote on another ground. The plurality\'s formula became the starting point for later cases.',
+          cases=[TROP],
+          quotes=[Q(TROP, 'The Amendment must draw its meaning from the evolving standards of decency that mark the progress of '
+                          'a maturing society.', 'plurality:Warren')]),
+        S('furman', '1972 to 1976', 'Arbitrary death sentences (Furman)', 'replaced',
+          'Furman set aside three death sentences in a one-paragraph opinion for the Court, with each of the nine Justices '
+          'writing separately. Justices Brennan and Marshall would have held the death penalty always unconstitutional; '
+          'Justices Douglas, Stewart and White objected to its arbitrary and rare imposition.',
+          cases=[FURMAN],
+          quotes=[Q(FURMAN, 'These death sentences are cruel and unusual in the same way that being struck by lightning is '
+                            'cruel and unusual.', 'concurrence:Stewart')],
+          by='gregg'),
+        S('gregg', '1976 to today', 'Guided discretion and individual consideration (Gregg, Woodson)', 'foundation',
+          'Gregg upheld Georgia\'s new law, which required a finding of at least one aggravating circumstance and gave '
+          'automatic appeal. Woodson v. North Carolina struck down a mandatory death sentence for first-degree murder.',
+          cases=[GREGG, WOODSON],
+          quotes=[Q(GREGG, 'We now hold that the punishment of death does not invariably violate the Constitution.',
+                    'plurality:Stewart:Stewart, Powell and Stevens (joint opinion)')]),
+        S('deference', '1989 to 2005', 'No national consensus yet (Penry, Stanford)', 'replaced',
+          'Penry v. Lynaugh (1989) held that executing an intellectually disabled offender was not categorically barred, and '
+          'Stanford v. Kentucky (1989) said the same of offenders aged sixteen or seventeen, because few states forbade '
+          'it. Atkins and Roper overruled them.',
+          cases=[PENRY, STANFORD],
+          quotes=[Q(STANFORD, 'This does not establish the degree of national consensus this Court has previously thought '
+                              'sufficient to label a particular punishment cruel and unusual.')],
+          by='categorical'),
+        S('categorical', '1977 to today', 'Categorical limits (Coker, Atkins, Roper, Kennedy v. Louisiana)', 'current',
+          'Coker v. Georgia (1977) barred death for the rape of an adult woman, and Kennedy v. Louisiana (2008) for the rape '
+          'of a child where the victim did not die. Atkins and Roper barred death for intellectually disabled and juvenile '
+          'offenders. Graham (2010) and Miller (2012) extended the reasoning to life without parole for juveniles.',
+          cases=[COKER, ATKINS, ROPER, KENNEDY_LA, GRAHAM, MILLER_AL],
+          quotes=[Q(ROPER, 'The Eighth and Fourteenth Amendments forbid imposition of the death penalty on offenders who were '
+                           'under the age of 18 when their crimes were committed.')]),
+        S('method', '2008 to today', 'Methods of execution (Baze, Glossip, Bucklew)', 'current',
+          'Baze upheld Kentucky\'s three-drug lethal injection, and Glossip (2015) upheld Oklahoma\'s use of midazolam, '
+          'requiring a prisoner to identify a known and available alternative. Bucklew (2019) applied the same test to a '
+          'prisoner with a rare medical condition.',
+          cases=[BAZE, GLOSSIP, BUCKLEW],
+          quotes=[Q(BUCKLEW, 'the Eighth Amendment does not guarantee a prisoner a painless death')]),
+    ],
+    open=[
+        O('Whose judgment decides what is cruel and unusual?',
+          'Roper relied on counts of state laws, international opinion and the Court\'s own independent judgment. Justice '
+          'O\'Connor, dissenting, agreed that the Court must use its own judgment but would have reached a different result. '
+          'Justice Scalia rejected that role for the Court.',
+          [P('The Court\'s independent judgment',
+             'The Roper majority started with the laws legislatures had passed, then asked for itself whether the punishment '
+             'was disproportionate.',
+             [Q(ROPER, 'We then must determine, in the exercise of our own independent judgment, whether the death penalty is a '
+                       'disproportionate punishment for juveniles.')]),
+           P('The judgment of the people and their laws',
+             'Justice Scalia, dissenting, objected that the Court had set aside the laws of the states that still allowed the '
+             'punishment.',
+             [Q(ROPER, 'the Court says in so many words that what our people’s laws say about the issue does not, in the last '
+                       'analysis, matter', 'dissent:Scalia')])]),
+    ])
+
+
+# ---- Added Dec 23, 2026 (third round, batch 2): voting and districting, appointments and removal, nondelegation, the
+# Tenth Amendment and anticommandeering, and counsel and jury. Picks and summaries by Claude; the page labels every
+# summary AI.
+
+COLEGROVE, BAKER, WESBERRY, REYNOLDS = '1940-1955/328us549', '1960/6', '1963/22', '1963/23'
+BANDEMER, VIETH, RUCHO = '1985/84-1244', '2003/02-1580', '2018/18-422'
+GINGLES, SHELBY, BRNOVICH, MILLIGAN, CALLAIS = '1985/83-1968', '2012/12-96', '2020/19-1257', '2022/21-1086', '2025/24-109'
+
+E['voting'] = dict(
+    arc='Colegrove v. Green (1946) kept federal courts out of the "political thicket" of legislative districting. Baker v. '
+        'Carr (1962) held that malapportionment claims can be heard, and Wesberry v. Sanders and Reynolds v. Sims (1964) '
+        'required districts of equal population: one person, one vote. Davis v. Bandemer (1986) held that partisan '
+        'gerrymandering claims could be heard too, but no standard won a majority, and Rucho v. Common Cause (2019) held '
+        'that such claims are political questions beyond the federal courts. Under the Voting Rights Act, Thornburg v. '
+        'Gingles (1986) set the test for vote dilution, Shelby County v. Holder (2013) struck down the formula that decided '
+        'which states needed federal approval to change their election laws, and Louisiana v. Callais (2026) rewrote the Gingles test so that a claim against districts succeeds '
+        'only when the evidence strongly suggests they were drawn to give voters less opportunity because of '
+        'their race.',
+    now='Districts must have substantially equal population: strictly for congressional seats (Wesberry), with some '
+        'leeway for state legislatures (Reynolds). Claims of partisan gerrymandering cannot be heard in federal court '
+        '(Rucho), while districts drawn mainly by race get strict scrutiny. Section 2 of the Voting Rights Act forbids rules that '
+        'deny or dilute the vote on account of race. A challenge to districts must meet the Gingles test as Callais changed it: sample '
+        'maps drawn without using race that serve the state\'s other goals as well as its own map does, racial '
+        'voting patterns that party loyalty does not explain, and evidence focused on present-day intentional '
+        'discrimination. Preclearance is not in effect because no coverage formula stands (Shelby County).',
+    steps=[
+        S('thicket', '1946 to 1962', 'Stay out of the political thicket (Colegrove)', 'replaced',
+          'Colegrove affirmed the dismissal of a challenge to Illinois\'s congressional districts, which had not been redrawn since 1901. '
+          'Justice Frankfurter, for three Justices, said courts ought not to enter this political thicket.',
+          cases=[COLEGROVE],
+          quotes=[Q(COLEGROVE, 'Courts ought not to enter this political thicket.', 'plurality:Frankfurter')],
+          by='equal-population'),
+        S('equal-population', '1962 to today', 'Justiciable, and one person, one vote (Baker, Wesberry, Reynolds)', 'current',
+          'Baker held that Tennessee voters could challenge a legislature last apportioned in 1901 under the Equal '
+          'Protection Clause. Wesberry required congressional districts of equal population under Article I, and Reynolds '
+          'required both houses of a state legislature to be apportioned by population.',
+          cases=[BAKER, WESBERRY, REYNOLDS],
+          quotes=[Q(BAKER, 'the mere fact that the suit seeks protection of a political right does not mean it presents a '
+                           'political question.'),
+                  Q(REYNOLDS, 'Legislators represent people, not trees or acres.')]),
+        S('partisan', '1986 to 2019', 'Partisan gerrymandering is justiciable, without a standard (Bandemer, Vieth)', 'replaced',
+          'Bandemer held that Indiana\'s partisan districting could be challenged but rejected the claim. In Vieth (2004) '
+          'four Justices would have held such claims nonjusticiable, and Justice Kennedy kept the door open in case a '
+          'workable standard emerged.',
+          cases=[BANDEMER, VIETH],
+          quotes=[Q(VIETH, 'Eighteen years of judicial effort with virtually nothing to show for it justify us in revisiting '
+                           'the question whether the standard promised by Bandemer exists.', 'plurality:Scalia')],
+          by='rucho'),
+        S('rucho', '2019 to today', 'Partisan gerrymandering is a political question (Rucho)', 'current',
+          'Rucho held that claims against North Carolina\'s and Maryland\'s congressional maps could not be decided by '
+          'federal courts, leaving the problem to states and Congress.',
+          cases=[RUCHO],
+          quotes=[Q(RUCHO, 'We conclude that partisan gerrymandering claims present political questions beyond the reach of '
+                           'the federal courts.')]),
+        S('vra', '1986 to today', 'The Voting Rights Act (Gingles, Shelby County, Brnovich, Milligan)', 'narrowed',
+          'Gingles set three preconditions for a claim that districts dilute minority votes under Section 2. Shelby County '
+          'held that the formula in Section 4(b), based on data from the 1960s and 1970s, could no longer be used to decide '
+          'which places needed preclearance. Brnovich (2021) upheld two Arizona voting rules under Section 2, and Allen v. '
+          'Milligan (2023) affirmed a ruling that Alabama\'s map likely violated it.',
+          cases=[GINGLES, SHELBY, BRNOVICH, MILLIGAN],
+          quotes=[Q(SHELBY, 'Our country has changed, and while any racial discrimination in voting is too much, Congress must '
+                            'ensure that the legislation it passes to remedy that problem speaks to current conditions.')],
+          by='callais'),
+        S('callais', '2026 to today', 'The vote-dilution test rewritten (Callais)', 'current',
+          'Louisiana drew a second majority-Black congressional district because it expected a federal court to order one '
+          'under Section 2. The Court held, six to three, that the Act did not require the district, so nothing justified '
+          'drawing it by race. It kept the Gingles framework but changed what each part demands: sample maps may not use '
+          'race and must meet the state\'s other goals, including political ones, and proof of racially divided voting must '
+          'account for party. The Court said it was not overruling Allen v. Milligan.',
+          cases=[CALLAIS],
+          quotes=[Q(CALLAIS, 'In short, § 2 imposes liability only when the evidence supports a strong inference that the State '
+                             'intentionally drew its districts to afford minority voters less opportunity because of their '
+                             'race.')]),
+    ],
+    open=[
+        O('Can courts police partisan gerrymanders?',
+          'Rucho was decided five to four. The dissent argued that lower courts had found workable standards.',
+          [P('No manageable standard',
+             'The majority held that there is no limited and precise standard for deciding how much partisanship is too '
+             'much.',
+             [Q(RUCHO, 'Federal judges have no license to reallocate political power between the two major political parties, '
+                       'with no plausible grant of authority in the Constitution, and no legal standards to limit and direct '
+                       'their decisions.')]),
+           P('Courts can and must act',
+             'Justice Kagan, for four Justices, argued that extreme gerrymanders deprive citizens of the most fundamental of '
+             'their constitutional rights.',
+             [Q(RUCHO, 'For the first time ever, this Court refuses to remedy a constitutional violation because it thinks the '
+                       'task beyond judicial capabilities.', 'dissent:Kagan')])]),
+        O('What is left of Section 2 in districting?',
+          'Callais said it was updating the Gingles test to fit the text of the Act and later developments. The dissent said '
+          'the new requirements leave the Act unable to stop vote dilution.',
+          [P('An updated test',
+             'Justice Alito, for the Court, said that plaintiffs must separate race from politics, because Rucho lets states '
+             'pursue partisan goals in districting.',
+             [Q(CALLAIS, 'This interpretation of § 2 does not require abandonment of the Gingles framework.')]),
+           P('An end to the protection',
+             'Justice Kagan, for three Justices, argued that states can now defend maps that dilute minority votes by '
+             'pointing to party.',
+             [Q(CALLAIS, 'Under the Court’s new view of Section 2, a State can, without legal consequence, systematically '
+                         'dilute minority citizens’ voting power.', 'dissent:Kagan')])]),
+    ])
+
+MYERS, HUMPHREY, WIENER, BUCKLEY, BOWSHER, MORRISON_OLSON = '1900-1940/272us52', '1900-1940/295us602', '1957/52', '1975/75-436', '1985/85-1377', '1987/87-1279'
+FREE_ENT, LUCIA, SEILA, ARTHREX, COLLINS, SLAUGHTER = '2009/08-861', '2017/17-130', '2019/19-7', '2020/19-1434', '2020/19-422', '2025/25-332'
+
+E['appointments-removal'] = dict(
+    arc='Myers v. United States (1926) held that the President may remove executive officers he appoints, and that '
+        'Congress may not require the Senate\'s consent. Humphrey\'s Executor v. United States (1935) made an exception '
+        'for multimember commissions such as the Federal Trade Commission, which it called quasi-legislative and '
+        'quasi-judicial. Morrison v. Olson (1988) upheld protection for an independent counsel by asking whether it '
+        'impeded the President\'s duties. Free Enterprise Fund (2010) and Seila Law (2020) refused to extend those '
+        'exceptions, and Trump v. Slaughter (2026) held the FTC\'s own removal protection unconstitutional and overruled '
+        'what was left of Humphrey\'s Executor. On appointments, Lucia (2018) and Arthrex (2021) asked whether officials '
+        'wield significant authority and whether their decisions are reviewable by a principal officer.',
+    now='The President may remove officers who wield executive power. Congress may not limit that power for the head of '
+        'such an agency, whether one director (Seila Law) or a commission such as the FTC (Slaughter). Slaughter did not decide the status of the Federal '
+        'Reserve or of courts such as the Tax Court. Officers with '
+        'significant authority under federal law must be appointed under the Appointments Clause, and inferior officers\' '
+        'final decisions must be reviewable by a principal officer (Lucia, Arthrex). Seila Law left Morrison standing for '
+        'inferior officers with limited duties.',
+    steps=[
+        S('myers', '1926 to today', 'The President may remove those he appoints (Myers)', 'foundation',
+          'Myers held that President Wilson could fire a postmaster despite a statute requiring the Senate\'s consent. Chief '
+          'Justice Taft, a former President, wrote that the power of removal is incident to the power of appointment.',
+          cases=[MYERS],
+          quotes=[Q(MYERS, 'the power of removal of executive officers was incident to the power of appointment')]),
+        S('humphrey', '1935 to 2026', 'Independent commissions (Humphrey\'s Executor, Wiener)', 'replaced',
+          'Humphrey\'s Executor held that President Roosevelt could not fire a Federal Trade Commissioner over policy '
+          'differences, because the Commission was meant to be independent and exercised no part of the executive power in '
+          'the constitutional sense. Wiener (1958) applied the same idea to the War Claims Commission.',
+          cases=[HUMPHREY, WIENER],
+          quotes=[Q(HUMPHREY, 'The Federal Trade Commission is an administrative body created by Congress to carry into effect '
+                              'legislative policies embodied in the statute')],
+          by='slaughter'),
+        S('functional', '1986 to 2010', 'Whether the President can still do his job (Bowsher, Morrison)', 'narrowed',
+          'Bowsher v. Synar (1986) held that Congress may not keep for itself the power to remove an officer who executes '
+          'the laws. Morrison upheld a for-cause limit on removing the independent counsel, an inferior officer, because it '
+          'did not impede the President\'s ability to perform his duties. Justice Scalia dissented alone.',
+          cases=[BOWSHER, MORRISON_OLSON],
+          quotes=[Q(MORRISON_OLSON, 'the real question is whether the removal restrictions are of such a nature that they '
+                                    'impede the President’s ability to perform his constitutional duty')],
+          by='seila'),
+        S('seila', '2010 to today', 'No new exceptions (Free Enterprise Fund, Seila Law, Collins)', 'current',
+          'Free Enterprise Fund struck down two layers of for-cause protection for the Public Company Accounting Oversight '
+          'Board. Seila Law struck down the protection for the single director of the Consumer Financial Protection Bureau, '
+          'and Collins v. Yellen (2021) did the same for the director of the Federal Housing Finance Agency.',
+          cases=[FREE_ENT, SEILA, COLLINS],
+          quotes=[Q(SEILA, 'Such an agency has no basis in history and no place in our constitutional structure.')]),
+        S('slaughter', '2026 to today', 'Humphrey\'s Executor overruled (Slaughter)', 'current',
+          'Trump v. Slaughter held that the statute protecting Federal Trade Commissioners from removal except for cause is contrary to the separation of powers, because the agency writes '
+          'binding rules, decides cases and brings enforcement suits, all of which are executive power. The '
+          'Court said its opinion does not reach the Federal Reserve or judges of courts such as the Tax Court.',
+          cases=[SLAUGHTER],
+          quotes=[Q(SLAUGHTER, 'If anything more is left of Humphrey’s, we overrule it.')]),
+        S('officers', '1976 to today', 'Who is an officer, and who reviews them (Buckley, Lucia, Arthrex)', 'current',
+          'Buckley v. Valeo (1976) held that members of the Federal Election Commission chosen by Congress could not '
+          'exercise enforcement power. Lucia held that the SEC\'s administrative law judges are officers who must be '
+          'appointed by the Commission. Arthrex held that patent judges\' final decisions must be reviewable by the '
+          'Director of the Patent and Trademark Office.',
+          cases=[BUCKLEY, LUCIA, ARTHREX],
+          quotes=[Q(ARTHREX, 'the unreviewable authority wielded by APJs during inter partes review is incompatible with their '
+                             'appointment by the Secretary to an inferior office.')]),
+    ],
+    open=[
+        O('What follows from overruling Humphrey\'s Executor?',
+          'Slaughter decided the case of the FTC. The dissent warned about the many agencies built on Humphrey\'s model.',
+          [P('Executive power answers to the President',
+             'The majority held that the Constitution gives the President power to remove those who wield executive power '
+             'for him.',
+             [Q(SLAUGHTER, 'Humphrey’s has for decades been a result in search of a rationale.')]),
+           P('Respect for Congress\'s design and precedent',
+             'Justice Sotomayor, for three Justices, argued that the Court discarded a precedent on which Congress had long relied in designing agencies.',
+             [Q(SLAUGHTER, 'In this case, the Court takes one of the oldest debates in American history and decides that the six '
+                           'Justices in the majority, alone, ought to be the ones to settle it for all time.',
+                'dissent:Sotomayor')])]),
+    ])
+
+HAMPTON, PANAMA, SCHECHTER_P, YAKUS, MISTRETTA = '1900-1940/276us394', '1900-1940/293us388', '1900-1940/295us495', '1940-1955/321us414', '1988/87-7028'
+WHITMAN, GUNDY, WV_EPA, NEBRASKA, CONSUMERS, LEARNING = '2000/99-1257', '2018/17-6086', '2021/20-1530', '2022/22-506', '2024/24-354', '2025/24-1287'
+
+E['administrative-state'] = dict(
+    arc='Article I vests "all legislative Powers" in Congress, which may not hand them to others. J. W. Hampton, Jr. & Co. '
+        'v. United States (1928) held that Congress may leave details to the executive if it lays down an "intelligible '
+        'principle." Panama Refining and Schechter Poultry (1935) are the only cases in which the Court found no intelligible principle. Since then the Court has upheld broad standards, from Yakus (1944) to Whitman v. '
+        'American Trucking (2001) and FCC v. Consumers\' Research (2025). In Gundy (2019) several Justices called for a '
+        'stricter test. Meanwhile the major questions doctrine, stated in West Virginia v. EPA (2022), reads statutes not to '
+        'grant agencies power over questions of vast economic and political significance without clear authorization.',
+    now='A delegation is valid if Congress lays down an intelligible principle to which the agency must conform, setting the '
+        'general policy and the boundaries of the authority it grants. Separately, an agency claiming power over a major '
+        'question must point to clear congressional authorization (West Virginia v. EPA, Biden v. Nebraska).',
+    steps=[
+        S('intelligible', '1928 to today', 'An intelligible principle (J. W. Hampton)', 'foundation',
+          'Hampton upheld a tariff law that let the President adjust duties to equalize foreign and domestic costs of '
+          'production.',
+          cases=[HAMPTON],
+          quotes=[Q(HAMPTON, 'If Congress shall lay down by legislative act an intelligible principle to which the person or '
+                             'body authorized to fix such rates is directed to conform, such legislative action is not a '
+                             'forbidden delegation of legislative power.')]),
+        S('1935', '1935', 'The two statutes struck down (Panama Refining, Schechter)', 'applied',
+          'Panama Refining struck down a provision letting the President ban interstate shipment of "hot oil" with no '
+          'standard for when to do so. Schechter struck down the National Industrial Recovery Act\'s codes of fair '
+          'competition, which industry groups drafted and the President approved.',
+          cases=[PANAMA, SCHECHTER_P],
+          quotes=[Q(PANAMA, 'The Congress manifestly is not permitted to abdicate, or to transfer to others, the essential '
+                            'legislative functions with which it is thus vested.')]),
+        S('broad', '1944 to today', 'Broad standards upheld (Yakus, Mistretta, Whitman, Consumers\' Research)', 'current',
+          'Yakus upheld wartime price controls set at levels "fair and equitable." Mistretta (1989) upheld the Sentencing '
+          'Commission. Whitman upheld the Clean Air Act\'s direction to set air quality standards "requisite to protect the '
+          'public health." FCC v. Consumers\' Research (2025) upheld the universal-service contribution scheme.',
+          cases=[YAKUS, MISTRETTA, WHITMAN, CONSUMERS],
+          quotes=[Q(WHITMAN, 'we have found the requisite “intelligible principle” lacking in only two statutes')]),
+        S('major', '2022 to today', 'Clear authorization for major questions (West Virginia v. EPA)', 'current',
+          'West Virginia v. EPA held that the Clean Air Act did not authorize the EPA to shift electricity generation away '
+          'from coal through emissions limits. Biden v. Nebraska (2023) held that the HEROES Act did not authorize '
+          'cancelling about $430 billion in student loans. Learning Resources v. Trump (2026) held that the '
+          'International Emergency Economic Powers Act does not authorize tariffs; three of the six Justices in '
+          'the majority relied on this doctrine, and the other three found ordinary reading of the statute '
+          'enough.',
+          cases=[WV_EPA, NEBRASKA, LEARNING],
+          quotes=[Q(WV_EPA, 'in certain extraordinary cases, both separation of powers principles and a practical understanding '
+                            'of legislative intent make us “reluctant to read into ambiguous statutory text” the delegation '
+                            'claimed to be lurking there.')]),
+    ],
+    open=[
+        O('Should the intelligible principle test be replaced?',
+          'Gundy upheld the delegation to the Attorney General in the sex offender registration law, with Justice Kagan '
+          'writing for four Justices. Justice Gorsuch, for three, proposed a stricter test, and Justice Alito said he would '
+          'support reconsidering the doctrine with a full Court.',
+          [P('Keep the intelligible principle',
+             'Justice Kagan\'s plurality said that if this delegation were unconstitutional, most of Government would be too.',
+             [Q(GUNDY, 'if SORNA’s delegation is unconstitutional, then most of Government is unconstitutional', 'plurality:Kagan')]),
+           P('A stricter test',
+             'Justice Gorsuch would allow Congress to let others fill up details, find facts and exercise non-legislative '
+             'powers, but not to make the policy itself.',
+             [Q(GUNDY, 'The framers understood, too, that it would frustrate “the system of government ordained by the '
+                       'Constitution” if Congress could merely announce vague aspirations and then assign others the '
+                       'responsibility of adopting legislation to realize its goals.', 'dissent:Gorsuch')])]),
+    ])
+
+DARBY_T, NLC, GARCIA, GREGORY, NEW_YORK, PRINTZ, MURPHY = '1940-1955/312us100', '1974/74-878', '1983/82-1913', '1990/90-50', '1991/91-543', '1996/95-1478', '2017/16-476'
+
+E['anticommandeering'] = dict(
+    arc='United States v. Darby (1941) called the Tenth Amendment "but a truism" that leaves to the states what is not '
+        'granted to the federal government. National League of Cities v. Usery (1976) held that Congress could not apply '
+        'federal wage rules to states in areas of traditional governmental functions, but Garcia v. San Antonio '
+        'Metropolitan Transit Authority (1985) overruled it and left the protection of states to the political process. '
+        'New York v. United States (1992) and Printz v. United States (1997) then held that Congress may not commandeer '
+        'state legislatures or officers, and Murphy v. NCAA (2018) applied that rule to a law barring states from '
+        'authorizing sports betting.',
+    now='Congress may apply generally applicable laws to states as it does to private parties (Garcia). It may not order '
+        'state legislatures to enact or administer a federal program, command state officers to enforce federal law, or '
+        'dictate what a state legislature may and may not do (New York, Printz, Murphy). It may encourage states with '
+        'conditions on federal money and offer them a choice to regulate or be preempted.',
+    steps=[
+        S('truism', '1941 to today', 'A truism (Darby)', 'foundation',
+          'Darby upheld the Fair Labor Standards Act and held that the Tenth Amendment adds no limit beyond those in the '
+          'powers granted.',
+          cases=[DARBY_T],
+          quotes=[Q(DARBY_T, 'The amendment states but a truism that all is retained which has not been surrendered.')]),
+        S('traditional', '1976 to 1985', 'Traditional governmental functions (National League of Cities)', 'replaced',
+          'National League of Cities held that the Fair Labor Standards Act could not be applied to state and city '
+          'employees performing traditional governmental functions.',
+          cases=[NLC],
+          quotes=[Q(GARCIA, 'We therefore now reject, as unsound in principle and unworkable in practice, a rule of state '
+                            'immunity from federal regulation that turns on a judicial appraisal of whether a particular '
+                            'governmental function is “integral” or “traditional.”')],
+          by='political'),
+        S('political', '1985 to today', 'The political safeguards of federalism (Garcia, Gregory)', 'current',
+          'Garcia upheld applying federal wage rules to a city transit authority, relying on the states\' role in the '
+          'national government to protect their interests. Gregory v. Ashcroft (1991) added a clear-statement rule: a '
+          'federal statute will not be read to intrude on core state functions unless it says so plainly.',
+          cases=[GARCIA, GREGORY],
+          quotes=[Q(GARCIA, 'the principal and basic limit on the federal commerce power is that inherent in all congressional '
+                            'action—the built-in restraints that our system provides through state participation in federal '
+                            'governmental action.')]),
+        S('commandeering', '1992 to today', 'No commandeering of states (New York, Printz, Murphy)', 'current',
+          'New York struck down a provision that forced states either to regulate low-level radioactive waste as Congress '
+          'directed or to take title to it. Printz struck down the Brady Act\'s requirement that local sheriffs run '
+          'background checks. Murphy struck down a federal ban on states authorizing sports gambling.',
+          cases=[NEW_YORK, PRINTZ, MURPHY],
+          quotes=[Q(NEW_YORK, 'The Federal Government may not compel the States to enact or administer a federal regulatory '
+                              'program.'),
+                  Q(PRINTZ, 'The Federal Government may neither issue directives requiring the States to address particular '
+                            'problems, nor command the States’ officers, or those of their political subdivisions, to '
+                            'administer or enforce a federal regulatory program.')]),
+    ],
+    open=[
+        O('May Congress give orders to state officers?',
+          'Printz was decided five to four. The dissent saw no textual basis for the rule and pointed to early federal '
+          'statutes that relied on state officers.',
+          [P('Dual sovereignty protects liberty',
+             'The majority said the rule keeps lines of accountability clear and preserves the states\' separate sovereignty.',
+             [Q(MURPHY, 'the anticommandeering rule promotes political accountability.')]),
+           P('Congress may use state officers',
+             'Justice Stevens, for four Justices, would let Congress impose duties on state officers as on private citizens.',
+             [Q(PRINTZ, 'When Congress exercises the powers delegated to it by the Constitution, it may impose affirmative '
+                        'obligations on executive and judicial officers of state and local governments as well as ordinary '
+                        'citizens.', 'dissent:Stevens')])]),
+    ])
+
+POWELL_AL, BETTS, GIDEON, ARGERSINGER, SCOTT_IL = '1900-1940/287us45', '1940-1955/316us455', '1962/155', '1971/70-5015', '1978/77-1177'
+STRICKLAND, PADILLA, FRYE, LAFLER, APODACA, RAMOS = '1983/82-1554', '2009/08-651', '2011/10-444', '2011/10-209', '1971/69-5046', '2019/18-5924'
+
+E['trial-rights'] = dict(
+    arc='Two lines of this doctrine changed course. On counsel, Powell v. Alabama (1932) required appointed lawyers in '
+        'capital cases where defendants could not defend themselves, Betts v. Brady (1942) left other cases to a test of '
+        'special circumstances, and Gideon v. Wainwright (1963) overruled Betts and required counsel for anyone too poor '
+        'to hire a lawyer in a felony case. Strickland v. Washington (1984) set the test for when counsel\'s help is so '
+        'poor that a conviction must fall. On juries, Apodaca v. Oregon (1972) let states convict by nonunanimous '
+        'verdicts, until Ramos v. Louisiana (2020) held that the Sixth Amendment requires unanimity in state as well as '
+        'federal trials.',
+    now='A defendant who cannot afford a lawyer must be given one in any felony case and in any misdemeanor case that '
+        'results in imprisonment (Gideon, Argersinger, Scott). Counsel is ineffective when performance falls below an '
+        'objective standard of reasonableness and there is a reasonable probability that the result would have been '
+        'different (Strickland), including in plea bargaining. A conviction for a serious offense requires a unanimous '
+        'jury, in state and federal court (Ramos).',
+    steps=[
+        S('powell', '1932', 'Counsel in capital cases (Powell v. Alabama)', 'foundation',
+          'Powell reversed the convictions of the "Scottsboro Boys," young Black men sentenced to death in Alabama after '
+          'trials in which no lawyer took real responsibility for their defense.',
+          cases=[POWELL_AL],
+          quotes=[Q(POWELL_AL, 'in a capital case, where the defendant is unable to employ counsel, and is incapable adequately of '
+                               'making his own defense because of ignorance, feeble mindedness, illiteracy, or the like, it is the '
+                               'duty of the court, whether requested or not, to assign counsel for him as a necessary requisite '
+                               'of due process of law')]),
+        S('betts', '1942 to 1963', 'Special circumstances only (Betts v. Brady)', 'replaced',
+          'Betts upheld a Maryland robbery conviction of a man who asked for a lawyer and was refused, holding that due '
+          'process required counsel in state cases only when special circumstances made a trial without one unfair.',
+          cases=[BETTS],
+          quotes=[Q(BETTS, 'appointment of counsel is not a fundamental right, essential to a fair trial')],
+          by='gideon'),
+        S('gideon', '1963 to today', 'Counsel for every felony defendant, and more (Gideon, Argersinger, Scott)', 'current',
+          'Gideon overruled Betts in the case of a man tried without a lawyer for breaking into a Florida pool hall. '
+          'Argersinger (1972) extended the right to any case in which the defendant is imprisoned, and Scott v. Illinois '
+          '(1979) held that it does not reach cases ending only in a fine.',
+          cases=[GIDEON, ARGERSINGER, SCOTT_IL],
+          quotes=[Q(GIDEON, 'in our adversary system of criminal justice, any person haled into court, who is too poor to hire a '
+                            'lawyer, cannot be assured a fair trial unless counsel is provided for him.')]),
+        S('strickland', '1984 to today', 'Effective assistance (Strickland, Padilla, Frye, Lafler)', 'current',
+          'Strickland set a two-part test of deficient performance and prejudice. Padilla v. Kentucky (2010) held that '
+          'counsel must tell a noncitizen client that a guilty plea carries a risk of deportation, and Missouri v. Frye and '
+          'Lafler v. Cooper (2012) applied the right to plea offers.',
+          cases=[STRICKLAND, PADILLA, FRYE, LAFLER],
+          quotes=[Q(STRICKLAND, 'The benchmark for judging any claim of ineffectiveness must be whether counsel’s conduct so '
+                                'undermined the proper functioning of the adversarial process that the trial cannot be relied '
+                                'on as having produced a just result.')]),
+        S('apodaca', '1972 to 2020', 'Nonunanimous state juries allowed (Apodaca)', 'replaced',
+          'Apodaca upheld Oregon convictions by votes of eleven to one and ten to two. Justice Powell, who supplied the fifth '
+          'vote, thought the Sixth Amendment required unanimity in federal but not in state trials.',
+          cases=[APODACA],
+          quotes=[Q(RAMOS, 'if the Sixth Amendment’s right to a jury trial requires a unanimous verdict to support a conviction in '
+                           'federal court, it requires no less in state court.')],
+          by='ramos'),
+        S('ramos', '2020 to today', 'Unanimity in every court (Ramos)', 'current',
+          'Ramos reversed a Louisiana conviction by a ten-to-two vote and held that the unanimity requirement applies to '
+          'the states through the Fourteenth Amendment.',
+          cases=[RAMOS]),
+    ],
+    open=[
+        O('How much should precedent count in criminal procedure?',
+          'Ramos overruled Apodaca. The Justices disagreed about how much weight states\' reliance on it deserved.',
+          [P('Follow the Amendment\'s meaning',
+             'Justice Gorsuch, for the Court, found that unanimity was part of the jury trial right as the Sixth Amendment '
+             'was understood when adopted.',
+             [Q(RAMOS, 'A jury must reach a unanimous verdict in order to convict.')]),
+           P('Respect settled reliance',
+             'Justice Alito, for three Justices, would have kept Apodaca because Louisiana and Oregon had relied on it for '
+             'decades.',
+             [Q(RAMOS, 'The doctrine of stare decisis gets rough treatment in today’s decision.', 'dissent:Alito')])]),
+    ])
+
+
+# ---- Added Dec 23, 2026 (third round, batch 3): procedural due process, substantive due process, state sovereign
+# immunity, the Section 5 enforcement power and campaign finance. Picks and summaries by Claude; the page labels every
+# summary AI.
+
+GOLDBERG, ROTH, SINDERMANN, ARNETT, MATHEWS, LOUDERMILL, HAMDI = '1969/62', '1971/71-162', '1971/70-36', '1973/72-1118', '1975/74-204', '1984/83-1362', '2003/03-6696'
+
+E['procedural-due-process'] = dict(
+    arc='For much of the twentieth century, government benefits and public jobs were treated as privileges that could be '
+        'withdrawn without a hearing. Goldberg v. Kelly (1970) held that welfare recipients are entitled to an '
+        'evidentiary hearing before their benefits are cut off. Board of Regents v. Roth (1972) then asked whether a '
+        'person has a property interest, defined by state law or a mutual understanding, rather than whether the benefit '
+        'is a right or a privilege. Mathews v. Eldridge (1976) set the balancing test that decides how much process is '
+        'due, and Cleveland Board of Education v. Loudermill (1985) held that the government that creates a property '
+        'interest cannot also fix the procedures that satisfy due process.',
+    now='A court asks two questions. First, whether there is a protected liberty or property interest; property interests '
+        'come from independent sources such as state law (Roth). Second, what process is due, weighing the private '
+        'interest, the risk of error and the value of more safeguards, and the government\'s interest (Mathews). Some '
+        'notice and opportunity to respond usually come before a deprivation (Loudermill).',
+    steps=[
+        S('goldberg', '1970', 'A hearing before benefits end (Goldberg)', 'foundation',
+          'Goldberg held that New York could not end welfare payments without first giving the recipient an evidentiary '
+          'hearing, because the recipient might be left without the means to live while waiting.',
+          cases=[GOLDBERG],
+          quotes=[Q(GOLDBERG, 'Such benefits are a matter of statutory entitlement for persons qualified to receive them.')]),
+        S('entitlement', '1972 to today', 'Property defined by law, not by labels (Roth, Sindermann)', 'current',
+          'Roth held that a teacher hired for one year with no promise of renewal had no property interest in being rehired. '
+          'Perry v. Sindermann, decided the same day, held that a college\'s practice of de facto tenure could create one.',
+          cases=[ROTH, SINDERMANN],
+          quotes=[Q(ROTH, 'To have a property interest in a benefit, a person clearly must have more than an abstract need or '
+                          'desire for it.')]),
+        S('bitter', '1974 to 1985', 'The bitter with the sweet (Arnett)', 'rejected',
+          'In Arnett v. Kennedy (1974), Justice Rehnquist, for three Justices, said a federal employee whose job protection '
+          'came with statutory procedures had to take those procedures as part of the bargain. Loudermill rejected that '
+          'view.',
+          cases=[ARNETT],
+          quotes=[Q(LOUDERMILL, 'The point is straightforward: the Due Process Clause provides that certain substantive rights—'
+                                'life, liberty, and property—cannot be deprived except pursuant to constitutionally adequate '
+                                'procedures.')],
+          by='loudermill'),
+        S('mathews', '1976 to today', 'Balancing three factors (Mathews v. Eldridge)', 'current',
+          'Mathews held that Social Security disability benefits could be ended without a prior evidentiary hearing, because '
+          'the written procedures and later hearing were enough given the interests at stake.',
+          cases=[MATHEWS],
+          quotes=[Q(MATHEWS, 'identification of the specific dictates of due process generally requires consideration of three '
+                             'distinct factors')]),
+        S('loudermill', '1985 to today', 'The Constitution, not the statute, sets the process (Loudermill)', 'current',
+          'Loudermill held that a public school security guard with civil service protection was entitled to notice and a '
+          'chance to respond before he was fired, even though the statute provided only a later hearing.',
+          cases=[LOUDERMILL],
+          quotes=[Q(LOUDERMILL, 'The categories of substance and procedure are distinct.')]),
+        S('applied', '2004', 'Mathews in wartime (Hamdi)', 'applied',
+          'Hamdi v. Rumsfeld held that an American citizen detained as an enemy combatant must be given notice of the '
+          'factual basis for his detention and a fair chance to rebut it before a neutral decisionmaker, applying Mathews. '
+          'Justice O\'Connor wrote for four Justices.',
+          cases=[HAMDI],
+          quotes=[Q(HAMDI, 'a state of war is not a blank check for the President when it comes to the rights of the Nation’s '
+                           'citizens.', 'plurality:O’Connor')]),
+    ],
+    open=[])
+
+PIERCE, GRISWOLD, LOVING, BOWERS, GLUCKSBERG, LAWRENCE, OBERGEFELL = '1900-1940/268us510', '1964/496', '1966/395', '1985/85-140', '1996/96-110', '2002/02-102', '2014/14-556'
+
+E['substantive-due-process'] = dict(
+    arc='The Due Process Clauses protect some rights that the Constitution does not list. In the 1920s, Meyer v. Nebraska '
+        'and Pierce v. Society of Sisters protected parents\' choices about their children\'s education. Griswold v. '
+        'Connecticut (1965) recognized a right of privacy in marriage, and Loving v. Virginia (1967) a right to marry. '
+        'Bowers v. Hardwick (1986) refused to extend these cases to same-sex intimacy, and Washington v. Glucksberg (1997) '
+        'limited unenumerated rights to those deeply rooted in history and tradition and carefully described. Lawrence v. '
+        'Texas (2003) overruled Bowers, and Obergefell v. Hodges (2015) recognized same-sex marriage without applying '
+        'Glucksberg\'s method. Dobbs v. Jackson Women\'s Health Organization (2022) returned to Glucksberg and overruled '
+        'Roe and Casey.',
+    now='The Court asks whether an asserted right, carefully described, is deeply rooted in the Nation\'s history and '
+        'tradition and implicit in the concept of ordered liberty (Glucksberg, Dobbs). Rights already recognized, such as '
+        'those of parents, marriage, contraception and intimacy, remain, and Dobbs said its holding concerns abortion only. '
+        'Other laws need only a rational basis.',
+    steps=[
+        S('parents', '1923 to today', 'Parents and children (Meyer, Pierce)', 'foundation',
+          'Pierce struck down an Oregon law requiring children to attend public schools, following Meyer v. Nebraska (1923), '
+          'which struck down a ban on teaching foreign languages to young children.',
+          cases=[PIERCE],
+          quotes=[Q(PIERCE, 'The child is not the mere creature of the State')]),
+        S('privacy', '1965 to today', 'Privacy in marriage, and the right to marry (Griswold, Loving)', 'foundation',
+          'Griswold struck down Connecticut\'s ban on contraceptives as applied to married couples, finding a zone of privacy '
+          'in several guarantees of the Bill of Rights. Loving struck down Virginia\'s ban on interracial marriage under both '
+          'the Equal Protection and Due Process Clauses.',
+          cases=[GRISWOLD, LOVING],
+          quotes=[Q(GRISWOLD, 'specific guarantees in the Bill of Rights have penumbras, formed by emanations from those '
+                              'guarantees that help give them life and substance.'),
+                  Q(LOVING, 'The freedom to marry has long been recognized as one of the vital personal rights essential to the '
+                            'orderly pursuit of happiness by free men.')]),
+        S('bowers', '1986 to 2003', 'No right to same-sex intimacy (Bowers)', 'replaced',
+          'Bowers upheld Georgia\'s sodomy law as applied to a gay man, saying the claimed right had no roots in the Nation\'s '
+          'history. Lawrence overruled it.',
+          cases=[BOWERS],
+          quotes=[Q(LAWRENCE, 'Bowers was not correct when it was decided, and it is not correct today.')],
+          by='lawrence'),
+        S('glucksberg', '1997 to today', 'Deeply rooted and carefully described (Glucksberg)', 'current',
+          'Glucksberg upheld Washington\'s ban on assisted suicide, holding that the right claimed was not deeply rooted in '
+          'history and tradition. Dobbs relied on this test.',
+          cases=[GLUCKSBERG],
+          quotes=[Q(GLUCKSBERG, 'the Due Process Clause specially protects those fundamental rights and liberties which are, '
+                                'objectively, “deeply rooted in this Nation’s history and tradition,”')]),
+        S('lawrence', '2003 to today', 'Liberty and reasoned judgment (Lawrence, Obergefell)', 'narrowed',
+          'Lawrence struck down Texas\'s ban on same-sex intimacy. Obergefell held that states must license and recognize '
+          'same-sex marriages, saying that history and tradition guide but do not set the outer limits of the inquiry. '
+          'Dobbs left these decisions in place but returned to Glucksberg\'s method.',
+          cases=[LAWRENCE, OBERGEFELL],
+          quotes=[Q(OBERGEFELL, 'History and tradition guide and discipline this inquiry but do not set its outer boundaries.')],
+          by='dobbs'),
+        S('dobbs', '2022 to today', 'History and tradition again (Dobbs)', 'current',
+          'Dobbs held that the right to abortion is not deeply rooted in history and tradition, overruled Roe and Casey, and '
+          'said the decision does not cast doubt on precedents that do not concern abortion.',
+          cases=[DOBBS],
+          quotes=[Q(DOBBS, 'Historical inquiries of this nature are essential whenever we are asked to recognize a new component '
+                           'of the “liberty” protected by the Due Process Clause')]),
+    ],
+    open=[
+        O('History and tradition, or reasoned judgment?',
+          'The Justices disagree about how courts should find rights the Constitution does not name.',
+          [P('Reasoned judgment',
+             'Obergefell said the Court must exercise reasoned judgment in identifying interests of the person so fundamental '
+             'that the State must respect them.',
+             [Q(OBERGEFELL, 'The nature of injustice is that we may not always see it in our own times.')]),
+           P('History and tradition',
+             'Chief Justice Roberts, dissenting in Obergefell, would have held to Glucksberg and left the question to '
+             'legislatures.',
+             [Q(OBERGEFELL, 'The majority’s decision is an act of will, not legal judgment.', 'dissent:Roberts')]),
+           P('Reconsider the doctrine itself',
+             'Justice Thomas would reconsider substantive due process altogether.',
+             [Q(DOBBS, 'in future cases, we should reconsider all of this Court’s substantive due process precedents, including '
+                       'Griswold, Lawrence, and Obergefell.', 'concurrence:Thomas')])]),
+    ])
+
+FITZPATRICK, UNION_GAS, SEMINOLE, ALDEN, ALLEN_COOPER = '1975/75-251', '1988/87-1241', '1995/94-12', '1998/98-436', '2019/18-877'
+
+KATZ_VA, PENNEAST, TORRES = '2005/04-885', '2020/19-1039', '2021/20-603'
+
+E['sovereign-immunity'] = dict(
+    arc='After Chisholm v. Georgia (1793) let a citizen of another state sue Georgia, the Eleventh Amendment was ratified to '
+        'bar such suits, and Hans v. Louisiana (1890) extended the bar to suits by a state\'s own citizens. Fitzpatrick v. '
+        'Bitzer (1976) held that Congress may abrogate state immunity when it enforces the Fourteenth Amendment. '
+        'Pennsylvania v. Union Gas (1989) said Congress could also do so under the Commerce Clause, but Seminole Tribe of '
+        'Florida v. Florida (1996) overruled it. Alden v. Maine (1999) held that the immunity also protects states from '
+        'federal claims in their own courts, and Allen v. Cooper (2020) applied Seminole Tribe to copyright. In a few fields, among them '
+        'bankruptcy and the military, the Court has held that the states gave up their immunity when they '
+        'ratified the Constitution.',
+    now='States may not be sued by private parties without their consent, in federal or state court, on federal claims (Seminole Tribe, Alden), except where the states gave up immunity in the '
+        'Constitution itself, as for bankruptcy, federally licensed eminent domain and the military (Katz, '
+        'PennEast, Torres). Otherwise Congress may abrogate the immunity only by clear statement and under its power to enforce '
+        'the Fourteenth Amendment (Fitzpatrick), within the limits of congruence and proportionality. Suits for '
+        'prospective relief against state officers remain available under Ex parte Young.',
+    steps=[
+        S('chisholm', '1793 to 1795', 'Suits against states allowed (Chisholm)', 'replaced',
+          'Chisholm let a South Carolina citizen sue Georgia for a debt. The Eleventh Amendment, ratified in 1795, overturned the result.',
+          cases=['1789-1850/2us419'],
+          by='hans'),
+        S('hans', '1795 to today', 'The Eleventh Amendment, read broadly (Hans)', 'foundation',
+          'The Amendment bars federal suits against a state by citizens of another state or country. Hans v. Louisiana (1890) '
+          'held that a state\'s own citizens may not sue it in federal court either, even on a claim under the '
+          'Constitution, although the Amendment does not say so.',
+          cases=['scdb/1889-145'],
+          quotes=[Q('scdb/1889-145', 'If this is the necessary consequence of the language of the Constitution and the law, the '
+                                     'result is no less startling and unexpected than was the original decision of this court')]),
+        S('fourteenth', '1976 to today', 'Abrogation under the Fourteenth Amendment (Fitzpatrick)', 'current',
+          'Fitzpatrick held that Congress could authorize back-pay suits against states under Title VII, because Section 5 of '
+          'the Fourteenth Amendment limits the states\' sovereignty.',
+          cases=[FITZPATRICK],
+          quotes=[Q(FITZPATRICK, 'necessarily limited by the enforcement provisions of § 5 of the Fourteenth Amendment.')]),
+        S('commerce', '1989 to 1996', 'Abrogation under the Commerce Clause (Union Gas)', 'replaced',
+          'Union Gas held, through a plurality and Justice White\'s concurrence, that Congress could make states liable for '
+          'environmental cleanup costs under the Commerce Clause.',
+          cases=[UNION_GAS],
+          quotes=[Q(SEMINOLE, 'We feel bound to conclude that Union Gas was wrongly decided and that it should be, and now is, '
+                              'overruled.')],
+          by='seminole'),
+        S('seminole', '1996 to today', 'Article I cannot abrogate (Seminole Tribe, Alden, Allen v. Cooper)', 'current',
+          'Seminole Tribe held that Congress could not use the Indian Commerce Clause to let tribes sue states over gaming '
+          'compacts. Alden held that Congress could not subject states to suits in their own courts, and Allen v. Cooper '
+          'held that Congress could not abrogate immunity for copyright infringement.',
+          cases=[SEMINOLE, ALDEN, ALLEN_COOPER],
+          quotes=[Q(SEMINOLE, 'The Eleventh Amendment restricts the judicial power under Article III, and Article I cannot be '
+                              'used to circumvent the constitutional limitations placed upon federal jurisdiction.'),
+                  Q(ALDEN, 'the sovereign immunity of the States neither derives from, nor is limited by, the terms of the '
+                           'Eleventh Amendment.')]),
+        S('convention', '2006 to today', 'Immunity given up in the Constitution itself (Katz, PennEast, Torres)', 'current',
+          'Some federal powers need no abrogation, because the states accepted them when they joined the Union. Central '
+          'Virginia Community College v. Katz (2006) said so of bankruptcy, PennEast Pipeline v. New Jersey (2021) of '
+          'eminent domain used by a federally licensed pipeline, and Torres v. Texas (2022) of the power to build a '
+          'national military.',
+          cases=[KATZ_VA, PENNEAST, TORRES],
+          quotes=[Q(KATZ_VA, 'States agreed in the plan of the Convention not to assert any sovereign immunity defense they might '
+                             'have had in proceedings brought pursuant to “Laws on the subject of Bankruptcies.”')]),
+    ],
+    open=[
+        O('Text or structure?',
+          'Seminole Tribe and Alden read the immunity as a principle of the constitutional structure. The dissents read the '
+          'Eleventh Amendment as limited to its words.',
+          [P('A principle older than the Amendment',
+             'The majority in Alden treated the Eleventh Amendment as one example of a broader immunity the states kept at the '
+             'founding.',
+             [Q(ALDEN, 'a fundamental aspect of the sovereignty which the States enjoyed before '
+                       'the ratification of the Constitution, and which they retain today')]),
+           P('Limited to the text',
+             'Justice Souter, joined by Justices Ginsburg and Breyer, argued that the Amendment bars only suits by '
+             'citizens of other states in federal court on the basis of diversity.',
+             [Q(SEMINOLE, 'The adoption of the Eleventh Amendment soon changed the result in Chisholm, not by mentioning '
+                'sovereign immunity, but by eliminating citizen-state diversity jurisdiction over cases with state '
+                'defendants.', 'dissent:Souter')])]),
+    ])
+
+SC_KATZ, MORGAN, KIMEL, GARRETT, HIBBS, LANE = '1965/22_orig', '1965/847', '1999/98-791', '2000/99-1240', '2002/01-1368', '2003/02-1667'
+
+E['section-five'] = dict(
+    arc='The Fourteenth and Fifteenth Amendments give Congress power to enforce them by "appropriate legislation." South '
+        'Carolina v. Katzenbach (1966) upheld the Voting Rights Act under the Fifteenth Amendment, using the broad test for '
+        'necessary and proper laws, and Katzenbach v. Morgan (1966) suggested that Congress could decide for itself what '
+        'the Equal Protection Clause forbids. City of Boerne v. Flores (1997) rejected that reading: Congress may enforce '
+        'the rights the Court has defined, and its remedies must show congruence and proportionality to the violations. '
+        'The Court then struck down abrogations of state immunity for age and disability discrimination (Kimel, Garrett) '
+        'and upheld others for family leave and access to courts (Hibbs, Lane).',
+    now='Section 5 legislation must enforce rights as the Court interprets them, and there must be congruence and '
+        'proportionality between the injury to be prevented and the means adopted (Boerne). Congress is on firmest ground '
+        'when it targets classifications that get heightened scrutiny or fundamental rights, backed by a record of state '
+        'violations.',
+    steps=[
+        S('rational-means', '1966 to 1997', 'Any rational means, and perhaps more (South Carolina v. Katzenbach, Morgan)',
+          'replaced',
+          'South Carolina v. Katzenbach upheld the Voting Rights Act\'s suspension of literacy tests and its preclearance '
+          'rules. Katzenbach v. Morgan upheld a ban on English literacy tests for voters educated in Puerto Rico, though the '
+          'Court had upheld such tests itself, saying Congress could make its own judgment.',
+          cases=[SC_KATZ, MORGAN],
+          quotes=[Q(SC_KATZ, 'As against the reserved powers of the States, Congress may use any rational means to effectuate the '
+                             'constitutional prohibition of racial discrimination in voting.')],
+          by='boerne'),
+        S('boerne', '1997 to today', 'Congruence and proportionality (Boerne)', 'current',
+          'Boerne struck down the Religious Freedom Restoration Act as applied to the states. The Court held that Congress '
+          'may remedy or prevent violations of rights the Court recognizes, but may not change what those rights are.',
+          cases=[BOERNE],
+          quotes=[Q(BOERNE, 'a congruence and proportionality between the injury to be prevented or remedied and '
+                            'the means adopted to that end.')]),
+        S('applied', '2000 to 2004', 'Applied: some laws fail, some pass (Kimel, Garrett, Hibbs, Lane)', 'applied',
+          'Kimel (2000) and Garrett (2001) held that Congress could not let state employees sue for damages under the age '
+          'discrimination law or Title I of the Americans with Disabilities Act, because the record showed little '
+          'unconstitutional state conduct. Hibbs (2003) upheld the family-care leave provision, which addressed sex '
+          'discrimination, and Lane (2004) upheld Title II of the ADA as applied to access to the courts.',
+          cases=[KIMEL, GARRETT, HIBBS, LANE],
+          quotes=[Q(HIBBS, 'the States’ record of unconstitutional participation in, and fostering of, gender-based discrimination '
+                           'in the administration of leave benefits is weighty enough to justify the enactment of prophylactic '
+                           '§ 5 legislation.')]),
+    ],
+    open=[
+        O('Is congruence and proportionality the right test?',
+          'Justice Scalia, who joined most of Boerne, later called the test a standing invitation to judicial arbitrariness and '
+          'proposed a different line.',
+          [P('Keep the test',
+             'The Lane majority applied congruence and proportionality and found Title II valid as applied to courts.',
+             [Q(LANE, 'Title II unquestionably is valid § 5 legislation as it applies to the class of cases implicating the '
+                      'accessibility of judicial services')]),
+           P('Replace it',
+             'Justice Scalia would limit Section 5 to laws regulating conduct that itself violates the Fourteenth Amendment, '
+             'except for measures against racial discrimination.',
+             [Q(LANE, 'The “congruence and proportionality” standard, like all such flabby tests, is a standing invitation to '
+                      'judicial arbitrariness and policy-driven decisionmaking.', 'dissent:Scalia')])]),
+    ])
+
+BELLOTTI, AUSTIN, MCCONNELL, CITIZENS, AZ_FREE, MCCUTCHEON, CRUZ, NRSC, COLORADO_1, COLORADO_2 = '1977/76-1172', '1989/88-1569', '2003/02-1674', '2008/08-205', '2010/10-238', '2013/12-536', '2021/21-12', '2025/24-621', '1995/95-489', '2000/00-191'
+
+E['campaign-finance'] = dict(
+    arc='Buckley v. Valeo (1976) held that spending money on political speech is protected and drew the line the Court still '
+        'uses: limits on contributions to candidates can be justified by the interest in preventing corruption, but limits '
+        'on independent expenditures cannot. First National Bank of Boston v. Bellotti (1978) protected corporate speech '
+        'on ballot measures. Austin v. Michigan Chamber of Commerce (1990) and McConnell v. FEC (2003) upheld limits on '
+        'corporate spending in candidate elections, until Citizens United v. FEC (2010) overruled Austin and part of '
+        'McConnell. McCutcheon v. FEC (2014) struck down aggregate contribution limits, in an opinion saying that only quid pro quo corruption or its appearance justifies limits, and NRSC v. FEC '
+        '(2026) struck down limits on what political parties spend in coordination with their candidates.',
+    now='Contribution limits are valid if closely drawn to prevent quid pro quo corruption or its appearance, '
+        'which means they must be necessary and not disproportionate (McCutcheon, NRSC v. FEC). Limits on a '
+        'party\'s spending in coordination with its candidates fail that test (NRSC v. FEC). Limits on '
+        'independent expenditures, including by corporations and unions, are not (Citizens United). Disclosure '
+        'requirements get exacting scrutiny and are usually upheld. The government may not limit money to level the '
+        'playing field (Arizona Free Enterprise).',
+    steps=[
+        S('buckley', '1976 to today', 'Contributions versus expenditures (Buckley)', 'foundation',
+          'Buckley upheld the Federal Election Campaign Act\'s limits on contributions and its disclosure rules, and struck '
+          'down its limits on spending by candidates and independent groups.',
+          cases=[BUCKLEY],
+          quotes=[Q(BUCKLEY, 'the concept that government may restrict the speech of some elements of our society in order to '
+                             'enhance the relative voice of others is wholly foreign to the First Amendment')]),
+        S('distortion', '1990 to 2010', 'Corporate wealth may be limited (Austin, McConnell)', 'replaced',
+          'Austin upheld Michigan\'s ban on corporate spending from general treasury funds in candidate elections, relying on '
+          'the corrosive effect of wealth amassed in the corporate form. McConnell upheld most of the Bipartisan Campaign '
+          'Reform Act, including its limits on electioneering communications by corporations and unions.',
+          cases=[AUSTIN, MCCONNELL],
+          quotes=[Q(AUSTIN, 'the corrosive and distorting effects of immense aggregations of wealth that are accumulated with the '
+                            'help of the corporate form')],
+          by='citizens'),
+        S('coordinated', '2001 to 2026', 'Party spending with candidates may be limited (Colorado II)', 'replaced',
+          'FEC v. Colorado Republican Federal Campaign Committee (2001), known as Colorado II, upheld limits on what a '
+          'party may spend in coordination with its candidates, so that donors could not use the party to get around the '
+          'limits on gifts to candidates. Colorado I (1996) had already protected what a party spends independently. NRSC v. '
+          'FEC overruled whatever was left of Colorado II.',
+          cases=[COLORADO_1, COLORADO_2],
+          quotes=[Q(NRSC, 'To the extent that Colorado II has retained any vitality, it is now overruled.')],
+          by='nrsc'),
+        S('citizens', '2010 to today', 'No limits on independent expenditures (Bellotti, Citizens United)', 'current',
+          'Citizens United held that a nonprofit corporation could air a film critical of Hillary Clinton during the 2008 '
+          'primaries, overruling Austin and the part of McConnell that upheld the corporate spending limits. It relied on '
+          'Bellotti.',
+          cases=[BELLOTTI, CITIZENS],
+          quotes=[Q(CITIZENS, 'independent expenditures, including those made by corporations, do not give rise to corruption '
+                              'or the appearance of corruption.')]),
+        S('quid-pro-quo', '2011 to today', 'Only quid pro quo corruption (Arizona Free Enterprise, McCutcheon, Cruz)', 'current',
+          'Arizona Free Enterprise struck down matching funds that rose with an opponent\'s spending. McCutcheon struck down '
+          'limits on the total a donor could give to all candidates and committees, and FEC v. Ted Cruz for Senate (2022) '
+          'struck down a limit on repaying a candidate\'s loans to his campaign after the election.',
+          cases=[AZ_FREE, MCCUTCHEON, CRUZ],
+          quotes=[Q(MCCUTCHEON, 'Congress may target only a specific type of corruption—“quid pro quo ” corruption.',
+                    'plurality::Roberts')]),
+        S('nrsc', '2026 to today', 'No limits on coordinated party spending (NRSC v. FEC)', 'current',
+          'The Court held, six to three, that federal limits on a party\'s spending in coordination with its candidates '
+          'violate the First Amendment. It agreed that the government may stop donors from evading the limits on '
+          'contributions to candidates, but found that those limits, the rules on earmarked gifts and disclosure are enough. '
+          'Justice Kagan, dissenting, argued that a party can now pay a candidate\'s bills with large gifts the candidate '
+          'could not accept directly.',
+          cases=[NRSC],
+          quotes=[Q(NRSC, 'we conclude that the political-party coordinated-expenditure limits are “disproportionate” and are '
+                          'not “necessary” and “narrowly tailored” for the circumvention interest it seeks to protect.'),
+                  Q(NRSC, 'But today, the Court rewrites the rules, to allow circumvention of the contribution limits.',
+                    'dissent:Kagan')]),
+    ],
+    open=[
+        O('What counts as corruption?',
+          'Citizens United and McCutcheon limited the government\'s interest to quid pro quo corruption. The dissents would '
+          'include undue influence and access bought with money.',
+          [P('Quid pro quo only',
+             'The majority said that ingratiation and access are not corruption.',
+             [Q(CITIZENS, 'Ingratiation and access, in any event, are not corruption.')]),
+           P('A broader view',
+             'Justice Stevens, for four Justices, argued that corporate spending can corrupt the political process without an '
+             'explicit exchange.',
+             [Q(CITIZENS, 'The Court’s ruling threatens to undermine the integrity of elected institutions across the Nation.',
+                'part:Stevens')])]),
     ])

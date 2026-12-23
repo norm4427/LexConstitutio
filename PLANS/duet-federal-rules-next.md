@@ -23,6 +23,20 @@ Reviewed by Claude Code on December 22, 2026: the drafters above were checked ag
 
 Next, for Duet: write the `ca10` reader in `scripts/build_federal_rules.py` (`pdftotext -bbox-layout`), the `#/code/local-rules/ca10` pages and tests. Stop the build if a part in the contents isn't found in the text. Say on the page that the rules take effect January 1, 2027. Leave out the federal rules' own text, as the Eleventh Circuit's pages do.
 
+## Tenth Circuit rules, December 23, 2026 (branch `duet/federal-rules-ca10`)
+Built from the two files Claude Code put in `handoff/ca10/` on `claude/project-thread-u1rsbn` (the 2027 rules and the clerk's memo of September 18, 2026), copied to `data/raw/fed-rules/ca10-rules.pdf` and `ca10-memo.pdf`.
+
+- `python scripts/build_federal_rules.py --court ca10 --check` reads the rules, keeps only the circuit's own text (the federal rules are left out, as on the Eleventh Circuit's pages) and writes `docs/data/fed-rules/ca10-rules.js` (106 KB) and the `ca10` part of `index.js`. It keeps the Eleventh Circuit's part as it is, so the build needs no Eleventh Circuit PDFs. `--fetch` downloads both files again, 10 seconds apart, as the court's robots.txt asks.
+- 37 groups under the federal rules, 104 numbered parts. The build stops if a part in the table of contents isn't found in the text, or the other way round. `--check`: 0 words of the circuit's text lost; the only words added are the "10th Cir. R." of each heading.
+- Rule 35 is listed as transferred to Rule 40, with no text. Rules 26.1 and 32 have lettered parts only.
+- Changed rules: the build compares each part with the court's 2026 rules (`previous` in ca10.json), ignoring punctuation and the way rules are cited, and stops if a rule in the clerk's memo shows no change. Added in Claude Code's review: the memo was sent out for comment and leaves out 15.3, which did change.
+- Links: "10th Cir. R. n" and "Rule n.m" inside the text go to the group page, and the decisions, Code sections and federal rules the site has are linked as on the Eleventh Circuit's pages.
+- Pages: `#/code/local-rules/ca10` and `#/code/local-rules/ca10/<FRAP number>`, from the same views as the Eleventh Circuit's (`docs/app-fed-rules.js`, `CIRCUITS`). `#/code/local-rules` now shows both circuits' cards. The appendices, forms and plans at the end of the court's PDF are not read; the page links to the PDF for them.
+- Tests: `tests/test_federal_rules.py` gains a Tenth Circuit test (rows match the text, every part has its heading, the changed parts, links stay inside the rules). 9 tests pass.
+- Checked by running the views in Node with the built data (lists, rule 46, rule 35, Eleventh Circuit rule 28 unchanged); not yet looked at in a browser.
+
+For Claude Code: run `sh scripts/stamp.sh` if the full stamp is wanted (this branch ran `sh scripts/stamp.sh code`), and look at `#/code/local-rules/ca10` and `/ca10/46` at desktop and phone width. No R2 upload: the data is 106 KB. The handoff branch can be deleted once this merges.
+
 ## Changed files
 - `data/federal-rules/courts.json`: notes for ca5, ca6, ca10 jury sets.
 - `data/federal-rules/ca10.json`: new, the next circuit's sources, terms and layout.

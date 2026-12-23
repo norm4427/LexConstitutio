@@ -222,4 +222,14 @@ assert.equal(T.sentences(sct)[0].pg, null);
   assert.equal(say(4), 'Me. Stat. tit. 17-A, § 201');
   assert.ok(o[1].runs.find(r => r.sc && r.t === 'Me. Stat.'));
 }
+// a regulation's subsections come from the labels in its text; a label that could stand at two levels gives no pin
+{
+  const pins = ps => window.LexWriterSources.regPins(ps).map(p => p[1]);
+  assert.deepEqual(window.LexWriterSources.regPins(['(a) Coverage. (1) The rules apply.', '(2) They cover:', '(i) States; and', '(ii) Tribes.', '(b) Scope of the program.']),
+    [['The rules apply.', '(a)(1)'], ['They cover:', '(a)(2)'], ['States; and', '(a)(2)(i)'], ['Tribes.', '(a)(2)(ii)'], ['Scope of the program.', '(b)']]);
+  assert.deepEqual(pins(['(g) One.', '(h) Two.', '(i) Three.', '(j) Four.']), [null, '(h)', '(i)', '(j)']);
+  assert.deepEqual(pins('abcdefgh'.split('').map(c => `(${c}) x`).concat(['(1) y', '(i) could be (h)(1)(i) or (i)', '(j) z'])).slice(-3), ['(h)(1)', null, '(j)']);
+  assert.deepEqual(pins(['(a) One.', '(b)-(c) [Reserved]', '(d) Four.', 'Closing words.']), ['(a)', null, '(d)', null]);
+  assert.deepEqual(pins(['In this part:', 'Act means the Act.']), ['', '']);
+}
 console.log('article-writer: ok');

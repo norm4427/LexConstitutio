@@ -804,7 +804,7 @@
       },
       idf(w) { const L = X.list(w); return L ? Math.log(1 + (M.N - L.df + 0.5) / (L.df + 0.5)) : 1; },
       shards: terms => Promise.all(need(terms.map(t => fnv(t) % M.shards), P).map(n => ld('p-' + n))),
-      docs: ds => Promise.all(need(ds.map(d => Math.floor(d / M.block)), D).map(b => ld('d-' + b))),
+      docs: ds => Promise.all(need(ds.map(d => Math.floor(d / M.block)), D).map(b => ld((M.rows || 'd') + '-' + b))),
       row(d) { const b = window[D] && window[D][Math.floor(d / M.block)]; return b ? b[d % M.block] : null; },
       /* The ranked rows for a query, a batch at a time. range: [first, end) limits the rows; item(c) shapes a result;
          pick(rows) keeps some of them before any is loaded. */

@@ -61,8 +61,12 @@
   }
   // the year of the code a state's copy is: its edition, or the date it is current to
   const lawYear = law => { const m = /\b(20\d\d(?:-\d\d)?),? edition/i.exec(law) || /revised to \w+ \d+, (20\d\d)/.exec(law) || /^(20\d\d)-/.exec(law); return m ? m[1] : (law.match(/\b20\d\d\b/g) || []).sort().pop() || String(thisYear()); };
+  // other names courts use for a code, as the Code pages' parser writes them
+  const ALIAS = [[/^Me\. Stat\. (?=tit)/, 'Me. Rev. Stat. Ann. '], [/^(?:Mass\. ?)?G\. ?L\. ?(?:Ann\. ?)?c(?:h)?\. ?/, 'Mass. Gen. Laws ch. '], [/^La\. Stat\. Ann\. /, 'La. Rev. Stat. Ann. '], [/^Kan\. Stat\. (?!Ann)/, 'Kan. Stat. Ann. '],
+    [/^N\.J\. ?(?:Rev\. Stat\.|S\. ?A\.) (?:§ )?/, 'N.J. Stat. Ann. § '], [/^N\.M\. Stat\. (?!Ann)/, 'N.M. Stat. Ann. '], [/^Mo\. Ann\. Stat\. /, 'Mo. Rev. Stat. ']];
   function otherLaw(q) {
     const L = window.LexCode;
+    for (const [re, to] of ALIAS) q = q.replace(re, to);
     if (!L || !L.cite || !/\d/.test(q) || !/[a-z]{2}|R\.|C\./i.test(q)) return null;
     const m = /^#\/code\/([^/?]+)\/([^/?]+)(?:\/([^?]+))?/.exec(L.parseCite(q) || '');
     if (!m || /cons$/.test(m[1])) return null;
@@ -123,6 +127,48 @@
     const r = (P.s || []).find(e => e[0] === x.s);
     return r ? { h: String(r[1]).replace(/\.$/, '') } : null;
   }
+  /* The subsection of each paragraph of a regulation, read from the labels at its start, which follow one order, (a)(1)(i)(A)(1)(i).
+     A label takes the place it can only have; one that could stand at two levels ("(i)" after "(h)(1)") gets null, and so does what
+     follows until the next plain letter. -> [[text without its labels, pin]]; pin '' where the section has no labels yet */
+  const RN = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx xxi xxii xxiii xxiv xxv xxvi xxvii xxviii xxix xxx'.split(' ');
+  const AZ = [...'abcdefghijklmnopqrstuvwxyz'], AA = AZ.concat(AZ.map(c => c + c));
+  const RANK = [l => AA.indexOf(l), l => /^\d+$/.test(l) ? l - 1 : -1, l => RN.indexOf(l), l => AA.map(c => c.toUpperCase()).indexOf(l), l => /^\d+$/.test(l) ? l - 1 : -1, l => RN.indexOf(l)];
+  function regPins(ps) {
+    let path = [], lost = false, seen = false;
+    const place = (l, upto) => {
+      if (lost) {
+        if (!/^[a-hj-uwyz]$/.test(l) || (path[0] && RANK[0](l) <= RANK[0](path[0]))) return;
+        lost = false; path = [l]; return;
+      }
+      const at = RANK.map((r, i) => r(l) >= 0 && (i < path.length ? r(l) === r(path[i]) + 1 : i === path.length && r(l) === 0) ? i : -1).filter(i => i >= 0);
+      if (at.length === 1) path = [...path.slice(0, at[0]), upto || l]; else { lost = true; path = path.slice(0, 1); }
+    };
+    return ps.map(p => {
+      let t = p, m, any = false, range = false;
+      while ((m = /^\((\w{1,6})\)(?:\s*(?:[-–]|through|and)\s*\((\w{1,6})\))?\s*/.exec(t))) {
+        any = seen = true; range = !!m[2]; place(m[1], m[2]); t = t.slice(m[0].length);
+        const h = /^[A-Z][^.()]{2,90}(?:\.|—)\s*(?=\((?:1|i|A)\)\s)/.exec(t);      // "(a) Coverage. (1) The ..."
+        if (h) t = t.slice(h[0].length);
+      }
+      return [t, lost || range || (seen && !any) ? null : path.length ? `(${path.join(')(')})` : ''];
+    });
+  }
+  // the text of a regulation's section, as lawText gives a statute's
+  async function regText(x) {
+    const part = x.s.split('.')[0], h = await cfrHead(x);
+    if (!h || x.pt) return h;
+    const P = window.CFR_P[`${x.tt}/${part}`], i = P.s.find(e => e[0] === x.s)[2];
+    const X = await script(`${HOST}cfr/text/${x.tt}/${part}.${i}.js`, () => (window.CFR_X || {})[`${x.tt}/${part}/${i}`]) || [];
+    const is = b => b[0] === 'h' && (/^§+\s*(\d+[a-z]?\.[\w.-]*\w)/.exec(b[1]) || [])[1], from = X.findIndex(b => is(b) === x.s), ps = [];
+    for (let j = from + 1; from >= 0 && j < X.length; j++) {
+      if (X[j][0] === 'h') { if (is(X[j]) || /^(?:Appendix|Subpart|Part|Subchapter|Supplement|Background|Note|Editorial|Effective|Authority|Source)\b/i.test(X[j][1])) break; continue; }
+      const t = X[j][0] === 'p' && typeof X[j][1] === 'string' ? X[j][1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+      if (/^Appendix\b.{0,30}\bto §/.test(t)) break;
+      if (/[a-z]{2}/i.test(t) && !/^Link to an? /.test(t) && !/^\[(?:\d+ FR |[^\]]*\d+ FR \d)|^\((?:Approved by the Office|Sec(?:s?\.|tions?)|Title [IVXL]+, Pub|Information collection|\d+ U\.S\.C)/.test(t)) ps.push(t);
+    }
+    const r = regPins(ps).filter(p => !/^\[Reserved\]/i.test(p[0]));
+    return { h: h.h, t: r.map(p => p[0]), pins: r.map(p => p[1]) };
+  }
   const units = () => C().loadData('clause-text', 'CLAUSE_TEXT').then(D => D.units || []).catch(() => []);
   // the words of a provision: one unit, or every unit it covers (a section with clauses)
   // a section of a state's constitution, from the text the Code pages show: {h: heading, t: [paragraphs]}; null when there is none
@@ -170,7 +216,7 @@
     return { h: s.h, st: s.st, more: s.more, old: /^Historical edition/.test(s.law) ? (/\b20\d\d\b/.exec(s.law) || [''])[0] : '', t: ps.map(p => p[0]), pins: ps.map(p => p[1]) };
   }
   // the words of any law the site has, for the quote check
-  const textOf = x => x.k === 's' ? lawText(x).then(s => s ? s.t : []) : constText(x);
+  const textOf = x => x.k === 's' || x.k === 'r' ? (x.k === 's' ? lawText : regText)(x).then(s => (s && s.t) || []) : constText(x);
   async function constText(x) {
     if (x.st) return ((await stateSection(x)) || { t: [] }).t;
     const U = await units();
@@ -243,8 +289,8 @@
         }
       } else if (x.k === 'r') {
         x.y = thisYear();
-        const h = await cfrHead(x);
-        if (h) r.meta = h.h; else r.note = 'This regulation isn’t on the site. Check the number.';
+        const h = await regText(x);
+        if (h) { r.meta = h.h; if (h.t && h.t.length) { r.text = h.t; r.pins = h.pins; } } else r.note = 'This regulation isn’t on the site. Check the number.';
       } else if (x.st) {
         const h = await stateSection(x);
         if (h === null) r.note = 'This section isn’t in the state’s constitution on this site. Check the number.';
@@ -319,5 +365,5 @@
   const LABEL = { c: 'Supreme Court', a: 'Article', s: 'U.S. Code', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page', o: 'Other source' };
   const kindName = x => x.k === 'u' && x.st ? 'State constitution' : x.k === 's' && x.st ? 'State statute' : x.k === 's' && x.rl ? 'Federal rule' : x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
   const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? (x.cl ? [x.vol, x.cl, x.at, x.s].filter(Boolean).join(' ') : `${x.tt} U.S.C. § ${x.s}`) : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? inFull(x) : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
-  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, lawText, textOf, lawParts, surePaths, ready, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
+  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, lawText, textOf, regText, regPins, lawParts, surePaths, ready, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
 })();
