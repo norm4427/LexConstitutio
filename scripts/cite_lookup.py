@@ -1,79 +1,60 @@
 """Look up OpenAlex citation counts for harvested articles that arrived without one (Digital Commons and WordPress
 journals), by title. Many law review articles are in OpenAlex but not attributed to their journal, so a title search
-finds them. Titles are searched about 20 at a time with OR'd phrase filters (one request = 10 credits; the shared free
-budget is 1,000 credits a day, an API key gives 10,000). Results are cached in data/raw/lrc/cites.json, so the script can
-be re-run each day until done. A match needs the same title (or main title before a colon), a publication year within
-2 years, and, when OpenAlex lists authors, a shared surname.
+finds them. Titles are searched 10 at a time with OR'd phrase filters (one request = 10 credits; the shared free
+budget is 1,000 credits a day, an API key gives 10,000). Results are cached in data/raw/lrc/cites2.json, so the script
+can be re-run each day until done (cites.json holds counts matched by an older, looser rule and is no longer read).
+cite_match.py decides whether a record is the article.
 Usage: python scripts/cite_lookup.py [data/raw/new_articles.js]   (set OPENALEX_KEY to use a key)
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import json, os, sys, time, urllib.parse, urllib.request
 import local_keys  # noqa: F401  (loads API keys from .keys.env)
+import cite_match
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'data/raw/new_articles.js'
-CACHE = 'data/raw/lrc/cites.json'
+CACHE = 'data/raw/lrc/cites2.json'
 KEY = os.environ.get('OPENALEX_KEY', '')
-BATCH = 20
-
-
-def norm(t):
-    return re.sub(r'[^a-z0-9 ]', '', re.sub(r'\s+', ' ', (t or '').lower().replace('&', 'and'))).strip()
-
-
-def main_title(t):
-    m = norm(t.split(':')[0])
-    return m if len(m.split()) >= 4 else norm(t)
-
-
-def surnames(names):
-    return {re.sub(r'[^a-z]', '', n.split(',')[0].split()[-1].lower()) for n in names if n and n.split(',')[0].split()}
+BATCH = 10
 
 
 def main():
     s = open(SRC, encoding='utf-8').read()
-    arts = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']
+    d = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+    arts, journals = d['articles'], {j['id']: j['name'] for j in d['journals']}
+    index = json.loads(open('site-data/articles/articles.js', encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    ids = {a['id'] for a in arts}
+    repeats = cite_match.recurring(arts + [a for a in index['articles'] if a['id'] not in ids])
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
-    todo = [a for a in arts if a.get('c') is None and a['id'] not in cache and len(main_title(a.get('tf', a['t'])).split()) >= 2]
+    todo = [a for a in arts if a.get('c') is None and a['id'] not in cache and cite_match.search_phrase(a.get('tf', a['t']))]
     print(f'{len(todo)} articles to look up ({len(cache)} cached)', flush=True)
     remaining = None
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
-        phrases = []
-        for a in batch:
-            words = main_title(a.get('tf', a['t'])).split()[:12]          # long titles: the first 12 words are distinctive enough
-            phrases.append('"' + ' '.join(words) + '"')
-        params = {'filter': 'title.search:' + '|'.join(phrases), 'per_page': 200,
-                  'select': 'display_name,cited_by_count,publication_year,authorships'}
+        phrases = sorted({'"' + cite_match.search_phrase(a.get('tf', a['t'])) + '"' for a in batch})
+        params = {'filter': 'title.search:' + '|'.join(phrases), 'per_page': 200, 'select': cite_match.SELECT}
         if KEY:
             params['api_key'] = KEY
-        url = 'https://api.openalex.org/works?' + urllib.parse.urlencode(params)
+        works = []
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio/1.0'}), timeout=90) as r:
-                remaining = int(r.headers.get('X-RateLimit-Remaining') or 0)
-                results = json.load(r).get('results', [])
+            for page in (1, 2, 3):            # a common title can fill a page with other works
+                url = 'https://api.openalex.org/works?' + urllib.parse.urlencode(dict(params, page=page))
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio/1.0'}), timeout=90) as r:
+                    remaining = int(r.headers.get('X-RateLimit-Remaining') or 0)
+                    got = json.load(r)
+                works += got.get('results', [])
+                if len(works) >= got['meta']['count']:
+                    break
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 print('daily OpenAlex budget used up; re-run tomorrow (or set OPENALEX_KEY)', flush=True); break
             print('error', e.code, flush=True); time.sleep(10); continue
         except Exception as e:
             print('error', e, flush=True); time.sleep(10); continue
-        res = [(norm(x.get('display_name')), x.get('cited_by_count') or 0, x.get('publication_year'),
-                surnames([(au.get('author') or {}).get('display_name') or '' for au in x.get('authorships') or []])) for x in results]
-        for a in batch:
-            mt, full, y, au = main_title(a.get('tf', a['t'])), norm(a.get('tf', a['t'])), a.get('y'), surnames(a.get('a') or [])
-            best = None
-            for t, c, py, rau in res:
-                if not (t == full or t.startswith(mt) or full.startswith(t) and len(t) > 25):
-                    continue
-                if y and py and abs(py - y) > 2:
-                    continue
-                if au and rau and not (au & rau):
-                    continue
-                best = c if best is None else max(best, c)
-            cache[a['id']] = best      # None = searched, not found
+        for a in batch:                       # None = searched, not found
+            cache[a['id']] = cite_match.best_count(a, works, journals.get(a['j']), repeats)
         json.dump(cache, open(CACHE, 'w', encoding='utf-8'))
         found = sum(1 for v in cache.values() if v is not None)
         print(f'{min(i + BATCH, len(todo))}/{len(todo)} searched; matched so far {found}; credits left {remaining}', flush=True)
-        if remaining is not None and remaining < 25:
+        if remaining is not None and remaining < 35:
             print('stopping before the daily budget runs out; re-run tomorrow (or set OPENALEX_KEY)', flush=True); break
         time.sleep(0.3)
 

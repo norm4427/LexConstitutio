@@ -12,7 +12,7 @@ Stages, each cached under data/raw/abstracts/ (resumable; re-run to continue):
             (CC0) rebuilt from the inverted index, and the count. Uses OPENALEX_KEY if set; unkeyed it costs about 1 credit a request.
   crossref  Crossref REST API (CC0 metadata; polite pool via mailto). DOI articles still without an abstract: /works/{doi}.
             Articles without a DOI: query.bibliographic on title + first author, accepted only when the title matches, the
-            year is within 2 and a surname is shared (the rule refresh_cites.py uses). Gives the DOI, the deposited abstract
+            year is within 2 and a surname is shared (cite_match.py, the rule refresh_cites.py uses). Gives the DOI, the deposited abstract
             (if any) and is-referenced-by-count.
   landing   the article's own landing page: citation_abstract / DC.description / og:description / description meta, kept only
             when it reads like an abstract (long enough, not the title or site boilerplate). Polite: one request a second per host.
@@ -26,7 +26,8 @@ import local_keys  # noqa: F401  (loads API keys from .keys.env)
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
-from refresh_cites import norm, main_title, surnames   # same title-matching rules as the citation refresh
+import cite_match
+from cite_match import norm   # same title-matching rules as the citation refresh
 
 ART = 'site-data/articles/articles.js'
 OUT = 'data/raw/abstracts'
@@ -151,17 +152,32 @@ def crossref_item(it):
     return {'doi': (it.get('DOI') or '').lower(), 'ab': clean_abstract(it.get('abstract')), 'c': it.get('is-referenced-by-count')}
 
 
+def as_work(it):
+    """A Crossref record in the shape cite_match reads."""
+    return {'display_name': (it.get('title') or [''])[0],
+            'publication_year': ((it.get('issued') or {}).get('date-parts') or [[None]])[0][0],
+            'authorships': [{'author': {'display_name': f"{x['family']}, {x.get('given') or ''}"}} for x in it.get('author') or [] if x.get('family')],
+            'primary_location': {'source': {'display_name': (it.get('container-title') or [''])[0], 'type': 'journal'}} if it.get('container-title') else None}
+
+
+def current(a, entry):
+    """Whether a cached Crossref answer still holds: one found by title must have been matched under today's rule."""
+    return bool(entry) and bool(doi_of(a) or entry.get('r') == cite_match.RULE)
+
+
 def stage_crossref(arts, limit, workers=4):
     cache = cache_load('crossref')            # article id -> {'doi','ab','c','d'} (or {'none':1})
     oa = cache_load('openalex')
+    journals = {j['id']: j['name'] for j in load_articles()[1]['journals']}
+    repeats = cite_match.recurring(arts)
     todo = []
     for a in arts:
-        if a['id'] in cache or not (need_ab(a) or need_c(a)):
+        if current(a, cache.get(a['id'])) or not (need_ab(a) or need_c(a)):
             continue
         d = doi_of(a)
         if d and (oa.get(d) or {}).get('ab') and not need_c(a):
             continue
-        if not d and len(main_title(a.get('tf', a['t'])).split()) < 3:
+        if not d and len(norm(a.get('tf', a['t'])).split()) < 3:
             continue
         todo.append(a)
     todo.sort(key=lambda a: (-(a.get('c') or 0), -(a.get('y') or 0)))
@@ -181,20 +197,9 @@ def stage_crossref(arts, limit, workers=4):
             j = get('https://api.crossref.org/works?' + urllib.parse.urlencode(
                 {'query.bibliographic': q, 'rows': 3, 'mailto': MAILTO,
                  'select': 'DOI,title,author,issued,abstract,is-referenced-by-count,container-title'}))
-            mt, full, y, au = main_title(a.get('tf', a['t'])), norm(a.get('tf', a['t'])), a.get('y'), surnames(a.get('a') or [])
-            best = None
-            for it in ((j or {}).get('message') or {}).get('items', []):
-                t = norm((it.get('title') or [''])[0])
-                if not (t == full or t.startswith(mt) or (full.startswith(t) and len(t) > 25)):
-                    continue
-                py = ((it.get('issued') or {}).get('date-parts') or [[None]])[0][0]
-                if y and py and abs(py - y) > 2:
-                    continue
-                rau = surnames([(x.get('family') or '') for x in it.get('author') or []])
-                if au and rau and not (au & rau):
-                    continue
-                best = it
-                break
+            items = ((j or {}).get('message') or {}).get('items', [])
+            best = next((it for it in items if cite_match.is_match(a, as_work(it), journals.get(a['j']), repeats)), None)
+            res['r'] = cite_match.RULE
             res.update(crossref_item(best) if best else {'none': 1})
         with lock:
             cache[a['id']] = res
@@ -282,6 +287,7 @@ def stage_coci(arts, limit):
 def results(arts):
     """per article id: best abstract and count found, with the source."""
     oa, cr, ld, co = (cache_load(n) for n in ('openalex', 'crossref', 'landing', 'coci'))
+    cr = {a['id']: cr[a['id']] for a in arts if current(a, cr.get(a['id']))}
     out = {}
     for a in arts:
         d = doi_of(a)
