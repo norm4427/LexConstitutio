@@ -119,7 +119,7 @@
     return words(t.slice(0, i)) + `<mark>${words(t.slice(i, i + q.length))}</mark>` + mark(t.slice(i + q.length), q);
   }
   function renderCon() {
-    return load('constitution', 'CONSTITUTION').then(C => {
+    return load('clause-text', 'CLAUSE_TEXT').then(C => {
       if (tab !== 'con') return;
       const q = norm(input.value);
       const byUnit = {};

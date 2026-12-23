@@ -1,9 +1,16 @@
 """The records a page names, so it need not load the lists they come from (the article list alone is 3 MB gzipped).
 
   docs/data/picks/guide.js     window.PICKS_guide: for the Guide topics, {a: articles, c: cases, b: books, k: clauses}
-  docs/data/picks/<page>.js    window.PICKS_<page> = {a: articles} for outlines (course outline weeks), doctrine (the Advanced
-                               doctrine parts), clauses (the Annotated Constitution) and books; books also has "by": how many
-                               articles of the index a book's author wrote, {name as normName() in app.js gives it: [name, articles]}
+  docs/data/picks/<page>.js    window.PICKS_<page> = {a: articles} for outlines (course outlines; also c: cases, b: books), doctrine (the Advanced
+                               doctrine parts)
+  docs/data/books-list.js      window.BOOKS_LIST: what the Books page shows of each book (books.js without its links and reviews)
+  docs/data/book/<0-63>.js     window.BOOK_<n> = {book id: {b: the book, a: articles, by: how
+                               many articles of the index an author wrote, {name as normName() in app.js gives it: [name, articles]}}}; book/more.js has the first books of each category (c) and how many books have a citation count (n)
+  docs/data/corner-index.js    window.CORNER_INDEX: corner.js without its passages (n: how many); docs/data/corner/<topic>.js has each topic's
+  docs/data/commentary/<part>.js   the Constitution Annotated essays of one Advanced doctrine part
+  docs/data/clause-text.js     window.CLAUSE_TEXT: constitution.js with only the name, place and words of each clause (a tenth of it)
+  docs/data/clause/<id>.js     window["CLAUSE_<id>"]: one clause of the Annotated Constitution in full, with "cr", its leading cases [id, name, citation,
+                               year, later citations], and "a", its articles
   docs/data/picks/games.js     window.PICKS_games: {c: the cases the games ask about, with the fields the games show}
   docs/data/statute-cases/<id>.js   window["STATUTE_CASES_<id>"]: "c", [case id, name, citation, year, start of the summary, later
                                citations] for each case on a major statute's page, and "o" the cases whose opinions name it
@@ -26,6 +33,24 @@ SUM, NOTES = 220, 15     # characters of a summary and rows of the second list, 
 
 def norm(s):
     return re.sub(r'\s+', ' ', re.sub(r'[.,]', '', s.lower())).strip()
+
+
+def us_cite(c):   # as usCit() in app.js
+    cit = c.get('citUS') or ''
+    return cit if re.fullmatch(r'\d+ U\.S\. \d+', cit) else c.get('cit') or ''
+
+
+def shard(i):   # as bookShard() in app.js
+    h = 0
+    for ch in i:
+        h = (h * 31 + ord(ch)) & 0xffff
+    return h % 64
+
+
+def folder(name, keep=None):
+    os.makedirs(f'{DATA}/{name}', exist_ok=True)
+    for f in set(os.listdir(f'{DATA}/{name}')) - keep if keep else ():
+        os.remove(f'{DATA}/{name}/{f}')
 
 
 def main():
@@ -69,16 +94,60 @@ def main():
     changed += save('guide', {'a': records((x for t in guide for x in t['articles']), FULL),
                               'c': [cases[i] for i in dict.fromkeys(x['id'] for t in guide for x in t['cases'] if x.get('id')) if i in cases],
                               'b': [b for b in books if b['id'] in used], 'k': k})
-    weeks = [w for c in load_js('syllabi')['courses'] for w in c['weeks']]
-    changed += save('outlines', {'a': records((x for w in weeks for x in w['a'] + (w.get('k') or [])), FULL)})
+    courses = load_js('syllabi')['courses']
+    weeks = [w for c in courses for w in c['weeks']]
+    used = {b for c in courses for b in c['books']} | {r['b'] for w in weeks for r in w.get('r') or []}
+    changed += save('outlines', {'a': records((x for w in weeks for x in w['a'] + (w.get('k') or [])), FULL),
+                                 'c': [{k: cases[i][k] for k in ('id', 'n', 'cit', 'citUS', 'y') if cases[i].get(k)} for i in dict.fromkeys(x for w in weeks for x in w['c']) if i in cases],
+                                 'b': [{k: b.get(k) for k in ('id', 'title', 'authors', 'cover')} for b in books if b['id'] in used]})
     changed += save('doctrine', {'a': records((x for p in load_js('advanced')['parts'] for s in p['sections'] for x in s['articles']), LINE)})
-    changed += save('clauses', {'a': records((x for c in clauses for x in c['articles']), LINE)})
+    con = load_js('constitution')
+    changed += write(f'{DATA}/clause-text.js', f'window.CLAUSE_TEXT={dumps({**con, "clauses": [{k: c[k] for k in ("id", "name", "unit", "loc", "hl")} for c in clauses]})};\n')
+    folder('clause', {c['id'] + '.js' for c in clauses})
+    for c in clauses:
+        cr = [[i, cases[i]['n'], us_cite(cases[i]), cases[i].get('y') or 0, (impact.get(i) or [0, 0, 0])[2]] for i in c['cases'] if i in cases]
+        changed += write(f'{DATA}/clause/{c["id"]}.js', f'window["CLAUSE_{c["id"]}"]={dumps({**c, "cr": cr, "a": records(c["articles"], LINE)})};\n')
     writers, by = {norm(n) for b in books for n in b['authors']}, {}
     for a in arts.values():
         for n in a.get('a') or []:
             if norm(n) in writers:
                 by.setdefault(norm(n), [n, 0])[1] += 1
-    changed += save('books', {'a': records((x for b in books for x in b['reviews'] + (b.get('sc') or [])), FULL), 'by': by})
+    # the Books page: what a tile shows, and the note its search reads
+    B, inlist = load_js('books'), {}
+    for b in books:
+        x = inlist[b['id']] = {k: b[k] for k in ('id', 'title', 'authors', 'cat', 'year', 'essential', 'intro', 'note', 'cover') if b.get(k) is not None}
+        x['nr'] = len(b['reviews'])
+        if b.get('gr'):
+            x['gr'] = {k: b['gr'][k] for k in ('rating', 'count')}
+        if b.get('cites'):
+            x['cites'] = {k: b['cites'][k] for k in ('n', 'src')}
+    changed += write(f'{DATA}/books-list.js', f'window.BOOKS_LIST={dumps({"books": list(inlist.values()), "categories": B["categories"]})};\n')
+    # one book's page: 64 files, by a hash of its id (bookShard() in app.js)
+    shards, bycat = [{} for _ in range(64)], {}
+    for b in books:
+        bycat.setdefault(b['cat'], []).append(b['id'])
+    for b in books:
+        shards[shard(b['id'])][b['id']] = {'b': b, 'by': {norm(n): by[norm(n)] for n in b['authors'] if norm(n) in by},
+                                           'a': records(b['reviews'] + (b.get('sc') or []), FULL)}
+    folder('book')
+    tile = {i: {k: v for k, v in x.items() if k not in ('note', 'cat', 'essential', 'intro')} for i, x in inlist.items()}
+    changed += write(f'{DATA}/book/more.js', f'window.BOOK_MORE={dumps({"n": B["citedBooks"], "c": {c: [tile[i] for i in ids[:7]] for c, ids in bycat.items()}})};\n')
+    for i, o in enumerate(shards):
+        changed += write(f'{DATA}/book/{i}.js', f'window.BOOK_{i}={dumps(o)};\n')
+
+    # the Originalist's Corner: its topics and sources, then the passages of each topic
+    corner = load_js('corner')
+    changed += write(f'{DATA}/corner-index.js', f'window.CORNER_INDEX={dumps({**{k: v for k, v in corner.items() if k != "passages"}, "n": len(corner["passages"])})};\n')
+    folder('corner', {i + '.js' for i in corner['index']})
+    for i, srcs in corner['index'].items():
+        ps = {x: corner['passages'][x] for xs in srcs.values() for x in xs if x in corner['passages']}
+        changed += write(f'{DATA}/corner/{i}.js', f'window["CORNER_{i}"]={dumps(ps)};\n')
+
+    # the Constitution Annotated essays on each part of the Advanced doctrine
+    essays, parts = load_js('commentary')['sections'], load_js('advanced')['parts']
+    folder('commentary', {p['id'] + '.js' for p in parts})
+    for p in parts:
+        changed += write(f'{DATA}/commentary/{p["id"]}.js', f'window["COMMENTARY_{p["id"]}"]={dumps({"sections": {s["id"]: essays[s["id"]] for s in p["sections"] if s["id"] in essays}})};\n')
 
     # the cases the games ask about: the flashcard cases and every case id in games.js
     ids = set(load_js('flashcards')['cases'])
@@ -100,8 +169,8 @@ def main():
 
     def row(i):
         c = cases[i]
-        ds, cit = c.get('ds') or '', c.get('citUS') or ''
-        return [i, c['n'], cit if re.fullmatch(r'\d+ U\.S\. \d+', cit) else c.get('cit') or '', c.get('y') or 0,
+        ds = c.get('ds') or ''
+        return [i, c['n'], us_cite(c), c.get('y') or 0,
                 re.sub(r'\s+\S*$', '', ds[:SUM]) + '…' if len(ds) > SUM else ds, (impact.get(i) or [0, 0, 0])[2]]
     for s in load_js('statutes')['statutes']:
         ids.add(s['id'])

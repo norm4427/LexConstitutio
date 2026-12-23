@@ -2,7 +2,7 @@
    - typed(q): a citation typed in the research pane: "42 U.S.C. § 1983(b)", "29 C.F.R. § 1910.1", "U.S. Const. art. I, § 8, cl. 3",
      "14th Amendment, section 1", "First Amendment". Pure, tested in node (tests/article-writer.cjs).
    - find(q): what the pane adds to its own results: the section or part a typed cite names, with its heading (statute and
-     regulation outlines on the statutes host) or its text (data/constitution.js), and court of appeals decisions, clauses,
+     regulation outlines on the statutes host) or its text (data/clause-text.js), and court of appeals decisions, clauses,
      regulations and library books from the site search (LexSmart.search).
    - KINDS, form(), read(): the fields of each kind, for "Add another source" and for the citation's own settings.
    Records are described in app-writer-cite.js. */
@@ -72,7 +72,7 @@
     const r = (P.s || []).find(e => e[0] === x.s);
     return r ? { h: String(r[1]).replace(/\.$/, '') } : null;
   }
-  const units = () => C().loadData('constitution', 'CONSTITUTION').then(D => D.units || []).catch(() => []);
+  const units = () => C().loadData('clause-text', 'CLAUSE_TEXT').then(D => D.units || []).catch(() => []);
   // the words of a provision: one unit, or every unit it covers (a section with clauses)
   async function constText(x) {
     const U = await units();

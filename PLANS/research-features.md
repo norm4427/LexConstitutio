@@ -141,4 +141,7 @@ appeals, hearings for the bills section)
 61. SHIPPED Dec 23: fourteen more by issue (117 issues): habeas corpus (28 U.S.C. sections 2241 and 2255), Rules 12 and 56, trademarks, copyright, deportation, RICO, railroad
     and seaman injuries, age discrimination, removal, sections 1981 and 1982, bankruptcy and NEPA. 327 of 362 known cases under the expected issue; "dense" in
     data/notes_topics.json keeps out opinions that only mention the statute.
-62. NEXT: lighter pages for the Cases list, justices, outline weeks and clauses (each about 2 MB), then definitions from the courts of appeals.
+62. SHIPPED Dec 23: course outlines 1.9 MB to 0.5-1.0 MB, the Annotated Constitution 1.9 to 0.5 MB, clause pages 2.1 to 0.7 MB, book pages and the Originalist's Corner
+    1.2 to 0.5 MB, the Advanced doctrine parts 1.3 to 0.6 MB, the Books list 1.2 to 0.7 MB. Text compared with the live pages.
+63. SHIPPED Dec 23: every page names itself in the browser tab, and article and case pages give Zotero and other reference managers their citation again.
+64. NEXT: definitions from the courts of appeals.

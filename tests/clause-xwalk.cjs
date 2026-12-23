@@ -41,13 +41,14 @@ assert.equal(X.u.am1.length, 5);
 assert.ok(!X.c.habeas[3].includes('younger-abstention'), 'dropped inherited doctrine');
 // the constitution page resolves a key in ?c= (same rules as renderConstitution)
 const byUnit = {}; for (const c of K.clauses) (byUnit[c.unit] = byUnit[c.unit] || []).push(c);
-const pick = sel => { const al = K.units.find(u => u.alias === sel); const key = byUnit[sel] ? sel : al ? al.id : byUnit[sel + 's1'] ? sel + 's1' : '';
-  return !key ? null : byUnit[key].length === 1 ? { clause: byUnit[key][0].id } : { unit: key }; };
+const app = fs.readFileSync(path.join(D, 'app.js'), 'utf8'), at = app.indexOf('  function clauseAt(K, sel) {');
+assert.ok(at > 0, 'clauseAt in app.js');
+const clauseAt = new Function('return ' + app.slice(at, app.indexOf('\n  }\n', at) + 4).trim())(), T = load('data/clause-text.js', 'CLAUSE_TEXT');
+const pick = sel => clauseAt(T, sel);
+assert.deepEqual(pick('nonsense'), {});
 assert.deepEqual(pick('a1s8c3'), { clause: 'commerce' });
 assert.deepEqual(pick('am4'), { clause: 'fourth-amendment' });
 assert.deepEqual(pick('am1'), { unit: 'am1' });
 assert.deepEqual(pick('a1s1'), { clause: 'legislative-vesting' });
 assert.deepEqual(pick('am14'), { unit: 'am14s1' });
-const app = fs.readFileSync(path.join(D, 'app.js'), 'utf8');
-assert.ok(app.includes("byUnit[sel + 's1'] ? sel + 's1'"), 'renderConstitution takes keys');
 console.log(`clause-xwalk ok: ${K.clauses.length} clauses, ${n} split keys resolve`);
