@@ -111,7 +111,7 @@
   const segRows = s.a.map(a => { const nm = who(s.sp[a[0]]); return `<tr><td>${s.sp[a[0]].startsWith('A:') ? advLink(nm) : esc(nm)}</td><td>${a[1] >= 0 ? SIDE[a[1]] : '—'}</td><td>${a[2] === 'r' ? 'Rebuttal' : 'Argument'}</td>
       <td><a href="${esc(pageUrl(s, a[3]))}" target="_blank" rel="noopener">pp. ${a[3]}${a[4] !== a[3] ? '–' + a[4] : ''}</a></td><td>${fmt(a[5])}</td><td>${fmt(a[6])}</td></tr>`; }).join('');
     const segs = `<h3 class="arg-h">At the lectern</h3>
-      <div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Side</th><th></th><th>Pages</th><th>Advocate’s words</th><th>Justices’ turns</th></tr></thead><tbody>${segRows}</tbody></table></div>`;
+      <div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Side</th><th>Part</th><th>Pages</th><th>Advocate’s words</th><th>Justices’ turns</th></tr></thead><tbody>${segRows}</tbody></table></div>`;
 
     const order = Object.keys(s.j).sort((a, b) => (s.j[b][0] + s.j[b][1]) - (s.j[a][0] + s.j[a][1]));
     const jkey = name => s.sp.find(k => isBench(k) && k.endsWith(':' + name)) || 'J:' + name;

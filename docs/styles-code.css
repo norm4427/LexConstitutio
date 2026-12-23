@@ -61,6 +61,7 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-b .usc-sh { font-style: italic; }
 .usc-b.hit { background: var(--accent-soft); box-shadow: -8px 0 0 var(--accent-soft), 8px 0 0 var(--accent-soft); border-radius: 2px; }
 .usc-text a, .usc-src a, .usc-note a { color: var(--accent); }
+.usc-src a, .usc-note a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .usc-pre { font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace); font-size: 12.5px; line-height: 1.35; white-space: pre; overflow-x: auto; margin: 8px 0; }
 .usc-table { border-collapse: collapse; font-family: var(--sans); font-size: 13px; margin: 8px 0; display: block; overflow-x: auto; }
 .usc-table td, .usc-table th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
@@ -139,8 +140,8 @@ a.code-act:hover { color: var(--accent); }
 .code-flagdot { font-style: normal; color: #c0392b; font-size: 12px; }
 [data-theme="dark"] .code-flagdot { color: #ff8a7a; }
 .code-hold { margin: 10px 0 6px; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
-.code-hold h4 { margin: 0 0 4px; font-size: 14px; }
-.code-hold h4 small { font-weight: 400; color: var(--ink-3); }
+.code-hold h2 { margin: 0 0 4px; font-size: 14px; font-weight: 700; text-transform: none; letter-spacing: normal; color: inherit; }
+.code-hold h2 small { font-weight: 400; color: var(--ink-3); }
 .code-hold p { margin: 4px 0; }
 .code-curated { margin: 12px 0; padding: 14px 16px; }
 .code-curated-blurb { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }

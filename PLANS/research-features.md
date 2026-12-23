@@ -108,9 +108,16 @@ appeals, hearings for the bills section)
 45. SHIPPED Dec 22: every opinion of a case with its author and first page (scripts/build_opinion_authors.py).
 46. SHIPPED Dec 23: the same two for 36,341 appeals decisions, with a note when one was reversed or overruled (the "circuits" half of parentheticals.yml).
 47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Then labor (29 U.S.C. section 158, 34 of 36), ERISA (29 U.S.C.
-    section 1132, 40 of 44) and mail and wire fraud (18 U.S.C. section 1341, 16 of 19). Next candidates: FTCA (56), 18 U.S.C. section 924 (59).
+    section 1132, 40 of 44) and mail and wire fraud (18 U.S.C. section 1341, 16 of 19). Then arbitration (9 U.S.C.
+    section 2, 40 of 43), securities fraud (15 U.S.C. section 78j, 27 of 30), 18 U.S.C. section 924 (36 of 38), tort claims (28 U.S.C. section 2680, 33 of 34),
+    wages and hours (29 U.S.C. section 207, 32 of 37) and attorney's fees (42 U.S.C. section 1988, 28 of 31).
 48. SHIPPED Dec 23: main search and the research assistant show the cases courts cite for a point, only when the match is strong (on the 60 test
     questions everyday wording and case names matched poorly, so those keep their present answers).
 49. SHIPPED Dec 23 for 73 of 125 doctrines: how courts state each rule, from the same descriptions (scripts/build_doctrine_rules.py). The others have
     too few descriptions that three or more decisions share, or are too wide to have one rule.
-50. Points on which later courts describe a case in opposite ways, found while grouping and now dropped; perhaps a sign of a contested case.
+50. DROPPED Dec 23: points on which later courts describe a case in opposite ways. Of 30 sampled pairs about one was a real contradiction; the
+    rest said the same thing with and without a "not".
+51. SHIPPED Dec 23: a case with no summary (or only a question) shows how later courts describe it on its link card and in the Companion, and links
+    to appeals decisions get a card with that description and any reversal.
+52. SHIPPED Dec 23: accessibility round two: headings in order on browse, flashcards, doctrines, Code sections and the Annotated Constitution;
+    underlined links in statute source notes; names on the unlabelled table columns.
