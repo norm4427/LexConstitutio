@@ -11,6 +11,9 @@ the watermark; a tile.loc.gov link is fetched from GovInfo's copy of the same PD
 
   python scripts/build_opinions_slip.py --fetch   cache the PDFs (data/raw/slip_pdf/<id with / as _>.pdf), resumable
   python scripts/build_opinions_slip.py --build   read by page layout (pdf_layout.py, needs PyMuPDF; without it pdftotext -raw) -> data/raw/op_r2/<id>.js (resumable; --force redoes)
+  python scripts/build_opinions_slip.py --one ID PDF [FIRST LAST]   read one case from a PDF (or from those pages of a whole volume) into
+                                                  data/opinions_from_print/, for a case whose text elsewhere lacks an opinion (Ramos,
+                                                  American Legion, Gundy); opinion_text_job.py --split puts those files on R2
   python scripts/build_opinions_slip.py --all     fetch, build, then build_opinions_r2.py --upload; run it detached
 Run from the repo root.
 
@@ -621,6 +624,27 @@ def one_line_ruling(ops):
         ops[0]['p'][0][0]))
 
 
+PRINT = 'data/opinions_from_print'
+
+
+def do_one(cid, path, first=None, last=None):
+    c = next(c for c in b.load_js('docs/data/scotus.js', 'cases') if c['id'] == cid)
+    if first:
+        import tempfile
+        import pymupdf
+        part = pymupdf.open()
+        part.insert_pdf(pymupdf.open(path), from_page=int(first) - 1, to_page=int(last) - 1)
+        path = os.path.join(tempfile.mkdtemp(), 'case.pdf')
+        part.save(path)
+    vol, page, ops = build_layout(c, path, b.Linker())
+    d = {'v': 1, 'cite': f'{vol} U.S. {page}', 'first': page or 0, 'src': src_of(fetch_url(c.get('pdf') or '')), 'ops': ops}
+    __import__('opinion_cleanup').clean_doc(d, 'scotus')
+    os.makedirs(PRINT, exist_ok=True)
+    with open(f"{PRINT}/{cid.replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
+        f.write('window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(cid) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
+    print(cid, d['cite'], [(o['k'], o['a'][:60], len(o['p']), len(o['fn'])) for o in ops])
+
+
 def do_build(force):
     os.makedirs(OUT, exist_ok=True)
     lk = b.Linker()
@@ -668,5 +692,7 @@ if __name__ == '__main__':
         do_build('--force' in a)
     if '--all' in a:
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_opinions_r2.py'), '--upload'], check=True)
+    if '--one' in a:
+        do_one(*a[a.index('--one') + 1:])
     if len(a) == 1:
         print(__doc__)

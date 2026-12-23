@@ -198,6 +198,7 @@ python scripts/pdf_layout.py FILE.pdf        # read one U.S. Reports PDF by its 
 python scripts/ocr_repair.py --compare       # older Supreme Court opinions: misread words, checked against the Library of Congress's scan -> data/ocr/
 python scripts/ocr_repair.py --apply         # put those repairs into the local opinion files (Actions does R2: "Opinion text repair")
 python scripts/ocr_repair.py --compare-notes   # the same for case headnotes, syllabi and summaries (--apply-notes puts the repairs in)
+python scripts/split_opinions.py DIR --write   # a dissent or concurrence that runs on inside another opinion gets its own place (Actions does R2: "Opinion text repair", split)
 python scripts/word_spacing.py FILE.js [--write]   # close gaps inside words ("o f th e") left by some PDFs
 python scripts/word_spacing.py --abstracts [--write]   # the other way round for article abstracts: "ofthe" -> "of the"; run after merging new articles
 python scripts/opinion_text_job.py --slip --repair --circuit   # what that workflow runs; add --upload to publish

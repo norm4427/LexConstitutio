@@ -35,7 +35,7 @@ def like(a, b):
 def who(a, date, bench):
     """(name, justice id) of the author line. Scans garble names ('Mr. Justice Blatcheord'), so the name is the justice sitting on
     the day of decision it is closest to; ('', '') when none is close or two are."""
-    head = plain(re.split(r', ?(?:with whom|joined|dissent|concurr)|delivered\b|\bwith whom\b', a or '')[0])
+    head = plain(re.split(r', ?(?:with whom|whom|in which|joined|dissent|concurr)|delivered\b|\bwith\W*whom\b', a or '')[0])
     words = head.split()
     if not words:
         return '', ''
