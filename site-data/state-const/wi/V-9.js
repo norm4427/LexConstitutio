@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/V-9"]=[["1604618","1964-10-06","State Ex Rel. Sachtjen v. Festge","25 Wis. 2d 128",2,1,3,"[14] Sec. 21, art. IV, sec. 5, art. V, and sec. 9, art. V, Wis. Const."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/V-9"]=[["1604618","1964-10-06","State ex rel. Sachtjen v. Festge","25 Wis. 2d 128",2,1,3,"[14] Sec. 21, art. IV, sec. 5, art. V, and sec. 9, art. V, Wis. Const."]];

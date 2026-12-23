@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/VI-16"]=[["1197323","1954-01-20","State Ex Rel. Swope v. Mechem","58 N.M. 1",1,1,6,"N.M. Const., Art. 6, sec. 16:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/VI-16"]=[["1197323","1954-01-20","State ex rel. Swope v. Mechem","58 N.M. 1",1,1,6,"N.M. Const., Art. 6, sec. 16:"]];

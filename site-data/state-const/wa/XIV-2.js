@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/XIV-2"]=[["1260865","1972-02-17","State Ex Rel. Schwab v. Washington State Bar Ass'n","80 Wash. 2d 266",1,1,11,"Const. art. 14 § 2."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/XIV-2"]=[["1260865","1972-02-17","State ex rel. Schwab v. Washington State Bar Ass'n","80 Wash. 2d 266",1,1,11,"Const. art. 14 § 2."]];
