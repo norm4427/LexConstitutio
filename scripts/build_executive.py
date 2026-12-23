@@ -231,6 +231,11 @@ TRANSCRIPTS = {
     "ag-2-785503": (340, "Pardons and Remissions of Forfeitures"),
     "ag-2-793277": (344, "Navy Agents—Appointment during Recess"),
     "ag-1-1592371": (695, "Tenure of the Office of a Judge in Michigan"),
+    "ag-3-590431": (268, "Power of the President to Expel Intruders from Indian Lands"),
+    "ag-3-708093": (320, "Existence of War with the Seminoles"),
+    "ag-3-941665": (422, "Territorial Judges not Liable to Impeachment"),
+    "ag-3-961316": (431, "Reprieves and Pardons"),
+    "ag-3-1435542": (635, "Respecting the Pardoning Power"),
 }
 
 
