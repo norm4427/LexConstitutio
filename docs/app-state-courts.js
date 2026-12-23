@@ -154,8 +154,8 @@
       if (sts.length === 1) return viewCourt(sts[0], params || new URLSearchParams(), true);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>State courts</span>', apps.length ? 'State courts' : 'State supreme courts',
         apps.length ? 'Read what state courts have decided on the U.S. Constitution and their own.' : sts.length ? 'Read what each state\'s highest court has decided on the U.S. Constitution and its own.' : 'No state has been added yet.')}
-        <div class="wrap cc-body"><form id="sc-text" class="cc-search sc-text"><input class="input" type="search" placeholder="Search the text of every decision" aria-label="Search the text of every state decision"><button class="btn btn-primary" type="submit">Search</button></form><p class="muted-line" style="margin:12px 0 0">${SRC}</p>${grid(sts.filter(st => D.courts[st].level !== 'app'))}${apps.length ? `<h2 class="cc-h2">Intermediate appeals courts</h2>${grid(apps)}` : ''}</div></div>`;
-      document.getElementById('sc-text').addEventListener('submit', ev => { ev.preventDefault(); location.hash = textHref({ q: ev.target.querySelector('input').value.trim() }); });
+        <div class="wrap cc-body"><form id="sc-text" class="cc-search sc-text"><input class="input" type="search" placeholder="Search the text of every decision" aria-label="Search the text of every state decision"><button class="btn btn-primary" type="submit">Search</button><button class="btn btn-ghost" type="submit" value="state">State by state</button></form><p class="muted-line" style="margin:12px 0 0">${SRC}</p>${grid(sts.filter(st => D.courts[st].level !== 'app'))}${apps.length ? `<h2 class="cc-h2">Intermediate appeals courts</h2>${grid(apps)}` : ''}</div></div>`;
+      document.getElementById('sc-text').addEventListener('submit', ev => { ev.preventDefault(); location.hash = textHref({ q: ev.target.querySelector('input').value.trim(), by: ev.submitter && ev.submitter.value || undefined }); });
     });
   }
 

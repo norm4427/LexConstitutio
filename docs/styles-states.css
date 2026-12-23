@@ -48,6 +48,7 @@ a.si-t.on { outline: 2.5px solid var(--ink); }
 .si-pick { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .si-pick label { font-size: 14px; color: var(--ink-2); }
 .si-pick select { max-width: 260px; }
+.si-ask .input { flex: 0 1 320px; width: auto; }
 .si-cat h2 { margin-top: 8px; }
 .si-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-bottom: 26px; }
 .si-card { display: flex; gap: 16px; align-items: flex-start; padding: 16px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }

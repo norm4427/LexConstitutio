@@ -171,3 +171,4 @@ appeals, hearings for the bills section)
 83. SHIPPED Dec 23: a question that names a state also gets that state's decisions in the research assistant, its highest court first (statesFor in docs/app-assistant.js).
 84. SHIPPED Dec 23: lighter pages. Rare search words load only when needed (sx/vocab-rare.js); case pages no longer fetch every decision's list of regulations,
    the state code list or, for cases outside the citation graph, the full case list (data/cfr/bycase/). NEXT: scotus-lite.js (600 KB) on case pages, #/compare.
+85. SHIPPED Dec 23: state by state. One question, the leading decision of every state with its passage and a spreadsheet download (docs/app-state-survey.js), from 50-state surveys, State courts and the assistant.

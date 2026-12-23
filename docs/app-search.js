@@ -1102,6 +1102,8 @@
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
     const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || TEXT.has(t));
     const chips = !q ? '' : `<div class="sx-types" role="group" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
+    // one decision for each state (app-state-survey.js) instead of a ranked list
+    const survey = type === 'stateop' && params.get('by') === 'state' && !params.get('st');
     let body = '';
     if (!type) {
       // an everyday question opens with its doctrine and leading cases, unless the search names one record outright
@@ -1131,7 +1133,9 @@
       if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention' || type === 'stateop') {
-      body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
+      if (type === 'stateop' && !params.get('st')) body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], ['state', 'State by state']].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
+      if (survey) body += '<section aria-label="State by state" class="sx-group sbs" data-ss><p role="status">Looking through the decisions of every state…</p></section>';
+      else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
         <p role="status">Checking opinion text…</p>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
         <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts →</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
@@ -1166,11 +1170,12 @@
     const values = () => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const target = C.hashFor('search', { ...values(), type });
+      const target = C.hashFor('search', { ...values(), type, by: params.get('by') || undefined });
       if (target === location.hash) view(new URLSearchParams(target.split('?')[1]));
       else location.hash = target;
     });
-    if (type === 'mention' || type === 'stateop') opinionResults(app.querySelector(`[data-sx-group=${type}]`), q, values(), R, type);
+    if (survey) C.loadScriptOnce('app-state-survey.js').then(() => { const el = app.querySelector('[data-ss]'); if (!el) return; el.innerHTML = LexSurvey.html(); LexSurvey.mount(el, q, values()); }).catch(() => { const el = app.querySelector('[data-ss] [role=status]'); if (el) el.textContent = 'The state decisions couldn’t load. Try searching again.'; });
+    else if (type === 'mention' || type === 'stateop') opinionResults(app.querySelector(`[data-sx-group=${type}]`), q, values(), R, type);
     if (type === 'stateop' && !STC) C.loadData('state-courts', 'STATE_COURTS').then(D => {
       STC = D;
       const sel = app.querySelector('select[name=st]'), v = params.get('st') || '';
