@@ -110,5 +110,6 @@ appeals, hearings for the bills section)
 47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Next candidates: NLRA section 8 (88 decisions), ERISA (87), mail and wire fraud (67).
 48. SHIPPED Dec 23: main search and the research assistant show the cases courts cite for a point, only when the match is strong (on the 60 test
     questions everyday wording and case names matched poorly, so those keep their present answers).
-49. Doctrine pages: how courts state each rule, from the same descriptions.
+49. SHIPPED Dec 23 for 73 of 125 doctrines: how courts state each rule, from the same descriptions (scripts/build_doctrine_rules.py). The others have
+    too few descriptions that three or more decisions share, or are too wide to have one rule.
 50. Points on which later courts describe a case in opposite ways, found while grouping and now dropped; perhaps a sign of a contested case.

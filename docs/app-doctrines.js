@@ -657,7 +657,7 @@
       : d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nCases)} cases →</a></p>` : '';
     const artNote = L ? `<p class="muted-line">All ${fmt(d.nArticles)} articles${newest ? ', newest first' : ''}.</p>`
       : d.nArticles > d.articles.length ? `<p class="muted-line">Showing ${fmt(d.articles.length)} of ${fmt(d.nArticles)}, most cited first. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nArticles)} articles →</a></p>` : '';
-    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div><div id="dc-appeals" hidden></div>
+    body.innerHTML = `<div id="dc-rules" hidden></div><div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div><div id="dc-appeals" hidden></div>
       <div class="dc-by dc-order"><span>Order</span><nav class="seg" aria-label="Order">${ord('', 'Most cited')}${ord('new', 'Newest')}</nav></div>
       <div class="dc-cols">
       <div><h2>Cases</h2>
@@ -675,6 +675,7 @@
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>
       ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
+    renderRules(document.getElementById('dc-rules'), D, d);
     renderPending(document.getElementById('dc-scotus'), d);
     renderSplits(document.getElementById('dc-splits'), D, d);
     renderAppeals(document.getElementById('dc-appeals'), d);
@@ -684,6 +685,21 @@
       if (b.dataset.more === 'cases') { state.cases += step; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases, step); }
       else { state.arts += step; document.getElementById('dc-arts').innerHTML = other.slice(0, state.arts).map(artLi).join(''); b.outerHTML = more('arts', other.length, state.arts, step); }
     });
+  }
+
+  /* How courts state the rule: what later opinions say most often of the doctrine's leading cases when they cite them
+     (data/doctrine-rules.js, scripts/build_doctrine_rules.py). */
+  function renderRules(el, D, d) {
+    if (!el) return;
+    loadData('doctrine-rules', 'DOCTRINE_RULES').then(R => {
+      const rows = (R[d.id] || []).filter(r => D.cases[r[0]]);
+      if (!rows.length || !el.isConnected) return;
+      el.innerHTML = `<section class="dc-pend dc-rules"><h2>How courts state the rule</h2>
+        <p class="dc-pend-intro">What later opinions say most often of the leading cases when they cite them, in those courts’ words.</p>
+        <ul class="mini-list">${rows.map(([cid, text, n, from]) => { const c = D.cases[cid]; return `<li><p class="dc-rule">${esc(text)}</p><div class="m"><a href="#/case/${esc(cid)}"><i>${esc(c[0])}</i></a>${c[1] ? `, ${esc(c[1])}` : ''} (${esc(c[2])}) · said in ${fmt(n)} decisions, such as ${esc(from[2] || 'one')} (${esc([from[0], from[1]].filter(Boolean).join(' '))})</div></li>`; }).join('')}</ul>
+        <p class="attrib"><a href="${hashFor('authority', { q: d.name.replace(/&/g, ' ') })}">Find authority for another point →</a> Opinions collected by CourtListener. Check that a case is still good law before citing it.</p></section>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
 
   /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): label matches
