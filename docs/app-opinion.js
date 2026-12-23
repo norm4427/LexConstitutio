@@ -513,7 +513,7 @@
         const r = P[b.dataset.pc], box = document.createElement('aside');
         box.className = 'op-pgbox'; box.dataset.for = b.dataset.pc; b.setAttribute('aria-expanded', 'true');
         box.innerHTML = '<p class="m">Loading…</p>'; at.after(box);
-        C.caseNames().then(S => {
+        C.casesOf(r[1].map(x => x[0])).then(S => {
           const by = new Map(S.cases.map(x => [x.id, x]));
           box.innerHTML = `<div class="op-pgh"><b>Later decisions citing page ${esc(b.dataset.pc)}</b> <span class="m">${r[0]}</span><button type="button" class="linkish" data-pcx>Close</button></div>
             <ul>${r[1].map(([id, k, s, p]) => { const x = by.get(id); return x ? `<li><a href="#/case/${esc(id)}${p ? `?tab=opinion&pg=${esc(p)}` : ''}"><b>${esc(x.n)}</b></a> <span class="m">${[esc(C.usCit(x) || ''), esc(String(x.y || '')), esc(PC_WHO[k] || '')].filter(Boolean).join(' · ')}</span>${s ? `<blockquote>${esc(s)}</blockquote>` : ''}</li>` : ''; }).join('')}</ul>

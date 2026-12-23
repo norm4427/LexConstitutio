@@ -200,7 +200,8 @@
   function viewCase(st, y, id, params) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     const dec = decOf(y);
-    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), C.caseNames().catch(() => ({ cases: [] })), loadCons()]).then(([, L, CT, S]) => {
+    const few = loadDecade(st, dec).then(L => C.casesOf((L.find(x => String(x.i) === String(id)) || {}).sc || [])).catch(() => ({ cases: [] }));
+    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), few, loadCons()]).then(([, L, CT, S]) => {
       const o = court(st), e = L.find(x => String(x.i) === String(id));
       if (!o || !e) return viewNF();
       const rec = CT[String(id)] || {}, G = CT._g || {};
@@ -271,8 +272,9 @@
           const go = () => window.LC_OPINION.show(el, { id: `s/${st}/${id}`, n: e.n }, {
             file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: cp.pd ? '' : `(${cp.court ? cp.court + ' ' : ''}${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
           });
-          if (window.LC_OPINION) go();
-          else loadScriptOnce('app-opinion.js').then(go).catch(() => { el.innerHTML = `<p class="muted-line">${esc(fb)}</p>`; });
+          el.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
+          // the text can name any Supreme Court case, so this tab needs the whole list
+          Promise.all([C.caseNames().then(A => { S = A; A.cases.forEach(c => byId.set(c.id, c)); }).catch(() => {}), window.LC_OPINION ? null : loadScriptOnce('app-opinion.js')]).then(() => el.isConnected && go()).catch(() => { el.innerHTML = `<p class="muted-line">${esc(fb)}</p>`; });
         }
       };
       app.querySelectorAll('.case-tabs [data-tab], [data-go]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const k = a.dataset.tab ?? a.dataset.go; history.replaceState(null, '', href(k)); showTab(k); }));

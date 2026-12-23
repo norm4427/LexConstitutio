@@ -17,6 +17,9 @@
   docs/data/statute-refs.js    window.STATUTE_REFS = {statutes: [{id, n, rx, blurb, nc: number of cases, u: U.S. Code link, w: Wikipedia article}]}: what a page needs to
                                name and link the major statutes, a tenth of statutes.js
 
+  docs/data/doctrine-cases.js  window.DOCTRINE_CASES = {d: [[doctrine id, name], ...], c: {case id: [places in d, ...]}}
+  docs/data/split-ids.js       window.SPLIT_IDS: the appeals decisions that are part of a circuit split in splits.js
+
 Values are copied from site-data/articles/articles.js, scotus.js, case_impact.js, books.js, constitution.js, statutes.js and
 statute-notes.js; an abstract is cut as on the article cards. app.js reads them (artRec(), viewGuideTopic, viewStatutes). Writes only files whose content changed. scripts/stamp.sh runs it:
     python scripts/build_page_picks.py
@@ -183,6 +186,13 @@ def main():
     for f in os.listdir(out):
         if f.endswith('.js') and f[:-3] not in ids:
             os.remove(f'{out}/{f}')
+    # for an appeals decision's page: the doctrines each Supreme Court case it cites is filed under, and the decisions in a circuit split
+    D, of = load_js('doctrines')['d'], {}
+    for n, d in enumerate(D):
+        for c in d['cases']:
+            of.setdefault(c[0], []).append(n)
+    changed += write(f'{DATA}/doctrine-cases.js', f'window.DOCTRINE_CASES={dumps({"d": [[d["id"], d["name"]] for d in D], "c": of})};\n')
+    changed += write(f'{DATA}/split-ids.js', f'window.SPLIT_IDS={dumps(sorted({str(d[0]) for x in load_js("splits")["s"] for d in x["ds"]}))};\n')
     print(f'page picks: {len(ids)} statutes; {changed} files changed')
 
 

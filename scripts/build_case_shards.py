@@ -15,6 +15,8 @@ link the other cases it lists (id, name, citation, dates, docket, areas), withou
 and links, about half the size of scotus.js. A case page loads it and its own small file in place of scotus.js and
 case_impact.js (app.js viewCaseLite).
 
+docs/data/overruled-cases.js (window.OVERRULED_CASES) is that list cut to the cases on the Overruled precedents page.
+
 Writes only files whose content changed. Run from the repo root after scotus.js or case_impact.js changes
 (scotus_daily.py does this):
     python scripts/build_case_shards.py
@@ -82,6 +84,12 @@ def main():
         same = False
     if not same:
         open(LITE, 'w', encoding='utf-8', newline='\n').write(text)
+    # the same for the few hundred cases on the Overruled precedents page
+    O = load_js('docs/data/overruled.js')
+    ids = {p[k][0] for p in O['pairs'] for k in 'og'} | set(O['flag'])
+    over = 'window.OVERRULED_CASES=' + json.dumps({'cases': [{k: c[k] for k in ('id', 'n', 'cit', 'dec', 'y', 'citUS') if c.get(k)} for c in S['cases'] if c['id'] in ids]},
+                                                  ensure_ascii=False, separators=(',', ':')) + ';\n'
+    open('docs/data/overruled-cases.js', 'w', encoding='utf-8', newline='\n').write(over)
     cases_first()   # docs/data/scotus-first.js, the first page of the Cases list
     print(f'scotus-lite.js: {len(text.encode("utf-8")) / 1e6:.1f} MB{"" if same else " (written)"}')
     print(f'case shards: {len(S["cases"])} cases in {N} files, {total / 1e6:.1f} MB; {changed} files changed')
