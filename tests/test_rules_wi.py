@@ -41,6 +41,15 @@ class WisconsinAppellate(unittest.TestCase):
         self.assertIn("“Appellant” means a person who files a notice of appeal.", rules["01"]["text"])
         self.assertEqual(rules["84"]["title"], "Applicability of rules of civil procedure")
         self.assertTrue(rules["84"]["text"].endswith("requires a contrary result."))
+        # Subsection headings that wrap keep their first line and their label.
+        for key, heading in (("109", "(5) SUBSEQUENT PROCEEDINGS IN COURT OF APPEALS; PETITION FOR REVIEW IN SUPREME COURT."),
+                             ("11", "(4) REQUESTING TRANSCRIPTS AND FILING STATEMENT ON TRANSCRIPT."),
+                             ("19", "(5) CONSOLIDATED, JOINT, AND MULTIPLE PARTY APPEALS."),
+                             ("19", "(8) NUMBER, FORM, PAGINATION, AND LENGTH OF BRIEFS AND APPENDICES."),
+                             ("30", "(3) APPEALS BY STATE OR OTHER PARTY; APPOINTMENT OF COUNSEL."),
+                             ("32", "CERTIFICATION BY ATTORNEY"),
+                             ("86", "(4) BRIEFS, PETITIONS FOR REVIEW, AND RESPONSES TO PETITIONS FOR REVIEW.")):
+            self.assertIn(heading, rules[key]["text"])
         self.assertIn("COMPOSITION OF RECORD", rules["15"]["text"])
         self.assertEqual(rules["42"]["title"], "Waiver of oral argument")
         self.assertNotIn("SUBCHAPTER", rules["42"]["text"])

@@ -83,16 +83,23 @@ def body_lines(pdf):
                     continue
                 if not any(round(s["size"], 1) >= 8.5 for s in spans if s["text"].strip()):
                     continue
-                text = line_text(line).strip()
-                letters = re.sub(r"[^A-Za-z]", "", text)
-                if letters and letters.isupper():  # CHAPTER 809 / SUBCHAPTER n / titles
-                    continue
                 col = 0 if line["bbox"][0] < mid else 1
                 cols[col].append((line["bbox"][1], line))
         for c in cols:
             c.sort(key=lambda t: t[0])
             out.extend((page.number + 1, l) for _, l in c)
-    return out
+    # A chapter or subchapter heading is its label line plus the all-caps title lines right after it.
+    # Other all-caps lines are kept: many subsection headings wrap onto a line of their own.
+    kept, heading = [], False
+    for page_no, line in out:
+        text = line_text(line).strip()
+        if re.match(r"(?:SUB)?CHAPTER\b", text):
+            heading = True
+        elif text and not (heading and text.isupper() and not re.match(r"\(|809\.", text)):
+            heading = False
+        if not heading:
+            kept.append((page_no, line))
+    return kept
 
 
 def join(lines):
@@ -151,7 +158,7 @@ if __name__ == "__main__":
     batch = dict(state="wi", kind="appellate", site=SITE, terms=TERMS, official=True,
                  reviewed=DATE, reuse="approved", documents=documents,
                  credit="Wisconsin Supreme Court · Rules of Appellate Procedure (Wis. Stat. ch. 809), "
-                        "published by the Legislative Reference Bureau · verify against the official text")
+                        "published by the Legislative Reference Bureau · snapshot · verify against the official text")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "wi-rules-z-appellate.json").write_text(json.dumps(batch, ensure_ascii=False), encoding="utf8")
     print("wi appellate", len(documents))
