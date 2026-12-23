@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["pur3d-4"]={"41|113":"or/1961/2619022","41|227":"al/1961/1915747","46|179":"txapp/1962/1623801","44|480":"laapp/1962/1130718","45|346":"laapp/1962/4972168"};

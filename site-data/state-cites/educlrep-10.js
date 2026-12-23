@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-10"]={"100|1201":"flapp/1995/1730345","107|285":"mnapp/1996/1991356"};

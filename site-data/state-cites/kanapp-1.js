@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["kanapp-1"]={"10|137":"ksapp/1900/7211617"};

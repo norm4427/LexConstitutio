@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 global.window = {}; global.document = undefined;
 require('../docs/app-briefcheck.js');
 require('../docs/app-briefcheck-more.js');
-const { cites, quotes, regs, stateCites } = window.LexBriefMore._test;
+const { cites, quotes, regs, sameName } = window.LexBriefMore._test;
 
 const text = 'Mantena v. Johnson, 809 F.3d 721, 727 (2d Cir. 2015). The court said "the petition was denied without any notice." Id. at 729. ' +
   'Marbury v. Madison, 5 U.S. 137, 177 (1803). "a law repugnant to the constitution is void." Id. at 180. ' +
@@ -14,9 +14,9 @@ assert.deepEqual(Q.map(q => [q.src.k, q.src.vol || q.src.prov, q.src.page, q.pin
 // an "Id." with nothing before it is left alone
 assert.equal(quotes('"this quotation has nothing before it at all." Id. at 5.', cites('"this quotation has nothing before it at all." Id. at 5.')).length, 0);
 assert.deepEqual(regs('8 C.F.R. § 103.3(a); 40 C.F.R. pt. 60; 8 CFR 103.3').map(r => [r.tt, r.s, r.n]), [['8', '103.3', 2], ['40', '60', 1]]);
-const SC = { courts: { il: { rep: ['Ill.', 'Ill. 2d'] }, ma: { rep: ['Mass.'] } } };
-assert.deepEqual(stateCites('People v. A, 12 Ill. 2d 34, 40 (1957); 406 Mass. 343 (1989); 406 Mass. 343; 3 Mass. App. Ct. 5 (1975)', SC),
-  [{ st: 'il', cite: '12 Ill. 2d 34', year: 1957 }, { st: 'ma', cite: '406 Mass. 343', year: 1989 }]);
+// the name in front of a state citation against the decision's own
+assert.ok(sameName('State v. McDonald', 'State v. McDonald') && sameName('Smith v. State', 'SMITH v. THE STATE') && sameName('State v. R.J.', 'State v. Jones'));
+assert.ok(!sameName('Harper v. State', 'Lovett v. State'));
 
 // which opinion a quotation comes from, and whether the brief says so
 const T = window.LexBriefCheck._test;

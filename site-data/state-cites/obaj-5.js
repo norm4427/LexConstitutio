@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["obaj-5"]={"58|2879":"okcv/1987/1395015","59|76":"okcr/1988/1309793","58|3115":"ok/1984/1172972","58|2298":"ok/1987/5330998"};

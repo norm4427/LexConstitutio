@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["ny2d-98"]={"980|11":"nyapp/2014/6099628"};

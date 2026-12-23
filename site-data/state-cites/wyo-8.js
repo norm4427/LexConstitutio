@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["wyo-8"]={"80|199":"wy/1959/1203732","80|340":"wy/1959/1167942"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-34"]={"344|1177":"nyapp/2017/4393012","340|512":"txapp/2016/4253872"};

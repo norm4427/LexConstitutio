@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["arizonacasesdigest-10"]={"104|14":"azapp/2023/9423847","104|19":"azapp/2023/9423848","105|12":"azapp/2023/9425613","105|38":"azapp/2023/9426944","107|40":"azapp/2023/9433258"};

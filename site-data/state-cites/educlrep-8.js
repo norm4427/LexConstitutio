@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-8"]={"87|287":"ut/1993/1122494","83|473":"gaapp/1993/5791208"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1971"]={"1971|2088":"flapp/1970/1886788"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["wy-2000"]={"2000|12":"wy/2001/2637430"};

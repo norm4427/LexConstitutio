@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["gummere-2"]={"21|62":"nj/1928/3579733","22|223":"nj/1930/3589166","23|282":"nj/1931/3586356"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["a2d-122"]={"1224|922":"vt/1966/2053678"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["pur3d-6"]={"68|344":"ky/1966/5208306","61|221":"fl/1965/1729928","65|366":"me/1966/2401566","61|535":"flapp/1965/1586422"};

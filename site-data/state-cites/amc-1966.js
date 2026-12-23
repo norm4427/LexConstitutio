@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["amc-1966"]={"1966|1377":"fl/1965/1648922"};

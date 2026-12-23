@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["pur4th-13"]={"135|208":"la/1992/1776205","130|280":"pa/1992/2164022","137|223":"az/1992/1179917"};

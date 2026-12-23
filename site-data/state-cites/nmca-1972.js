@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["nmca-1972"]={"1972|15":"nmapp/1972/1121243","1972|150":"nmapp/1972/1210271"};

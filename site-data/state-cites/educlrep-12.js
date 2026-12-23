@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-12"]={"126|506":"wv/1997/1214252","124|990":"caapp/1998/2252357","123|1260":"maapp/1998/6585843","120|217":"ilapp/1997/2232718"};
