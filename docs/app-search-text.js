@@ -54,23 +54,26 @@
   }
   const b36 = s => parseInt(s, 36);
 
-  /* ------------------------------------------------------------ the index */
+  /* ------------------------------------------------------------ the opinions */
+  // One engine for two indexes in the same format: the federal opinions (LexText) and the state ones (LexText.state). cfg: the meta file and its
+  // global; P, D, F the globals of the word, document and full lists; words(meta) the folder of the word list for word! and wo*d, W its global.
+  function opinionEngine(cfg) {
   let FT = null, metaP = null;
   const lists = new Map();
   const base = () => (FT && FT.base) || 'data/optext/';
   const ld = f => core().loadScriptOnce(base() + f);
   function ensure() {
     if (FT) return Promise.resolve(FT);
-    return metaP || (metaP = core().loadData('optext-meta', 'OPTEXT_META').then(m => { FT = m; return m; }).catch(e => { metaP = null; throw e; }));
+    return metaP || (metaP = core().loadData(cfg.meta, cfg.global).then(m => { FT = m; return m; }).catch(e => { metaP = null; throw e; }));
   }
   function loadShards(terms) {
-    const need = [...new Set(terms.map(t => fnv(t) % FT.shards))].filter(n => !(window.LT_P && window.LT_P[n]));
+    const need = [...new Set(terms.map(t => fnv(t) % FT.shards))].filter(n => !(window[cfg.P] && window[cfg.P][n]));
     return Promise.all(need.map(n => ld('p-' + n + '.js')));
   }
   /* A word's list: {df, n (opinions kept), doc: Int32Array, q: Uint8Array, refs: [string]} (refs as stored). */
   function list(t) {
     if (lists.has(t)) return lists.get(t);
-    const sh = window.LT_P && window.LT_P[fnv(t) % FT.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
+    const sh = window[cfg.P] && window[cfg.P][fnv(t) % FT.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
     const L = e ? decode(e) : null;
     lists.set(t, L);
     return L;
@@ -97,20 +100,20 @@
   function fullList(w) {
     if (!FT.full) return Promise.resolve(null);
     if (!fulls.has(w)) fulls.set(w, ld('f/' + w + '.js').then(() => {
-      const s = window.LT_F[w], b = atob(s.slice(1)), out = new Set();
+      const s = window[cfg.F][w], b = atob(s.slice(1)), out = new Set();
       if (s[0] === 'b') { for (let i = 0; i < b.length; i++) for (let v = b.charCodeAt(i), k = 0; v; v >>= 1, k++) if (v & 1) out.add(i * 8 + k); }
       else for (let i = 0, d = 0; i < b.length;) { let g = 0, k = 0, c; do { c = b.charCodeAt(i++); g += (c & 127) * 2 ** k; k += 7; } while (c & 128); d += g; out.add(d); }
-      delete window.LT_F[w];
+      delete window[cfg.F][w];
       return out;
     }).catch(() => { fulls.delete(w); return null; }));
     return fulls.get(w);
   }
   function loadDocs(ds) {
-    const need = [...new Set(ds.map(d => Math.floor(d / FT.block)))].filter(b => !(window.LT_D && window.LT_D[b]));
+    const need = [...new Set(ds.map(d => Math.floor(d / FT.block)))].filter(b => !(window[cfg.D] && window[cfg.D][b]));
     return Promise.all(need.map(b => ld('d-' + b + '.js')));
   }
   const opList = t => list(t);
-  const docRow = d => { const b = window.LT_D && window.LT_D[Math.floor(d / FT.block)]; return b ? b[d % FT.block] : null; };
+  const docRow = d => { const b = window[cfg.D] && window[cfg.D][Math.floor(d / FT.block)]; return b ? b[d % FT.block] : null; };
   // ref "<para>" or "~<footnote>", with "_<part>": {op, para} or {op, fn}
   function parseRef(r) {
     if (!r) return null;
@@ -161,7 +164,8 @@
 
   /* ------------------------------------------------------------ ranking */
   // ix: the index to rank against (the opinions by default; the U.S. Code passes its own)
-  function rank(P, ix) {
+  // more: {word: numbers} opinions a cut list leaves out but the search has to look at (a search limited to one state)
+  function rank(P, ix, more) {
     const F = ix ? ix.FT : FT, list = ix ? ix.list : opList;
     const N = F.N, LEV = F.levels || 31, K = (F.k1 || 1.2) + 1;
     const idf = df => Math.log(1 + (N - df + 0.5) / (df + 0.5));
@@ -183,6 +187,13 @@
         c.cred += x.idf; c.n++;
         c.refs[x.w] = L.refs[i];
       }
+    }
+    if (more) for (const x of W) for (const d of more[x.w] || []) {
+      const c = cand(d);
+      if (x.w in c.refs) continue;
+      c.s += x.idf * x.L.q[x.L.n - 1] / LEV * K * 0.7;       // weaker than the last one listed
+      c.cred += x.idf; c.n++;
+      c.refs[x.w] = '';
     }
     for (const t of P.bis) {
       const L = list(t);
@@ -222,7 +233,7 @@
     if (r && r.op) q.push('op=' + r.op);
     if (r && r.para !== undefined) q.push('para=' + r.para);
     if (r && r.fn !== undefined) q.push('fn=' + r.fn);
-    return (row[2] === 1 ? '#/circuit/' : '#/case/') + row[3] + '?tab=opinion' + (q.length ? '&' + q.join('&') : '');
+    return (row[2] === 2 ? '#/state-court/' : row[2] === 1 ? '#/circuit/' : '#/case/') + row[3] + '?tab=opinion' + (q.length ? '&' + q.join('&') : '');
   }
   // where to send the reader: the paragraph holding most of the words, else the rarest word's first place
   function bestRef(c, W) {
@@ -274,13 +285,18 @@
 
   // The v1 builder writes all Supreme Court rows before circuit rows. Apply
   // court and Supreme Court date limits before taking the highest scoring cases.
+  // state opinions are numbered court by court: FT.courts = {court: [first, end), state, level}; the filters st and level pick the spans
+  function spans(filters) {
+    if (!FT.courts || !filters.st && !filters.level) return null;
+    return Object.values(FT.courts).filter(c => (!filters.st || c[2] === filters.st) && (!filters.level || c[3] === filters.level));
+  }
   async function candidates(rows, filters) {
     const { court, after, before } = filters;
     if (filters.author && !/[a-z0-9]/.test(fold(filters.author))) throw Error('Enter a justice or judge’s name.');
     const a = bound(after, false), b = bound(before, true);
     if (a && b && a > b) throw Error('The start date must be on or before the end date.');
-    const sc = c => c.d < FT.counts.scotus;
-    const all = rows.filter(c => !court || (court === 'scotus') === sc(c));
+    const sc = c => c.d < (FT.counts.scotus || 0), span = spans(filters);
+    const all = rows.filter(c => span ? span.some(([x, y]) => c.d >= x && c.d < y) : !court || (court === 'scotus') === sc(c));
     const supreme = all.filter(sc);
     const flags = { majority: [1], plurality: [1], concurrence: [2], dissent: [3], part: [2, 3] }[filters.optype];
     const by = fold(filters.author).match(/[a-z0-9]+/g) || [];
@@ -331,7 +347,13 @@
       P = respell(P, alts);
       return P.fixed ? loadShards(P.bis) : null;
     }).then(async () => {
-      const R = rank(P);
+      // within one state, words whose lists were cut are looked up in full
+      const span = spans(opt.filters || {}), more = span && {};
+      if (span) await Promise.all(P.words.map(async w => {
+        const L = list(w), F = L && L.n < L.df && await fullList(w);
+        if (F) more[w] = [...F].filter(d => span.some(([a, b]) => d >= a && d < b));
+      }));
+      const R = rank(P, null, more);
       if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
       const { all, eligible } = await candidates(R.list, opt.filters || {});
       const page = pager(all, eligible, c => bestRef(c, R.W), R.ideal, limit);
@@ -368,10 +390,10 @@
   const WORDS_MAX = 120;      // words a ! or * is looked up as, commonest first
   let wordFiles = null;
   function wordRows(k) {      // [[word, opinions]] of the index that start with these two characters
-    wordFiles = wordFiles || core().loadScriptOnce(window.lcUrl('data/optext-words/index.js')).then(() => new Set(window.OPTEXT_WORDS_INDEX.files));
-    return wordFiles.then(F => !F.has(k) ? [] : core().loadScriptOnce(window.lcUrl('data/optext-words/' + k + '.js')).then(() => {
+    wordFiles = wordFiles || core().loadScriptOnce(cfg.words(FT, 'index')).then(() => new Set(window[cfg.W + '_INDEX'].files));
+    return wordFiles.then(F => !F.has(k) ? [] : core().loadScriptOnce(cfg.words(FT, k)).then(() => {
       let prev = '';
-      return window.OPTEXT_WORDS[k].split(',').map(e => {
+      return window[cfg.W][k].split(',').map(e => {
         const sp = e.indexOf(' ');
         prev = prev.slice(0, b36(e[0])) + (sp < 0 ? e.slice(1) : e.slice(1, sp));
         return [prev, sp < 0 ? 1 : b36(e.slice(sp + 1))];
@@ -519,6 +541,7 @@
   /* ------------------------------------------------------------ snippets */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   function opinionFile(it) {
+    if (it.kind === 2) { const [st, , id] = it.loc.split('/'); return { id: `s/${st}/${id}`, file: (FT.cbase || 'https://opinions.lexconstitutio.com/state/op/') + it.loc + '.js' }; }
     if (it.kind === 1) return { id: 'c/' + it.loc.split('/').pop(), file: (FT.cbase || 'https://opinions.lexconstitutio.com/circuit/op/') + it.loc + '.js' };
     const ix = window.OPINION_INDEX || {};
     return { id: it.loc, file: ((ix.ids || []).includes(it.loc) || !ix.base ? 'data/op/' : ix.base) + it.loc.replace('/', '_') + '.js' };
@@ -646,6 +669,7 @@
       const d = window.OPINIONS?.[f.id];
       if (!d) return { failed: true };
       const us = units(d, opt.filters || {});
+      if (it.kind === 2 && !(opt.filters || {}).optype && !(opt.filters || {}).author) us.push({ op: 0, para: 0, label: '', t: it.title + ', ' + it.meta });   // a search for the case itself
       const at = opt.bool && window.LexBool.locate(opt.bool, us.map(u => u.t));
       const best = opt.bool ? at && { u: us[at.at], marks: at.marks, exact: true } : pickUnit(us, P, idf);
       if (!best) return null;
@@ -674,6 +698,13 @@
     items.splice(0, items.length, ...hits);
     return items;
   }
+
+  return { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure, units, list, get FT() { return FT; } };
+  }
+  const MAIN = opinionEngine({ meta: 'optext-meta', global: 'OPTEXT_META', P: 'LT_P', D: 'LT_D', F: 'LT_F', W: 'OPTEXT_WORDS', words: (m, k) => window.lcUrl('data/optext-words/' + k + '.js') });
+  // the state courts' opinions (scripts/build_fulltext_index.py --state)
+  const STATE = opinionEngine({ meta: 'statetext-meta', global: 'STATETEXT_META', P: 'LX_P', D: 'LX_D', F: 'LX_F', W: 'STATETEXT_WORDS', words: (m, k) => m.base + 'w/' + k + '.js' });
+  const { parse, rank, decode, pickUnit, snippetHtml, types, search, bool, phrases, snippets, ensure } = MAIN;
 
   /* ------------------------------------------------------------ the U.S. Code */
   // The index (scripts/build_usc_search.py): sections numbered in title order, UC.titles = {title: [first, end)}.
@@ -877,7 +908,8 @@
   }
 
   // engine: for other indexes in the same format (app-admin-search.js)
-  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
+    state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };

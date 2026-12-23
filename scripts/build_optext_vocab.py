@@ -8,6 +8,7 @@ published copies at OPTEXT_META.base (8,192 small files on the site's own mirror
     docs/data/optext-words/index.js  window.OPTEXT_WORDS_INDEX = {"built": ..., "n": words, "files": ["ab", ...]}
 "built" repeats the index's date, so the search page can tell when the two disagree. Run after every index build:
     python scripts/build_optext_vocab.py
+--state does the same for the state courts' index: from data/raw/statetext/ to its own folder w/ (STATETEXT_WORDS), which is uploaded with it.
 Test: node tests/boolean-search.cjs
 """
 import collections, concurrent.futures, gzip, json, os, shutil, sys, time, urllib.request
@@ -17,6 +18,10 @@ D = os.path.join(ROOT, 'docs', 'data')
 LOCAL = os.path.join(ROOT, 'data', 'raw', 'optext')
 KEEP = os.path.join(ROOT, 'data', 'raw', 'optext_words')
 OUT = os.path.join(D, 'optext-words')
+META, VAR = 'optext-meta.js', 'OPTEXT_WORDS'
+if '--state' in sys.argv:
+    LOCAL = os.path.join(ROOT, 'data', 'raw', 'statetext')
+    KEEP, OUT, META, VAR = KEEP + '_state', os.path.join(LOCAL, 'w'), 'statetext-meta.js', 'STATETEXT_WORDS'
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
@@ -30,7 +35,7 @@ def b36(n):
 
 
 def meta():
-    s = open(os.path.join(D, 'optext-meta.js'), encoding='utf-8').read()
+    s = open(os.path.join(D, META), encoding='utf-8').read()
     return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 
 
@@ -82,10 +87,10 @@ def main():
     os.makedirs(OUT)
     for k, rows in groups.items():
         with open(os.path.join(OUT, k + '.js'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write('(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})[' + json.dumps(k) + ']=' + json.dumps(pack(sorted(rows))) + ';')
+            f.write(f'(window.{VAR}=window.{VAR}||{{}})[' + json.dumps(k) + ']=' + json.dumps(pack(sorted(rows))) + ';')
     total = sum(map(len, groups.values()))
     with open(os.path.join(OUT, 'index.js'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('window.OPTEXT_WORDS_INDEX=' + json.dumps({'built': M['built'], 'n': total, 'files': sorted(groups)}, separators=(',', ':')) + ';')
+        f.write(f'window.{VAR}_INDEX=' + json.dumps({'built': M['built'], 'n': total, 'files': sorted(groups)}, separators=(',', ':')) + ';')
     print(f'{total:,} words in {len(groups)} files')
 
 
