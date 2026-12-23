@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s9c8":[2,{"Texas":[1,{"2000":1},[["txapp",2008,"1488194","Satterfield v. Crown Cork & Seal Co., Inc.","268 S.W.3d 190",20,0]]],"Indiana":[1,{"1990":1},[["inapp",1993,"2234762","Taylor v. State Election Board of the State of Indiana","616 N.E.2d 380",6,0]]]}]});

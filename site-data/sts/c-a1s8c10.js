@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c10":[3,{"California":[1,{"2020":1},[["caapp",2022,"9353997","People v. Kocontes","",0,0]]],"Alaska":[1,{"2000":1},[["akapp",2003,"2598609","State v. Jack","67 P.3d 673",0,0]]],"Florida":[1,{"2000":1},[["fl",2000,"1770805","State v. Stepansky","761 So. 2d 1027",0,0]]]}]});

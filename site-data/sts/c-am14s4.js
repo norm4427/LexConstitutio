@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"am14s4":[3,{"Texas":[2,{"1890":1,"1950":1},[["tx",1895,"4161636","McLeary v. Dawson","87 Tex. 524",2,0],["txapp",1959,"1577584","Buford v. State","322 S.W.2d 366",2,0]]],"Louisiana":[1,{"1910":1},[["la",1918,"7257294","Hurry v. Hurry","144 La. 877",17,0]]]}]});

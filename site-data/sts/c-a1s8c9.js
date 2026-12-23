@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c9":[2,{"South Dakota":[1,{"2010":1},[["sd",2015,"2821931","Citibank, N.A. v. South Dakota Department of Revenue","2015 S.D. 67",10,0]]],"Illinois":[1,{"1990":1},[["ilapp",1994,"2219033","People v. Lann","261 Ill. App. 3d 456",10,0]]]}]});

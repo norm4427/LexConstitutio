@@ -165,3 +165,4 @@ appeals, hearings for the bills section)
 78. SHIPPED Dec 23: tables of authorities link state decisions on the site with their good-law marks, and state decisions have one too.
 79. IN PROGRESS: "Cited by" on state decisions from every other court (scripts/build_state_cited_by.py, workflow state-cited.yml, lists on R2 under state/cited/).
 80. SHIPPED Dec 23: Supreme Court case pages list the state decisions citing them (1.16 million citations of 18,231 cases), by state and decade (scripts/build_state_sc_cites.py).
+81. SHIPPED Dec 23: clause pages of the Annotated Constitution list the state decisions filed under the clause, leading ones first, by state and decade.

@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s6c2":[3,{"Texas":[2,{"1980":1,"1990":1},[["txapp",1992,"1789283","Wentworth v. Meyer","837 S.W.2d 148",7,0],["txapp",1989,"5249472","Meyer v. Brown","782 S.W.2d 315",1,0]]],"North Carolina":[1,{"2020":1},[["nc",2021,"10018838","Comm. to Elect Dan Forest v. Emps. Pol. Action Comm.","",0,0]]]}]});

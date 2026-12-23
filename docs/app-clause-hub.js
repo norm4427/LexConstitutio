@@ -240,6 +240,19 @@
           addNav('states-today', 'States today', stBefore);
         }
       }
+      // state court decisions filed under the clause's place in the Constitution (site/sts/, scripts/build_state_sc_cites.py)
+      const unit = (X.c[id] || [])[0];
+      if (unit && window.LexCitator && !panel.querySelector('#acs-state-cases')) {
+        const box = document.createElement('section'), many = (X.u[unit] || []).length > 1;
+        box.className = 'ac-sec ach'; box.id = 'acs-state-cases';
+        box.innerHTML = `<h4>State court decisions${many ? ` <small>${esc(X.c[id][2])}, all clauses</small>` : ''}</h4><div></div>`;
+        LexCitator.mountClauseStates(box.lastElementChild, unit).then(ok => {
+          if (!ok || open() !== id || !panel.isConnected || panel.querySelector('#acs-state-cases')) return;
+          const at = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
+          if (at) at.before(box); else panel.append(box);
+          addNav('state-cases', 'State cases', at);
+        });
+      }
     }).catch(() => { /* the panel works without this section */ });
   }
 

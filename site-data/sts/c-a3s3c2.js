@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a3s3c2":[2,{"Texas":[1,{"2010":1},[["txapp",2011,"2992124","in the Interest of H.S.B., a Child","401 S.W.3d 77",18,0]]],"Indiana":[1,{"2020":1},[["in",2023,"9439375","State of Indiana v. $2,435 in United States Currency and Alucious Q. Kizer","",0,0]]]}]});

@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a2s2c3":[2,{"South Carolina":[1,{"2010":1},[["sc",2018,"8399455","Senate of State v. His Excellency Henry D. Mcmaster","425 S.C. 315",1,0]]],"Pennsylvania":[1,{"1970":1},[["pa",1974,"1538794","Frame v. Sutherland","459 Pa. 177",12,0]]]}]});

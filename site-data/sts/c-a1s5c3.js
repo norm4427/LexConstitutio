@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s5c3":[1,{"New Mexico":[1,{"2020":1},[["nm",2021,"10607845","Pirtle v. Legis. Council","2021-NMSC-026",0,0]]]}]});

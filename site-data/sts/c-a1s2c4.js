@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s2c4":[2,{"Nevada":[1,{"2010":1},[["nv",2011,"2457368","STATE DEMOCRATIC PARTY v. Republican Party","256 P.3d 1",0,0]]],"Minnesota":[1,{"1940":1},[["mn",1940,"3539802","Howard v. Holm","208 Minn. 589",1,0]]]}]});
