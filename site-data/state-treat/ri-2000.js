@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ri-2000"]={};

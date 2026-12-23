@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ri-1940"]={"4109732":["g","Affirmed",[["s","g","Affirmed","scdb/1946-109","Greenough et al., Trustees, v. Tax Assessors of Newport et al.","331 U.S. 486","1947-06-09","","","71 R. I. 477, 47 A. 2d 625, affirmed.",0]],1]};

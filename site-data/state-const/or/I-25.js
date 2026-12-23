@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/I-25"]=[["1164314","1981-03-04","Sterling v. Cupp","290 Or. 611",2,1,56,"[7] Or.Const. Art. I, § 25:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/I-25"]=[["1164314","1981-03-04","Sterling v. Cupp","290 Or. 611",2,1,55,"[7] Or.Const. Art. I, § 25:"]];

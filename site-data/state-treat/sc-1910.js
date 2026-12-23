@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["sc-1910"]={"4116247":["g","Affirmed",[["s","g","Affirmed","scdb/1915-002","Atlantic Coast Line Railroad Company v. Glenn","239 U.S. 388","1915-12-20","","","96 So. Car. 357, affirmed.",0]],1]};

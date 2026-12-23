@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/VII-12"]=[["1372834","1993-05-11","Wilson v. Kane","1993 OK 65",2,5,26,"[3] Okla. Const. Art. 7 § 12 (1961)."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/VII-12"]=[["1372834","1993-05-11","Wilson v. Kane","1993 OK 65",2,5,24,"[3] Okla. Const. Art. 7 § 12 (1961)."]];

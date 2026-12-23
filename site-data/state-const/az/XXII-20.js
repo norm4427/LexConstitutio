@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XXII-20"]=[["1224518","1999-01-26","Kotterman v. Killian","193 Ariz. 273",1,1,11,"Arizona’s motto, Ditat Deus, means “God enriches.” See Ariz. Const. art. XXII, § 20."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XXII-20"]=[["1224518","1999-01-26","Kotterman v. Killian","193 Ariz. 273",1,1,10,"Arizona’s motto, Ditat Deus, means “God enriches.” See Ariz. Const. art. XXII, § 20."]];

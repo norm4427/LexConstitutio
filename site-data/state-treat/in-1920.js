@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["in-1920"]={"3425196":["r","Reversed",[["s","r","Reversed","scdb/1927-110","Sprout v. City of South Bend","277 U.S. 163","1928-05-14","","","198 Ind. 563, reversed.",0]],1]};

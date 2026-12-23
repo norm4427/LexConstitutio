@@ -261,7 +261,7 @@ def reviews():
             for m in BELOW.finditer((v.get('h') or '')[-700:]) if i in cases else ():
                 ks = [re.sub(r'\|(\w+)\|', lambda k: f'|{PRINTED.get(k[1], k[1])}|', key(x)) for x in CITE.finditer(m[1])]
                 if ks and not re.search(r'\bF(?:ed)?\.|\bCt\. Cl|\bU\. ?S\.', m[1]):
-                    out.append((cases[i], ks, m[1].strip(' ,;'), m[2].strip().lower()))
+                    out.append((cases[i], ks, m[1].strip(' ,;'), m[2].strip().lower().replace('femanded', 'remanded')))
     return out
 
 

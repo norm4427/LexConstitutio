@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["mi-1920"]={"3529409":["g","Affirmed",[["s","g","Affirmed","scdb/1927-125","Hemphill v. Orloff","277 U.S. 537","1928-06-04","","","238 Mich. 508, affirmed.",0]],1]};

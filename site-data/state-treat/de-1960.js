@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["de-1960"]={"2376526":["g","Affirmed",[["s","g","Affirmed","1968/748","Jenkins v. Delaware","395 U.S. 213","1969-06-02","","","240 A. 2d 146, affirmed.",0]],1]};

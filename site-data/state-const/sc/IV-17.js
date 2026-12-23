@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/IV-17"]=[["1421063","1997-08-11","Rose v. Beasley","327 S.C. 197",1,1,7,"Similarly, article IV, § 17, of our State constitution provides:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/IV-17"]=[["1421063","1997-08-11","Rose v. Beasley","327 S.C. 197",1,1,6,"Similarly, article IV, § 17, of our State constitution provides:"]];

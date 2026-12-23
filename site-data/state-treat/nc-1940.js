@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["nc-1940"]={"3911658":["g","Affirmed",[["s","g","Affirmed","scdb/1944-036","Williams et al. v. North Carolina","325 U.S. 226","1945-05-21","","","224 N. C. 183, 29 S. E. 2d 744, affirmed.",0]],1]};

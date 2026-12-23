@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/IV-19"]=[["2504215","2011-06-06","McConnell v. Haley","393 S.C. 136",4,1,2,"The executive order challenged by petitioner was issued pursuant to S.C. Const. art. IV, § 19."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/IV-19"]=[["2504215","2011-06-06","McConnell v. Haley","393 S.C. 136",4,1,1,"The executive order challenged by petitioner was issued pursuant to S.C. Const. art. IV, § 19."]];

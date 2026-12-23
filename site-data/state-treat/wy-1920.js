@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["wy-1920"]={"6708179":["g","Affirmed",[["s","g","Affirmed","scdb/1924-140","North Laramie Land Company v. Hoffman et al.","268 U.S. 276","1925-05-11","","","30 Wyo. 238, affirmed.",0]],1]};

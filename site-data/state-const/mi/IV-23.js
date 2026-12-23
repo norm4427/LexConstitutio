@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-23"]=[["1276612","1984-08-20","Anderson v. Oakland County Clerk","419 Mich. 313",2,3,3,"[4] Const 1963, art 4, § 23."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-23"]=[["1276612","1984-08-20","Anderson v. Oakland County Clerk","419 Mich. 313",2,3,2,"[4] Const 1963, art 4, § 23."]];

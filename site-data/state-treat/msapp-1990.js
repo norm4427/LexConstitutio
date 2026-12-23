@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["msapp-1990"]={"1778984":["p","Reversed on other grounds",[["h","p","Reversed on other grounds","1680470","Kiker v. State","919 So. 2d 190","2005-06-07","","reversed on other grounds","Winston v. State, 726 So.2d 197, 201 (¶ 12) (Miss. Ct.App. 1998) (reversed on other grounds",0]],1]};

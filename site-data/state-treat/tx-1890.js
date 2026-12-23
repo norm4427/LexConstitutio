@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["tx-1890"]={"4153113":["o","Modified",[["h","o","Modified","4185028","Smith v. Kidd","228 S.W. 348","1921-01-26","","modified in 31 S. W. 185","Dean v. State, 88 Tex. 290, 30 S. W. 1047; modified in 31 S. W. 185",0]],1]};
