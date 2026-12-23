@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8"]="08 1f0o";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8"]="08 1f1r";
