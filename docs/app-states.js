@@ -98,7 +98,7 @@
         <div id="si-panel" class="si-panel">${sel && D.states[sel] ? statePanel(D, I, sel) : '<p class="muted-line si-hint">Choose a state on the map to see its statutes and the appeals decisions on this issue.</p>'}</div>`
         : tableView(D, I)}
     </section>
-    ${CONST_Q[id] ? `<p><a class="link-arrow" href="${esc(LexCore.hashFor('code/constitutions', { q: CONST_Q[id] }))}">What the state constitutions say →</a></p>` : ''}
+    ${CONST_Q[id] ? `<section class="section si-first"><a class="link-arrow" href="${esc(LexCore.hashFor('code/constitutions', { q: CONST_Q[id] }))}">What the state constitutions say →</a></section>` : ''}
     ${I.sc && I.sc.length ? `<section class="section"><h2>Supreme Court decisions</h2><ul class="si-sc">${I.sc.map(c => `<li><a href="#/case/${esc(c[0])}"><i>${esc(c[1])}</i></a> <span class="si-yr">(${esc(String(c[2]))})</span>${c[3] ? `<p>${esc(c[3])}</p>` : ''}</li>`).join('')}</ul>
       ${I.doc ? `<p><a class="btn btn-ghost" href="#/doctrines/${esc(I.doc[0])}">${esc(I.doc[1])} doctrine page →</a></p>` : ''}</section>` : ''}
     ${relatedHtml(D, id)}
