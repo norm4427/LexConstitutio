@@ -7,8 +7,8 @@ data/issue_patterns.txt says which searches mean an issue (same patterns as data
 
 docs/data/issue-index.js: window.ISSUE_INDEX = {
   s: {"9/2": what the notes are on},
-  t: [{t: heading, k: section, i: place on the page, n: decisions, p: patterns, c: the first four [case id, name, cite, year]}, ...],
-  by: {case id: [place in t, ...]}}
+  t: [{t: heading, k: section, i: place on the page, n: decisions, p: patterns, c: the first four [case id, name, cite, year]}, ...]}
+data/issue_cases.json: {case id: [place in t, ...]}, which scripts/build_case_extras.py copies into each case's own file (stamp.sh).
 Stops on a heading it cannot find.
 """
 import json, os, re, sys
@@ -52,7 +52,9 @@ def main():
         sys.exit('\n'.join(bad))
     out = os.path.join(DATA, 'issue-index.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('window.ISSUE_INDEX=' + json.dumps({'s': NAMES, 't': topics, 'by': by}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        f.write('window.ISSUE_INDEX=' + json.dumps({'s': NAMES, 't': topics}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    with open(os.path.join(ROOT, 'data', 'issue_cases.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(by, f, separators=(',', ':'))
     print(f"{len(topics)} issues of {len(NAMES)} sections, {sum(bool(t['p']) for t in topics)} with patterns; {len(by)} cases; {os.path.getsize(out) // 1024} KB")
 
 

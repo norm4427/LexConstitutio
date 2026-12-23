@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 global.window = global;
 for (const f of ['docs/data/issue-index.js', 'docs/app-plain.js']) (0, eval)(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+const by = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/issue_cases.json'), 'utf8'));
 const X = window.ISSUE_INDEX, find = q => { const b = window.LexPlain._find(X.t, q); return b ? `${b.t.k} ${b.t.t}` : ''; };
 const WANT = [
   ['class arbitration', '9/2 Class'], ['who decides arbitrability', '9/2 Who'], ['arbitration agreements unconscionable state law', '9/2 State'], ['motion to compel arbitration', '9/2 Stays'],
@@ -31,7 +32,7 @@ for (const q of NOT) { const g = find(q); if (g) { bad++; console.log(`  "${q}":
 for (const [i, t] of X.t.entries()) {
   const s = fs.readFileSync(path.join(ROOT, 'docs/data/usc-issues', t.k.replace('/', '_') + '.js'), 'utf8'), d = JSON.parse(s.slice(s.indexOf(']=') + 2).trim().replace(/;$/, ''));
   const [h, rows] = d.t[t.i];
-  if (h !== t.t || rows.length !== t.n || rows.some(r => !X.by[r[0]].includes(i))) { bad++; console.log(`  out of date: ${t.k} ${t.t} (run scripts/build_issue_index.py)`); }
+  if (h !== t.t || rows.length !== t.n || rows.some(r => !by[r[0]].includes(i))) { bad++; console.log(`  out of date: ${t.k} ${t.t} (run scripts/build_issue_index.py)`); }
 }
 console.log(`issue index: ${WANT.length + NOT.length} searches, ${X.t.length} issues${bad ? `; ${bad} wrong` : ''}`);
 process.exit(bad ? 1 : 0);
