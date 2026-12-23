@@ -4,7 +4,7 @@
   python scripts/build_plain_topics.py           write the data file
   python scripts/build_plain_topics.py --check   check only
 
-Each topic: {t: label, d: [[doctrine id, name, blurb]], w: legal words, p: [[group, ...], ...], c: [[case id, name, cite, year,
+Each topic: {x: 1 for a narrow one, t: label, d: [[doctrine id, name, blurb]], w: legal words, p: [[group, ...], ...] ("!" first: distinctive words), c: [[case id, name, cite, year,
 [overruled by: name, year, id]]], g: [guide id, title], r: [[question, slug]]}. The guide topic comes from the doctrine's own record (doctrines.js) and the
 rights questions are the ones this table's own patterns match, so nothing here is typed twice. docs/app-plain.js reads the
 file and matches searches; match() below is the same rule, kept in step by tests/plain-topics.cjs. Stops on a case or a
@@ -49,6 +49,8 @@ def match(topics, q):
     best = None
     for ti, t in enumerate(topics):
         for pat in t['p']:
+            sure = pat[0] == '!'      # "~!": distinctive words
+            pat = pat[1:] if sure else pat
             used = set()
             for g in pat:
                 hit = next((p for w, p in tk if p not in used and any(w.startswith(a[:-1]) if a.endswith('*') else w == a for a in g.split('/'))), None)
@@ -58,9 +60,9 @@ def match(topics, q):
             else:
                 places = {int(p) for p in used}
                 cov = len(places) / max(1, len(content | places))
-                if cov < (0.34 if len(pat) > 1 else 0.5):
+                if not sure and cov < (0.34 if len(pat) > 1 else 0.5):
                     continue
-                s = cov + 0.12 * len(pat)
+                s = cov + 0.12 * len(pat) + 0.1 * t.get('x', 0) + 0.3 * sure
                 if best is None or s > best[0] + 1e-9:
                     best = (s, ti)
     return best and topics[best[1]]
@@ -75,14 +77,17 @@ def main():
         if not r['p'] and r['o'][0]:
             over[r['o'][0]] = [re.split(r' v\. ', r['g'][1])[0] if len(r['g'][1]) > 60 else r['g'][1], r['g'][3], r['g'][0]]
     names = [(fold(re.sub(r'[^\w\s]', ' ', r[1])).split(), r) for r in cases]
-    topics, bad = [], []
+    topics, bad, narrow = [], [], False
     for ln, line in enumerate(open(os.path.join(ROOT, 'data', 'plain_topics.txt'), encoding='utf-8'), 1):
         line = line.strip()
+        narrow = narrow or line == '#narrow'
         if not line or line[0] == '#':
             continue
         if line[0] == '=':
             lab, ds, w = [x.strip() for x in line[1:].split('|')]
             t = {'t': lab, 'd': [], 'w': w, 'p': [], 'c': []}
+            if narrow:
+                t['x'] = 1
             for d in [x.strip() for x in ds.split(',')]:
                 if d not in docs:
                     bad.append(f'line {ln}: no doctrine {d}')
@@ -93,6 +98,7 @@ def main():
                     t['g'] = g[0]
             topics.append(t)
         elif line[0] == '~':
+            line = line.replace('~!', '~ !', 1)
             topics[-1]['p'].append([fold(g).replace('-', '') if g != '-' else g for g in line[1:].split()])
         elif line[0] == '>':
             for c in line[1:].split(';'):
