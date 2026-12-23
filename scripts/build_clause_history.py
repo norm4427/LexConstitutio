@@ -402,6 +402,8 @@ def main():
     path = os.path.join(ROOT, 'docs', 'data', 'clause-history.js')
     open(path, 'w', encoding='utf-8', newline='\n').write('window.CLAUSE_HISTORY=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print(f'wrote {os.path.relpath(path, ROOT)} ({os.path.getsize(path) // 1024} KB)')
+    import split_clause_data   # the file each clause page reads
+    split_clause_data.split()
 
 
 if __name__ == '__main__':
