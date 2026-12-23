@@ -29,6 +29,7 @@ jobs:
             /docs/index.html
             /docs/data/as/
             /docs/data/circuit-index/
+            /docs/data/ddc/
             /docs/data/headnotes/
             /docs/data/op/
             /docs/data/rs/
