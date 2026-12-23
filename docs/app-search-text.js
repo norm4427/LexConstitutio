@@ -607,6 +607,24 @@
       .sort((a, b) => a[0] - b[0]);
   }
 
+  // The stretch of the text where the most of the searched words come close together, rare words counting for more:
+  // {at: [start, end), s: weight}. The excerpt shows it, and the paragraph with the best one is chosen.
+  const SPAN = 240;
+  function focus(text, marks, idf) {
+    const ws = marks.map(([a, b]) => fold(text.slice(a, b)));
+    let best = null;
+    for (let i = 0; i < marks.length; i++) {
+      const seen = new Set();
+      let s = 0;
+      for (let j = i; j < marks.length && (j === i || marks[j][1] - marks[i][0] <= SPAN); j++) {
+        if (seen.has(ws[j])) continue;
+        seen.add(ws[j]); s += idf(ws[j]);
+        const len = marks[j][1] - marks[i][0];
+        if (!best || s > best.s + 1e-9 || s > best.s - 1e-9 && len < best.at[1] - best.at[0]) best = { at: [marks[i][0], marks[j][1]], s };
+      }
+    }
+    return best;
+  }
   function pickUnit(us, P, idf) {
     let best = null;
     for (const u of us) {
@@ -616,9 +634,16 @@
       if (!s) continue;
       const exact = P.tests.length > 0 || (P.seq.length > 1 && occurrences(tk, P.seq).length > 0);
       if (exact) s *= 2;
-      if (best && s <= best.s) continue;
+      if (best && s <= best.s) continue;      // the most this paragraph can reach
       const marks = ranges(u.t, P);
-      if (marks?.length) best = { u, s, exact, marks };
+      if (!marks?.length) continue;
+      if (!P.tests.length) {
+        const f = focus(u.t, marks, idf);
+        marks.focus = f.at;
+        s = (exact ? 2 : 1) * (0.75 * f.s + 0.25 * s / (exact ? 2 : 1));
+        if (best && s <= best.s) continue;
+      }
+      best = { u, s, exact, marks };
     }
     return best;
   }
@@ -627,7 +652,7 @@
   // appears earlier. Separate windows keep both sides of a wide NEAR visible.
   function snippetHtml(t, marks, strict) {
     const windows = [];
-    for (const [a, b] of strict ? marks : marks.slice(0, 1)) {
+    for (const [a, b] of strict ? marks : [marks.focus || marks[0]]) {
       let l = Math.max(0, a - 80), r = Math.min(t.length, b + 125);
       if (l) {
         const space = t.indexOf(' ', l);
@@ -680,8 +705,9 @@
       // the opinion's identity on a later rebuild. Keep the paragraph link
       // for ambiguous passages, and the source footnote index for notes.
       if (it.kind === 0 && u.fn === undefined && window.LC_OPINION?.verify) {
-        const a = marks[0][0], b = P.tests.length || opt.bool ? marks.at(-1)[1] : marks[0][1];
-        const quote = u.t.slice(a, b - a > 400 ? marks[0][1] : b);
+        const strict = P.tests.length || opt.bool, first = strict ? marks[0] : marks.find(m => m[0] === marks.focus[0]);
+        const a = first[0], b = strict ? marks[marks.length - 1][1] : first[1];
+        const quote = u.t.slice(a, b - a > 400 ? first[1] : b);
         const before = u.t.lastIndexOf(' ', Math.max(0, a - 30)) + 1;
         const after = u.t.indexOf(' ', a + quote.length + 30);
         for (const s of new Set([quote, u.t.slice(before, after < 0 ? undefined : after)])) {

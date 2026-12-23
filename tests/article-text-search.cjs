@@ -55,5 +55,12 @@ const find = async (q, filters) => { const h = await art.search(q, { limit: 10, 
   assert.equal((await find('old', { from: '1900', to: '1950' })).length, 0);
   await assert.rejects(art.search('old', { filters: { from: 'x' } }), /year/);
   fs.rmSync(tmp, { recursive: true });
-  console.log('article-text-search: ok');
+  // the excerpt shows where the searched words come together, not the first place one of them stands
+{
+  const E = LexText.engine, P = E.parse('warrantless blood draw'), far = 'The blood test came later. ' + 'Nothing else was said about it at trial. '.repeat(12);
+  const best = E.pickUnit([{ t: far + 'A draw of straws.' }, { t: far + 'The officer ordered a warrantless blood draw at the hospital.' }], P, () => 1);
+  assert.ok(best.u.t.endsWith('at the hospital.'));
+  assert.match(E.snippetHtml(best.u.t, best.marks, false), /<mark>warrantless<\/mark> <mark>blood<\/mark> <mark>draw<\/mark>/);
+}
+console.log('article-text-search: ok');
 })().catch(e => { console.error(e); process.exit(1); });
