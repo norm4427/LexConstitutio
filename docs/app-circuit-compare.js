@@ -173,7 +173,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span>Compare</div>
       ${courtSwitch('compare')}<h1>Compare circuits</h1>
-      <p>Read how two courts of appeals cite the same Supreme Court decision.</p></div>
+      <p>Read how two courts of appeals cite the same Supreme Court decision, or <a href="#/search?type=mention&by=circuit">compare every circuit on your own question</a>.</p></div>
       <div class="wrap cc-body cmp"><div class="cmp-search"><input type="search" class="input" aria-label="Find a Supreme Court precedent" disabled>
         <div class="cmp-examples">${examples.map(([id, name]) => `<a class="tag" href="${esc(href(id))}">${name}</a>`).join('')}</div></div>
         <div class="cmp-results" aria-live="polite" hidden></div><div class="cmp-view">${loading}</div>

@@ -101,3 +101,5 @@
 .is-cases li { padding: 3px 0; }
 .is-cases small { color: var(--ink-3); }
 @media (max-width: 560px) { .is-item { gap: 10px; } }
+.ra-every { font-size: 14.5px; color: var(--ink-2); margin: 14px 0; }
+.ra-every a { color: var(--accent); }

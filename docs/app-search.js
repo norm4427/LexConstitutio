@@ -923,12 +923,14 @@
   }
   // best guesses a "Start here" card says better: a subject, not one named record
   const START_OVER = new Set(['doctrine', 'clause', 'guide', 'corner', 'issue']);
+  const CIRCUITS = { ca1: 'First Circuit', ca2: 'Second Circuit', ca3: 'Third Circuit', ca4: 'Fourth Circuit', ca5: 'Fifth Circuit', ca6: 'Sixth Circuit', ca7: 'Seventh Circuit',
+    ca8: 'Eighth Circuit', ca9: 'Ninth Circuit', ca10: 'Tenth Circuit', ca11: 'Eleventh Circuit', cadc: 'D.C. Circuit', cafc: 'Federal Circuit' };
   function opinionFilters(params) {
     const field = (label, k, placeholder) => `<label>${label}<input class="input" form="sx-refine" name="${k}" placeholder="${placeholder}" value="${esc(params.get(k) || '')}"></label>`;
     const select = (label, k, options) => `<label>${label}<select class="select" form="sx-refine" name="${k}">${Object.entries(options).map(([value, name]) =>
       `<option value="${value}"${params.get(k) === value ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
     return `<div class="sx-op-filters">
-        ${select('Court', 'court', { '': 'All courts', scotus: 'Supreme Court', circuit: 'Courts of appeals' })}
+        ${select('Court', 'court', { '': 'All courts', scotus: 'Supreme Court', circuit: 'Courts of appeals', ...CIRCUITS })}
         ${select('Opinion type', 'optype', { '': 'All opinions', ...window.LexText.types })}
         ${field('Author', 'author', 'Surname')}
         ${field('Decided from', 'after', 'Year or YYYY-MM-DD')}
@@ -1102,8 +1104,8 @@
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
     const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || TEXT.has(t));
     const chips = !q ? '' : `<div class="sx-types" role="group" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
-    // one decision for each state (app-state-survey.js) instead of a ranked list
-    const survey = type === 'stateop' && params.get('by') === 'state' && !params.get('st');
+    // one decision for each state or circuit (app-state-survey.js) instead of a ranked list
+    const by = type === 'stateop' ? 'state' : type === 'mention' ? 'circuit' : '', survey = by && params.get('by') === by && !params.get('st') && !params.get('court');
     let body = '';
     if (!type) {
       // an everyday question opens with its doctrine and leading cases, unless the search names one record outright
@@ -1133,8 +1135,8 @@
       if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention' || type === 'stateop') {
-      if (type === 'stateop' && !params.get('st')) body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], ['state', 'State by state']].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
-      if (survey) body += '<section aria-label="State by state" class="sx-group sbs" data-ss><p role="status">Looking through the decisions of every state…</p></section>';
+      if (!params.get('st') && !params.get('court')) body = `<nav class="seg sbs-seg" aria-label="Show">${[['', 'Best matches'], [by, by === 'state' ? 'State by state' : 'Circuit by circuit']].map(([v, n]) => `<a class="${(params.get('by') || '') === v ? 'on' : ''}"${(params.get('by') || '') === v ? ' aria-current="true"' : ''} href="${C.hashFor('search', { ...Object.fromEntries(params), type, by: v || undefined })}">${n}</a>`).join('')}</nav>`;
+      if (survey) body += '<section aria-label="Court by court" class="sx-group sbs" data-ss><p role="status">Looking through the decisions…</p></section>';
       else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}">
         <p role="status">Checking opinion text…</p>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
@@ -1174,7 +1176,7 @@
       if (target === location.hash) view(new URLSearchParams(target.split('?')[1]));
       else location.hash = target;
     });
-    if (survey) C.loadScriptOnce('app-state-survey.js').then(() => { const el = app.querySelector('[data-ss]'); if (!el) return; el.innerHTML = LexSurvey.html(); LexSurvey.mount(el, q, values()); }).catch(() => { const el = app.querySelector('[data-ss] [role=status]'); if (el) el.textContent = 'The state decisions couldn’t load. Try searching again.'; });
+    if (survey) C.loadScriptOnce('app-state-survey.js').then(() => { const el = app.querySelector('[data-ss]'); if (!el) return; el.innerHTML = LexSurvey.html(by); LexSurvey.mount(el, q, values(), by); }).catch(() => { const el = app.querySelector('[data-ss] [role=status]'); if (el) el.textContent = 'The decisions couldn’t load. Try searching again.'; });
     else if (type === 'mention' || type === 'stateop') opinionResults(app.querySelector(`[data-sx-group=${type}]`), q, values(), R, type);
     if (type === 'stateop' && !STC) C.loadData('state-courts', 'STATE_COURTS').then(D => {
       STC = D;

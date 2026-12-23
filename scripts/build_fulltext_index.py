@@ -22,7 +22,7 @@ Outputs (OUT, default data/raw/optext/; --local writes docs/data/optext/ for a t
              "v" + base64 of variable-length gaps (7 bits a byte, low first, high bit = more), whichever is shorter
   d-<n>.js   window.LT_D=window.LT_D||{};LT_D[n]=[[title, meta, kind, loc, prior], ...]  (DOCBLOCK documents per file)
              kind 0 = Supreme Court (loc = case id, e.g. "1900-1940/188us321"), 1 = court of appeals (loc = "ca1/2019/123")
-  docs/data/optext-meta.js  window.OPTEXT_META = {v, N, avgdl, cap, shards, block, base, cbase, built, counts}
+  docs/data/optext-meta.js  window.OPTEXT_META = {v, N, avgdl, cap, shards, block, base, cbase, built, counts, circuits: {court: [first, end)}}
 Upload: python scripts/r2_opinions_sync.py search   (data/raw/optext -> r2:opinions/search/optext/, gzip-encoded)
 
 Run from the repo root:
@@ -476,6 +476,10 @@ def main():
     meta = {'v': 1, 'N': N, 'avgdl': round(avgdl, 1), 'cap': cap, 'shards': nb, 'block': DOCBLOCK, 'levels': LEVELS,
             'k1': K1, 'b': B, 'base': base, 'cbase': 'https://opinions.lexconstitutio.com/circuit/op/', 'built': time.strftime('%Y-%m-%d'), 'full': 1,
             'counts': {'scotus': sum(1 for d in docs if d[3] == 0), 'circuit': sum(1 for d in docs if d[3] == 1), 'phrases': len(bi)}}
+    # the courts of appeals stand court by court: {court: [first, end)}, for searches of one circuit and circuit by circuit
+    for n, d in enumerate(docs):
+        if d[3] == 1:
+            meta.setdefault('circuits', {}).setdefault(d[4].split('/')[0], [n, n])[1] = n + 1
     if a.state:
         meta['cbase'], meta['courts'], meta['counts'] = 'https://opinions.lexconstitutio.com/state/op/', courts, {'state': N, 'phrases': len(bi)}
     name, var = ('statetext-meta.js', 'STATETEXT_META') if a.state else ('optext-meta.js', 'OPTEXT_META')
