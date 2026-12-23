@@ -129,5 +129,6 @@ appeals, hearings for the bills section)
     (1332, 24 of 27), review of state courts (1257, 20 of 28), appealable orders (1291, 29 of 36), FOIA (5 U.S.C. section 552, 25 of 26), the ADA
     (42 U.S.C. section 12112, 24 of 26), patents (35 U.S.C. section 101, 37 of 45) and class actions (Rule 23, 29 of 34). The misses are mostly not
     listed at all, because the opinion names the section too few times. Search finds these issues by name too.
-56. NEXT: opinions of well-known cases still without text (eBay, Mims, FCC v. AT&T, Lauro Lines).
-57. NEXT: the research assistant uses the issue lists.
+56. SHIPPED Dec 23: text for 216 more opinions, among them Buckley v. Valeo, Herrera v. Collins, Vacco v. Quill, eBay and Ex parte Quirin. The build had picked
+    a second CourtListener record without page numbers. Still without: Taylor v. Riojas, McKesson v. Doe and some other per curiams since 2020.
+57. SHIPPED Dec 23: a question to the research assistant that names an issue in the lists shows the Court's sentences on it, with a link to all the decisions.
