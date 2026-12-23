@@ -98,3 +98,16 @@ Added Dec 22: U.S. Reports cites for 437 recent decisions the site had only by S
 search, Check a brief and the writer. 92 stay without one: later opinions give no page yet.
 42. SHIPPED Dec 22: 152 misspelled or cut-off case names corrected (scripts/fix_case_names.py; found by comparing each name with how later
     opinions cite the case).
+
+Added Dec 22, evening (left for Duet, do not start: local rules and jury instructions for more circuits, precedent survival for the courts of
+appeals, hearings for the bills section)
+43. IN PROGRESS: "How later courts describe it" on case pages, from the parentheticals of later opinions ("holding that ..."). Kept only when
+    its quotations, numbers and 7 in 10 of its words are in the decision itself (scripts/build_parentheticals.py).
+44. IN PROGRESS: Find authority for a point (#/authority): a legal point in, the cases courts cite for it out; the same in the article
+    writer's Find support (scripts/build_points_index.py).
+45. SHIPPED Dec 22: every opinion of a case with its author and first page (scripts/build_opinion_authors.py).
+46. The same two for appeals decisions (the "circuits" half of parentheticals.yml).
+47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Next candidates: NLRA section 8 (88 decisions), ERISA (87), mail and wire fraud (67).
+48. The research assistant and the main search answer a stated point with these descriptions; measure with research_eval.py first.
+49. Doctrine pages: how courts state each rule, from the same descriptions.
+50. Points on which later courts describe a case in opposite ways, found while grouping and now dropped; perhaps a sign of a contested case.
