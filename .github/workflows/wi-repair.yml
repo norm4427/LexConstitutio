@@ -1,0 +1,21 @@
+# Wisconsin Statutes in the reader (#/code/wi): repairs item labels ("1. T The"), title ends and split headings in place on R2 (scripts/wi_repair.py). Safe to run again.
+name: Wisconsin statutes repair
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts, filter: 'blob:none'}
+      - run: pip install -q boto3
+      - run: python -u scripts/wi_repair.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
