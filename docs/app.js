@@ -2577,7 +2577,7 @@
           ${c.s === 1 ? '' : `<a class="btn btn-ghost" href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez ↗</a>`}
         </div>
         ${c.h ? `<h2>Holding <small>(supremecourt.gov)</small></h2><div class="callout">${esc(c.h)}</div>` : ''}
-        <div id="case-revisions" hidden></div>
+        <div id="case-described" hidden></div><div id="case-revisions" hidden></div>
         <div id="case-live"><h2>Case summary</h2><p class="muted-line"><span class="spinner sm"></span> Loading facts, question and conclusion from Oyez…</p></div>
         <div id="case-audio"></div>
         <section id="case-connected" hidden></section>
@@ -2630,6 +2630,8 @@
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountConnected(document.getElementById('case-connected'), 'case', c.id);   // splits, clauses, reports and opinions that turn on it (data/cx/)
+    // how later courts describe the case in the parentheticals of their citations (app-described.js)
+    loadScriptOnce('app-described.js').then(() => window.LexDescribed.mount(document.getElementById('case-described'), c.id, 'described')).catch(() => {});
     // the Opinions box: every opinion, its author and first page, opening on the Opinion tab (data/op-who/, build_opinion_authors.py)
     const ownOpinions = !hasOp || !c.y ? Promise.resolve(false) : loadScriptOnce(`data/op-who/${Math.floor(+c.y / 10) * 10}.js`).then(() => {
       const W = (window.OP_WHO || {})[c.id], p = document.getElementById('case-opinions');
