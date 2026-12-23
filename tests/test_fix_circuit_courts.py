@@ -4,6 +4,7 @@ import glob, json, os, sys, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import find_circuit_doubles as fd  # noqa: E402
 import fix_circuit_courts as fc  # noqa: E402
 
 
@@ -31,6 +32,27 @@ class Courts(unittest.TestCase):
         self.assertEqual({i: I[i][0] for i in fc.MOVE}, {i: m[1] for i, m in fc.MOVE.items()})
         s = open('docs/data/circuits.js', encoding='utf-8').read()
         self.assertEqual(json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['total'], len(I))
+
+    def test_doubles(self):
+        """a joined copy opens at the kept decision, no kept copy was joined to another, and the rule keeps an amended opinion"""
+        I = index()
+        s = open('docs/data/circuit-moved.js', encoding='utf-8').read()
+        moved = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+        wrong = [i for i, m in fc.SAME.items() if m[2] not in I or I[m[2]][0] != m[1] or moved.get(i) != m[1].replace('-', '/') + '/' + m[2]]
+        self.assertEqual(wrong, [])
+        L = {'1': ('ca9-2012', {'no': '11-55187', 'd': '2012-06-22', 'c': '682 F.3d 1238', 'n': 'Johnson v. Uribe'}),
+             '2': ('ca9-2012', {'no': 'No. 11-55187', 'd': '2012-06-22', 'c': '700 F.3d 413', 'n': 'Johnson v. Uribe'}),
+             '3': ('ca9-2012', {'no': 'No. 11-55187', 'd': '2012-06-23', 'c': '', 'n': 'Johnson v. Uribe'})}
+        self.assertEqual(fd.candidates(L), [('1', '3'), ('2', '3')])
+        self.assertTrue(fd.one_decision(True, True, .3, .99, 9000, 2500))
+        self.assertFalse(fd.one_decision(False, True, .8, .88, 127, 116))
+        self.assertFalse(fd.one_decision(True, False, .3, .99, 9000, 2500))
+
+    def test_join(self):
+        a = {'i': 2, 'n': 'Momentive v. BOKF', 'c': '', 'no': '15-1771', 'sc': ['x'], 'u': ''}
+        fc.join(a, {'i': 1, 'n': 'In re MPM Silicones, LLC', 'c': '874 F.3d 787', 'no': 'Nos. 15-1771, 15-1772', 'sc': ['x', 'y'], 'u': 'pdf', 'rv': ['z', 3]}, '874 F.3d 787')
+        self.assertEqual((a['n'], a['an'], a['c'], a['no'], a['sc'], a['u'], a['rv']),
+                         ('In re MPM Silicones, LLC', 'Momentive v. BOKF', '874 F.3d 787', 'Nos. 15-1771, 15-1772', ['x', 'y'], 'pdf', ['z', 3]))
 
 
 if __name__ == '__main__':

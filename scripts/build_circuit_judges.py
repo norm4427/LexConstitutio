@@ -16,6 +16,7 @@ justice pages. Reads CourtListener's people database (bulk CSV dumps in data/raw
 
 Only judges already in docs/data/circuit-judges.js (build_circuits.py) get a page. Rerun after build_circuits.py --index
 (circuit_daily.ps1 does).   python scripts/build_circuit_judges.py
+With --counts it keeps the published biographies and only counts the circuit index again (needs no raw files).
 """
 import bz2, collections, csv, glob, io, json, os, re, sys, unicodedata
 
@@ -108,7 +109,8 @@ def load_fjc():
     return out
 
 
-def main():
+def biographies():
+    """{person id: record without counts}, date of the people dump"""
     JD = load_js(os.path.join(DOCS, 'circuit-judges.js'))
     want = set(JD)
     people, alias = {}, {}
@@ -191,6 +193,19 @@ def main():
             if sj:
                 rec['sj'] = sj
 
+    src = sorted(glob.glob(os.path.join(RAW, 'people-db-people-*.csv.bz2')))[-1]
+    n_pos = sum(1 for r in info.values() if any(x[0] in CA for x in r['pos']))  # with court of appeals service on record
+    print(f'{len(info)} judges ({nfjc} from the FJC directory, {n_pos} with court of appeals service on record); '
+          f'justices linked: {sum(1 for r in info.values() if "sj" in r)}')
+    return info, re.search(r'(\d{4}-\d{2}-\d{2})', src).group(1)
+
+
+def main():
+    if '--counts' in sys.argv:
+        old = load_js(os.path.join(DOCS, 'circuit-judges-info.js'))
+        info, dump = old['j'], old['dump']
+    else:
+        info, dump = biographies()
     ops = collections.defaultdict(list)
     st = {pid: {'a': 0, 'p': 0, 'c': 0, 'r': 0, 'y0': '', 'y1': '', 'ct': collections.Counter()} for pid in info}
     kc = collections.defaultdict(collections.Counter)
@@ -245,14 +260,10 @@ def main():
     for fn in glob.glob(os.path.join(out_dir, '*.js')):
         if fn not in keep:
             os.remove(fn)
-    src = sorted(glob.glob(os.path.join(RAW, 'people-db-people-*.csv.bz2')))[-1]
-    dump = re.search(r'(\d{4}-\d{2}-\d{2})', src).group(1)
     with open(os.path.join(DOCS, 'circuit-judges-info.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.CIRCUIT_JUDGE_INFO=' + json.dumps({'dump': dump, 'j': dict(sorted(info.items(), key=lambda x: int(x[0])))},
                                                           ensure_ascii=False, separators=(',', ':')) + ';')
-    n_pos = sum(1 for r in info.values() if any(x[0] in CA for x in r['pos']))  # with court of appeals service on record
-    print(f'{len(info)} judges ({nfjc} from the FJC directory, {n_pos} with court of appeals service on record), {len(ops)} with authored opinions, '
-          f'{sum(len(v) for v in ops.values())} authored opinions; justices linked: {sum(1 for r in info.values() if "sj" in r)}')
+    print(f'{len(ops)} judges with authored opinions, {sum(len(v) for v in ops.values())} authored opinions')
 
 
 if __name__ == '__main__':

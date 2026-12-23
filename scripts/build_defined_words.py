@@ -62,6 +62,12 @@ THIN = re.compile(r'^\W*(?:unclear|ambiguous|different|the same|what it says|cle
 SMALL = {'a', 'an', 'the'}
 KEEP_S = re.compile(r'(?:ss|us|is|ics|ings|news|means)$')
 
+PLACE = re.compile(r'^(?:(?:this|these|such) )?(?:sub)?(?:part|title|chapter|section|paragraph|rule)s?(?: \(?\w{1,4}\)?)?(?: of this .*)?$')      # "this subchapter", "subparagraph (a)": a place in a code
+
+
+def place(w):
+    return bool(PLACE.match(w) and re.search(r'^(?:this|these|such) |\(|\bthis ', w))
+
 
 def word(t):
     """How a word is filed: lower case, no article, brackets or edge punctuation; '' when it isn't a word or phrase."""
@@ -71,7 +77,7 @@ def word(t):
     ws = t.lower().split()
     while ws and ws[0] in SMALL:
         ws = ws[1:]
-    if not ws or len(ws) > 7 or not re.match(r'[a-z]', ws[0]) or len(''.join(ws)) < 2:
+    if not ws or len(ws) > 7 or not re.match(r'[a-z]', ws[0]) or len(''.join(ws)) < 2 or place(' '.join(ws)):
         return ''
     return ' '.join(ws)
 
@@ -176,7 +182,12 @@ def do_circuits(where):
 def write_circuits():
     """Leaves out decisions later reversed, overruled or superseded (site-data/ccit)."""
     from build_points_index import fates
+    from fix_circuit_courts import SAME
     good = json.load(open('data/raw/defined-circuits.json', encoding='utf-8'))
+    for r in good:      # a second copy of a decision speaks for the kept one
+        m = SAME.get(r[0].split('/')[2])
+        r[0] = m[1].replace('-', '/') + '/' + m[2] if m else r[0]
+    good = [r for r in good if not place(r[2])]
     gone, info, cited = fates({r[0] for r in good}), {}, collections.Counter()
     for f in glob.glob('docs/data/circuit-index/*.js'):
         t = open(f, encoding='utf-8').read()
