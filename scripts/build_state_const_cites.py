@@ -284,7 +284,7 @@ def mentions(st, text, keys):
             return
         key = find_key(keys, k) if not re.match(r' ?\[\d', text[m.end():m.end() + 3]) else None   # "art. 75 [76]": an old number
         taken.append((m.start(), m.end()))
-        if not key or RX_FORMER.search(text[max(0, m.start() - 45):m.start()]):
+        if not key or re.match(r'-\d{3}', text[m.end():m.end() + 4]) or RX_FORMER.search(text[max(0, m.start() - 45):m.start()]):
             return
         y = year_of(st, text, m.start(), m.end())
         old = re.match(r'(?:\([a-z0-9]{1,3}\))*,? ?\((1[6-9]\d\d)\b', text[m.end():m.end() + 30])      # "Pa. Const. art. 5, § 16 (1874)"
@@ -510,7 +510,7 @@ def reader_texts(st):
             walk(x[3]) if isinstance(x[3], list) else n.add(x[3])
     walk(O['tree'])
     S = {}
-    for i in sorted(n):
+    for i in sorted(n, key=str):
         S.update(json.loads(re.search(r'\]\s*=\s*(\{.*\});?\s*$', get(f'{R2_TEXT}{st}cons/{i}.js').decode('utf-8'), re.S).group(1)))
     return S
 

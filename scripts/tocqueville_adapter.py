@@ -690,14 +690,15 @@ def build_statutes(st, cfg, tree, or_case, U, write_jur, finds):
 
 
 # ---------------------------------------------------------------- constitution
-CONS_JUNK = re.compile(r'(?i)^\W*(?:\u00a9|\(c\)|copyright|all rights reserved|maintained by)|maintained by:')
+# Copyright and website notices. "(c)" alone is a paragraph label, and "maintained by" can open a wrapped line of the text itself.
+CONS_JUNK = re.compile(r'(?i)^\W*(?:\u00a9|\(c\)\s*(?:copyright|(?:19|20)\d\d\b)|copyright|all rights reserved)|maintained by:')
 CONS_X = {   # per state: junk lines (page furniture) and the line where the amendment history begins
     'ok': dict(junk=r'^(?:Oklahoma Constitution|Page \d+)$', hist=r'^(?:Added|Amended|Repealed) by State Question'),
     'nm': dict(junk=r'^\d+$|State of New Mexico\. New Mexico Compilation|^Page \d+'),
     'nd': dict(junk=r'^Page No\. \d+$'),
     'sd': dict(junk=r'^\d+$'),
     'ks': dict(junk=r'^\d+$|^Constitution of the State of Kansas$'),
-    'la': dict(junk=r'^Compiled from|^-\d+-$|^\(As amended through', hist=r'^(?:Added|Amended|Repealed) by Acts'),
+    'la': dict(junk=r'^Compiled from|^-\d+-$|^\(As amended through|^CONSTITUTION OF THE STATE OF LOUISIANA OF 1974$|^As of January 8, 2024$', hist=r'^(?:Added|Amended|Repealed) by Acts'),
     'md': dict(junk=r'^This web site is presented|^Maryland Executive Commissions|^Copyright '),
     'ak': dict(junk=r'^Back to Top$'),
     'in': dict(hist=r'^\(History:'),
@@ -723,6 +724,8 @@ def cons_leaf(st, cfg, node, key, label, fixed_head=None):
         if m:
             node['heading'], node['text'] = f"{node['heading']} {' '.join(m[0].split())}", node['text'][m.end():]
     text = fix(node['text'])
+    if st == 'sd':       # the index printed after the last section
+        text = text.split('\nIndex to South Dakota Constitution')[0]
     heading = clean_head(node['heading'])
     if st == 'oh':        # "Heading Effective: September 1, 1851 text"
         m = re.match(r'^(?:' + re.escape(node['heading'] or '\0') + r'\s+)?Effective:\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*', text)
@@ -775,6 +778,70 @@ def SC_OFFICIAL():
     return json.loads(p.read_text(encoding='utf-8'))['articles']
 
 
+def la_sections(leaves):
+    """Louisiana's copy leaves a heading that wraps ("§4. Qualifications; Residence and Domicile / Requirements; ...") at the end of the
+    section before, and gives the next section the first line of its own text as a heading. Eight sections with such headings (term
+    limits, IV-22; several funds, VII-10.2 to 10-A) are left whole at the end of the section before. Each heading goes back to its
+    section, and each of those sections becomes one again."""
+    junk = re.compile(CONS_X['la']['junk'])
+    mark = re.compile(r'^§ ?(\d+(?:\.\d+)*(?:-[A-Z])?)\.\s+(.*)$')
+    have = {str(c['number'] or '').strip() for c in leaves}
+    opens = re.compile(r'^\([A-Z]\)(?:\(1\))?')
+    out, heads = [], {}
+    for c in leaves:
+        c = dict(c)
+        n = str(c['number'] or '').strip()
+        h = c['heading'] or ''
+        if n in heads or opens.match(h):
+            first = c['text'] or ''
+            runs_on = first[:1].islower() or re.search(r'(?:[,;:-]|\b(?:and|or|of|the|to|in|a))$', h) or re.match(r'\(A\)(?:\(1\))? (?:The|No|There)\b', h)
+            gap = '' if h.endswith('-') else ' ' if runs_on else '. '
+            c['text'] = (h[:-1] if h.endswith('-') and first[:1].islower() else h) + gap + first
+            c['heading'] = heads.get(n, '')
+        lines = [l for l in (c['text'] or '').split('\n') if not junk.search(l.strip())]
+        part = next((i for i, l in enumerate(lines) if i and re.match(r'^PART [IVX]+\.?$', l.strip())), None)
+        if part:      # the next part's title
+            del lines[part:next((i for i in range(part, len(lines)) if mark.match(lines[i].strip())), len(lines))]
+        at = [i for i, l in enumerate(lines) if i and mark.match(l.strip())]
+        c['text'] = '\n'.join(lines[:at[0]] if at else lines)
+        out.append(c)
+        for i, j in zip(at, at[1:] + [len(lines)]):
+            num, head = mark.match(lines[i].strip()).groups()
+            body = [l.strip() for l in lines[i + 1:j]]
+            k = 0 if head.startswith('Repealed') else next((k for k, l in enumerate(body) if opens.match(l) or l.startswith(f'Section {num}')), len(body))
+            if num in have:
+                heads[num] = re.sub(r'\s*\[See [^\]]*\]$', '', ' '.join([head] + body[:k]))
+            elif head.startswith('Repealed'):
+                out.append(dict(c, id=f'{c["id"]}+{num}', number=num, heading='Repealed', text='\n'.join([head] + body), status='repealed'))
+            else:
+                text = re.sub(r'^Section ' + re.escape(num) + r'\.?\s*', '', '\n'.join(body[k:]))
+                out.append(dict(c, id=f'{c["id"]}+{num}', number=num, heading=' '.join([head] + body[:k]), text=text, status='in force'))
+    return out
+
+
+# Sections the copies leave inside the one before them: "SECTION XVIII-3(a). Heading. / text" (Oklahoma, among them II-35 and
+# XXIII-1A), "SEC. 41-I. text" (Maryland, which prints no headings)
+RUN_ON = {'ok': re.compile(r'(?m)^SECTION [IVXL]+-([\w.()]+?)\.+ '), 'md': re.compile(r'(?m)^SEC\. (\d+-[A-Z])\. ')}
+
+
+def run_on(st, leaves):
+    out = []
+    for c in leaves:
+        p = RUN_ON[st].split(c['text'] or '')
+        out.append(dict(c, text=p[0]) if len(p) > 1 else c)
+        for num, body in zip(p[1::2], p[2::2]):
+            new = dict(c, id=f'{c["id"]}+{num}', number=num.replace('-', ''), heading='', text=body, status='in force')
+            if st == 'ok' and body.startswith('Repealed by'):
+                new.update(heading='Repealed', status='repealed')
+            elif st == 'ok':
+                head, _, text = body.partition('.\n')
+                new.update(heading=' '.join(head.split()), text=text)
+            place = [int((re.match(r'\d+', str(x['number'] or '')) or ['0'])[0]) if x['id'].rsplit('/', 1)[0] == c['id'].rsplit('/', 1)[0] else 999 for x in out]
+            at = max((i for i, v in enumerate(place) if v <= int(re.match(r'\d+', num)[0])), default=len(out) - 1)      # in the order of the numbers
+            out.insert(at + 1, new)
+    return out
+
+
 def build_cons(st, cfg, db, or_case, U, write_jur):
     cid = db.execute("select code_id from codes where kind='constitution'").fetchone()[0]
     tree = Tree(db, cid)
@@ -825,6 +892,11 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
                 # the dataset files most of article VI's sections under article XVII and gives §§ 1-9 the text of local amendments
                 leaves = [(dict(top, id=f'sc-{a}-{x["n"]}', level='section', number=x['n'], heading=x['h'], text=x['text']), []) for x in SC_OFFICIAL()[a]]
                 print(f'sc: article {a} from the official copy, {len(leaves)} sections')
+            if st == 'la':
+                leaves = [(c, []) for c in la_sections([c for c, _ in leaves])]
+            if st in RUN_ON:
+                chains = {c['id']: chain for c, chain in leaves}
+                leaves = [(c, chains.get(c['id'].split('+')[0], [])) for c in run_on(st, [c for c, _ in leaves])]
             in_sched, last = False, 0
             for c, chain in leaves:
                 v = num_of(c)
@@ -853,7 +925,7 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
                 elif mode == 'vt':
                     lab = f'Ch. {a}, Art. {v}.' if c['level'] == 'article' else f'Ch. {a}, § {v}.'
                 else:
-                    lab = f'Art. {a}, § {v}.'
+                    lab = f'Art. {a}, § {v.upper() if st == "la" else v}.'
                 sec = cons_leaf(st, cfg, c, key, lab)
                 out.append((key, sec))
                 kids.append([key, sec['h'], sec.get('st', ''), 0])
