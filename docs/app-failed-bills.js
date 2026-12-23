@@ -1,10 +1,12 @@
 /* Statutes > Bills that did not become law (Storyboard: New feature ideas 3; PLANS/duet-failed-bills.md).
    Every bill and joint resolution of the 108th to 119th Congresses (2003-2026) that never became law, each shown as a
    proposal: what it would have done (the Congressional Research Service's summary), how far it got, its text versions,
-   the amendments offered to it, committee reports, CBO cost estimates, the constitutional authority its sponsor cited,
-   and the enacted law where CRS marks a related or identical bill that did pass. Built by scripts/build_failed_bills.py
+   the amendments offered to it, committee reports, the printed committee hearings that name it (GovInfo's hearing
+   records, PLANS/duet-bill-hearings.md), CBO cost estimates, the constitutional authority its sponsor cited, and the
+   enacted law where CRS marks a related or identical bill that did pass. Built by scripts/build_failed_bills.py
    from GovInfo's BILLSTATUS bulk data; nothing here is the site's own judgment.
-   Routes: #/bills[?c=<congress|all>&st=<min stage>&pa=<policy area>&cl=<clause id>&sj=<subject>&q=<words>&s=<sort>]
+   Routes: #/bills[?c=<congress|all>&st=<min stage>&pa=<policy area>&cl=<clause id>&sj=<subject>&hg=1&q=<words>&s=<sort>]
+           (hg=1: only bills named on the cover of a printed hearing)
            #/bill/<congress>/<type>/<number>      e.g. #/bill/118/hr/21
    Data: docs/data/failed-bills.js (LC_BILLS_SUM, counts; "live" turns the pages on once the PC has uploaded the rest)
    and, on the statutes R2 mirror next to the Code (gzip-encoded), usc/bills/idx/<c>.js (one row per bill),
@@ -84,10 +86,17 @@
     C.app.innerHTML = `<div class="ui-error-card"><h1>The bills couldn’t load</h1><p>${esc((e && e.message) || 'Please try again.')}</p><div class="ui-error-actions"><button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button><a class="btn btn-ghost" href="#/bills">Bills that did not become law</a></div></div>`;
   }
 
+  const hearUrl = pkg => `${GI}app/details/${encodeURIComponent(pkg)}`;
+  const hearPdf = pkg => `${GI}content/pkg/${encodeURIComponent(pkg)}/pdf/${encodeURIComponent(pkg)}.pdf`;
+  const hasHearings = S => !!(S && S.hsrc);
+
   /* ------------------------------------------------------------ #/bills */
   // an index row: [type-n, title, stage, policy area #, introduced, sponsor, cosponsors, [clause ids], [subject #s], flags]
+  // flags, one letter each: a proposed constitutional amendment, v a failed vote, o a failed veto override, h named on
+  // the cover of a printed hearing, s counted as committee action only because of that hearing
   function matches(row, I, f) {
     if (f.st && row[2] < f.st) return false;
+    if (f.hg && !(row[9] || '').includes('h')) return false;
     if (f.pa && I.pa[row[3]] !== f.pa) return false;
     if (f.cl && !row[7].includes(f.cl)) return false;
     if (f.sj) { const want = f.sj.toLowerCase(); if (!row[8].some(i => I.sj[i].toLowerCase() === want)) return false; }
@@ -105,10 +114,10 @@
       if (!isLive(S)) return notYet();
       const cs = S.congress.map(x => x.c), last = cs[cs.length - 1];
       const cParam = params.get('c') || '';
-      const f = { c: cParam === 'all' ? 'all' : cs.includes(+cParam) ? +cParam : (cs.includes(last - 1) ? last - 1 : last), st: +(params.get('st') || 0), pa: params.get('pa') || '', cl: params.get('cl') || '', sj: params.get('sj') || '', q: (params.get('q') || '').trim(), s: SORTS[params.get('s')] ? params.get('s') : 'far' };
+      const f = { c: cParam === 'all' ? 'all' : cs.includes(+cParam) ? +cParam : (cs.includes(last - 1) ? last - 1 : last), st: +(params.get('st') || 0), pa: params.get('pa') || '', cl: params.get('cl') || '', sj: params.get('sj') || '', hg: params.get('hg') === '1' && hasHearings(S) ? 1 : 0, q: (params.get('q') || '').trim(), s: SORTS[params.get('s')] ? params.get('s') : 'far' };
       f.words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
       const total = S.congress.reduce((a, x) => a + x.failed, 0);
-      const table = `<div class="fb-table-wrap"><table class="fb-table"><thead><tr><th>Congress</th><th>Introduced</th><th>Became law</th><th>Did not</th><th title="Reached at least committee action">Committee</th><th title="Passed at least one chamber">One chamber</th><th>Both</th><th>Vetoed</th></tr></thead><tbody>${S.congress.slice().reverse().map(x => `<tr class="${x.c === f.c ? 'on' : ''}"><td><a href="${listHref({ c: x.c })}">${ord(x.c)}</a> <span class="m">${years(x.c)}</span></td><td>${fmt(x.all)}</td><td>${fmt(x.enacted)}</td><td><b>${fmt(x.failed)}</b></td><td>${fmt(x.stage[1])}</td><td>${fmt(x.stage[2])}</td><td>${fmt(x.stage[3])}</td><td>${fmt(x.stage[4])}</td></tr>`).join('')}</tbody></table></div>`;
+      const table = `<div class="fb-table-wrap"><table class="fb-table"><thead><tr><th>Congress</th><th>Introduced</th><th>Became law</th><th>Did not</th><th title="Reached at least committee action">Committee</th><th title="Passed at least one chamber">One chamber</th><th>Both</th><th>Vetoed</th>${hasHearings(S) ? '<th title="Did not become law, and named on the cover of a printed hearing">Hearing</th>' : ''}</tr></thead><tbody>${S.congress.slice().reverse().map(x => `<tr class="${x.c === f.c ? 'on' : ''}"><td><a href="${listHref({ c: x.c })}">${ord(x.c)}</a> <span class="m">${years(x.c)}</span></td><td>${fmt(x.all)}</td><td>${fmt(x.enacted)}</td><td><b>${fmt(x.failed)}</b></td><td>${fmt(x.stage[1])}</td><td>${fmt(x.stage[2])}</td><td>${fmt(x.stage[3])}</td><td>${fmt(x.stage[4])}</td>${hasHearings(S) ? `<td>${x.heard == null ? '' : `<a href="${listHref({ c: x.c, hg: 1 })}">${fmt(x.heard)}</a>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
       const clauses = Object.keys(S.clause).slice(0, 40);
       const paOpts = Object.keys(S.pa).sort();
       app.innerHTML = `<div class="fade-in">${head('<span>Bills that did not become law</span>', 'Bills that did not become law',
@@ -120,18 +129,19 @@
             <div class="fb-filters">
               <select class="input" name="c" aria-label="Congress"><option value="all"${f.c === 'all' ? ' selected' : ''}>All Congresses</option>${cs.slice().reverse().map(c => `<option value="${c}"${c === f.c ? ' selected' : ''}>${ord(c)} Congress (${years(c)})</option>`).join('')}</select>
               <select class="input" name="st" aria-label="How far it got">${MIN_STAGE.map(([v, l]) => `<option value="${v}"${String(f.st || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+              ${hasHearings(S) ? `<select class="input" name="hg" aria-label="Hearings"><option value="">With or without a hearing</option><option value="1"${f.hg ? ' selected' : ''}>Had a printed hearing</option></select>` : ''}
               <select class="input" name="pa" aria-label="Policy area"><option value="">Any policy area</option>${paOpts.map(p => `<option${p === f.pa ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
               <select class="input" name="cl" aria-label="Constitutional authority cited"><option value="">Any constitutional authority</option>${clauses.map(cl => `<option value="${esc(cl)}"${cl === f.cl ? ' selected' : ''}>${esc(S.names[cl] || cl)}</option>`).join('')}</select>
               <select class="input" name="s" aria-label="Order"><option value="far"${f.s === 'far' ? ' selected' : ''}>Furthest along first</option><option value="new"${f.s === 'new' ? ' selected' : ''}>Newest first</option><option value="cosp"${f.s === 'cosp' ? ' selected' : ''}>Most cosponsors first</option></select>
-              ${f.sj ? `<input type="hidden" name="sj" value="${esc(f.sj)}"><a class="chip on" href="${listHref({ c: f.c, st: f.st || '', pa: f.pa, cl: f.cl, q: f.q, s: f.s === 'far' ? '' : f.s })}" title="Remove this subject">Subject: ${esc(f.sj)} ✕</a>` : ''}
+              ${f.sj ? `<input type="hidden" name="sj" value="${esc(f.sj)}"><a class="chip on" href="${listHref({ c: f.c, st: f.st || '', pa: f.pa, cl: f.cl, hg: f.hg || '', q: f.q, s: f.s === 'far' ? '' : f.s })}" title="Remove this subject">Subject: ${esc(f.sj)} ✕</a>` : ''}
             </div>
           </form>
           <div id="fb-results"><p class="muted-line">Loading the ${f.c === 'all' ? 'bills of every Congress' : ord(f.c) + ' Congress'}…</p></div>
-          <details class="fb-about"><summary>Bills by Congress</summary>${table}<p class="muted-line">Bills (H.R., S.) and joint resolutions (H.J.Res., S.J.Res.) only: simple and concurrent resolutions never go to the President. "Became law" counts public and private laws. The ${ord(S.current)} Congress is still sitting until ${ended(S.current)}, so its bills may yet pass. Constitutional authority statements are required of House bills since 2011 (112th Congress); the clause filter reads them.</p></details>
-          <p class="attrib">Bill status, text versions and actions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summaries, policy areas and subject terms by the Congressional Research Service; cost estimates by the Congressional Budget Office. Public domain. Built ${esc(fmtDate(S.built))}.</p>
+          <details class="fb-about"><summary>Bills by Congress</summary>${table}<p class="muted-line">Bills (H.R., S.) and joint resolutions (H.J.Res., S.J.Res.) only: simple and concurrent resolutions never go to the President. "Became law" counts public and private laws. The ${ord(S.current)} Congress is still sitting until ${ended(S.current)}, so its bills may yet pass. Constitutional authority statements are required of House bills since 2011 (112th Congress); the clause filter reads them.${hasHearings(S) ? ' "Hearing" counts the bills that GovInfo\'s record of a printed hearing or markup names on its cover. Committees print many hearings months or years later, and some never, so recent Congresses have fewer.' : ''}</p></details>
+          <p class="attrib">Bill status, text versions and actions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summaries, policy areas and subject terms by the Congressional Research Service; cost estimates by the Congressional Budget Office${hasHearings(S) ? '; printed hearings: GovInfo\'s Congressional Hearings collection (U.S. Government Publishing Office)' : ''}. Public domain. Built ${esc(fmtDate(S.built))}.</p>
         </section></div>`;
       const form = app.querySelector('[data-fb-search]');
-      const go = () => { const d = new FormData(form); location.hash = listHref({ c: d.get('c'), st: d.get('st'), pa: d.get('pa'), cl: d.get('cl'), sj: d.get('sj') || '', q: (d.get('q') || '').trim(), s: d.get('s') === 'far' ? '' : d.get('s') }); };
+      const go = () => { const d = new FormData(form); location.hash = listHref({ c: d.get('c'), st: d.get('st'), pa: d.get('pa'), cl: d.get('cl'), sj: d.get('sj') || '', hg: d.get('hg') || '', q: (d.get('q') || '').trim(), s: d.get('s') === 'far' ? '' : d.get('s') }); };
       form.addEventListener('submit', e => { e.preventDefault(); go(); });
       form.querySelectorAll('select').forEach(s => s.addEventListener('change', go));
       const tk = location.hash;
@@ -158,7 +168,7 @@
         out.innerHTML = n ? `<h2>${fmt(n)} bill${n === 1 ? '' : 's'} <small>${f.c === 'all' ? 'all Congresses' : ord(f.c) + ' Congress'}</small></h2>
           <ul class="code-hits fb-hits">${hits.slice(0, shown).map(rowHtml).join('')}</ul>
           ${n > shown ? `<p><button type="button" class="btn btn-ghost" data-fb-more>Show ${fmt(Math.min(200, n - shown))} more</button></p>` : ''}`
-          : `<p class="muted-line">No bill that did not become law matches. Try fewer words${f.c === 'all' ? '' : `, <a href="${listHref({ c: 'all', st: f.st || '', pa: f.pa, cl: f.cl, sj: f.sj, q: f.q })}">every Congress</a>`} or another filter.</p>`;
+          : `<p class="muted-line">No bill that did not become law matches. Try fewer words${f.c === 'all' ? '' : `, <a href="${listHref({ c: 'all', st: f.st || '', pa: f.pa, cl: f.cl, sj: f.sj, hg: f.hg || '', q: f.q })}">every Congress</a>`} or another filter.</p>`;
         const more = out.querySelector('[data-fb-more]');
         if (more) more.addEventListener('click', () => { shown += 200; show(); });
       };
@@ -171,7 +181,7 @@
     const flags = r[9] || '';
     return `<li><div><a href="${billHref(c, r[0])}"><b>${esc(billCite(c, r[0]))}</b> ${esc(r[1])}</a>
       <div class="m">${ord(c)} Congress · ${esc(r[5] || 'no sponsor listed')}${r[4] ? ' · introduced ' + esc(fmtDate(r[4])) : ''}${r[6] ? ` · ${fmt(r[6])} cosponsor${r[6] === 1 ? '' : 's'}` : ''}${I.pa[r[3]] ? ' · ' + esc(I.pa[r[3]]) : ''}</div></div>
-      <em><span class="tag fb-st fb-st${r[2]}">${STAGE_TAG[r[2]]}</span>${flags.includes('a') ? ' <span class="tag">Constitutional amendment</span>' : ''}</em></li>`;
+      <em><span class="tag fb-st fb-st${r[2]}">${STAGE_TAG[r[2]]}</span>${flags.includes('h') ? ' <span class="tag">Hearing</span>' : ''}${flags.includes('a') ? ' <span class="tag">Constitutional amendment</span>' : ''}</em></li>`;
   }
 
   /* ------------------------------------------------------------ #/bill/<c>/<type>/<n> */
@@ -212,6 +222,9 @@
     if (R.summary) sections.push(`<h2>What it would have done</h2><p class="m">Summary by the Congressional Research Service${R.summary.v ? `, of the version ${esc(R.summary.v.toLowerCase())}` : ''}${R.summary.d ? ` (${esc(fmtDate(R.summary.d))})` : ''}.</p><div class="fb-summary">${esc(R.summary.t)}</div>`);
     else sections.push(`<h2>What it would have done</h2><p class="muted-line">The Congressional Research Service wrote no summary of this bill. Its title: ${esc(R.official || R.title)}</p>`);
     if (R.text && R.text.length) sections.push(`<h2>Text <small>${fmt(R.text.length)} version${R.text.length === 1 ? '' : 's'}</small></h2><ul class="mini-list">${R.text.map(v => `<li>${ext(`${GI}app/details/BILLS-${v[2]}`, v[0])}${v[1] ? ` <span class="m">${esc(fmtDate(v[1]))}</span>` : ''}</li>`).join('')}</ul>`);
+    const H = R.hear || {};
+    if (H.on && H.on.length) sections.push(`<h2>Hearings on it <small>${fmt(H.on.length)}</small></h2><p class="muted-line">Printed hearings and markups whose cover names this bill, as GovInfo's record of each one reads it. A hearing may have taken up other bills too.${(R.flags || []).includes('stage-from-hearing') ? ' The bill status record lists no committee step, so the hearing is what counts it as committee action here.' : ''}</p><ul class="mini-list fb-hear">${H.on.map(hearHtml).join('')}</ul>`);
+    if (H.nin) sections.push(`<h2>Named in other hearings <small>${fmt(H.nin)}</small></h2><details class="lh-more"${H.nin <= 3 && !(H.on && H.on.length) ? ' open' : ''}><summary>Show the hearings</summary><p class="muted-line">Printed hearings that mention this bill somewhere in their text, not on the cover: a witness or member referred to it. ${H.nin > H.in.length ? `The first ${fmt(H.in.length)} by date. ` : ''}Nomination hearings are left out.</p><ul class="mini-list fb-hear">${H.in.map(hearHtml).join('')}</ul></details>`);
     if (R.actions && R.actions.length) sections.push(`<h2>Steps it took <small>${fmt(R.nact || R.actions.length)}</small></h2><ul class="lh-list fb-actions">${R.actions.map(a => `<li><b>${esc(fmtDate(a[0]))}</b> ${esc(a[1])}</li>`).join('')}</ul>${R.nact > R.actions.length ? `<p class="m">The last ${fmt(R.actions.length)} steps; Congress.gov lists them all.</p>` : ''}`);
     if (R.amdt && R.amdt.length) sections.push(`<h2>Amendments offered <small>${fmt(R.amdt.length)}</small></h2><details class="lh-more"${R.amdt.length <= 8 ? ' open' : ''}><summary>Show the amendments</summary><ul class="mini-list fb-amdt">${R.amdt.map(a => { const u = amdtUrl(c, a[0], a[1]); return `<li>${u ? ext(u, amdtCite(a[0], a[1])) : esc(amdtCite(a[0], a[1]))}${a[3] ? ` <span class="m">${esc(a[3])}</span>` : ''}<div>${esc(a[2] || '')}</div>${a[5] ? `<div class="m">${a[4] ? esc(fmtDate(a[4])) + ': ' : ''}${esc(a[5])}</div>` : ''}</li>`; }).join('')}</ul></details>`);
     if (R.reports && R.reports.length) sections.push(`<h2>Committee reports</h2><ul class="mini-list">${R.reports.map(r => { const u = reportUrl(r); return `<li>${u ? ext(u, r) : esc(r)}</li>`; }).join('')}</ul>`);
@@ -228,7 +241,7 @@
         ${R.short && R.title !== R.short ? `<p class="m">${esc(R.title)}</p>` : ''}
         ${status}
         ${sections.join('')}
-        <p class="attrib">Bill status, actions and text versions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summary, policy area and subjects by the Congressional Research Service; cost estimates by the Congressional Budget Office. Public domain. Stages are read from the recorded actions; Congress.gov has the full record.</p>
+        <p class="attrib">Bill status, actions and text versions: GovInfo bulk data (U.S. Government Publishing Office) from the Library of Congress; summary, policy area and subjects by the Congressional Research Service; cost estimates by the Congressional Budget Office. ${R.hear ? ' Hearings: GovInfo\'s Congressional Hearings collection, matched by the bill numbers GovInfo records for each printed hearing.' : ''} Public domain. Stages are read from the recorded actions${(R.flags || []).includes('stage-from-hearing') ? ' and the hearings' : ''}; Congress.gov has the full record.</p>
       </div>
       <aside>
         <div class="panel"><h4>Details</h4><dl class="kv">
@@ -245,6 +258,12 @@
           <li>${ext(`${GI}bulkdata/BILLSTATUS/${c}/${R.type}/BILLSTATUS-${c}${R.type}${R.n}.xml`, 'GovInfo bill status (XML)')}<div class="m">the data this page is built from</div></li>
         </ul></div>
       </aside></div></div>`;
+  }
+
+  // a hearing: [GovInfo package, title, first day held, committees, pages]
+  function hearHtml(h) {
+    const [pkg, title, d, cm, pg] = h;
+    return `<li>${ext(hearUrl(pkg), title || pkg)}<div class="m">${[d ? 'held ' + esc(fmtDate(d)) : '', esc(cm || ''), pg ? fmt(pg) + ' pages' : ''].filter(Boolean).join(' · ')} · ${ext(hearPdf(pkg), 'PDF')}</div></li>`;
   }
 
   /* ------------------------------------------------------------ the panel on an act page */
@@ -272,5 +291,5 @@
     return viewList(params);
   }
 
-  window.LexFailedBills = { view, actPanel, _test: { bucketOf, matches, reportUrl, amdtUrl, cgUrl, plText, plUrl, listHref, years, ended } };
+  window.LexFailedBills = { view, actPanel, _test: { bucketOf, matches, hearUrl, hearPdf, reportUrl, amdtUrl, cgUrl, plText, plUrl, listHref, years, ended } };
 })();

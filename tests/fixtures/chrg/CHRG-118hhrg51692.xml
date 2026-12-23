@@ -1,0 +1,132 @@
+<mods xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:exslt="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/mods/v3" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee1bdeb2f64">
+    <name type="corporate">
+         <namePart>United States Government Publishing Office</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">publisher</roleTerm>
+              <roleTerm authority="marcrelator" type="code">pbl</roleTerm>
+        </role>
+         <role>
+              <roleTerm authority="marcrelator" type="text">distributor</roleTerm>
+              <roleTerm authority="marcrelator" type="code">dst</roleTerm>
+        </role>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>House of Representatives</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">author</roleTerm>
+              <roleTerm authority="marcrelator" type="code">aut</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">government publication</genre>
+    <language>
+         <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+    </language>
+    <extension>
+         <collectionCode>CHRG</collectionCode>
+         <category>Congressional Committee Materials</category>
+         <waisDatabaseName>118_house_hearings</waisDatabaseName>
+         <branch>legislative</branch>
+         <dateIngested>2023-05-04</dateIngested>
+    </extension>
+    <titleInfo>
+         <title>LEGISLATIVE HEARING ON H.R. 1246, TO AUTHORIZE LEASES OF UP TO 99 YEARS FOR LAND HELD IN TRUST FOR FEDERALLY RECOGNIZED INDIAN TRIBES; AND H.R. 1532, TO AUTHORIZE ANY INDIAN TRIBE TO LEASE, SELL, CONVEY, WARRANT, OR OTHERWISE TRANSFER REAL PROPERTY TO WHICH THAT INDIAN TRIBE HOLDS FEE TITLE WITHOUT THE CONSENT OF THE FEDERAL GOVERNMENT, AND FOR OTHER PURPOSES</title>
+    </titleInfo>
+    <titleInfo type="alternative"></titleInfo>
+    <location>
+         <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CHRG-118hhrg51692</url>
+         <url displayLabel="HTML rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-118hhrg51692/html/CHRG-118hhrg51692.htm</url>
+         <url displayLabel="PDF rendition" access="raw object">https://www.govinfo.gov/content/pkg/CHRG-118hhrg51692/pdf/CHRG-118hhrg51692.pdf</url>
+    </location>
+    <originInfo>
+         <publisher>U.S. Government Publishing Office</publisher>
+         <dateIssued encoding="w3cdtf">2023-03-24</dateIssued>
+         <issuance>monographic</issuance>
+    </originInfo>
+    <physicalDescription>
+         <note type="source content type">deposited</note>
+         <digitalOrigin>born digital</digitalOrigin>
+         <extent>28 digital object pages</extent>
+    </physicalDescription>
+    <classification authority="sudocs">Y 4.R 31/3:118-11</classification>
+    <identifier type="uri">https://www.govinfo.gov/app/details/CHRG-118hhrg51692</identifier>
+    <identifier type="local">P0b002ee1bdeb2f64</identifier>
+    <identifier type="ILS system id">001216638</identifier>
+    <identifier type="former package identifier">f:51692.txt</identifier>
+    <recordInfo>
+         <recordContentSource authority="marcorg">DGPO</recordContentSource>
+         <recordCreationDate encoding="w3cdtf">2023-05-04</recordCreationDate>
+         <recordChangeDate encoding="w3cdtf">2023-05-04</recordChangeDate>
+         <recordIdentifier source="DGPO">CHRG-118hhrg51692</recordIdentifier>
+         <recordOrigin>machine generated</recordOrigin>
+         <languageOfCataloging>
+              <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+        </languageOfCataloging>
+    </recordInfo>
+    <accessCondition type="GPO scope determination">fdlp</accessCondition>
+    <extension>
+         <docClass>HHRG</docClass>
+         <accessId>CHRG-118hhrg51692</accessId>
+         <type>G</type>
+         <chamber>HOUSE</chamber>
+         <congress>118</congress>
+         <session>1</session>
+         <heldDate>2023-03-24</heldDate>
+    </extension>
+    <extension>
+         <searchTitle>LEGISLATIVE HEARING ON H.R. 1246, TO AUTHORIZE LEASES OF UP TO 99 YEARS FOR LAND HELD IN TRUST FOR FEDERALLY RECOGNIZED INDIAN TRIBES; AND H.R. 1532, TO AUTHORIZE ANY INDIAN TRIBE TO LEASE, SELL, CONVEY, WARRANT, OR OTHERWISE TRANSFER REAL PROPERTY TO WHICH THAT INDIAN TRIBE HOLDS FEE TITLE WITHOUT THE CONSENT OF THE FEDERAL GOVERNMENT, AND FOR OTHER PURPOSES</searchTitle>
+         <granuleClass>OTHERPART</granuleClass>
+         <accessId>CHRG-118hhrg51692</accessId>
+         <graphicsInPDF>true</graphicsInPDF>
+         <witness>Newland, Hon. Bryan, Assistant Secretary of Indian Affairs, U.S. Department of the Interior, Washington, DC</witness>
+         <witness>Osceola, Hon. Marcellus, Chairman, Seminole Tribe of Florida, Hollywood, Florida</witness>
+         <witness>Williams, Hon. John, Vice Chairman, United Auburn Rancheria, Auburn, California</witness>
+         <isAppropriation>false</isAppropriation>
+         <congSerial chamber="H" congress="118" number="11"></congSerial>
+         <jacketId>51-692</jacketId>
+         <congCommittee authorityId="hsii00" chamber="H" congress="118" type="S">
+              <name type="authority-standard">Committee on Natural Resources</name>
+              <name type="authority-short">Natural Resources</name>
+              <subCommittee>
+                   <name type="parsed">Subcommittee on Indian and Insular Affairs</name>
+            </subCommittee>
+        </congCommittee>
+         <law congress="85" isPrivate="false" number="671"></law>
+         <law congress="103" isPrivate="false" number="434"></law>
+         <law congress="106" isPrivate="false" number="217"></law>
+         <law congress="110" isPrivate="false" number="75"></law>
+         <law congress="110" isPrivate="false" number="76"></law>
+         <law congress="113" isPrivate="false" number="88"></law>
+         <law congress="114" isPrivate="false" number="127"></law>
+         <law congress="115" isPrivate="false" number="179"></law>
+         <law congress="115" isPrivate="false" number="227"></law>
+         <law congress="117" isPrivate="false" number="65"></law>
+         <USCode title="25">
+              <section number="177"></section>
+              <section number="2719"></section>
+              <section detail="(a)" number="415"></section>
+        </USCode>
+         <bill congress="118" context="BODY" number="108" type="S"></bill>
+         <bill congress="118" context="BODY" number="164" type="HR"></bill>
+         <bill congress="118" context="COVER" number="1246" type="HR"></bill>
+         <bill congress="118" context="BODY" number="1246" type="HR"></bill>
+         <bill congress="118" context="COVER" number="1532" type="HR"></bill>
+         <bill congress="118" context="BODY" number="1532" type="HR"></bill>
+         <isNomination>false</isNomination>
+         <isErrata>false</isErrata>
+    </extension>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <namePart>House of Representatives</namePart>
+         <namePart>Committee on Natural Resources</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+              <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+</mods>

@@ -69,9 +69,8 @@ clause list holds.
 
 ## Not done, and why
 
-- **Hearings.** BILLSTATUS does not list hearings, and GovInfo's hearing records (CHRG) don't name the bills they
-  covered in a field the build can match. A later step could match hearing titles to bill titles; left out rather than
-  guessed.
+- **Hearings.** BILLSTATUS does not list hearings. Done later from GovInfo's hearing records, whose MODS do name the
+  bills (on the cover or in the text): see PLANS/duet-bill-hearings.md.
 - **Before 2003.** BILLSTATUS starts with the 108th Congress. Older bills are on GovInfo only as text (103rd on) and on
   Congress.gov (not reachable from the cloud).
 - **Simple and concurrent resolutions** are left out on purpose: they never go to the President.

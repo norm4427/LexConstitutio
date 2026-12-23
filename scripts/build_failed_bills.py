@@ -31,6 +31,11 @@ Outputs (all files are single-line `window.X = ...;` scripts):
   data/raw/uscode/bills/bylaw/<b>.js  window.LC_BILLS_BYLAW["<b>"] = {law id: [[congress, id, title, relationship,
                                       stage]]}: the bills that CRS marks as identical or related to the bill that became
                                       that law (act ids as on #/act/<id>: pl-117-58); fnv1a(law id) % 64.
+Hearings (PLANS/duet-bill-hearings.md): when scripts/build_bill_hearings.py --fetch has filled data/raw/chrg/, each
+record gets "hear": {"on": hearings that name the bill on their cover, "in": the first 30 that name it only in their
+text, "nin": how many do}, each hearing [GovInfo package, title, date held, committees, pages]. A bill named on a
+hearing's cover gets the flag "heard" (index letter h); one whose actions show no committee step is counted as
+committee action and gets "stage-from-hearing" too (letter s).
 Bill ids: "<congress>-<type>-<number>", e.g. 118-hr-2, 117-sjres-4.
 """
 import argparse, collections, datetime, gzip, html, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
@@ -39,6 +44,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import build_authority_statements as AS
+import build_bill_hearings as BH
 
 RAW = os.path.join(ROOT, 'data', 'raw', 'billstatus')
 OUT = os.path.join(ROOT, 'data', 'raw', 'uscode', 'bills')
@@ -299,6 +305,29 @@ def parse(c, t, raw, look):
     return rec, law_of(b)
 
 
+IN_MAX = 30
+
+
+def add_hearings(rec, hear):
+    """Attach the printed hearings GovInfo links to this bill (build_bill_hearings.by_bill())."""
+    h = hear.get(rec['id'])
+    if not h:
+        return
+    # GPO's cover reading slips most on the printed appropriations volumes, which name the year's spending bills on the
+    # cover: a number read wrong there lands on an unrelated bill (S. 2836, a heritage area, for the D.C. bill S. 2826).
+    # Such a cover counts only for a bill that is itself an appropriations bill; otherwise it is kept as a mention.
+    own = ' '.join(rec.get(k) or '' for k in ('title', 'short', 'official')).lower()
+    on = [x for x in h['on'] if 'appropriation' not in x[1].lower() or 'appropriation' in own]
+    mention = sorted(h['in'] + [x for x in h['on'] if x not in on], key=lambda r: (r[2], r[0]))
+    h = {'on': on, 'in': mention}
+    rec['hear'] = {'on': h['on'], 'in': h['in'][:IN_MAX], 'nin': len(h['in'])}
+    if h['on']:
+        rec['flags'].append('heard')
+        if rec['stage'] == 0:
+            rec['stage'] = 1
+            rec['flags'].append('stage-from-hearing')
+
+
 def build(only=None):
     K = json.loads(re.search(r'window\.\w+\s*=\s*(\{.*\});?\s*$',
                              open(os.path.join(ROOT, 'docs', 'data', 'constitution.js'), encoding='utf-8').read(), re.S).group(1))
@@ -307,6 +336,9 @@ def build(only=None):
     enacted = {}                       # (c, 'hr-2') -> ('Public Law', '118-5')
     failed = collections.defaultdict(list)
     totals = collections.defaultdict(lambda: collections.Counter())
+    hear = BH.by_bill()
+    print(f'hearings: {len(hear):,} bills named in GovInfo hearing records' if hear else
+          'hearings: none (run scripts/build_bill_hearings.py --fetch to add them)', flush=True)
     for c in (only or CONGRESSES):
         for t in TYPES:
             path = os.path.join(RAW, f'BILLSTATUS-{c}-{t}.zip')
@@ -330,6 +362,7 @@ def build(only=None):
                         enacted[(c, f"{t}-{rec['n']}")] = law
                         totals[c]['enacted'] += 1
                         continue
+                    add_hearings(rec, hear)
                     failed[c].append(rec)
             print(f'{c} {t}: {totals[c]["all"]} so far, {len(failed[c])} not enacted', flush=True)
 
@@ -337,7 +370,7 @@ def build(only=None):
         shutil.rmtree(OUT)
     bylaw = collections.defaultdict(lambda: collections.defaultdict(list))
     summ = {'v': 1, 'built': datetime.date.today().isoformat(), 'live': False, 'nb': NB, 'current': CURRENT,
-            'src': 'https://www.govinfo.gov/bulkdata/BILLSTATUS', 'stages': STAGES, 'congress': [], 'pa': {}, 'clause': {}, 'names': {}}
+            'src': 'https://www.govinfo.gov/bulkdata/BILLSTATUS', 'hsrc': BH.INDEX if hear else '', 'stages': STAGES, 'congress': [], 'pa': {}, 'clause': {}, 'names': {}}
     for c in sorted(failed):
         recs = sorted(failed[c], key=lambda r: (TYPES.index(r['type']), int(re.sub(r'\D', '', r['n']) or 0)))
         pa_names = sorted({r['pa'] for r in recs if r['pa']})
@@ -346,6 +379,7 @@ def build(only=None):
         sj_ix = {x: i for i, x in enumerate(sj_names)}
         rows, buckets = [], collections.defaultdict(dict)
         st = collections.Counter()
+        heard = sum(1 for r in recs if 'heard' in r['flags'])
         for r in recs:
             for rb in r['rel']:
                 law = enacted.get((rb[0], rb[1]))
@@ -367,7 +401,8 @@ def build(only=None):
         for bk, recmap in buckets.items():
             write_js(os.path.join(OUT, 'rec', str(c), f'{bk}.js'), 'LC_BILLS', recmap, key=f'{c}/{bk}')
         summ['congress'].append({'c': c, 'all': totals[c]['all'], 'enacted': totals[c]['enacted'], 'failed': len(recs),
-                                 'stage': [st[i] for i in range(len(STAGES))]})
+                                 'stage': [st[i] for i in range(len(STAGES))],
+                                 **({'heard': heard, 'hstage': sum(1 for r in recs if 'stage-from-hearing' in r['flags'])} if hear else {})})
     for bk, m in bylaw.items():
         for k in m:
             m[k].sort(key=lambda x: (-x[4], x[0], x[1]))

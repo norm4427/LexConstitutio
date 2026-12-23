@@ -54,6 +54,10 @@ const tick = () => new Promise(r => setTimeout(r, 5));
   assert.ok(!T.matches(row, I, f({ st: 3 })));
   assert.ok(!T.matches(row, I, f({ pa: 'Health' })));
   assert.ok(!T.matches(row, I, f({ sj: 'Russia' })));
+  assert.ok(!T.matches(row, I, f({ hg: 1 })));                       // not named on a hearing's cover
+  assert.ok(T.matches(row.slice(0, 9).concat(['h']), I, f({ hg: 1 })));
+  assert.equal(T.hearUrl('CHRG-118hhrg51692'), 'https://www.govinfo.gov/app/details/CHRG-118hhrg51692');
+  assert.equal(T.hearPdf('CHRG-118hhrg51692'), 'https://www.govinfo.gov/content/pkg/CHRG-118hhrg51692/pdf/CHRG-118hhrg51692.pdf');
 
   // hidden until live: the list, a bill page and the act panel
   window.LC_BILLS_SUM = SUM;
@@ -76,11 +80,13 @@ const tick = () => new Promise(r => setTimeout(r, 5));
     stage: 2, latest: ['2023-01-30', 'Received in the Senate.'], actions: [['2023-01-09', 'Introduced in House'], ['2023-01-27', 'Passed/agreed to in House']], nact: 2,
     text: [['Introduced in House', '2023-01-09', '118hr21ih']], reports: ['H. Rept. 118-3'], cbo: [['2023-01-20', 'https://www.cbo.gov/publication/58900', 'As ordered reported']],
     amdt: [['hamdt', '18', 'An amendment to <strike> things', 'Rep. Levin', '2023-01-26', 'Failed by recorded vote']], summary: { d: '2023-01-27', v: 'Passed House', t: 'This bill limits drawdowns.' },
-    rel: [[118, 'hr-2', 'Secure the Border Act', 'Related bill'], [118, 'hr-1', 'Lower Energy Costs Act', 'Related bill', 'pl-118-5']], clauses: ['commerce'], stmt: 'Article I, Section 8, Clause 3', flags: [] };
+    rel: [[118, 'hr-2', 'Secure the Border Act', 'Related bill'], [118, 'hr-1', 'Lower Energy Costs Act', 'Related bill', 'pl-118-5']], clauses: ['commerce'], stmt: 'Article I, Section 8, Clause 3', flags: ['heard'],
+    hear: { on: [['CHRG-118hhrg50001', 'LEGISLATIVE HEARING ON H.R. 21 <AND> OTHER BILLS', '2023-01-18', 'House Committee on Energy and Commerce, Subcommittee on Energy', 64]],
+      in: [['CHRG-118shrg50002', 'ENERGY MARKETS', '2023-03-02', 'Senate Committee on Energy and Natural Resources', 120]], nin: 1 } };
   const id = '118-hr-21', b = T.bucketOf(id);
   global.__serve = src => {
     if (src.includes(`/rec/118/${b}.js`)) { window.LC_BILLS = { [`118/${b}`]: { [id]: rec } }; return true; }
-    if (src.includes('/idx/118.js')) { window.LC_BILLS_IDX = { 118: { c: 118, pa: I.pa, sj: I.sj, rows: [row, ['s-5', 'A Senate bill', 0, 1, '2023-02-01', 'Doe, Jane [D-NY]', 0, [], [], 'a']] } }; return true; }
+    if (src.includes('/idx/118.js')) { window.LC_BILLS_IDX = { 118: { c: 118, pa: I.pa, sj: I.sj, rows: [row.slice(0, 9).concat(['h']), ['s-5', 'A Senate bill', 0, 1, '2023-02-01', 'Doe, Jane [D-NY]', 0, [], [], 'a']] } }; return true; }
     const lb = T.bucketOf('pl-118-5');
     if (src.includes(`/bylaw/${lb}.js`)) { window.LC_BILLS_BYLAW = { [lb]: { 'pl-118-5': [[118, 'hr-21', 'Strategic Production Response Act', 'Related bill', 2]] } }; return true; }
     return false;
@@ -100,6 +106,18 @@ const tick = () => new Promise(r => setTimeout(r, 5));
   assert.match(h, /href="#\/bill\/118\/hr\/2"/);              // a related bill that did not pass links to its page
   assert.match(h, /#\/corner\/constitution\?c=commerce/);
   assert.match(h, /https:\/\/www.congress.gov\/bill\/118th-congress\/house-bill\/21/);
+  assert.match(h, /Hearings on it <small>1/);
+  assert.match(h, /CHRG-118hhrg50001/);
+  assert.match(h, /&lt;AND&gt;/);                            // hearing titles are escaped too
+  assert.match(h, /held 2023-01-18 · House Committee on Energy and Commerce, Subcommittee on Energy · 64 pages/);
+  assert.match(h, /Named in other hearings <small>1/);
+  assert.match(h, /CHRG-118shrg50002\/pdf\/CHRG-118shrg50002\.pdf/);
+  assert.doesNotMatch(h, /lists no committee step/);
+  rec.flags = ['heard', 'stage-from-hearing']; rec.stage = 1;
+  F.view(['bill', '118', 'hr', '21'], new URLSearchParams(''));
+  await tick(); await tick();
+  assert.match(app.innerHTML, /lists no committee step/);
+  rec.flags = ['heard']; rec.stage = 2;
 
   location.hash = '#/bills?c=118';
   F.view(['bills'], new URLSearchParams('c=118'));
@@ -109,6 +127,15 @@ const tick = () => new Promise(r => setTimeout(r, 5));
   assert.match(els['fb-results'].innerHTML, /2 bills/);
   assert.match(els['fb-results'].innerHTML, /Constitutional amendment/);
   assert.match(els['fb-results'].innerHTML, /href="#\/bill\/118\/hr\/21"/);
+  assert.doesNotMatch(app.innerHTML, /Had a printed hearing/);      // no hearing data in this build: no filter, no column
+  assert.match(els['fb-results'].innerHTML, /<span class="tag">Hearing<\/span>/);
+
+  SUM.hsrc = 'https://www.govinfo.gov/sitemap/CHRG_sitemap_index.xml'; SUM.congress[0].heard = 1;
+  F.view(['bills'], new URLSearchParams('c=118&hg=1'));
+  await tick(); await tick();
+  assert.match(app.innerHTML, /Had a printed hearing/);
+  assert.match(app.innerHTML, /href="#\/bills\?c=118&amp;hg=1"|href="#\/bills\?c=118&hg=1"/);
+  assert.match(els['fb-results'].innerHTML, /1 bill </);
 
   F.view(['bills'], new URLSearchParams('c=118&st=2'));
   await tick(); await tick();
