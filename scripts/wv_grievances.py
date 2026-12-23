@@ -48,6 +48,8 @@ def listed():
     new = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     out = {}
     for r in rows + list(new.values()):
+        for k in FIELDS.values():   # the search page leaves out a field that is empty
+            r.setdefault(k, '')
         r['day'], r['no'] = day(r['Decision_Date']), squash(r['Docket_No'])
         r['y'] = int(r['day'][:4])
         r['url'] = urllib.parse.quote(urllib.parse.unquote(r['url'].strip()), safe=':/')
