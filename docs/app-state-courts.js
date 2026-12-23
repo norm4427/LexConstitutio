@@ -141,6 +141,7 @@
   }
 
   /* #/state-courts: the states covered so far */
+  const textHref = p => hashFor('search', Object.assign({ type: 'stateop' }, p));      // the full text of the state decisions (app-search.js)
   function viewHome(params) {
     loadCourts().then(D => {
       const nm = st => D.courts[st].state + (D.courts[st].base ? ' ~' : '');
@@ -153,7 +154,8 @@
       if (sts.length === 1) return viewCourt(sts[0], params || new URLSearchParams(), true);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>State courts</span>', apps.length ? 'State courts' : 'State supreme courts',
         apps.length ? 'Read what state courts have decided on the U.S. Constitution and their own.' : sts.length ? 'Read what each state\'s highest court has decided on the U.S. Constitution and its own.' : 'No state has been added yet.')}
-        <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p>${grid(sts.filter(st => D.courts[st].level !== 'app'))}${apps.length ? `<h2 class="cc-h2">Intermediate appeals courts</h2>${grid(apps)}` : ''}</div></div>`;
+        <div class="wrap cc-body"><form id="sc-text" class="cc-search sc-text"><input class="input" type="search" placeholder="Search the text of every decision" aria-label="Search the text of every state decision"><button class="btn btn-primary" type="submit">Search</button></form><p class="muted-line" style="margin:12px 0 0">${SRC}</p>${grid(sts.filter(st => D.courts[st].level !== 'app'))}${apps.length ? `<h2 class="cc-h2">Intermediate appeals courts</h2>${grid(apps)}` : ''}</div></div>`;
+      document.getElementById('sc-text').addEventListener('submit', ev => { ev.preventDefault(); location.hash = textHref({ q: ev.target.querySelector('input').value.trim() }); });
     });
   }
 
@@ -172,6 +174,7 @@
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
+        <p class="muted-line" style="margin:0 0 12px"><a href="${esc(textHref({ q: q || undefined, st: o.state }))}">${q ? `Search the text of ${esc(o.state)} decisions for “${esc(q)}”` : `Search the text of ${esc(o.state)} decisions`} →</a></p>
         <div id="sc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       document.getElementById('sc-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('sc-q').value.trim() || undefined }); });
       document.getElementById('sc-fed').addEventListener('change', ev => { location.hash = here({ fed: ev.target.checked ? '1' : undefined }); });

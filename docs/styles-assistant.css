@@ -29,6 +29,9 @@
 .ra-over a { color: inherit; }
 .ra-lh { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
 .ra-lh h2 { margin: 0; }
+.ra-states { margin: 0 0 26px; }
+.ra-states h2 { font-size: 18px; margin: 0 0 2px; font-family: var(--serif); }
+.ra-states p:last-child { margin: 8px 0 0; }
 .ra-seg { flex-wrap: wrap; max-width: 100%; }
 .ra-seg a { padding: 5px 10px; font-size: 12.5px; white-space: nowrap; }
 .ra-seg small { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
