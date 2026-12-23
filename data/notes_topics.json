@@ -250,5 +250,199 @@
    ]
   ],
   "misread": "§ ?2255|ERISA"
+ },
+ "52/10301": {
+  "cite": "§ ?2 of the (?:Voting Rights )?Act|§ ?2(?:\\([ab]\\))?(?:’s)? (?:claims?|violations?|plaintiffs?|cases?|liability|challenges?|results test|vote)|\\b1973(?:\\([ab]\\))?(?![-a-z\\d)])|\\b10301\\b|vote[- ]dilution|Voting Rights Act|at-large",
+  "since": 1965,
+  "min": 3,
+  "misread": "",
+  "topics": [
+   [
+    "Vote dilution: the Gingles conditions and polarized voting",
+    "Gingles|sufficiently large and (?:geographically )?compact|politically cohesive|(?:majority|white) (?:votes?|voting) (?:sufficiently )?as a bloc|preconditions?|reasonably configured|dilut(?:e|es|ed|ion|ive)\\b|racial(?:ly)? (?:polarized|bloc|polarization)|polarized voting|bloc voting|racial(?:ly)? polariz",
+    "compact|cohesive|precondition|gingles|bloc|dilut|polariz"
+   ],
+   [
+    "The totality of circumstances and the results test",
+    "totality of (?:the )?circumstances|results test|discriminatory results?|Senate (?:Report|factors)|proportional(?:ity)? (?:representation)?",
+    "totality|result|proportional"
+   ],
+   [
+    "Intent to discriminate",
+    "discriminatory (?:purpose|intent)|purposeful(?:ly)? discriminat|intentional(?:ly)? discriminat|invidious|purpose(?:ful)? (?:or|and) (?:intent|effect)|maintained for|(?:racially )?motivated",
+    "purpose|intent|invidious"
+   ],
+   [
+    "Rules on when, where and how to vote",
+    "time, place,? (?:and|or|and/or) manner|out-of-precinct|ballot[- ]collection|voter[- ](?:ID|identification)|usual burdens? of voting|equally open|registration",
+    "open|burden|registr|manner|identification|collection"
+   ],
+   [
+    "Racial gerrymanders and compliance as a defense",
+    "racial gerrymander|predomina(?:nt|te|nce)|strict scrutiny|race[- ]based (?:district|sorting)|compelling (?:state |governmental )?interest|traditional (?:race-neutral )?district(?:ing)? (?:principles|criteria)",
+    "predomina|gerrymander|race|interest|districting"
+   ],
+   [
+    "Multimember districts and at-large elections",
+    "at-large|multi-?member",
+    "at-large|multi"
+   ],
+   [
+    "Preclearance and § 5",
+    "preclear(?:ance|ed)?|§ ?5 of the|retrogress(?:ion|ive)",
+    "preclear|retrogress|§ ?5"
+   ],
+   [
+    "Judicial elections and which offices are covered",
+    "judicial election|elect(?:ion of|ed) judges|trial judges|“?representatives”?|size of (?:a|the) (?:governing|legislative)",
+    "judge|judicial|representative|size"
+   ]
+  ],
+  "hits": 3
+ },
+ "5/706": {
+  "cite": "(?:§ ?|U\\. ?S\\. ?C\\. (?:§ ?)?)706\\b|Administrative Procedure Act|\\bAPA\\b",
+  "since": 1946,
+  "min": 3,
+  "misread": "",
+  "topics": [
+   [
+    "Arbitrary and capricious review",
+    "arbitrary(?:,| or| and) capricious|arbitrary-and-capricious|arbitrary|reasoned (?:decision|explanation|analysis)|hard look|important aspect of the problem",
+    "arbitrar|reasoned|rational|important aspect"
+   ],
+   [
+    "Changes in agency policy",
+    "chang(?:e|es|ed|ing) (?:in |of |its )?(?:agency )?(?:policy|position|course)|reliance interests?|rescission|rescind(?:ed|ing)?|prior policy|departure from",
+    "chang|reliance|rescin|prior|depart"
+   ],
+   [
+    "Questions of law and deference",
+    "Chevron|deference|defer(?:red|s)? to|ambigu(?:ous|ity)|independent judgment|permissible construction|all relevant questions of law",
+    "defer|ambigu|judgment|construction|questions of law"
+   ],
+   [
+    "Substantial evidence and the record",
+    "substantial evidence|administrative record|whole record|post hoc|formal hearing",
+    "record|evidence|post hoc"
+   ],
+   [
+    "Who may sue and the zone of interests",
+    "zone of interests|adversely affected|aggrieved|legal wrong|arguably within|standing to (?:sue|challenge|seek)|injury in fact",
+    "zone|aggrieved|adversely|standing"
+   ],
+   [
+    "Final agency action and ripeness",
+    "final agency action|\\bfinal(?:ity)? (?:agency |administrative )?(?:action|order|decision|determination)|\\bfinality\\b|ripe(?:ness)?|consummation|legal consequences|jurisdictional determination|compliance order",
+    "final|ripe|consequences"
+   ],
+   [
+    "Action committed to agency discretion",
+    "committed to agency discretion|no law to apply|701\\(a\\)|prosecutorial discretion|enforcement discretion|preclude[sd]? (?:judicial )?review|presumption (?:of|favoring) (?:judicial )?review",
+    "discretion|preclu|reviewab|presumption"
+   ],
+   [
+    "Agency action withheld or delayed",
+    "unlawfully withheld|unreasonabl[ey] delay(?:ed)?|failure to act|discrete (?:agency )?action",
+    "withheld|delay|failure to act|discrete"
+   ],
+   [
+    "Notice and comment",
+    "notice[- ]and[- ]comment|legislative rules?|interpretive rules?|interpretative|good cause|§ ?553|general statements? of policy",
+    "notice|comment|interpret|good cause|553"
+   ],
+   [
+    "Vacating, remanding and other relief",
+    "vacat(?:e|ed|ur)|set aside|remand(?:ed)? to the agency|remand without|universal|harmless|prejudicial error",
+    "vacat|set aside|remand|prejudicial|relief"
+   ],
+   [
+    "Money, sovereign immunity and other courts",
+    "sovereign immunity|money damages|§ ?702|Tucker Act|specific relief",
+    "immunity|money|damages"
+   ]
+  ],
+  "hits": 3,
+  "share": 0.4
+ },
+ "15/1": {
+  "cite": "Sherman (?:Anti-?[Tt]rust )?(?:Act|Law)|15 U\\. ?S\\. ?C\\. §? ?1\\b|Anti-?[Tt]rust Act|antitrust laws|restraint of (?:interstate )?(?:trade|commerce)",
+  "since": 1890,
+  "min": 3,
+  "misread": "",
+  "topics": [
+   [
+    "Agreement or conspiracy",
+    "concerted action|conscious(?:ly)? parallel|parallel conduct|unilateral(?:ly)?|plausibl[ey]|meeting of (?:the )?minds|single (?:entity|enterprise)|intracorporate|unity of purpose|circumstantial evidence|conspir(?:acy|e|ed) (?:among|between|to restrain|in restraint)|evidence of (?:an )?agreement|combination or conspiracy",
+    "concert|conspir|agree|parallel|unilateral|entity"
+   ],
+   [
+    "The rule of reason and per se rules",
+    "rule of reason|per se|unreasonabl[ey] restrain|quick[- ]look|anticompetitive effects?|procompetitive",
+    "per se|reason|anticompetitive|procompetitive"
+   ],
+   [
+    "Price fixing",
+    "price[- ]fixing|fix(?:ed|ing|ation)? (?:of )?(?:the )?(?:\\w+ )?prices?|prices? (?:is|are|was|were) fixed|rais(?:e|ing) (?:or \\w+ )?prices|uniform prices?",
+    "price"
+   ],
+   [
+    "Resale prices and dealer limits",
+    "resale[- ]price|resale|vertical(?:ly)?|(?:minimum|maximum) (?:retail )?prices?|exclusive (?:territor|dealer|franchis)|nonprice|franchise[ed]|price[- ]maintenance",
+    "resale|vertical|territor|dealer|distribut"
+   ],
+   [
+    "Tying",
+    "tying|tied product|tie-in",
+    "ty?ing|tied|tie"
+   ],
+   [
+    "Boycotts and refusals to deal",
+    "boycott|refus(?:e|al|als|ed) to deal|blacklist",
+    "boycott|refus|blacklist"
+   ],
+   [
+    "Dividing markets and joint ventures",
+    "divi(?:de|sion|ding) (?:of )?(?:the )?(?:territor|market)|allocat(?:e|ion|ing) (?:of )?(?:territor|market|customers)|joint venture|horizontal(?:ly)?|territorial (?:limit|restrict|restrain|divis|arrang)|exclusive territor",
+    "divi|allocat|joint|horizontal|association"
+   ],
+   [
+    "Monopoly",
+    "monopoliz|monopoly power|market power|relevant market|§ ?2 of the Sherman|attempt(?:ed)? to monopol",
+    "monopol|market"
+   ],
+   [
+    "State action",
+    "state action|Parker (?:v\\.|doctrine|immunity)|act(?:ion)? of the (?:State|sovereign)|active(?:ly)? supervis|(?:the )?State (?:itself|as sovereign|in its)|sovereign capacity|state (?:regulat|program|policy|legislature)|prorat",
+    "state|supervis|sovereign|municipal"
+   ],
+   [
+    "Petitioning government",
+    "Noerr|Pennington|petition(?:ing)? (?:the |any )?(?:government|Government|legislat|agenc|courts?)|right (?:to|of) petition|\\bsham\\b|influence (?:the )?(?:passage|legislat|government|public officials)|publicity campaign",
+    "petition|sham|noerr"
+   ],
+   [
+    "Labor unions",
+    "labor (?:union|organization|dispute)s?|Norris-LaGuardia|collective[- ]bargaining|labor(?:’s)? exemption|\\bunions?\\b",
+    "labor|union|bargain|strike"
+   ],
+   [
+    "Insurance, sports and other exempt trades",
+    "McCarran|business of insurance|baseball|football|implied(?:ly)? (?:repeal|immun|exempt)|exempt(?:ion|ed)|antitrust immunity",
+    "exempt|immun|insurance|baseball|repeal"
+   ],
+   [
+    "Reach: commerce among the States and abroad",
+    "interstate (?:commerce|trade)|commerce among|trade or commerce among|local (?:activit|business)|substantial(?:ly)? (?:effect|affect)|foreign (?:commerce|nation|conduct)|extraterritorial",
+    "interstate|foreign|commerce|local"
+   ],
+   [
+    "Who may sue and what they recover",
+    "antitrust injury|treble damages|private (?:suit|action|antitrust)|indirect purchaser|overcharge|§ ?4 of the Clayton",
+    "injur|damages|purchaser|private"
+   ]
+  ],
+  "hits": 3,
+  "share": 0.4
  }
 }

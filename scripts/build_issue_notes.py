@@ -1,8 +1,8 @@
 """Notes of decisions by issue, for sections whose subsections do not separate the case law (42 U.S.C. § 1983 first).
 
 data/notes_topics.json lists, for each section, its issues in reading order: [heading, pattern, words the quoted sentence
-must have]; "short" or "cite" is how opinions name the section, "min" how often one must, "misread" words that rule a sentence
-out (another statute, or a scan error in the section number). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
+must have]; "short" or "cite" is how opinions name the section, "min" how often one must, "hits" how many sentences an issue
+needs in one opinion, "misread" words that rule a sentence out (another statute, or a scan error in the section number). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
 (not a concurrence or dissent). A case goes under an issue when its opinion returns to that issue again and again, not when it
 mentions it once, and it gets one sentence copied from the opinion, with its page.
 
@@ -24,6 +24,8 @@ OUT = 'docs/data/usc-issues'
 OWN = {'majority', 'plurality', 'per curiam', 'percuriam', 'lead', 'opinion', 'unanimous'}
 RULE = re.compile(r'\bwe (?:hold|conclude|held|therefore|decide|reaffirm|agree)\b|\b(?:must|may not|cannot|does not|is not|are not|only (?:if|when|where)|requires?|unless)\b', re.I)
 ASIDE = re.compile(r'\b(?:petitioners?|respondents?|appell\w+|plaintiffs?|defendants?) (?:alleg|contend|argue|assert|claim|su(?:e|ed)|brought|filed|sought|mov|challeng)|\b(?:he|she|they) \w+ed\b|\bIbid\b|\bCourt of Appeals\b|\bDistrict Court\b|\bin (?:this|the present|the instant) case\b|\bcertiorari\b|\bremanded\b|\bpanel\b|\breasoned\b|\bJudge [A-Z]|\bhere\b|\bthe parties\b|\bthe question (?:is|whether)\b|\blegislative history\b', re.I)
+# words of a dissent the source did not split off
+MAJORITY = re.compile(r'\b[Tt]oday,? the Court|\bthe Court(?:’s)? (?:today|now (?:holds|adopts|concludes))|\b[Tt]he majority(?:’s)?\b(?! of)|\bI (?:dissent|disagree|would)\b')
 ANAPHOR = re.compile(r'^(?:This|That|These|Those|It|He|She|They|But|And|Thus|Such|Nor|Indeed|Accordingly|Moreover|However|Rather|Yet|So|Here|In that|In this|Similarly|Again|Second|Third|Finally|Otherwise|The latter|The former)\b')
 DISSENT = re.compile(r'^\W*(?:Mr\. |Chief )?(?:Justice|JUSTICE) [A-Z][\w’]+,? .{0,90}\b(?:dissenting|concurring)', re.S)
 # an opinion that names the section once must return to the issue twice as often
@@ -78,7 +80,7 @@ def note(hits, must, bad):
     """The sentence that says most about the issue on its own: a rule, short enough to read, cleanly scanned."""
     best = None
     for s, pg in hits:
-        if not 60 <= len(s) <= 420 or not s[0].isupper() or not must.search(s) or re.search(r'\bI\b(?! ?[,.]? ?[,§])', s) or P.garbled(s) or split_word(s) or bad and bad.search(s):
+        if not 60 <= len(s) <= 420 or not s[0].isupper() or not must.search(s) or re.search(r'\bI\b(?! ?[,.]? ?[,§])', s) or MAJORITY.search(s) or P.garbled(s) or split_word(s) or bad and bad.search(s):
             continue
         v = 3 * bool(RULE.search(s)) + 2 * bool(re.search(r'§ ?\d', s)) + 3 * bool(re.search(r'\bwe hold\b|\bwe conclude\b', s, re.I)) \
             - 4 * bool(ASIDE.search(s)) - 3 * bool(ANAPHOR.search(s)) - 5 * bool(P.NOTOWN.search(s)) - s.count('U.S.') - s.count('U. S. ') - len(s) / 250
@@ -90,6 +92,7 @@ def note(hits, must, bad):
 def build(key, spec, names, counts):
     tops = [(h, re.compile(p), re.compile(m, re.I)) for h, p, m in spec['topics']]
     bad = re.compile(spec['misread']) if spec.get('misread') else None   # scan errors that change the section number
+    few = spec.get('hits', MIN)
     got, read = collections.defaultdict(list), 0
     ops = [(c, op, k) for c, op, k in mentions(spec) if c in names and int(names[c].get('y') or 0) >= spec['since']]
     # the scan check knows words from the whole opinion set; here they come from these opinions, so counts are scaled up
@@ -102,7 +105,7 @@ def build(key, spec, names, counts):
         read += 1
         hits = [[x for x in rows if p.search(x[0])] for _, p, _ in tops]
         top = max(map(len, hits))
-        ranked = sorted((i for i in range(len(tops)) if len(hits[i]) >= (MIN if k > 1 else 2 * MIN) and len(hits[i]) >= SHARE * top), key=lambda i: -len(hits[i]))[:PER_CASE]
+        ranked = sorted((i for i in range(len(tops)) if len(hits[i]) >= (few if k > 1 else 2 * few) and len(hits[i]) >= spec.get('share', SHARE) * top), key=lambda i: -len(hits[i]))[:PER_CASE]
         for i in ranked:
             b, n = note(hits[i], tops[i][2], bad), names[cid]
             cite = n.get('citUS') or n.get('cit') or ''
