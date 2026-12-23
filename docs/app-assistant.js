@@ -436,7 +436,7 @@
     if (/^Summary · Wikipedia/.test(lab)) return 0.7;
     return 0.6;
   }
-  const SKIP_SENT = /\btook no part in the\b|\bwas to consider whether\b|\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
+  const SKIP_SENT = /\bSo in original\b|\btook no part in the\b|\bwas to consider whether\b|\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
   // who wrote, how the votes fell, what became of the judgment: true, but no answer unless the sentence also says what was decided
   const ROUTINE = /\b(?:Justice|Court|majority|plurality|dissent\w*)\b.{0,80}\b(?:wrote|delivered|authored|filed|joined|writing for|announced)\b|\b(?:judgment|decision|conviction|case) (?:is|was|of .{3,60} (?:is|was)) (?:reversed|affirmed|vacated|remanded|dismissed)\b|\b(?:reversed|affirmed|vacated|remanded) (?:and remanded )?(?:the )?(?:lower court|judgment|decision|court of appeals|case)\b|\bsent (?:it|the case) back\b|\bissue (?:raised|presented) in this case\b/i;
   const DECIDES = /\b(?:held|holds|holding|ruled|concluded|found|reasoned|explained|determined|stated|noted|because|must|may not|cannot|does not|do not|did not|violat\w+|unconstitutional|entitled|requires?|protects?|prohibits?|applies|permits?|allows?)\b/i;
@@ -470,6 +470,8 @@
     const cands = [], lead = new Set(S.lead || []);
     const asksOf = title => { const a = title.split(' v. ')[0].split(/[ ,]+/); return a.some((w, i) => w.length > 3 && !GENERIC.has(norm(w)) && (a.length < 3 || i === 0) && new RegExp('\\b' + w.replace(/[^\w]/g, '.') + '\\b', 'i').test(S.q)); };
     top.forEach((r, rank) => {
+      // the federal law card quotes the provision that answers; a stray clause of the Code beside it only distracts
+      if (r.d.k === 'u' && S.law && !S.secs.length) return;
       // a case's parties say nothing about its subject ("State Board of Medical Examiners"), so they count only when the question
       // names a case: "What did Marbury hold?"
       // a sentence about the top document (or the case the query names, or the case that overruled it) need not repeat its name
@@ -539,9 +541,9 @@
     }
     for (const c of cands) {
       if (pick.length >= 5) break;
-      // beside a leading case, another source is quoted only when it uses most of the question's words itself,
+      // beside a leading case or the federal law card, another source is quoted only when it uses most of the question's words itself,
       // or some of them and is close to it in meaning
-      if (c.cov < 0.45 || (leads.length && !lead.has(c.r.di) && c.said < 0.6 && !(c.sd >= 0.62 && c.own >= 2 && c.said >= 0.35)) || (pick.length && c.score < pick[0].score * 0.35)) continue;
+      if (c.cov < 0.45 || ((leads.length || (S.law && !S.secs.length)) && !lead.has(c.r.di) && c.said < 0.6 && !(c.sd >= 0.62 && c.own >= 2 && c.said >= 0.35)) || (pick.length && c.score < pick[0].score * 0.35)) continue;
       if ((perDoc.get(c.r.di) || 0) >= 2) continue;
       if (pick.some(p => { let k = 0; for (const w of c.ws) if (p.ws.has(w)) k++; return k / Math.max(1, Math.min(c.ws.size, p.ws.size)) > 0.7; })) continue;
       perDoc.set(c.r.di, (perDoc.get(c.r.di) || 0) + 1);
@@ -624,7 +626,7 @@
       const smart = window.LexSmart ? Promise.resolve().then(() => LexSmart.search(q, { noArticles: true })).then(R => (R && R.best) || null).catch(() => null) : Promise.resolve(null);
       return smart.then(b => {
         const best = b && b.score >= 70 ? b : phraseCase(q);
-        return search(q, best && best.type === 'case' ? best.id : null).then(S => ({ S, best }));
+        return search(q, best && best.type === 'case' ? best.id : null).then(S => Promise.resolve(lone(q) || !window.LexPlain ? null : window.LexPlain.law(q)).then(law => { S.law = law; return { S, best }; }));
       });
     }).then(({ S, best }) => {
       if (tok0 !== viewTok) return;
@@ -689,6 +691,7 @@
           Object.assign(T, X);
           if (tok0 !== viewTok) return;
           S.msSemAll = Math.round(performance.now() - t1);
+          S.law = last ? last.S.law : null;
           S.msAll = last ? last.S.msAll : 0; S.ms = last ? last.S.ms : 0;
           last = { S, best, T, ans: answer(S, top, sectionWords(S, T)), semWanted: true };
           const y = window.scrollY;
@@ -802,7 +805,7 @@
         ansHtml = `<section class="ra-answer"><h2>What the sources say</h2><p>The closest circuit split on the site: ${esc(I.title)}</p><p>${esc(T[S.res[0].pid] || '')}</p><p><a class="btn btn-ghost btn-sm" href="${esc(I.href)}">Open the split</a></p>
           <p class="ra-fine"><span class="ra-ai">AI-generated</span> The question and sides were written by a language model from the opinions. The split’s page quotes them.</p></section>`;
       } else if (S.res.length) {
-        ansHtml = `<section class="ra-answer ra-none"><h2>What the sources say</h2><p>None of the site's sources answers this directly. The closest passages are below; try other words, or a case or clause name.</p></section>`;
+        ansHtml = S.law ? '' : `<section class="ra-answer ra-none"><h2>What the sources say</h2><p>None of the site's sources answers this directly. The closest passages are below; try other words, or a case or clause name.</p></section>`;
       }
     }
     const items = list.slice(0, limit).map(r => {
