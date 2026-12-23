@@ -1,12 +1,9 @@
 # Bills that did not become law (#/bills): downloads GovInfo's bill status data and hearing records, builds the bill files
 # and uploads what changed to R2 (bucket "statutes", usc/bills). Nothing is committed: the counts file comes out as the
 # artifact "failed-bills-summary"; put it at docs/data/failed-bills.js, run sh scripts/stamp.sh code, commit and push.
-# Run by hand: first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
+# Run by hand, first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
 name: Bills that did not become law
 on:
-  push:
-    branches: [claude/project-thread-r301ho]
-    paths: [.github/workflows/failed-bills.yml]
   workflow_dispatch:
     inputs:
       upload:
@@ -49,11 +46,6 @@ jobs:
       - uses: actions/download-artifact@v4
         if: inputs.seed_run
         with: {name: failed-bills-fetched, path: data/raw/chrg, run-id: '${{ inputs.seed_run }}', github-token: '${{ github.token }}'}
-      - name: Start from the hearings already read
-        if: github.event_name == 'push'
-        run: |
-          mkdir -p data/raw/chrg
-          [ -s data/raw/chrg/hearings.jsonl ] || { git fetch -q --depth 1 origin duet/bill-hearings-data && git show FETCH_HEAD:bills-data/hearings.jsonl.gz | gunzip > data/raw/chrg/hearings.jsonl; }
       - name: Download the bill status data
         run: python -u scripts/build_failed_bills.py --fetch
       - name: Read the hearing records
@@ -77,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: failed-bills-data, path: data/raw/uscode/bills, retention-days: 7}
       - name: Upload
-        if: inputs.upload || contains(github.event.head_commit.message, '[upload bills]')
+        if: inputs.upload
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
