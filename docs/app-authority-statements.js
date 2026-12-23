@@ -52,15 +52,7 @@
         ${info.by && info.by.length > 1 ? '<div class="m">Bills by Congress</div>' : ''}${byCongressChart(info.by)}
         <div id="acs-congress-laws"></div>
         <p class="attrib">Source: <a href="${esc(D.src)}" target="_blank" rel="noopener">GovInfo BILLSTATUS bulk XML ↗</a> (${D.congresses[0]}th–${D.congresses[D.congresses.length - 1]}th Congresses, ${fmt(D.totals.withStmt)} statements), public domain. Counts statements that name this clause by number; many bills name only Article I, Section 8, and are not counted.</p></section>`;
-      const before = panel.querySelector('#acs-founding, #acs-statutes, #acs-usc');
-      if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
-      const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'congress'; a.textContent = 'Cited by Congress';
-        const at = before && nav.querySelector(`[data-sec="${before.id.slice(4)}"]`);
-        nav.insertBefore(a, at || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-congress')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      }
+      C.clauseSection(panel, 'congress', 'Cited by Congress', html);
       if (info.e) {
         loadShard(id).then(sh => {
           const box = document.getElementById('acs-congress-laws');

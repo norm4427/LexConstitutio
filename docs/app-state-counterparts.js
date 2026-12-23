@@ -44,15 +44,7 @@
         <p class="ac-intro">Comparable guarantees in the state constitutions in force when the Bill of Rights (1791) and the Fourteenth Amendment (1868) were ratified.</p>
         <div id="acs-statecp-body"></div>
         <p class="attrib">Matched by keyword in Thorpe’s <em>Federal and State Constitutions</em> (<a href="#/historic">Historical state constitutions</a>, public domain). The scans contain errors and some declarations of rights were printed separately, so the true counts may be higher; check the text before citing.</p></section>`;
-      const before = panel.querySelector('#acs-founding, #acs-statutes, #acs-usc');
-      if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
-      const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'statecp'; a.textContent = '1791 & 1868 states';
-        const at = before && nav.querySelector(`[data-sec="${before.id.slice(4)}"]`);
-        nav.insertBefore(a, at || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-statecp')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      }
+      C.clauseSection(panel, 'statecp', '1791 & 1868 states', html);
       loadShard(id).then(sh => {
         const box = document.getElementById('acs-statecp-body');
         if (!box || !sh || open() !== id) return;

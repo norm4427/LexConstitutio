@@ -102,16 +102,8 @@
       const panel = document.getElementById('ac-panel');
       const rows = (H.c || {})[id];
       if (!panel || !rows || !rows.length || open() !== id || panel.querySelector('#acs-drafting')) return;
-      const before = panel.querySelector('#acs-founding, #acs-statutes, #acs-usc');
       const html = section(H, rows);
-      if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
-      const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'drafting'; a.textContent = 'Drafting history';
-        const at = before && nav.querySelector(`[data-sec="${before.id.slice(4)}"]`);
-        nav.insertBefore(a, at || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-drafting')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      }
+      C.clauseSection(panel, 'drafting', 'Drafting history', html);
     }).catch(() => { /* the panel works without this section */ });
   }
 
