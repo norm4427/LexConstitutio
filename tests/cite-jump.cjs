@@ -7,6 +7,8 @@ const { readings, passage } = window.LexCiteJump;
 assert.deepEqual(readings('title 42 section 1983'), ['42 U.S.C. § 1983']);
 assert.deepEqual(readings('Title 18, § 922(g)(1)'), ['18 U.S.C. § 922(g)(1)']);
 assert.deepEqual(readings('Rule 12 (b)(6)'), ['Fed. R. Civ. P. 12(b)(6)', 'Fed. R. Crim. P. 12(b)(6)', 'Fed. R. Evid. 12(b)(6)', 'Fed. R. App. P. 12(b)(6)']);
+assert.deepEqual(readings('What does rule 403 say?'), readings('rule 403'));
+assert.deepEqual(readings('what does the 14th amendment, section 3 mean'), ['14th amendment, section 3']);
 assert.deepEqual(readings('article one section eight'), ['article 1 section 8']);
 assert.deepEqual(readings('section 5 of the fourteenth amendment'), ['fourteenth amendment, § 5']);
 assert.deepEqual(readings('cal penal code 187'), ['cal penal code 187', 'cal penal code § 187']);

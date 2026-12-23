@@ -626,7 +626,7 @@
       const smart = window.LexSmart ? Promise.resolve().then(() => LexSmart.search(q, { noArticles: true })).then(R => (R && R.best) || null).catch(() => null) : Promise.resolve(null);
       return smart.then(b => {
         const best = b && b.score >= 70 ? b : phraseCase(q);
-        return search(q, best && best.type === 'case' ? best.id : null).then(S => Promise.resolve(lone(q) || !window.LexPlain ? null : window.LexPlain.law(q)).then(law => { S.law = law; return { S, best }; }));
+        return search(q, best && best.type === 'case' ? best.id : null).then(S => Promise.resolve(lone(q) || !window.LexPlain ? null : window.LexSmart.cited(q).then(c => c || window.LexPlain.law(q))).then(law => { S.law = law; return { S, best }; }));
       });
     }).then(({ S, best }) => {
       if (tok0 !== viewTok) return;
@@ -830,7 +830,7 @@
     if (!g && ans.length) checkPassages(app, ans, S);
     // the cases later courts cite for the point, when the question states one (app-authority.js); one look-up a question
     // the federal law a question asks about: first when it asks for a law or no topic answers it, after the answer otherwise
-    if (!g && !lone(S.q) && window.LexPlain) window.LexPlain.law(S.q).then(t => { const el = $('ra-law'); if (!t || !el || st !== last) return; if (topic(S.q) && !window.LexPlain.asksLaw(S.q)) $('ra-points').before(el); el.innerHTML = window.LexPlain.lawCard(t); el.hidden = false; });
+    if (!g && !lone(S.q) && window.LexPlain) window.LexSmart.cited(S.q).then(c => c || window.LexPlain.law(S.q)).then(t => { const el = $('ra-law'); if (!t || !el || st !== last) return; if (t.kicker) { el.innerHTML = window.LexCiteJump.card(t); el.hidden = false; return; } if (topic(S.q) && !window.LexPlain.asksLaw(S.q)) $('ra-points').before(el); el.innerHTML = window.LexPlain.lawCard(t); el.hidden = false; });
     if (!g) citedFor(S.q).then(h => { const el = $('ra-points'); if (h && el && st === last) { el.innerHTML = h; el.hidden = false; } });
     if (!g) statesFor(S.q).then(h => { const el = $('ra-states'); if (h && el && st === last) { el.innerHTML = h; el.hidden = false; } });
     const mb = $('ra-more');

@@ -98,7 +98,9 @@
 
   function mount(id) {
     if (!css) { css = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-clause-history.css`); document.head.appendChild(l); }
-    return loadData('clause-history', 'CLAUSE_HISTORY').then(H => {
+    // one file per clause (scripts/split_clause_data.py)
+    return C.loadScriptOnce(`data/clause-parts/${encodeURIComponent(id)}.js`).then(() => {
+      const H = (window.CLAUSE_PARTS[id] || {}).h || {};
       const panel = document.getElementById('ac-panel');
       const rows = (H.c || {})[id];
       if (!panel || !rows || !rows.length || open() !== id || panel.querySelector('#acs-drafting')) return;
