@@ -23,9 +23,8 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
    small per-case file (Dec 19) and case and article URLs are served by the lex-seo Cloudflare Worker (Dec 19). The
    sitemap is submitted and every record has a crawlable link (PR #89). Nothing left.
 1b. **Move bulk files to R2 behind Cloudflare (M).** R2 custom domains are live (opinions., statutes. and
-   audio.lexconstitutio.com, Dec 19). docs/ is about 0.9 GB (Dec 21), just under GitHub Pages' 1 GB limit. Left: an upload
-   route for bulk data (rclone on the PC, or R2 secrets in GitHub Actions), then move the biggest data files there
-   (articles.js, the in-browser search model). Public-domain or site-built data only; never re-host in-copyright articles.
+   audio.lexconstitutio.com, Dec 19). docs/ is about 0.9 GB (Dec 21), just under GitHub Pages' 1 GB limit. Done Dec 21-22: the
+   biggest files are served from R2 and upload from GitHub. Public-domain or site-built data only; never re-host in-copyright articles.
 2. **Finish full-text search.** Opinion text, U.S. Code text (Dec 21) and articles and authors in the header search
    (Dec 21) are live, and so is search inside the article texts whose licence allows it (Dec 22; PLANS/article-text-search.md).
    Nothing left.
@@ -44,8 +43,7 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
     use the old extraction.
 11. **Research assistant phase 3.** Kept off (owner, Dec 18); the trial is on branch ask-summary.
 
-12. **Connected statutes: acts of Congress (M).** Merged Dec 21, hidden until its data is uploaded from the PC (notes in
-    PLANS/duet-statutory-research.md): 13,153 federal laws with names from the Code's short-title notes plus a sourced
+12. **Connected statutes: acts of Congress (M).** Live (notes in PLANS/duet-statutory-research.md): 13,153 federal laws with names from the Code's short-title notes plus a sourced
     nickname list; act and part pages (`#/act/pl-92-318/title-ix`) with the Code sections each law enacted, added or
     amended, the Statutes at Large cite and enacted-text link, amendment timeline, CFR parts and live Federal Register
     documents labelled by legal effect, citing cases and articles; a "Part of" panel on every Code section; Pub. L.
@@ -65,9 +63,8 @@ free public-domain equivalent, about 28% are in-copyright journals we can only i
 about 35% are West's own editorial material (never usable) and about 7% are foreign or out of scope. Per-title verdicts:
 `ops/westlaw-free-sources.csv`. In priority order:
 
-1. **State appellate case law (L).** Live Dec 21: nine state supreme courts (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483
-   constitutional decisions) from CourtListener bulk data, with citing lists, and the Illinois Constitution with its citing
-   decisions. Left: more states, then intermediate appellate courts. static.case.law is off limits (robots.txt); never
+1. **State appellate case law (L).** Done Dec 22: 53 high courts and 45 intermediate appeals courts from CourtListener bulk
+   data, with citing lists, and every state constitution with its citing decisions. Nothing left. static.case.law is off limits (robots.txt); never
    West headnotes or synopses.
 3. **More constitutional-law journals (M per wave).** Gap list of 215 journals done; waves 1 to 8 live (57,531
    articles, Dec 22). Left, on the PC: the relevance check on 4,817 waiting articles and citation counts for 6,677. Index
