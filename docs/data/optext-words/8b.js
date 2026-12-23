@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8b"]="08b 25,21 8,31,235,253,3c187e72ae,3f,26,28687k,2arbosa,2cb5841a660 2,2d907fdf3dd,2ecause 2,2kg,3u,2l 4,2pg,2qriit,2ranches,3k,2t,2urns,3t";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8b"]="08b 22,21 8,31,235,253,3c187e72ae,3f,26,28687k,2arbosa,2cb5841a660,2d907fdf3dd,2ecause,2kg,3u,2l 4,2pg,2qriit,2rk,2t";

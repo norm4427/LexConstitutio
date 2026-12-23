@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0g"]="00g 3,2cu,2overnor,2r,3anfinanciera,2uide";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0g"]="00g 3,2cu,2overnor,2r,3anfinanciera";

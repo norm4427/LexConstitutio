@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["mz"]="0mz 8,22x,279,2a2,33,3mane,2b5,2e2,3a 2,3mbe 6,3nga,5i,2h,2j,2k2,2ls,2m 9,2nimiz,2quez,2uk,2w2,2yk 2";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["mz"]="0mz 8,22x,279,2a2,33,3mane,2b5,2e2,3a,3mbe 6,3nga,2h,2j,2k2,2ls,2m 9,2nimiz,2quez,2uk,2w2,2yk";

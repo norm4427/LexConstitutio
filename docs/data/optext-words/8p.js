@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8p"]="08p 1u,23e,25h,26b,3j,2b3,2c,2eters,4itioners,3u,2fizer,2laintiff,2m 5,3e,2rior,4vilege,3u,2urposes,4suant,2x,2y";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8p"]="08p 1s,23e,25h,26b,3j,2b3,2c,2eters,3u,2fizer,2m 5,3e,2rior,3u,2x,2y";
