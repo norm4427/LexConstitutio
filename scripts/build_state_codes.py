@@ -3602,8 +3602,18 @@ def wi_join(lines):
             else:
                 out = out[:-1] + ln
         else:
-            out += ' ' + ln
+            out = wi_caps_join(out, ln) or out + ' ' + ln
     return re.sub(r'[ \t]+', ' ', out).strip()
+
+
+def wi_caps_join(a, b):
+    """Two lines of a heading in capitals that break inside a word ("AP-", "PEAL") -> joined, or '' when they don't."""
+    m1, m2 = re.search(r"\b([A-Z]+)-$", a), re.match(r'([A-Z]+)\b', b)
+    if not (m1 and m2) or len(m1.group(1) + m2.group(1)) < 4 or m2.group(1) in ('AND', 'OR', 'TO'):
+        return ''
+    x, y = m1.group(1).lower(), m2.group(1).lower()
+    whole = WI_VOCAB['plain'].get(x + y, 0)     # a word seen nowhere in one piece keeps its hyphen (RIGHT-OF-WAY, AB-PINACA)
+    return a[:-1] + b if whole > WI_VOCAB['hyph'].get(f'{x}-{y}', 0) else a + b
 
 
 def wi_lines(path):
@@ -3813,7 +3823,7 @@ def wi_blocks(paras):
             while stack and stack[-1][0] >= lvl:
                 stack.pop()
             stack.append((lvl, lab))
-            labs.append(rest[:m.end()].strip())
+            labs.append(rest.split(None, 1)[0])     # not rest[:m.end()]: m may have matched a copy with one more space
             rest = rest[m.end():] if lvl < 3 else rest[len(re.match(r'^\S+\s*', rest).group(0)):]
         if labs:
             head = ' '.join(f'<b class="usc-num">{U.esc(x)}</b>' for x in labs)
@@ -3848,7 +3858,7 @@ def wi_strip_title(txt, num, title):
             if ch.isalnum():
                 acc += ch.lower()
             if acc == want and (i + 1 >= len(rest) or not rest[i + 1].isalnum()):
-                return rest[i + 1:].lstrip(' .')
+                return re.sub(r'^[)\]”’]+(?=[.\s]|$)', '', rest[i + 1:]).lstrip(' .')     # titles that end with a parenthesis or quotation mark
             if len(acc) > len(want):
                 break
     m = re.match(r'(.{1,300}?\.)(?:\s+|$)', rest)
