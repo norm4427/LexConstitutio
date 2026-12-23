@@ -211,6 +211,8 @@ def metas():
 
 
 def harvest(limit, sh, nsh, minutes, unread):
+    global GAP, LIMIT
+    GAP, LIMIT = GAP * nsh, LIMIT // nsh                 # shards running side by side share CORE's limit
     done = set(metas()) | {i for i, r in copies.logged().items() if r['ok']}
     before = copies.read_before()
     todo = [a for a in copies.articles() if a['id'] not in done and len(a.get('t') or '') > 12 and not a.get('rv')]
