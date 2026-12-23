@@ -216,6 +216,26 @@
     if (x) cited.set(id, x);
     return x || null;
   }
+  /* a court of appeals or state decision: pages only from a text that marks where they turn, and none for a cite that has no pages */
+  const PARA = /^\s*(?:[[{(]?\s*¶\s*(\d+)\s*\.?\s*[\]})]?|\{(\d+)\})\.?\s*/;
+  async function lowerOpinion(x) {
+    if (cited.has(x.id)) return cited.get(x.id);
+    const st = SRC().isState(x), key = st ? `s/${x.id.split('/')[0]}/${x.id.split('/').pop()}` : 'c/' + x.id.split('/').pop();
+    const d = await script(`https://opinions.lexconstitutio.com/${st ? 'state' : 'circuit'}/op/${x.id}.js`).then(() => (window.OPINIONS || {})[key]).catch(() => null);
+    if (!d) return null;
+    const f = fitPages(d, x.cite || d.cite);
+    // "[¶ 28]", "{¶ 28}" or "¶28." opens each paragraph in many states: not the court's words to quote, but the pin of a public domain cite
+    f.ops = f.ops.map(o => Object.assign({}, o, { p: o.p.map(p => {
+      const m = PARA.exec(p[0] || ''), k = m && m[0].length;
+      return m ? [p[0].slice(k), x.pd ? [[0, m[1] || m[2]]] : p[1].map(([at, n]) => [Math.max(0, at - k), n]), ...p.slice(2)] : x.pd ? [p[0], [], ...p.slice(2)] : p;
+    }) }));
+    // the first page holds until the next one is marked; when that mark is missing, the page isn't known yet
+    const marks = x.cite && f.ops.some(o => o.p.some(p => p[1].length)), m1 = marks && f.ops.flatMap(o => o.p.flatMap(p => p[1]))[0];
+    if (x.pd || !marks || +m1[1] !== +f.first + 1) f.first = null;
+    if (!marks) f.ops = f.ops.map(o => Object.assign({}, o, { p: o.p.map(p => [p[0], [], ...p.slice(2)]) }));
+    cited.set(x.id, f);
+    return f;
+  }
   // sentences with the page each starts on, and where the page turns inside it: {t, pg, turns: [[offset, page]], oi, a, k}
   const NOSPLIT = /(?:^|\s)(?:[A-Z]|U\.S|v|Inc|Co|Corp|No|Nos|e\.g|i\.e|Mr|Mrs|Ms|Dr|Ct|Cir|Cl|Art|Amdt|Stat|Supp|Ed|Ry|R\.R|Ass'n|Dept|Gov't|Jr|Sr|St|Id|id|ch|cl|pp|p|ff|App|Rev|Rep|Cong|Sess|Doc|Bd|Comm'n|Cf|cf|L|Ann|Ins|Nat'l|Int'l|U|N\.Y|D\.C|S\.Ct|F|Cranch|Wheat|Pet|How|Wall|Dall)\.$/;
   function sentences(d) {
@@ -252,7 +272,8 @@
   function passages(d, q, max) {
     const ws = qWords(q), phrase = String(q || '').toLowerCase().replace(/[“”"]/g, '').trim();
     if (!ws.length) return [];
-    return sentences(d).map(s => {
+    const seen = new Set(), once = s => { const k = s.t.toLowerCase().replace(/[^a-z0-9]/g, ''); return !seen.has(k) && seen.add(k); };      // some files hold an opinion twice
+    return sentences(d).filter(once).map(s => {
       const lo = s.t.toLowerCase();
       let sc = 0;
       for (const w of ws) if (lo.includes(w)) sc += 1;
@@ -681,7 +702,7 @@
     async function search(q) {
       q = q.trim();
       const tok = ++searchTok;
-      defs = null;
+      defs = deep = null; exact = false;
       if (q.length < 2) { results = []; drawResults(q); return; }
       const defP = script('app-defined.js').then(() => window.LexDefined.quotes(q, 4)).catch(() => null);
       $('wr-rc').textContent = 'Searching…';
@@ -706,7 +727,10 @@
         const extra = typed ? [] : await more;
         extra.filter(m => m.top).forEach(m => add({ src: m }));
         if (tok !== searchTok) return;
-        if (!typed && window.LexAsk && LexAsk._search) {
+        // a cite that names one decision needs no results by topic
+        const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        exact = !!(cm && out.length) || extra.some(m => m.top && m.x.cite && plain(m.x.cite) === plain(q));
+        if (!typed && !exact && window.LexAsk && LexAsk._search) {
           const R = await LexAsk._search(q);
           if (tok !== searchTok) return;
           const hits = (R.res || []).filter(r => r.d.k === 'c' || r.d.k === 'a').slice(0, 24);
@@ -735,20 +759,21 @@
       const list = shown(), cited = citedNums();
       $('wr-rc').textContent = q && q.length > 1 ? `${list.length} result${list.length === 1 ? '' : 's'}` : '';
       if (!q || q.length < 2) {
-        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, or the Fourth Amendment.</p>`;
+        deep = null;
+        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 661 S.W.2d 497, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, or the Fourth Amendment.</p>`;
         return;
       }
       const D = defs && filter !== 'a' && filter !== 'l' ? `<article class="wr-card"><div class="wr-kind"><span>How courts define “${esc(defs.w)}”</span></div>
         ${defs.rows.map((d, i) => `<div class="wr-pas"><p>${esc(d.text)}</p><div class="wr-pasm"><span><a href="#/${d.court ? 'circuit' : 'case'}/${esc(d.id)}?tab=opinion${d.page ? '&pg=' + d.page : ''}" target="_blank" rel="noopener"><i>${esc(d.name)}</i></a>, ${esc(d.cite)}${d.page ? ', ' + d.page : ''} (${esc([d.court, d.year].filter(Boolean).join(' '))})</span><button type="button" class="btn btn-ghost btn-sm" data-df="${i}" title="Select part of the passage first to quote only that part">Insert quote</button></div></div>`).join('')}
         <div class="wr-acts"><a class="btn btn-ghost btn-sm" href="${esc(C().hashFor('defined', { w: defs.w }))}" target="_blank" rel="noopener">All its definitions</a></div></article>` : '';
-      res.innerHTML = D + (list.length ? list.map((r, i) => {
+      const cards = list.map((r, i) => {
         const x = r.x, k = srcKey(x), isO = open === k, nums = cited[k] ? [...cited[k]] : null;
         const meta = x.k === 'c' ? [x.cite || (x.ct ? x.docket : 'No U.S. Reports cite yet'), x.year].filter(Boolean).join(' · ')
           : x.k !== 'a' ? (x.k === 'b' ? [CITE().authorList(x.au), x.y].filter(Boolean).join(' · ') : r.meta || '') : [CITE().authorList(x.au), [x.v, x.jn, x.fp].filter(Boolean).join(' '), x.y].filter(Boolean).join(' · ');
         let body = '';
         if (isO) {
-          if (x.ct || !/^[ac]$/.test(x.k)) body = r.text && r.text.length ? `<div class="wr-pas-box" data-text="${esc(k)}">${r.text.map((t, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(t)}</p><div class="wr-pasm"><span>${esc(SRC().title(x))}</span><button type="button" class="btn btn-ghost btn-sm" data-qx="${j}" title="Select part of the text first to quote only that part">Insert quote</button></div></div>`).join('')}</div>`
-            : x.ct ? '<p class="wr-muted">To quote the opinion, open the case: the page breaks shown there give the pin page.</p>' : x.k === 'b' ? '<p class="wr-muted">The citation leaves out the edition. Click it in the footnote to add the edition you used and its page.</p>' : '<p class="wr-muted">Click the citation in the footnote to add a subsection.</p>';
+          if (!/^[ac]$/.test(x.k)) body = r.text && r.text.length ? `<div class="wr-pas-box" data-text="${esc(k)}">${r.text.map((t, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(t)}</p><div class="wr-pasm"><span>${esc(SRC().title(x))}</span><button type="button" class="btn btn-ghost btn-sm" data-qx="${j}" title="Select part of the text first to quote only that part">Insert quote</button></div></div>`).join('')}</div>`
+            : x.k === 'b' ? '<p class="wr-muted">The citation leaves out the edition. Click it in the footnote to add the edition you used and its page.</p>' : '<p class="wr-muted">Click the citation in the footnote to add a subsection.</p>';
           else if (x.k === 'c') body = (r.sum ? `<p class="wr-info"><b>${esc(r.lab || 'Summary')}</b>${esc(r.sum.length > 700 ? r.sum.slice(0, 699) + '…' : r.sum)}</p>` : '')
             + `<div class="wr-pas-box" data-pas="${esc(x.id)}"><p class="wr-muted">Looking for passages in the opinion…</p></div>`;
           else body = (r.art.ab ? `<p class="wr-info"><b>${r.art.abx ? 'Summary' : 'Abstract'}</b>${esc(r.art.ab.length > 900 ? r.art.ab.slice(0, 899) + '…' : r.art.ab)}</p>` : '')
@@ -758,19 +783,39 @@
         }
         return `<article class="wr-card" data-i="${i}"><div class="wr-kind"><span>${esc(SRC().kindName(x))}${(x.k === 'c' || x.k === 'a' || x.k === 'b') && (x.year || x.y) ? ' · ' + esc(x.year || x.y) : ''}</span>${nums ? `<span class="wr-badge">Cited · ${nums.length > 1 ? 'nn.' : 'n.'} ${nums.join(', ')}</span>` : ''}</div>
           <button type="button" class="wr-rt" data-open="${esc(k)}" aria-expanded="${isO}">${esc(x.k === 'c' && r.row ? r.row[1] : SRC().title(x))}</button>
-          ${meta ? `<div class="wr-meta">${esc(meta)}</div>` : ''}${r.note ? `<p class="wr-wbox">${esc(r.note)}</p>` : ''}${body}
+          ${meta ? `<div class="wr-meta">${esc(meta)}</div>` : ''}${r.note ? `<p class="wr-wbox">${esc(r.note)}</p>` : ''}${r.snip && !isO ? `<p class="wr-snip">${r.snip}</p>` : ''}${body}
           <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a></div></article>`;
-      }).join('') : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`);
+      }), n0 = list.filter(r => !r.deep).length;
+      res.innerHTML = D + (n0 ? cards.slice(0, n0).join('') : list.length ? '' : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`)
+        + (filter === 'a' || filter === 'l' || exact || SRC().typed(q) ? '' : deepBox(cards.slice(n0)));
       const box = res.querySelector('[data-pas]');
       if (box) drawPassages(box, box.dataset.pas, $('wr-q').value);
     }
+    /* decisions of the courts below, found by what their opinions say; read only when asked for: {q, where, busy, more, err} */
+    let deep = null, exact = false, deepWhere = 'circuit';
+    const STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
+    const deepBox = cards => `<section class="wr-deep"><h3>Search inside other courts’ opinions</h3>
+      <form class="wr-osrch"><select id="wr-dw" aria-label="Courts">${[['circuit', 'Federal courts of appeals'], ['state', 'State courts'], ...STATES.map(s => [s, s])].map(([v, t]) => `<option value="${v}"${v === deepWhere ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn btn-ghost btn-sm"${deep && deep.busy ? ' disabled' : ''}>Search</button></form>
+      <div role="status" class="wr-muted">${!deep ? '' : deep.busy ? 'Reading the opinions…' : deep.err ? esc(deep.err) : cards.length ? '' : 'No opinion has these words together. Try fewer words.'}</div>
+      ${cards.join('')}${deep && deep.more && cards.length ? `<p class="wr-muted"><a href="${esc(deep.more)}" target="_blank" rel="noopener">All matching opinions</a></p>` : ''}</section>`;
+    async function searchDeep(where) {
+      const q = $('wr-q').value.trim(), tok = searchTok, mine = deep = { q, where, busy: true };
+      deepWhere = where; results = results.filter(r => !r.deep); drawResults(q);
+      const R = await SRC().inside(where, q).catch(e => ({ rows: [], err: /connector|word|NOT|quote/i.test(e.message) ? e.message : 'The opinions couldn’t load. Try again.' }));
+      if (tok !== searchTok || mine !== deep) return;
+      Object.assign(deep, { busy: false, more: R.more, err: R.err });
+      const have = new Set(R.rows.map(r => srcKey(r.x)));
+      results = results.filter(r => !have.has(srcKey(r.x))).concat(R.rows.map(r => Object.assign(r, { deep: true, x: Object.assign(r.x, { short: r.x.short || CITE().caseShort(r.x.name) }) })));
+      drawResults(q);
+    }
+    res.addEventListener('submit', e => { const s = e.target.querySelector('#wr-dw'); if (s) { e.preventDefault(); open = null; searchDeep(s.value); } });
     async function drawPassages(box, id, q) {
-      const d = await pagedOpinion(id);
+      const lower = (results.find(r => r.x.ct && r.x.id === id) || {}).x, d = await (lower ? lowerOpinion(lower) : pagedOpinion(id));
       if (!box.isConnected) return;
       if (!d) { box.innerHTML = '<p class="wr-muted">The opinion text isn’t on this site for this case yet, so quote it from the case page or the PDF and add the pin page by hand.</p>'; return; }
-      const list = passages(d, q, 6);
-      box.innerHTML = `<div class="wr-pl">${list.length ? 'Passages from the opinion that match, with their U.S. Reports page' : 'No sentence in the opinion matches these words'}</div>
-        ${list.map((s, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(s.t)}</p><div class="wr-pasm"><span>${esc(whoOf(s))}${s.pg != null ? ', at ' + esc(s.pg) : ''}</span><button type="button" class="btn btn-ghost btn-sm" data-qt="${j}" title="Select part of the passage first to quote only that part">Insert quote</button></div></div>`).join('')}
+      const cite = /^\d{1,4}\s.*\d$/.test(q.trim()) && exact, list = cite ? [] : passages(d, q, 6);      // a cite says nothing about the words to quote
+      box.innerHTML = `<div class="wr-pl">${cite ? 'Search the opinion for the words to quote' : list.length ? lower ? 'Passages from the opinion that match' : 'Passages from the opinion that match, with their U.S. Reports page' : 'No sentence in the opinion matches these words'}</div>
+        ${list.map((s, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(s.t)}</p><div class="wr-pasm"><span>${esc(whoOf(s))}${s.pg != null ? (lower && lower.pd ? ', ¶ ' : ', at ') + esc(s.pg) : ''}</span><button type="button" class="btn btn-ghost btn-sm" data-qt="${j}" title="Select part of the passage first to quote only that part">Insert quote</button></div></div>`).join('')}
         <form class="wr-osrch"><input type="search" aria-label="Search this opinion" placeholder="Search this opinion" value="${esc(box.dataset.q || '')}"><button class="btn btn-ghost btn-sm">Search</button></form>`;
       box._list = list;
       box.querySelector('form').onsubmit = e => { e.preventDefault(); box.dataset.q = e.target.querySelector('input').value; drawPassages(box, id, box.dataset.q || q); };
@@ -821,9 +866,10 @@
         const pEl = qb.closest('.wr-pas').querySelector('p');
         // a selection inside the passage quotes only that part
         const { t, from, to } = picked(pEl, s.t);
-        const row = (results.find(r => r.x.k === 'c' && r.x.id === box.dataset.pas) || {}).row || await caseRow(box.dataset.pas);
-        if (!row) return;
-        const key = keep(await caseSource(row));
+        const lower = (results.find(r => r.x.ct && r.x.id === box.dataset.pas) || {}).x;
+        const row = lower ? null : (results.find(r => r.x.k === 'c' && r.x.id === box.dataset.pas) || {}).row || await caseRow(box.dataset.pas);
+        if (!row && !lower) return;
+        const key = keep(lower || await caseSource(row));
         insert({ quote: t.replace(/^[“"]|[”"]$/g, ''), cite: { s: key, pin: pinFor(s, from, to), sig: '', paren: CITE().opinionParen(s.a, s.k) } });
       }
     });
@@ -927,7 +973,7 @@
     function goNote(fid) { show('write'); const n = noteEl(fid); if (!n) return; n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1400); const f = n.querySelector('.wr-ntext'); if (f) f.focus({ preventScroll: true }); }
     function goMarker(fid) { show('write'); backTo(fid); }
     return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app,
-      goNote, goMarker, noteText, caseIndex, opinion: (id, ct) => !ct ? pagedOpinion(id) : script(`https://opinions.lexconstitutio.com/circuit/op/${id}.js`).then(() => (window.OPINIONS || {})['c/' + id.split('/').pop()] || null).catch(() => null), srcHref, toast, schedule,
+      goNote, goMarker, noteText, caseIndex, opinion: (id, x) => x && x.ct ? lowerOpinion(x) : pagedOpinion(id), srcHref, toast, schedule,
       addPane, tab, onSave, load, keepNotes, keep, quiet: () => { searchTok++; clearTimeout(search.t); $('wr-rc').textContent = ''; }, sentences, pinFor, whoOf, caseRow, caseSource, articleRecord, articleSource };
   }
 

@@ -103,6 +103,12 @@
       if (x.k === 'b' && x.lib && !x.ed) rows.cite.push(Object.assign({ t: `${x.t} is cited by the year it first appeared (${x.y}).`, m: 'If you used a later edition, add its editor and year to the citation.' }, at));
       if (x.k === 'c' && x.cite) { const why = pinOutside(x.cite, c.pin, V); if (why) rows.cite.push(Object.assign({ bad: true, t: `${x.name}, ${x.cite}, at ${c.pin}`, m: why }, at)); }
     }
+    const lower = new Map(cites.map(c => [c.s, c]).filter(([k]) => st.src[k] && st.src[k].k === 'c' && st.src[k].ct).reverse());      // each with its first footnote
+    await Promise.all([...lower].map(async ([k, c]) => {
+      const x = st.src[k], t = await S.treatment(x);
+      if (!t || cites.some(d => d.s === k && /overrul|abrogat|supersed|revers|vacat|disapprov/i.test((d.paren || '') + ' ' + ((L.noteText(fnOf(d.fn)) || {}).textContent || '')))) return;
+      rows.cite.push({ bad: true, t: `${x.name}, ${x.cite || x.year}: ${t[0].toLowerCase() + t.slice(1)}, according to a later decision.`, m: 'Open the case to read what the later decision says, and add that history to the footnote if you still cite it.', fn: c.fn, fid: fnOf(c.fn) });
+    }));
     // quotations
     const work = [];
     L.ed.querySelectorAll('sup.fn').forEach(sup => {
@@ -113,7 +119,7 @@
       work.push({ q, n, fid: sup.dataset.id, c, x });
     });
     const ops = new Map();
-    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(async x => ops.set(x.id, await L.opinion(x.id, x.ct))));
+    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(async x => ops.set(x.id, await L.opinion(x.id, x))));
     const provisions = new Map();
     for (const w of work) if (w.x && w.x.k === 'u' && !provisions.has(w.x.id)) provisions.set(w.x.id, await S.constText(w.x));
     for (const w of work) {
@@ -132,11 +138,12 @@
       if (!d || !window.LexBriefCheck) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `The opinion text for ${w.x.name} isn’t on this site, so check it by hand.` }, at)); continue; }
       const r = LexBriefCheck._test.matchQuote(d, w.q), pin = pinPages(w.c.pin);
       const who = r.k && r.k !== 'majority' ? ` (in ${r.a ? r.a.replace(/[,.]+$/, '') + '’s ' : 'a '}${r.k === 'dissent' ? 'dissent' : r.k === 'concurrence' ? 'concurrence' : 'separate opinion'})` : '';
+      const pg = w.x.pd ? 'paragraph' : 'page', on = w.x.pd ? ' in paragraph' : ' on page';
       if (r.status === 'found') {
         const off = pin && r.page && !r.note && (+r.page < pin[0] || +r.page > pin[1]);
-        if (!w.c.pin) rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Found in ${w.x.name}${r.page ? ' on page ' + r.page : ''}${who}, but the citation has no pin page.` }, at));
-        else rows.quote.push(Object.assign({ bad: !!off, t: `“${short}”`, m: off ? `Found on page ${r.page}${who}, but cited at ${w.c.pin}.` : `Found in ${w.x.name}${r.note ? ' in footnote ' + r.note : r.page ? ' on page ' + r.page : ''}${who}.` }, at));
-      } else if (r.status === 'partial') rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Only ${r.found} of ${r.of} parts match the opinion text. Check the words between the ellipses or brackets.${r.page ? ` The first match is on page ${r.page}.` : ''}` }, at));
+        if (!w.c.pin) rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Found in ${w.x.name}${r.page ? `${on} ${r.page}` : ''}${who}, but the citation has no pin ${pg}.` }, at));
+        else rows.quote.push(Object.assign({ bad: !!off, t: `“${short}”`, m: off ? `Found ${on.trim()} ${r.page}${who}, but cited at ${w.c.pin}.` : `Found in ${w.x.name}${r.note ? ' in footnote ' + r.note : r.page ? `${on} ${r.page}` : ''}${who}.` }, at));
+      } else if (r.status === 'partial') rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Only ${r.found} of ${r.of} parts match the opinion text. Check the words between the ellipses or brackets.${r.page ? ` The first match is ${on.trim()} ${r.page}.` : ''}` }, at));
       else if (r.status === 'missing') rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Not found in the opinion text of ${w.x.name}. The wording may differ, or it may come from another source.` }, at));
     }
     // quotations nothing is cited for

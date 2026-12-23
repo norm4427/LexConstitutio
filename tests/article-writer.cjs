@@ -46,6 +46,16 @@ assert.equal(r[5][0], 'See Young, supra note 3, at 1902');
 // more than five footnotes since the case was last cited: the full citation again
 assert.equal(r[6][0], 'Massachusetts v. EPA, 549 U.S. 497, 540 (2007)');
 
+// state decisions: the court in the parenthetical unless the reporter names it; a public domain cite has no parenthetical and pins to a paragraph
+const S2 = { t: { k: 'c', id: 'txcr/2014/1', ct: 'Tex. Crim. App.', name: 'State v. Villarreal', cite: '475 S.W.3d 784', year: '2014', short: 'Villarreal' },
+  n: { k: 'c', id: 'nc/1997/1', ct: 'N.C.', nc: 1, name: 'Leandro v. State', cite: '346 N.C. 336', year: '1997' }, m: { k: 'c', id: 'me/1999/1', ct: 'Me.', pd: 1, name: 'Beck v. Beck', cite: '1999 ME 110', year: '1999', short: 'Beck' } };
+r = Object.values(W.render([{ id: 1, fn: 1, s: 't', pin: '790', cap: true }, { id: 2, fn: 2, s: 'n', cap: true }, { id: 3, fn: 3, s: 'm', pin: '6', cap: true }, { id: 4, fn: 4, s: 't', pin: '791', cap: true }, { id: 5, fn: 5, s: 'm', pin: '7-8', cap: true }], S2)).map(x => W.text(x.runs));
+assert.deepEqual(r, ['State v. Villarreal, 475 S.W.3d 784, 790 (Tex. Crim. App. 2014)', 'Leandro v. State, 346 N.C. 336 (1997)', 'Beck v. Beck, 1999 ME 110, ¶ 6', 'Villarreal, 475 S.W.3d at 791', 'Beck, 1999 ME 110, ¶¶ 7-8']);
+const WS = window.LexWriterSources;
+assert.equal(WS.href(S2.t), '#/state-court/txcr/2014/1');
+assert.equal(WS.href({ k: 'c', id: 'ca9/2013/2', ct: '9th Cir.' }), '#/circuit/ca9/2013/2');
+assert(WS.isState({ k: 'c', id: 'caapp/2001/3', ct: 'Cal. Ct. App.' }) && !WS.isState({ k: 'c', id: 'cadc/2001/3', ct: 'D.C. Cir.' }));
+
 // the styles: case names and titles italic, journals in small caps, signals italic
 const o = W.render([{ id: 'x', fn: 1, s: 'a:young', sig: 'See', cap: true }], src).x.runs;
 assert.deepEqual(o.filter(x => x.i).map(x => x.t), ['See', 'State Standing and Cooperative Federalism']);
