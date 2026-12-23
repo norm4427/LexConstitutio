@@ -1,0 +1,1 @@
+window.POINTS_CIR_META={"v":"af95d013fe","N":97964,"cases":36341,"avgdl":13.1,"cap":97964,"shards":256,"block":256,"levels":31,"k1":1.2,"b":0.75,"generated":"2026-12-23"};
