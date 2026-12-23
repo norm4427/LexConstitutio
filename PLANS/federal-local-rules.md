@@ -1,6 +1,6 @@
 # Federal local rules and jury instructions
 
-Pages: `#/code/local-rules` and `#/code/jury` (`docs/app-fed-rules.js`). Storyboard, new feature ideas, item 5. Checked December 22, 2026.
+Pages: `#/code/local-rules` and `#/code/jury` (`docs/app-fed-rules.js`). Storyboard, new feature ideas, item 5. Checked December 22, 2026 (Fifth, Sixth and Tenth Circuit instructions and the Tenth Circuit's rules: December 22, 2026, by Duet).
 
 ## What is here
 - **Every court's rules page**: 13 courts of appeals and 94 district courts, each linked to its own site (`data/federal-rules/courts.json`).
@@ -18,7 +18,10 @@ Pages: `#/code/local-rules` and `#/code/jury` (`docs/app-fed-rules.js`). Storybo
 | Seventh and Eighth Circuits | Private lawyers on the committees or credited | Link |
 | Ninth Circuit | The site answers scripts with empty pages | Link |
 | First and Fourth Circuits | Sets kept by a district judge or district court, not the circuit | Link |
-| Fifth, Sixth and Tenth Circuits | Not yet reviewed for drafters | Link; next candidates |
+| Fifth Circuit (criminal, 2024) | Committee of 21 district and magistrate judges of the circuit's District Judges Association (not the Judicial Council); a law professor is its recorder, with a faculty assistant; a defender and a prosecutor sit ex officio | Link |
+| Fifth Circuit (civil, 2020) | Committee of the same association's judges, with a law professor as reporter; the foreword says nearly 100 judges, attorneys, professors and students drafted and edited it; the PDF carries a commercial publisher's order number | Link |
+| Sixth Circuit (criminal) | Committee of district judges, AUSAs, federal defenders, a private lawyer (Cox & Mazzoli) and a law professor as reporter; the introduction calls them suggestions, not approved by the court | Link |
+| Tenth Circuit (criminal, 3d ed.) | Committee of circuit and district judges, staff counsel, an AUSA, a federal defender, a private lawyer and a law professor as reporter; the RICO instructions derive from a private treatise (Sand, *Modern Federal Jury Instructions*); the PDF carries a commercial publisher's order number and customer line | Link |
 | Second, D.C. and Federal Circuits | No circuit-wide set found | Note |
 
 ## Sites that turn scripts away
@@ -32,3 +35,7 @@ Do not fetch these: `ca4` (disallows Claude agents), `cacd` and `nvd` (disallow 
 
 ## Next
 More circuits' rules one at a time, each after reading its terms and robots file; then the busiest districts. Each needs its own reader, since the PDFs are laid out differently.
+
+Next circuit: the Tenth (`data/federal-rules/ca10.json`): its 2027 rules take effect January 1, 2027, in one PDF with a memo of changes. Sources, terms and the file's layout are recorded there; the reader is still to be written (PLANS/duet-federal-rules-next.md). Claude Code's cloud can fetch www.ca10.uscourts.gov; Duet's cannot. Until January 1, 2027 the 2026 rules still apply, so a page put up before then must say when the new ones take effect.
+
+Jury instructions: the Fifth, Sixth and Tenth Circuits were checked on December 22, 2026 and stay as links, by the same rule as the Third, Seventh and Eighth (a professor reporter, private lawyers, or a commercial publisher). No other circuit has a set written by judges and court staff alone, so the Eleventh stays the only one with text.
