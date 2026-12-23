@@ -1,5 +1,11 @@
 # State court rules from Alabama through Missouri
 
+## Dec 23, 2026 · Georgia Court of Appeals (appellate)
+
+Reviewed by Kiro for KIRO TASKS item 1. The Court of Appeals of Georgia posts its adopted rules (effective March 26, 2026) as per-rule HTML pages at [www.gaappeals.gov](https://www.gaappeals.gov/court-rules/); the [robots.txt](https://www.gaappeals.gov/robots.txt) (read Dec 23, 2026) disallows only `/wp-admin/`, so those pages are open to automated access, and the [privacy statement](https://www.gaappeals.gov/privacy-policy/) sets no reuse restriction. `scripts/fetch_rules_a_ga.py` reads the 22 pages (Rules 1-46, Rules 15 and 22 reserved; one request per 1.5 s, generic agent) into the `ga` appellate collection: 49 entries including the court's numbered sub-rules 33.1-33.3. Only the promulgated rule text and headings are copied under the [government edicts doctrine](https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf#page=37); navigation, the Spanish summary, the effective-date note and section headers are left out. A combined SHA-256 over the cached pages pins the snapshot. Run the fetcher, then `python scripts/build_state_materials.py`, then `python -m unittest tests.test_rules_ga`.
+
+The Supreme Court of Georgia's rules were not collected: its complete-rules PDF lives only under the robots-blocked `/wp-content/uploads/` path on gasupreme.gov (robots.txt disallows that path for all agents), so the Supreme Court Rules stay out. Georgia's civil and criminal procedure and evidence law are in the O.C.G.A. (statute), not court-adopted rule sets. The directory link now goes to the Court of Appeals rules page, because the old gasupreme.us address returns 404. In review, every page was compared with the import word for word: only headings and site notes are left out.
+
 ## Dec 23, 2026 · Maryland (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Maryland stays link-only, with the directory entry already in `data/rules-a-links.json` (the Judiciary's rules page).
@@ -81,7 +87,8 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Georgia have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama has a directory entry pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Georgia's Court of Appeals rules are built (Dec 23, 2026 section above).
 - Maryland stays link-only (Dec 23, 2026 section above).
 - Massachusetts stays link-only (Dec 23, 2026 section above).
 - Arizona stays link-only (Dec 23, 2026 section above).

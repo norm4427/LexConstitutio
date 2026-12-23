@@ -91,6 +91,7 @@ ban means note it and move on.
    MA (Dec 23, rules-a.md: mass.gov returned 403).
    VA (Dec 23: vacourts.gov returned 403 to Kiro's Python request; its robots.txt allows the rules paths).
    MD (Dec 23, rules-a.md: mdcourts.gov returned 403).
+   Built Dec 23: GA Court of Appeals rules (49).
 2. State administrative code terms (kiro/state-admin-terms): read each state's terms page for its code and register and
    record it in PLANS/kiro-state-admin-terms.md. Check only. Status: open
 3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
