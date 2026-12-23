@@ -46,8 +46,8 @@
   // agency decisions and state regulations come from the weekly citation lists (app-admin-search.js), after the rest
   const admin = key => C.loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.connected(key)).catch(() => null);
   // the issues under a statute that a case is filed under (data/issue-index.js, scripts/build_issue_index.py)
-  const issues = id => C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.issues()).then(X => (X.by[id] || []).map(n => X.t[n])
-    .map(t => [window.LexPlain.issueHref(t), t.t, `${X.s[t.k]}, ${window.LexPlain.secName(t.k)}`])).catch(() => []);
+  const issues = id => C.casePart('notes', id).then(X => X[id] ? C.loadScriptOnce('app-plain.js').then(() => X[id].map(([k, i, t, law]) =>
+    [window.LexPlain.issueHref({ k, i }), t, `${law}, ${window.LexPlain.secName(k)}`])) : []).catch(() => []);
   const mount = (el, kind, id, opt) => el ? Promise.all([load(fileFor(kind, id)), kind === 'case' ? issues(id) : []]).then(([D, iss]) => {
     const R = iss.length ? { ...(D && D[id]), issue: iss } : D && D[id], drawn = draw(el, R, opt);
     return admin(`${kind}/${id}`).then(A => A && (A.agency || A.sregs) ? draw(el, { ...R, ...A }, opt) : drawn);

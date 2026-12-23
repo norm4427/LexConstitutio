@@ -276,7 +276,7 @@
           const el = app.querySelector('[data-panel="authorities"]');
           if (!window.LexTOA || !window.LC_OPINION) { el.innerHTML = scList(); return; }
           window.LC_OPINION.data('c/' + id, opCtx).then(d => window.LexTOA.render(el, {
-            d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+            d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [],
             articleById: aid => (C.articleList ? C.articleList() : []).find(a => a.id === aid), loadScript: src => loadScriptOnce(src),
             atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `${href('opinion')}${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
             usc: /^\d+$/.test(String(id)) ? () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs(`${court}-${(e.d || '').slice(0, 4)}`, String(id))) : null

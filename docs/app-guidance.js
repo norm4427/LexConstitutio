@@ -113,13 +113,13 @@
   /* a short list for a regulation's or statute's page: the newest documents that name it */
   function mountRef(el, key) {
     if (!el) return Promise.resolve();
-    return Promise.all([refsMap(), index()]).then(([R, I]) => {
-      const list = (R[key] || []).map(i => I.rows[i]);
-      if (!list.length || !el.isConnected) return;
+    return refsMap().then(R => R[key] && load('top', () => window.GD_TOP).then(T => {
+      const list = R[key];
+      if (!el.isConnected) return;
       const [k, t, s] = key.split(':');
       el.hidden = false;
-      el.innerHTML = `<details class="ag-cov"><summary>Agency guidance (${fmt(list.length)})</summary><ul class="fr-mini">${list.slice(0, 6).map(r => `<li><a href="${href({ d: r[0] })}">${esc(r[1])}</a> <em>${CHIP[r[6]] ? CHIP[r[6]][0] : 'Withdrawal notice'}${r[5] === 'd' ? ', draft or proposed' : ''} · ${esc(fmtDate(r[3]))}</em></li>`).join('')}</ul>${list.length > 6 ? `<p><a href="${href({ [k]: `${t}:${s}` })}">All ${fmt(list.length)}</a></p>` : ''}</details>`;
-    }).catch(() => {});
+      el.innerHTML = `<details class="ag-cov"><summary>Agency guidance (${fmt(list.length)})</summary><ul class="fr-mini">${list.slice(0, 6).map(i => T[i]).map(r => `<li><a href="${href({ d: r[0] })}">${esc(r[1])}</a> <em>${CHIP[r[6]] ? CHIP[r[6]][0] : 'Withdrawal notice'}${r[5] === 'd' ? ', draft or proposed' : ''} · ${esc(fmtDate(r[3]))}</em></li>`).join('')}</ul>${list.length > 6 ? `<p><a href="${href({ [k]: `${t}:${s}` })}">All ${fmt(list.length)}</a></p>` : ''}</details>`;
+    })).catch(() => {});
   }
   window.LexGuidance = { view, mountRef };
 })();
