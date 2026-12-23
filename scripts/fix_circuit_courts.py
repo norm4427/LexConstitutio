@@ -358,6 +358,15 @@ def main():
         return ch
     print('splits', edit('docs/data/splits.js', splits))
 
+    def signals(o, f):
+        ch = False
+        for x in o['s'].values():
+            for t in x.get('t') or []:
+                if str(t[1]) in to and to[str(t[1])][1] != str(t[1]):
+                    t[1], ch = type(t[1])(to[str(t[1])][1]), True
+        return ch
+    edit('docs/data/split-signals.js', signals)
+
     def states(o, f):
         s = dumps(o)
         t = re.sub(r'\["ca[^"]*",(\d+),"[^"]*","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*"\],?', lambda m: '' if m[1] in out else m[0], s).replace('],]', ']]')
