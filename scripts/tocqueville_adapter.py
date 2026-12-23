@@ -752,6 +752,11 @@ def cons_leaf(st, cfg, node, key, label, fixed_head=None):
         if k is not None:
             hist += [' '.join(lines[k:]).strip()]
             lines = lines[:k]
+    if st == 'sc' and re.fullmatch(r'_+|§§ [\d, ]+', heading or ''):      # a rule or a cross reference in place of a heading (X-10, X-11)
+        heading = heading if heading[0] == '_' and head_tail(st, heading, '\n'.join(lines))[0] != heading else ''
+    if node.get('id') not in HEAD_AS_IS and fixed_head is None:
+        heading, body = head_tail(st, heading, '\n'.join(lines))
+        lines = body.split('\n') if body else []
     if st == 'in' and lines:
         lines[0] = re.sub(r'^Section\s+\d+\.\s*', '', lines[0])
     node['text'] = '\n'.join(lines)
@@ -770,6 +775,50 @@ def cons_leaf(st, cfg, node, key, label, fixed_head=None):
     if notes:
         sec['notes'] = notes
     return sec
+
+
+def KS_OFFICIAL():
+    """{article: sections} of Kansas's fifteen articles from the Secretary of State's booklet (kansas_constitution.py)."""
+    p = Path(__file__).resolve().parents[1] / 'data' / 'state-const' / 'ks-1859.json'
+    return json.loads(p.read_text(encoding='utf-8'))['articles']
+
+
+# Long headings break at the line end, and the copies carry the rest into the text: "Political power - Purpose of government -" /
+# "Alteration or reformation." / "All political power is inherent ..." (Oklahoma, South Dakota, New Mexico, a few of Kansas and
+# South Carolina). In New Mexico's copy a heading stands in square brackets, so the closing one shows where it ends.
+HEAD_OPEN = re.compile(r'(?i)(?:[,;:_\u2014\u2013-]|\b(?:and|or|of|the|to|for|in|on|by|with|a|an|from|upon|its|their|against|between|into|as|at))$')
+HEAD_VERB = re.compile(r'\b(?:shall|is|are|may|must|was|were|does|do|has|have)\b')
+HEAD_DASH = re.compile(r' (?:-|--|\u2013|\u2014) |--')
+HEAD_LINES = {'ok': 6, 'sd': 12, 'nm': 6, 'sc': 6}      # the most lines a heading runs on for (South Dakota's copy has some with one word each)
+HEAD_AS_IS = {'us-ok/const/article-x/section-6a'}      # "See the following versions:" is the whole heading there
+
+
+def head_tail(st, heading, text):
+    """(the whole heading, the text without the heading's tail)"""
+    heading, lines = (heading or '').strip(), text.split('\n')
+    words = lambda s: re.sub(r'\W+', ' ', s).lower().split()
+    if not heading or st not in HEAD_LINES or (st == 'nm' and (heading[0] != '[' or ']' in heading)):
+        return heading, text
+    ends = re.compile(r'\]$' if st == 'nm' else r'(?<!\bNo)(?<!\bU)(?<!\bS)\.$')
+    k = next((i for i, l in enumerate(lines[:HEAD_LINES[st]]) if ends.search(l.strip())), None)
+    if k is None or not any(l.strip() for l in lines[k + 1:]):
+        return heading, text
+    tail, rest = ' '.join(' '.join(lines[:k + 1]).split()), '\n'.join(lines[k + 1:])
+    if st != 'nm':
+        have = words(heading)
+        if have[-len(words(tail)):] == words(tail):      # Oklahoma's copy gives some of them twice
+            again = re.match(r'\s+'.join(map(re.escape, heading.split())) + r'\.\s+', rest)      # XXIX-1: the whole heading once more
+            return heading, rest[again.end():] if again else rest
+        dash = HEAD_DASH.search(tail)
+        if len(tail) > 330 or (HEAD_VERB.search(tail) and not dash):
+            return heading, text
+        if not (tail[0].islower() or tail[0] == '-' or HEAD_OPEN.search(heading) or dash or (len(tail) < 60 and HEAD_DASH.search(heading))):
+            return heading, text
+        t = tail.split()
+        n = next((n for n in range(len(t) - 1, 0, -1) if words(' '.join(t[:n])) and have[-len(words(' '.join(t[:n]))):] == words(' '.join(t[:n]))), 0)
+        tail = ' '.join(t[n:])
+    heading = re.sub(r'^_+ ', '', f'{heading} {tail}')      # South Carolina, X-12 and X-16
+    return re.sub(r'(?<=Commission\.)90 to Interstate Commerce Commission\.', '', heading).replace('U S. Constitution', 'U.S. Constitution'), rest      # IX-32 (a footnote's number), IX-34
 
 
 def SC_OFFICIAL():
@@ -892,6 +941,11 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
                 # the dataset files most of article VI's sections under article XVII and gives §§ 1-9 the text of local amendments
                 leaves = [(dict(top, id=f'sc-{a}-{x["n"]}', level='section', number=x['n'], heading=x['h'], text=x['text']), []) for x in SC_OFFICIAL()[a]]
                 print(f'sc: article {a} from the official copy, {len(leaves)} sections')
+            if st == 'ks':
+                old = {num_of(c): c for c, _ in leaves}
+                leaves = [(dict(old.get(x['n'], top), id=f'ks-{a}-{x["n"]}', level='section', number=x['n'], heading=x['h'], text=x['text'],
+                                status='repealed' if x['h'] == 'Repealed' else 'renumbered' if x['h'].startswith('Transferred') else 'in force'), [])
+                          for x in KS_OFFICIAL()[top['number']]]
             if st == 'la':
                 leaves = [(c, []) for c in la_sections([c for c, _ in leaves])]
             if st in RUN_ON:
