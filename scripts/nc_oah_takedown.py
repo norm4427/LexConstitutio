@@ -1,12 +1,12 @@
-"""Takes the North Carolina administrative decisions' first upload off R2 (Dec 23, 2026): some texts still held private people's
-home addresses. Only files under agency/ncoah/ stored before CUTOFF go, so a later, cleaned build is never touched.
-Also lists every other copy the bucket may hold, without changing it. `--delete` removes; without it the script only counts."""
+"""Takes the North Carolina administrative decisions off R2 when an upload turns out to hold private people's home addresses
+(used twice on Dec 23, 2026). Only files under agency/ncoah/ stored before the script starts go; the site hides the set or shows
+"not found" until the next upload. Also lists every other copy the bucket may hold, without changing it. `--delete` removes; without it the script only counts."""
 import os, sys, datetime, collections
 
 import boto3
 
 BUCKET, TOP = 'opinions', 'agency/ncoah/'
-CUTOFF = datetime.datetime(2026, 12, 23, 6, 12, tzinfo=datetime.timezone.utc)
+CUTOFF = datetime.datetime.now(datetime.timezone.utc)
 s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
                   aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto')
 
@@ -18,7 +18,7 @@ def objects(prefix=''):
 
 mine = list(objects(TOP))
 old = [o['Key'] for o in mine if o['LastModified'] < CUTOFF]
-print(len(mine), 'files under', TOP, '·', len(old), 'from the first upload')
+print(len(mine), 'files under', TOP, '·', len(old), 'to go')
 if mine:
     print('stored from', min(o['LastModified'] for o in mine), 'to', max(o['LastModified'] for o in mine))
 if '--delete' in sys.argv:
