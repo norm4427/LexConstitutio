@@ -63,9 +63,16 @@
    "name": "circuit-index",
    "what": "Courts of appeals decisions, by court and year",
    "files": 1045,
-   "records": 106457,
+   "records": 100205,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 39919414
+   "bytes": 37989354
+  },
+  {
+   "name": "ddc",
+   "what": "Federal district court decisions, District of Columbia",
+   "files": 11,
+   "address": "data/ddc/",
+   "bytes": 444409
   },
   {
    "name": "precedents",
@@ -119,10 +126,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 8123,
-   "records": 257691,
+   "files": 8025,
+   "records": 251443,
    "address": "data/sx/",
-   "bytes": 61293018
+   "bytes": 60319548
   },
   {
    "name": "article-words",
@@ -144,23 +151,23 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 751560,
+   "records": 728151,
    "address": "data/optext-words/",
-   "bytes": 4283171
+   "bytes": 4123466
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
-   "files": 8720,
-   "records": 134971,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2256/"
+   "files": 8697,
+   "records": 129243,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261223-0950/"
   },
   {
    "name": "code-search",
    "what": "U.S. Code text search",
    "files": 750,
-   "records": 60689,
-   "address": "https://opinions.lexconstitutio.com/search/usctext/"
+   "records": 60697,
+   "address": "https://opinions.lexconstitutio.com/search/usctext-202612231959/"
   },
   {
    "name": "article-search",
@@ -194,10 +201,28 @@
    "address": "https://opinions.lexconstitutio.com/site/ccit/"
   },
   {
+   "name": "site/const-search",
+   "what": "Files served from storage: const-search",
+   "files": 2831,
+   "address": "https://opinions.lexconstitutio.com/site/const-search/"
+  },
+  {
    "name": "site/csc",
    "what": "Files served from storage: csc",
    "files": 232,
    "address": "https://opinions.lexconstitutio.com/site/csc/"
+  },
+  {
+   "name": "site/defined-by",
+   "what": "Files served from storage: defined-by",
+   "files": 128,
+   "address": "https://opinions.lexconstitutio.com/site/defined-by/"
+  },
+  {
+   "name": "site/defined-cir",
+   "what": "Files served from storage: defined-cir",
+   "files": 199,
+   "address": "https://opinions.lexconstitutio.com/site/defined-cir/"
   },
   {
    "name": "site/described",
@@ -238,13 +263,13 @@
   {
    "name": "site/points",
    "what": "Files served from storage: points",
-   "files": 555,
+   "files": 2642,
    "address": "https://opinions.lexconstitutio.com/site/points/"
   },
   {
    "name": "site/points-cir",
    "what": "Files served from storage: points-cir",
-   "files": 639,
+   "files": 3318,
    "address": "https://opinions.lexconstitutio.com/site/points-cir/"
   },
   {
@@ -254,9 +279,15 @@
    "address": "https://opinions.lexconstitutio.com/site/rulings/"
   },
   {
+   "name": "site/state-cites",
+   "what": "Files served from storage: state-cites",
+   "files": 4890,
+   "address": "https://opinions.lexconstitutio.com/site/state-cites/"
+  },
+  {
    "name": "site/state-const",
    "what": "Files served from storage: state-const",
-   "files": 7850,
+   "files": 7866,
    "address": "https://opinions.lexconstitutio.com/site/state-const/"
   },
   {
@@ -264,6 +295,24 @@
    "what": "Files served from storage: state-court-index",
    "files": 1344,
    "address": "https://opinions.lexconstitutio.com/site/state-court-index/"
+  },
+  {
+   "name": "site/state-court-moved",
+   "what": "Files served from storage: state-court-moved",
+   "files": 98,
+   "address": "https://opinions.lexconstitutio.com/site/state-court-moved/"
+  },
+  {
+   "name": "site/state-treat",
+   "what": "Files served from storage: state-treat",
+   "files": 1344,
+   "address": "https://opinions.lexconstitutio.com/site/state-treat/"
+  },
+  {
+   "name": "site/sts",
+   "what": "Files served from storage: sts",
+   "files": 1923,
+   "address": "https://opinions.lexconstitutio.com/site/sts/"
   }
  ]
 }

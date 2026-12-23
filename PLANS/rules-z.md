@@ -1,5 +1,42 @@
 # State court rules from Montana through Wyoming
 
+## Dec 23, 2026 · Wisconsin appellate procedure
+
+The Wisconsin Rules of Appellate Procedure are promulgated by the Supreme Court of Wisconsin and published
+by the Legislative Reference Bureau inside the Wisconsin Statutes as [chapter 809](https://docs.legis.wisconsin.gov/statutes/statutes/809)
+("RULES OF APPELLATE PROCEDURE"). The official text tags each court-promulgated section "Rule (...)"; the
+[chapter 809 PDF](https://docs.legis.wisconsin.gov/document/statutes/809.pdf) yields 43 such rules. The five
+sections the Legislature added (809.103, .104, .105, .107, .108) carry no "Rule" tag and are left out.
+
+I did not find a separate court-hosted consolidated rules document: wicourts.gov (no robots.txt, HTTP 404)
+has a Rules section, but its "Current rules" lists the Supreme Court Rules (attorney and judicial conduct)
+and points to the Statutes for the procedure rules; its own PDFs are rule petitions and orders, not the full
+current text. The civil (chs. 801-847), criminal (chs. 967-980) and evidence (chs. 901-911) rules are also
+only in the Statutes, but there each chapter mixes court rules with legislative sections and no in-text tag
+separates them, so only appellate procedure is built here. All four sets are already readable as statutes at
+`#/code/wi`.
+
+Reuse follows the government edicts doctrine ([Compendium s. 313.6(C)(2)](https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf#page=37)).
+`docs.legis.wisconsin.gov` [robots.txt](https://docs.legis.wisconsin.gov/robots.txt) (read Dec 23, 2026)
+disallows only /frame, /scroll/, /feed/, /doc/feed/, /breadcrumbs/, /preferences, /search and one LRB report;
+the document path is allowed. No terms page forbids reuse of the statute text. Only the 9-point rule text and
+subsection labels are copied; the Bureau's 7-point History, Notes, Comments and case annotations and the
+subchapter headings are excluded. One request, a generic nameless user agent. The snapshot is the published
+2023-24 edition certified December 4, 2026; recheck the source and the pinned PDF before refreshing.
+
+Run `python scripts/fetch_rules_wi.py` (needs PyMuPDF), then the common builder, then
+`python -m unittest tests.test_rules_wi`.
+
+## Dec 23, 2026 · Washington civil, criminal, evidence and appellate
+
+The [Washington State Court Rules index](https://www.courts.wa.gov/court_rules/) links the adopted rules, one PDF per rule under `/court_rules/pdf/`. Imported: Superior Court Civil Rules (CR, 96), Superior Court Criminal Rules (CrR, 65), Evidence (ER, 67) and Rules of Appellate Procedure (RAP, 150) — 378 rules. Reserved, rescinded, repealed and expired entries keep their status marker (e.g. `[RESERVED]`). The RAP appendix of 30 court forms (`APP_RAP_FORM*.pdf`) is excluded; so is CrR 3.1's separate Standards for Indigent Defense being kept as its own entry (`3.1 Stds`), as the court lists it.
+
+robots.txt (read Dec 23, 2026) sets only a few `Disallow` paths (`/_mm/`, `/content/Briefs/`, `/publicftp/`, etc.); `/court_rules/` is allowed. The site's [Privacy & Disclaimer Notice](https://www.courts.wa.gov/?fa=home.notice) covers accuracy, liability and privacy and claims no copyright over the rule text; the footer is "© Washington State Administrative Office of the Courts." Only the promulgated rule text and heading are imported under the government edicts doctrine; the trailing `[Adopted…/Amended…]` history and any Comment or References block are dropped. Requests used a generic user agent, one every two seconds.
+
+In review, every import was compared with its court PDF. Sixteen cross-references that wrap in the PDF, such as "subsections (b)(4) and (5)", had been split into a new paragraph; the fetcher now joins them.
+
+Run `python scripts/fetch_rules_z_wa.py` (needs PyMuPDF) before the common build, then `python -m unittest tests.test_rules_wa`. A combined SHA-256 pins the four list pages and every rule PDF; recheck the index and PDFs before changing the pin.
+
 ## Dec 23, 2026 · Virginia (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Virginia stays link-only, with the directory entry already in `data/rules-z-links.json`.
@@ -95,4 +132,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Virginia stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Virginia stays link-only (Dec 23, 2026 note above). Washington's civil, criminal, evidence and appellate rules are imported (Dec 23, 2026 note above). Wisconsin's appellate rules are imported (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont still need separate permission and extraction reviews.
