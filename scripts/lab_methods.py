@@ -3,7 +3,8 @@
 data/lab/method_gold.json holds passages of real opinions with one method each and a hand label: y (the writing justice reasons that
 way here) or n (a party's argument, another case, or only the word). Doubtful passages were left out.
 Two prompts are compared: "old" is the one the first job used; "new" shows one passage with the end of the paragraph before it, asks who
-is speaking and what the marked words are about, and only then for a verdict.
+is speaking and what the marked words are about, and only then for a verdict. "both" counts a tag only when the two prompts agree.
+method_gold2.json is a second set, labelled before any model saw it, to confirm what the first set suggested (LAB_GOLD=its path).
   python scripts/lab_methods.py --model qwen3:8b [--part 1/4]     answers -> $LAB_OUT/methods_<model>.jsonl
   python scripts/lab_methods.py --score FILE...                   precision and recall by model and prompt
 """
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import local_llm_casebrief as C
 import local_llm_methods as M
 
-GOLD = 'data/lab/method_gold.json'
+GOLD = os.environ.get('LAB_GOLD') or 'data/lab/method_gold.json'
 NAMES = {'text': 'the wording of a constitution or statute', 'history': 'history or tradition', 'structure': 'the structure of government or of a statute',
          'precedent': 'earlier decisions', 'consequences': 'practical consequences'}
 DEFS = {
@@ -54,10 +55,11 @@ def score(files):
     for f in files:
         for line in open(f, encoding='utf-8'):
             r = json.loads(line)
-            for p in ('old', 'new'):
+            r['both'] = r['old'] and r['new']
+            for p in ('old', 'new', 'both'):
                 T[r['model'], p]['tp' if r[p] and r['y'] else 'fp' if r[p] else 'fn' if r['y'] else 'tn'] += 1
     for (m, p), c in sorted(T.items()):
-        print(f"{m:14} {p}  precision {c['tp']}/{c['tp'] + c['fp']} = {c['tp'] / max(1, c['tp'] + c['fp']):.0%}   recall {c['tp']}/{c['tp'] + c['fn']} = {c['tp'] / max(1, c['tp'] + c['fn']):.0%}")
+        print(f"{m:14} {p:4}  precision {c['tp']}/{c['tp'] + c['fp']} = {c['tp'] / max(1, c['tp'] + c['fp']):.0%}   recall {c['tp']}/{c['tp'] + c['fn']} = {c['tp'] / max(1, c['tp'] + c['fn']):.0%}")
 
 
 if __name__ == '__main__':

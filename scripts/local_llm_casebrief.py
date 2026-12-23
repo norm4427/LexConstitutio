@@ -192,6 +192,9 @@ ASK = {
 
 def lead(cid, rec, note, ps, cut):
     head = f"{rec['name']} ({rec['year']})."
+    a, v, b = rec['name'].partition(' v. ')
+    if v and rec['jur'] in ('certiorari', 'appeal', 'writ of error'):       # the database lists the party that came to the Supreme Court first
+        head += f" {a} lost below and brought the case to the Supreme Court ({rec['jur']}); {b} is the other side here."
     if rec['disp']:
         head += f" The Supreme Court {rec['disp']}."
     if rec['maj']:
@@ -292,8 +295,9 @@ def brief(model, cid):
 
 
 # ---------------------------------------------------------------- store
-def path(model, suffix=''):
-    return f"{OUT}/{re.sub(r'[^A-Za-z0-9.]+', '_', model)}{'_think' if THINK else ''}{suffix}.jsonl"
+def path(model, by=''):
+    name = lambda m: re.sub(r'[^A-Za-z0-9.]+', '_', m)
+    return f"{OUT}/{name(model)}{'.by_' + name(by) if by else ''}{'_think' if THINK and (by or '--check' not in sys.argv) else ''}.jsonl"
 
 
 def load(p):
@@ -309,7 +313,7 @@ def load(p):
 
 def run(model, ids, first=None):
     os.makedirs(OUT, exist_ok=True)
-    p = path(first, '.by_' + re.sub(r'[^A-Za-z0-9.]+', '_', model)) if first else path(model)
+    p = path(first, model) if first else path(model)
     st, src = load(p), load(path(first)) if first else {}
     for cid in ids or list(src):
         if os.path.exists(OUT + '/PAUSED'):
