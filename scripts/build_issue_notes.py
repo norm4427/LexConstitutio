@@ -4,7 +4,8 @@ data/notes_topics.json lists, for each section, its issues in reading order: [he
 must have]; "short" or "cite" is how opinions name the section, "min" how often one must, "hits" how many sentences an issue
 needs in one opinion, "misread" words that rule a sentence out (another statute, or a scan error in the section number), "skip" cases found on
 reading to be under the wrong issue ({start of the heading: [start of the case name]}), "need" words the opinion must have
-somewhere (another act can have a section with the same number). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
+somewhere (another act can have a section with the same number), "dense" how many times per sentence, on average, an opinion must name the
+section (0.05 is once in twenty sentences). Each Supreme Court opinion that discusses the section is read sentence by sentence, in the Court's own opinion only
 (not a concurrence or dissent). A case goes under an issue when its opinion returns to that issue again and again, not when it
 mentions it once, and it gets one sentence copied from the opinion, with its page.
 
@@ -107,6 +108,8 @@ def build(key, spec, names, counts):
         rows = sentence_rows(op)
         if not rows:
             continue
+        if k < spec.get('dense', 0) * len(rows):   # names the section in passing, in an opinion about something else
+            continue
         read += 1
         hits = [[x for x in rows if p.search(x[0])] for _, p, _ in tops]
         top = max(map(len, hits))
@@ -146,8 +149,11 @@ def main():
                 where[re.sub(r'\W+', ' ', r[1]).lower()].append(h)
         ok = miss = 0
         for name, want in gold.get(key, {}).items():
-            have = next((v for k, v in where.items() if k.startswith(re.sub(r'\W+', ' ', name).lower())), [])
-            good = any(h.startswith(want) for h in have)
+            start = re.sub(r'\W+', ' ', name).lower()
+            # by how the name starts, or else by its words ("Ahrens v. Clark" is "Ahrens et al. v. Clark, Attorney General")
+            words = [w for w in start.split() if len(w) > 2]
+            have = next((v for k, v in where.items() if k.startswith(start)), None) or next((v for k, v in where.items() if words and all(' ' + w in ' ' + k for w in words)), [])
+            good = any(h.startswith(tuple(want.split('|'))) for h in have)
             ok, miss = ok + good, miss + (not good)
             if not good:
                 print('  missed', name, '|', want, '| filed under', have)

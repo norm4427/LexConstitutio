@@ -280,9 +280,7 @@
 = 18/1341 | Honest
 ~ honest* services
 = 18/1341 | RICO
-~ rico mail/wire/fraud/relian*/caus*
-~ civil rico
-
+~ rico mail/wire
 = 28/2680 | Discretionary
 ~ discretionary function*
 = 28/2680 | Service
@@ -621,3 +619,233 @@
 ~ class certification appeal*
 = 28a/Civil-23 | State
 ~ class action* state/removal
+= 28/2255 | The one-year
+~ 2255 deadline/limitations/toll*/untimely
+= 28/2255 | Issues not raised
+~ 2255 default*
+= 28/2255 | Second or successive
+~ 2255 successive/second
+= 28/2255 | The saving clause
+~ saving/savings clause 2255/habeas
+= 28/2255 | Guilty pleas
+~ 2255 plea/pleas/guilty
+= 28/2241 | Executive detention
+~ enemy combatant*
+~ habeas military/guantanamo
+= 28/2241 | Suspension
+~ suspension clause
+~ suspension writ
+= 28/2241 | Detention and removal
+~ habeas immigra*/deport*/alien*/noncitizen*
+= 28/2241 | Which court and
+~ immediate custodian
+~ habeas custodian*
+= 28/2241 | Conditions
+~ good time credit*
+~ habeas conditions/confinement
+= 28/2241 | Extradition
+~ habeas extradit*
+~ extradition challenge/hearing/treaty
+= 28a/Civil-56 | When there is
+~ genuine issue/dispute fact
+~ genuine issue material
+= 28a/Civil-56 | The moving
+~ summary judgment burden
+= 28a/Civil-56 | Facts taken
+~ light most favorable
+~ summary judgment inference*/credibility
+= 28a/Civil-56 | Affidavits
+~ summary judgment affidavit*/evidence
+= 28a/Civil-56 | Motive
+~ summary judgment intent/motive
+= 28a/Civil-56 | Qualified
+~ summary judgment immunity
+= 28a/Civil-56 | Antitrust
+~ summary judgment antitrust/conspiracy
+= 28a/Civil-56 | Appeals
+~ denial/appeal* summary judgment
+= 28a/Civil-12 | Facts taken
+~ motion dismiss facts/allegations true
+= 28a/Civil-12 | What a complaint
+~ plausib* plead*/complaint
+~ pleading standard*
+~ motion dismiss standard*
+= 28a/Civil-12 | Complaints by people
+~ pro se complaint*/pleading*
+~ frivolous complaint*
+= 15/1125 | What can be
+~ trademark* descriptive/generic/distinctive*
+~ secondary meaning
+= 15/1125 | Trade dress
+~ trade dress
+~ trademark* color*/functional*
+= 15/1125 | Likelihood
+~ likelihood confusion
+= 15/1125 | False advertising
+~ false advertis*
+= 15/1125 | Dilution
+~ trademark* dilution/parod*/speech
+= 15/1125 | Registration
+~ trademark* registr*/cancel*
+= 15/1125 | Profits
+~ trademark* profits/damages/remed*
+= 17/106 | What copyright
+~ copyright* original*/facts/ideas/idea
+~ idea expression copyright*/dichotomy
+= 17/106 | Fair use
+~ fair use
+= 17/106 | Public performance
+~ public* perform* copyright*
+= 17/106 | Resale
+~ first sale
+= 17/106 | Helping
+~ contributory/vicarious/secondary copyright* infring*/liab*
+= 17/106 | Authors
+~ work hire
+~ works hire
+= 17/106 | How long
+~ copyright* term/renewal/duration
+= 17/106 | Registration
+~ copyright* registr*
+= 17/106 | Damages
+~ copyright* damages/fees/laches/limitations
+= 17/106 | Laws and
+~ government edicts
+~ copyright* laws/statutes official/annotated/annotations
+= 8/1227 | Aggravated
+~ aggravated felon*
+~ crime* moral turpitude
+~ categorical approach deport*/immigra*/removal
+= 8/1227 | Cancellation
+~ cancellation removal
+~ voluntary departure
+~ suspension deport*
+= 8/1227 | Asylum
+~ asylum
+~ fear persecution
+~ withholding removal/deportation
+~ convention torture
+= 8/1227 | Detention
+~ immigration/noncitizen*/alien* detention/bond
+= 8/1227 | Hearings
+~ deport*/removal due process
+~ deport*/immigration hearing*
+= 8/1227 | Review
+~ deport*/immigration judicial review
+~ motion* reopen deport*/immigration/removal
+= 8/1227 | Illegal
+~ illegal reentry
+= 8/1227 | Citizenship
+~ denaturali*
+= 18/1962 | What is
+~ rico enterprise*
+~ association fact enterprise
+= 18/1962 | A pattern
+~ rico pattern
+~ pattern racketeer*
+= 18/1962 | Predicate
+~ rico predicate*/extortion
+= 18/1962 | Who can sue
+~ rico injury/causation/cause/civil/standing
+= 18/1962 | Conspiracy
+~ rico conspir*
+= 18/1962 | Forfeiture
+~ rico forfeit*
+= 18/1962 | Conduct abroad
+~ rico foreign/extraterritorial*/abroad
+= 18/1962 | Time to sue
+~ rico limitations/arbitrat*
+= 45/51 | Negligence
+~ fela negligence/causation/jury
+= 45/51 | Safety
+~ safety appliance*
+= 45/51 | Assumption
+~ fela assumption/comparative/contributory
+= 45/51 | Damages
+~ fela damages/emotional
+= 45/51 | Who is an
+~ seaman status
+~ jones act seaman/seamen
+= 45/51 | Releases
+~ fela release*/limitations
+= 29/623 | Proving
+~ adea/age discrimination but/pretext/prove/proof/proving/causation
+= 29/623 | Policies
+~ adea/age disparate impact
+= 29/623 | Age limits
+~ mandatory retirement
+~ age bona fide qualification
+= 29/623 | Benefit
+~ adea/age discrimination pension*/benefit/benefits
+= 29/623 | Filing
+~ adea/eeoc charge* age/adea
+= 29/623 | State and
+~ adea/age discrimination state/states/immunity/federal
+= 29/623 | Waivers
+~ adea waiver*/release*/arbitrat*
+= 28/1441 | Federal claims
+~ removal complete preemption
+~ removal federal question
+= 28/1441 | Diversity
+~ removal diversity
+~ fraudulent joinder
+= 28/1441 | Federal officers
+~ federal officer* removal
+= 28/1441 | Civil rights
+~ civil rights removal
+= 28/1441 | How and when
+~ removal notice/deadline/timely
+= 28/1441 | Sending
+~ remand order* review*/appeal*
+= 42/1981 | Private
+~ 1981 private*
+= 42/1981 | Contracts
+~ 1981 contract/contracts
+~ race* discriminat* contract/contracts/contracting
+= 42/1981 | Housing
+~ 1982 housing/property
+= 42/1981 | Retaliation
+~ 1981 retaliat*
+= 42/1981 | Proving
+~ 1981 causation/but/intent/intentional
+= 11/523 | Debts from
+~ bankruptcy fraud*
+~ nondischargeab* fraud*
+= 11/523 | Willful
+~ willful malicious injury/bankruptcy
+~ defalcation
+= 11/523 | Fines
+~ bankruptcy tax/taxes/restitution/fines
+= 11/523 | Student loans
+~ student loan* bankruptcy/discharg*
+~ bankruptcy alimony/support/divorce
+= 11/523 | The automatic
+~ automatic stay
+~ discharge injunction/order bankruptcy
+= 11/523 | Property of
+~ bankruptcy estate/exemption*
+~ homestead bankruptcy
+= 11/523 | Preferences
+~ fraudulent transfer*/conveyance*
+~ bankruptcy preference*
+= 11/523 | Reorganization
+~ chapter 11/13 plan*/bankruptcy
+~ absolute priority
+~ cramdown
+= 11/523 | Secured
+~ bankruptcy lien/liens/secured
+= 11/523 | Power
+~ bankruptcy court*/judge* jurisdiction/power*/authority
+= 11/523 | States
+~ bankruptcy sovereign/state immunity
+= 42/4332 | When an
+~ environmental impact statement*
+~ nepa major/required/requirement*
+= 42/4332 | What the
+~ nepa alternatives/mitigation
+= 42/4332 | How courts
+~ nepa review/deference
+= 42/4332 | Who can
+~ nepa standing
+= 42/4332 | Injunctions
+~ nepa injunct*

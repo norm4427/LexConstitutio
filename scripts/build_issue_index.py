@@ -21,7 +21,21 @@ NAMES = {'5/552': 'Freedom of Information Act', '28/1257': 'Review of state cour
          '28/1332': 'Diversity jurisdiction', '28a/Civil-23': 'Class actions', '35/101': 'Patent law', '42/12112': 'Americans with Disabilities Act', '5/706': 'Administrative Procedure Act', '9/2': 'Federal Arbitration Act', '15/1': 'Sherman Act', '15/78j': 'Section 10(b) and Rule 10b-5',
          '18/924': 'Firearms penalties and the Armed Career Criminal Act', '18/1341': 'Mail and wire fraud', '28/2254': 'Federal habeas corpus',
          '28/2680': 'Federal Tort Claims Act', '29/158': 'National Labor Relations Act', '29/207': 'Fair Labor Standards Act', '29/1132': 'ERISA',
-         '42/1983': 'Section 1983', '42/1988': 'Attorney’s fees in civil rights cases', '42/2000e-2': 'Title VII', '52/10301': 'Voting Rights Act'}
+         '42/1983': 'Section 1983', '42/1988': 'Attorney’s fees in civil rights cases', '42/2000e-2': 'Title VII', '52/10301': 'Voting Rights Act',
+         '8/1227': 'Deportation and removal',
+         '11/523': 'Bankruptcy law',
+         '15/1125': 'Trademarks and the Lanham Act',
+         '17/106': 'Copyright',
+         '18/1962': 'RICO',
+         '28/1441': 'Removal from state to federal court',
+         '28/2241': 'Habeas corpus',
+         '28/2255': 'Motions to vacate a federal sentence',
+         '28a/Civil-12': 'Motions to dismiss',
+         '28a/Civil-56': 'Summary judgment',
+         '29/623': 'Age Discrimination in Employment Act',
+         '42/1981': 'Section 1981 and Section 1982',
+         '42/4332': 'National Environmental Policy Act',
+         '45/51': 'Federal Employers’ Liability Act and Jones Act'}
 
 
 def main():

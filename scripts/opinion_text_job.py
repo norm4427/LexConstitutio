@@ -88,11 +88,15 @@ def publish(d, remote, before, name):
     after = sums(d)
     changed = sorted(k for k in after if before.get(k) != after[k])
     new = [k for k in changed if k not in before]
-    print(len(changed), 'files changed;', 'new files (not uploaded; build_opinions_r2.py --upload lists them):', new)
+    print(len(changed), 'files changed;', 'new files (sent only when in data/opinions_from_print; build_opinions_r2.py --upload sends others):', new)
+    # a case with no text on R2 yet is sent when its file was read from the print and checked in
+    added = [k for k in new if os.path.exists(f'data/opinions_from_print/{k}')]
     changed = [k for k in changed if k in before]
-    stage(d, changed, 60)
-    if '--upload' not in sys.argv or not changed:
+    stage(d, changed + added, 60)
+    if '--upload' not in sys.argv or not changed + added:
         return
+    if not changed:
+        return put(remote, added)
     # to undo: rclone copy <backup> <remote>
     backup = f'r2:opinions/backup/{name}/' + time.strftime('%Y%m%d-%H%M%S')
     with open('data/raw/changed.txt', 'w') as f:
@@ -102,8 +106,8 @@ def publish(d, remote, before, name):
     if set(changed) - set(have):
         sys.exit(f'backup incomplete ({len(have)} of {len(changed)}): nothing replaced')
     print('backup of', len(have), 'files at', backup, flush=True)
-    put(remote, changed)
-    print('uploaded', len(changed), flush=True)
+    put(remote, changed + added)
+    print('uploaded', len(changed + added), flush=True)
 
 
 def main():
