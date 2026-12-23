@@ -102,7 +102,8 @@ Dates are the date each page was read.
   bot-protection script on every page of `eregulations.ct.gov`; treated as a block, no requests sent.
 - **AR, HI, KY, MN, NC:** changed from unclear to restricted in Claude Code's review, which read the page footers and linked terms
   pages. MN and NC limit commercial use; NC also asks for unaltered copies that cite the source. AR, HI and KY carry only an "All
-  rights reserved" footer. KY, MN and NC regulations are already on the site as government edicts.
+  rights reserved" footer. KY, MN and NC regulations are already on the site as government edicts. The owner decided Dec 23 to keep MN and NC;
+  look again if the site ever charges or carries ads.
 - **NV:** regulations are Nevada law, but the NAC cover page carries a "Copyright © by State of Nevada / All
   rights reserved." line, so the terms as written are a restriction. The owner's build (Dec 22) treated the
   regulations as law despite the line; this row records the words on the page, not a re-decision of that build.
