@@ -56,6 +56,19 @@ class Data(unittest.TestCase):
                     self.assertIn(cite, text, k)
                     self.assertTrue(href.startswith('#/'), href)
 
+    def test_jury_sets_left_as_links_say_who_wrote_them(self):
+        notes = {j[0]: j[3] for j in self.X['jury']}
+        for c in ('ca5', 'ca6', 'ca10'):
+            self.assertRegex(notes[c], r'Written by .*judges.*law professor', c)
+            self.assertNotIn(c, self.X, c)   # no text of these sets on the site: PLANS/federal-local-rules.md
+
+    def test_next_circuit_sources_are_the_courts_own(self):
+        with open(os.path.join(ROOT, 'data', 'federal-rules', 'ca10.json'), encoding='utf-8') as f:
+            T = json.load(f)
+        for u in T['sources'].values():
+            self.assertRegex(u, r'^https://www\.ca10\.uscourts\.gov/')
+        self.assertRegex(T['rules_effective'], r'^\d{4}-\d\d-\d\d$')
+
     def test_circuit_rules_open_with_their_headings(self):
         heads = [b for t in load('ca11-rules').values() for b in t['x'] if b.startswith('# 11th')]
         self.assertEqual(len(heads), sum(r[4] for r in self.X['ca11']['rules']['rows']))
