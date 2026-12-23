@@ -198,6 +198,12 @@
    "address": "https://opinions.lexconstitutio.com/site/described/"
   },
   {
+   "name": "site/described-cir",
+   "what": "Files served from storage: described-cir",
+   "files": 512,
+   "address": "https://opinions.lexconstitutio.com/site/described-cir/"
+  },
+  {
    "name": "site/executive",
    "what": "Files served from storage: executive",
    "files": 528,
@@ -226,6 +232,12 @@
    "what": "Files served from storage: points",
    "files": 555,
    "address": "https://opinions.lexconstitutio.com/site/points/"
+  },
+  {
+   "name": "site/points-cir",
+   "what": "Files served from storage: points-cir",
+   "files": 639,
+   "address": "https://opinions.lexconstitutio.com/site/points-cir/"
   },
   {
    "name": "site/rulings",
