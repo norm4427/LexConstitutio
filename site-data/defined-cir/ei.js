@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ei"]={"eight and hit the gate":[["ca9/2024/10014146","Lindsay Okonowsky v. Merrick Garland",2024,"109 F.4th 1166","“Eight and hit the gate” refers to putting in eight hours at work and then leaving, an expression well known among prison employees.",0,"m"]]};

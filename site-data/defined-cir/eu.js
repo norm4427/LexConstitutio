@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["eu"]={"europa":[["ca11/2021/4905933","Bryan Boigris v. EWC P&T, LLC",2021,"7 F.4th 1079","After all, dictionaries define “Europa” to mean, alternatively, either (1) a figure in Greek mythology and (2) a satellite moon of the planet Jupiter.",0,"m"]]};

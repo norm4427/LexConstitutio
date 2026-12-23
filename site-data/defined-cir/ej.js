@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ej"]={"ejusdem generis":[["ca5/2024/9546229","R S B C O v. United States",2024,"104 F.4th 551","“Ejusdem generis” literally means “of the same kind or class.”",0,"m"]]};

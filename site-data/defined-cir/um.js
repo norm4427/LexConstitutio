@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["um"]={"umbrella":[["ca10/2014/2678682","Mid-Continent Casualty Co. v. Circle S Feed Store, LLC",2014,"754 F.3d 1175","The term “umbrella” does not mean that every one of the umbrella policy’s terms is applicable to an underlying primary policy—the umbrella policy is a separate and distinct policy.",1179,"m"]]};

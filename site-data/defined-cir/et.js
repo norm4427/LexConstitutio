@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["et"]={"ethnic":[["ca9/2015/2814859","Maya Arce v. John Huppenthal",2015,"793 F.3d 968","Here, the Merriam-Webster Dictionary defines “ethnic” as “of or relating to large groups of people classed according to common racial, national, tribal, religious, linguistic, or cultural origin or background.”",977,"m"]]};

@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ur"]={"urge":[["ca9/2021/4861129","United States v. Robert Rundo",2021,"990 F.3d 709","Likewise, the Oxford English Dictionary defines “urge,” in relevant part, as “[t]o act as an impelling or prompting motive, stimulus, or force; to incite or stimulate; to exercise pressure or constraint.”",0,"m"]]};

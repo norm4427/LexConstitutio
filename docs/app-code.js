@@ -950,7 +950,7 @@
     pane.innerHTML = (b.length ? `<div class="usc-text">${b.map(x => statuteBlock(x, sub || '')).join('')}</div>` : '')
       + (!b.length && statusNote ? `<div class="usc-text"><p>${statusNote[2].replace(/^<p>|<\/p>$/g, '')}</p></div>` : '')
       + (s.src ? `<p class="usc-src"><b>Source:</b> ${s.src}</p>` : '')
-      + versions + `<div id="code-st-preview"></div><div id="code-nod-preview"></div>`
+      + versions + `<div id="code-terms"></div><div id="code-st-preview"></div><div id="code-nod-preview"></div>`
       + `<p class="attrib">${jur(t) ? esc(jur(t).src) : `Text: United States Code (Office of the Law Revision Counsel), release point ${esc(RP.split('&')[0])}; public domain.`} Click a subsection's number for a link to it.</p>`;
     pane.querySelectorAll('.usc-b[data-a] .usc-num').forEach(n => {
       n.title = 'Link to this subsection'; n.style.cursor = 'pointer';
@@ -961,6 +961,12 @@
     // links to the section's own parts (app-code-refs.js), before the terms are marked
     const inner = jur(t) ? Promise.resolve() : C.loadScriptOnce('app-code-refs.js').then(() => { if (pane.isConnected) window.LexCodeRefs.link(pane.querySelector('.usc-text') || pane, a => secHref(t, k, a)); }).catch(() => {});
     if (!jur(t)) Promise.all([acts(), inner]).then(([A]) => { A.relinkLaws(pane); A.markTerms(pane, `${t}/${k}`, s.src); }).catch(() => {});
+    // words opinions have defined while citing this section (scripts/build_defined_words.py)
+    if (!jur(t)) C.loadData('defined/usc', 'DEFINED_USC').then(D => {
+      const W = D[`${t}/${k}`], host = pane.querySelector('#code-terms');
+      if (W && host) host.innerHTML = `<h2>How courts define its terms</h2><div class="suggest">${W.map(([w, n]) => `<a class="chip" href="${hashFor('defined', { w })}">${esc(w)}${n > 1 ? ` <small>${n}</small>` : ''}</a>`).join('')}</div>
+        <p class="muted-line">Words that opinions define while citing this section. The number is how many do.</p>`;
+    }).catch(() => {});
     if (s._st) consCites(t, k).then(R => {
       const host = document.getElementById('code-st-preview'); if (!host) return;
       host.innerHTML = `<h2>${esc(s._st.court)} decisions citing ${esc(label(t, k))}</h2>${stateList(t, R.slice(0, 5))}<p><a class="btn btn-ghost" href="${secHref(t, k, '', 'state-decisions')}">${R.length > 5 ? `All ${fmt(R.length)} state court decisions` : 'State court decisions'}</a></p>`;

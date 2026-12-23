@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["e_"]={"e.g":[["ca9/2012/807558","Federal Trade Commission v. EDebitPay, LLC",2012,"695 F.3d 938","“E.g.” signifies that the subsequent examples are illustrative and not exhaustive.",943,"m"]]};

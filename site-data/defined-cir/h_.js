@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["h_"]={"h2":[["ca1/2016/4312475","United States v. Ford",2016,"839 F.3d 94","He deciphered some of the acronyms on a calendar officers found in the home, explaining “HI” referred to harvest one and “H2” meant harvest two.",0,"m"]]};

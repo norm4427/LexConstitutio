@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["j_"]={"j.a. -":[["ca4/2010/150015","United States v. Luck",2010,"611 F.3d 183","\"J.A. -\" refers to the joint appendix filed by the parties upon appeal.",0,"m"]]};

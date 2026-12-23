@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["b_"]={"b delay":[["cafc/2015/2811842","Mohsenzadeh v. Lee",2015,"790 F.3d 1377","“B Delay” refers to the PTO’s failure to issue a patent within three years of the actual filing date of the application.",0,"m"]]};

@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ji"]={"jimmy":[["ca11/2013/1085327","Carl Puiatti v. Secretary, Florida Department of Corrections",2013,"732 F.3d 1255","The “Angela” in her notes was Puiatti’s older sister, Angela Wright, and “Jimmy” referred to Wright’s former husband, James Thatcher.",0,"m"]]};
