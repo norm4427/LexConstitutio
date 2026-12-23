@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       runs:
-        description: Runs whose cl-* artifacts to read, separated by commas (empty = read none)
-        default: '50976447864,50976450793,50976453354'
+        description: Runs whose cl-* artifacts to read, separated by commas (50976447864,50976450793,50976453354 in Dec 2026; empty = read none)
+        default: ''
       read_run:
         description: Run whose xc-* artifacts to add, when courts were read before
         default: ''

@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/V-16"]=[["1349074","1992-06-11","Estep v. COM'R OF BOUNDARY COUNTY","122 Idaho 345",1,1,6,"The office of clerk of the district court was created by art. 5, § 16 of the Idaho Constitution."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/V-16"]=[["1349074","1992-06-11","Estep v. Com'r of Boundary County","122 Idaho 345",1,1,6,"The office of clerk of the district court was created by art. 5, § 16 of the Idaho Constitution."]];

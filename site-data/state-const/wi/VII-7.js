@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/VII-7"]=[["2224349","1992-05-07","In RE MARRIAGE OF STASEY v. Stasey","168 Wis. 2d 37",1,1,2,"Article VII, sec. 7, Wis. Const., provides:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/VII-7"]=[["2224349","1992-05-07","In Re Marriage of Stasey v. Stasey","168 Wis. 2d 37",1,1,2,"Article VII, sec. 7, Wis. Const., provides:"]];

@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/V-20"]=[["1203781","1989-09-05","Botchie v. O'DOWD","299 S.C. 329",1,1,3,"S. C. Const, art. V, § 20 authorizes the election of a sheriff as a county officer."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/V-20"]=[["1203781","1989-09-05","Botchie v. O'Dowd","299 S.C. 329",1,1,3,"S. C. Const, art. V, § 20 authorizes the election of a sheriff as a county officer."]];

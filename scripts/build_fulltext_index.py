@@ -191,11 +191,12 @@ def doc_units(path):
 # ---------------------------------------------------------------- workers
 
 _BI = None
+_TMP, _NB, _BUCKET = '', 0, {}
 
 
-def _init(bi):
-    global _BI
-    _BI = bi
+def _init(bi, tmp, nb):
+    global _BI, _TMP, _NB
+    _BI, _TMP, _NB = bi, tmp, nb
 
 
 def tokenize_doc(arg):
@@ -229,6 +230,27 @@ def tokenize_doc(arg):
     except Exception as e:
         return n, 0, None, repr(e)[:120]
     return n, dl, [(t, c, refs[t]) for t, c in tf.items()], None
+
+
+def tokenize_block(args):
+    """Many opinions: their postings go straight to this worker's own bucket files (<bucket>.<process>.tsv.gz), so the main process never
+    holds them. (It used to collect them all; with 470,000 opinions they piled up faster than it could write and memory ran out.)
+    Returns [(number, length, error)]."""
+    done, buf = [], collections.defaultdict(list)
+    for arg in args:
+        n, dl, terms, err = tokenize_doc(arg)
+        done.append((n, dl, err))
+        for t, c, rs in terms or ():
+            k = _BUCKET.get(t)
+            if k is None:
+                if len(_BUCKET) > 500_000:
+                    _BUCKET.clear()
+                k = _BUCKET[t] = fnv(t) % _NB
+            buf[k].append('%s\t%d\t%d\t%s\n' % (t, n, c, '/'.join(enc_ref(r) for r in rs)))
+    for k, lines in buf.items():
+        with open(os.path.join(_TMP, str(k // 256), '%d.%d.tsv.gz' % (k, os.getpid())), 'ab') as f:
+            f.write(gzip.compress(''.join(lines).encode('utf-8'), 1))
+    return done
 
 
 def sample_counts(arg):
@@ -326,8 +348,7 @@ def finalize_bucket(k):
     norm, cap = _FIN['norm'], _FIN['cap']
     top = K1 + 1
     P = collections.defaultdict(list)
-    fp = os.path.join(_FIN['tmp'], '%d.tsv.gz' % k)
-    if os.path.exists(fp):
+    for fp in sorted(glob.glob(os.path.join(glob.escape(_FIN['tmp']), str(k // 256), '%d.*.tsv.gz' % k))):
         with gzip.open(fp, 'rt', encoding='utf-8') as f:
             for line in f:
                 t, n, c, rs = line.rstrip('\n').split('\t')
@@ -416,36 +437,23 @@ def main():
 
     tmp = os.path.join(RAW, 'statetext_tmp' if a.state else 'optext_tmp')
     shutil.rmtree(tmp, ignore_errors=True)
-    os.makedirs(tmp)
-    buf = collections.defaultdict(list)
-    nbuf = 0
+    for k in range(0, nb, 256):         # 256 buckets a folder, so listing one bucket's files stays quick
+        os.makedirs(os.path.join(tmp, str(k // 256)))
     dls = [0] * N
-    errors = 0
-
-    def flush():
-        nonlocal nbuf
-        for k, lines in buf.items():
-            with gzip.open(os.path.join(tmp, '%d.tsv.gz' % k), 'at', encoding='utf-8', compresslevel=1, newline='\n') as f:
-                f.write(''.join(lines))
-        buf.clear()
-        nbuf = 0
-
-    with Pool(a.workers, initializer=_init, initargs=(bi,)) as pool:
-        for i, (n, dl, terms, err) in enumerate(pool.imap_unordered(tokenize_doc, [(n, d[0], d[1] + ', ' + d[2] if a.state else '') for n, d in enumerate(docs)], chunksize=8)):
-            if err:
-                errors += 1
-                if errors <= 10:
-                    log('skipped', docs[n][4], err)
-                continue
-            dls[n] = dl
-            for t, c, rs in terms:
-                buf[fnv(t) % nb].append('%s\t%d\t%d\t%s\n' % (t, n, c, '/'.join(enc_ref(r) for r in rs)))
-            nbuf += len(terms)
-            if nbuf > 1_500_000:
-                flush()
-            if (i + 1) % 5000 == 0:
-                log('tokenized %d/%d' % (i + 1, N))
-    flush()
+    errors = seen = 0
+    size = 2000 if N > 50000 else 250
+    jobs = [(n, d[0], d[1] + ', ' + d[2] if a.state else '') for n, d in enumerate(docs)]
+    with Pool(a.workers, initializer=_init, initargs=(bi, tmp, nb)) as pool:
+        for done in pool.imap_unordered(tokenize_block, (jobs[i:i + size] for i in range(0, N, size))):
+            for n, dl, err in done:
+                if err:
+                    errors += 1
+                    if errors <= 10:
+                        log('skipped', docs[n][4], err)
+                dls[n] = dl
+            seen += len(done)
+            if seen % 10000 < size:
+                log('tokenized %d/%d' % (seen, N))
     avgdl = sum(dls) / max(1, sum(1 for x in dls if x))
     log('tokenized all; avg length %.0f words; %d skipped' % (avgdl, errors))
 

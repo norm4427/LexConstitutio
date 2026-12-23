@@ -1,0 +1,26 @@
+"""State case names out of capitals (scripts/state_names.py)."""
+import unittest
+
+from scripts.state_names import Names
+
+SEEN = ["Joel v. State", "Rene v. State", "Pool v. Doe", "White v. State", "Smith v. City of Chamblee", "Ford v. KPMG Peat Marwick", "Lee v. DeKalb County", "Hill v. Or. Dept. of Revenue",
+        "Doe v. SCDC", "Bank of New York Mellon v. Lakeview Board", "Bobby V. Summers v. Fitz", "Dunn v. Louisiana School District", "Judge v. Walters"]
+
+
+class StateNames(unittest.TestCase):
+    def test_names(self):
+        N = Names(SEEN)
+        for old, new in {
+            "WHITE v. CITY OF CHAMBLEE": "White v. City of Chamblee", "DEKALB COUNTY v. KPMG": "DeKalb County v. KPMG",
+            "Carpenter v. SCDC": "Carpenter v. SCDC", "BOBBY SUMMERS VS. STATE": "Bobby Summers v. State",
+            "Bobby V. Summers v. Fitz": "Bobby V. Summers v. Fitz", "Cole v. STATE THROUGH OR. DEPT. OF REVENUE": "Cole v. State through Or. Dept. of Revenue",
+            "Moe v. 48TH DISTRICT JUDGE": "Moe v. 48th District Judge", "McCULLOUGH v. THE STATE": "McCullough v. The State",
+            "Lee v. JOEL W. WALTERS, Respondent": "Lee v. Joel W. Walters, Respondent", "HARPER, BRANDON E., PEOPLE v": "People v. Harper, Brandon E.",
+            "RENE GUTIERREZ vs STATE": "Rene Gutierrez v. State", "DOE v. SFR POOL, LLC": "Doe v. SFR Pool, LLC", "Weaver v. DOE": "Weaver v. DOE",
+            "TEXAS A & M UNIVERSITY v. HOLLAND": "Texas A & M University v. Holland",
+        }.items():
+            self.assertEqual(N.fix(old), new)
+
+
+if __name__ == '__main__':
+    unittest.main()

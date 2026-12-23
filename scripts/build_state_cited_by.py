@@ -16,6 +16,7 @@ import argparse, collections, glob, gzip, json, multiprocessing, os, re, shutil,
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
+from state_names import Names  # noqa: E402
 from build_state_cite_index import OUT as CITES, bucket, table  # noqa: E402
 
 XC = os.path.join(S.ROOT, 'xc')
@@ -149,6 +150,7 @@ def do_build():
     for p in glob.glob(os.path.join(S.MOVED, '*.js')):
         st = os.path.basename(p)[:-3]
         moved.update({(st, a): b.split('/')[1] for a, b in table(p).items()})
+    N = Names(e[1] for e in at.values())
     files = sorted(glob.glob(os.path.join(XC, '**', '*.jsonl.gz'), recursive=True))
     circ = {f'ca{i}' for i in range(1, 12)} | {'cadc', 'cafc'}
     by, seen, n = collections.defaultdict(list), set(), collections.Counter()
@@ -162,6 +164,8 @@ def do_build():
                 here = int(bool(e))
                 if e:
                     y, name, cite = e
+                else:
+                    name = N.fix(name)
             one = (ct, i) if here else (ct, name.lower(), d)
             if one in seen:                          # a second copy of the same decision
                 n['second copies'] += 1
