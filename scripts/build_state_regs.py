@@ -1532,6 +1532,20 @@ def mo_lines(path, find=True):
     return res
 
 
+def mo_name(path):
+    """The chapter's name from its title page, for the titles whose list page leaves it out."""
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False)
+    lines = []
+    for l in pymupdf.open(path)[0].get_text().split('\n'):
+        l = squash(l)
+        if re.match(r'Title\b|Page$|\d+ CSR\b', l) and lines:
+            break
+        if lines or re.match(r'Chapter\s+\w+\s*[—–-]', l):
+            lines.append(l)
+    return squash(re.sub(r'^Chapter\s+\w+\s*[—–-]\s*', '', ' '.join(lines)))
+
+
 def mo_read(names, problems):
     """{name: lines}. The PDF library can crash on a page and take Python with it, so the files are read in processes of their own;
     after a crash the files still missing are read one at a time, and the one that crashes again is read without its tables."""
@@ -1594,6 +1608,9 @@ def ozark(codes, listed, problems):
             n, k, y, x, x1, t, bold, size, base = l
             m = re.match(r'(\d{1,2})\s*CSR\s*(\d+-\d+[A-Z]?\.\d+)[.:]?\s*(.*)', t) if bold > 8 else None
             near = last and last[:2] == (n, k) and 0 <= y - last[2] < 1.75 * size
+            if m and re.search(r'\.{4,}\s*\d*$', t):   # a line of the contents that ran over to the next page
+                cur = None
+                continue
             if m:
                 cur = section(f'{m.group(1)} CSR {m.group(2)}', '')
                 cur['h'], into, last = m.group(3), 'h', (n, k, y)
@@ -1643,6 +1660,9 @@ def ozark(codes, listed, problems):
         if not secs:
             problems.append(f'{c}: no rules ({h})')
             continue
+        g = re.sub(r'\s+Chapter\s+\w+(?:\s+-\s.*)?$', '', g)
+        if not h or re.fullmatch(r'Chapter \w+', h):
+            h = mo_name(os.path.join(RAW, 'mo', 'ch', c + '.pdf')) or h
         key = secs[0]['n'].split('.')[0]
         if any(s['n'].split('.')[0] != key for s in secs):
             problems.append(f'{c}: more than one chapter')
