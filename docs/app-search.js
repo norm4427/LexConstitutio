@@ -1068,7 +1068,8 @@
         if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
       } else {
         if (R.best) body += bestCard(R);
-        if (start) body += window.LexPlain.card(start);
+        if (start) body += window.LexPlain.card(start, R.issue);
+        else if (R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
       }
       for (const t of ORDER) {
         if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
@@ -1151,9 +1152,9 @@
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
-    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.match(q)).catch(() => null);
+    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q)])).catch(() => null);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
-      R.plain = await plain;
+      [R.plain, R.issue] = await plain || [];
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);

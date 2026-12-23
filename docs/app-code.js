@@ -1015,6 +1015,8 @@
         <p class="attrib">Sorted by a word search of the opinions, so a case can be missing or under an issue it treats only in part. Opinions: Caselaw Access Project (Harvard Law School Library), CourtListener (Free Law Project) and supremecourt.gov. Public domain.</p>`;
       pane.querySelectorAll('[data-iss]').forEach(b => { b.onclick = () => { const h = pane.querySelector(`#iss-${b.dataset.iss} h3`); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }; });
       pane.querySelectorAll('.usc-nod details').forEach(d => d.addEventListener('toggle', () => { const u = d.querySelector('[data-more]'); if (d.open && !u.firstChild) u.innerHTML = D.t[+u.dataset.more][1].slice(5).map(row).join(''); }));
+      const at = params.get('iss'), go = at && pane.querySelector(`[data-iss="${CSS.escape(at)}"]`);   // from a search or a case page
+      if (go) setTimeout(() => go.click(), 60);
     });
   }
 
