@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index, Citing lists]
+    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index, Citing lists, State good-law records]
     types: [completed]
   workflow_dispatch:
 permissions:
