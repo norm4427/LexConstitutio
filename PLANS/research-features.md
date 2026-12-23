@@ -151,3 +151,5 @@ appeals, hearings for the bills section)
 66. SHIPPED Dec 23: appeals decision pages 1.9 MB to 0.8 MB, state decision pages 1.3 to 0.7 MB, Overruled precedents 1.1 to 0.5 MB: they load the few
     case names they show (LexCore.casesOf), not the 600 KB list. The Opinion tab still loads it, because the text can name any case.
 67. SHIPPED Dec 23: justice pages 2.0 MB to 0.75 MB (docs/data/justice-cases/) and split pages 1.4 to 0.85 MB.
+68. SHIPPED Dec 23: the article writer's search shows how courts define the word searched for, and inserts a definition as a quotation with its footnote.
+69. NEXT: the words each appeals decision defines, on its own page.
