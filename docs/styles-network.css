@@ -26,4 +26,4 @@
 .nw-results { list-style: none; padding: 0; margin: 0 0 12px; } .nw-results li { padding: 5px 0; border-bottom: 1px solid var(--line); } .nw-results span { color: var(--ink-3); font-size: 13px; }
 .nw-try { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-3); }
 .case-tabs a[data-tab="network"] { white-space: nowrap; }
-@media (max-width: 700px) { .nw-g { width: 100%; justify-content: space-between; } .nw-lbl { font-size: 10px; } }
+@media (max-width: 700px) { .nw-g { width: 100%; justify-content: space-between; } .nw-lbl { font-size: 11px; } }

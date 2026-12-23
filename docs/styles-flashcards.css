@@ -2,7 +2,7 @@
 .qm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .qm-head h1 { margin-bottom: 8px !important; }
 .qm-profile { display: flex; flex-direction: column; align-items: flex-end; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); margin-bottom: 10px; }
-.qm-profile span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; }
+.qm-profile span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; }
 .qm-profile b { font: 500 16px var(--serif); }
 .qm-profile:hover { border-color: var(--accent); }
 .page-head kbd, .qm-actions kbd { font: 600 11px var(--sans); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink-3); background: var(--bg-elev); }
@@ -56,7 +56,7 @@
 .qm-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-elev); cursor: pointer; transition: all .15s; position: relative; }
 .qm-grade b { font-size: 15px; }
 .qm-grade span { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.qm-grade kbd { position: absolute; top: 6px; right: 8px; font-size: 10px; }
+.qm-grade kbd { position: absolute; top: 6px; right: 8px; font-size: 11px; }
 .qm-grade.g1 b { color: #c4453a; } .qm-grade.g2 b { color: #b7791f; } .qm-grade.g3 b { color: #2f8f5b; } .qm-grade.g4 b { color: #3a72c4; }
 [data-theme="dark"] .qm-grade.g1 b { color: #ef8a80; } [data-theme="dark"] .qm-grade.g2 b { color: #e6b45e; } [data-theme="dark"] .qm-grade.g3 b { color: #6cc496; } [data-theme="dark"] .qm-grade.g4 b { color: #7fa9ea; }
 .qm-grade:hover { border-color: currentColor; transform: translateY(-1px); box-shadow: var(--shadow); }
@@ -172,7 +172,7 @@
 @media (max-width: 700px) { .match-board { grid-template-columns: 1fr; } }
 
 /* Guide cards vs case cards: a coloured tag, a tinted card edge, and the outline previews */
-.fc-kind { display: inline-block; font: 700 10.5px/1 var(--sans, inherit); letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 99px; margin-right: 8px; vertical-align: 1px; font-style: normal; }
+.fc-kind { display: inline-block; font: 700 11px/1 var(--sans, inherit); letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 99px; margin-right: 8px; vertical-align: 1px; font-style: normal; }
 .fc-kind.gd { background: rgb(46 150 125 / .16); color: rgb(30 120 98); }
 .fc-kind.cs { background: var(--accent-soft); color: var(--accent); }
 :root[data-theme="dark"] .fc-kind.gd { color: rgb(110 210 185); }

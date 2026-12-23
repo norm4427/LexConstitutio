@@ -126,7 +126,7 @@ a.sp-row:hover { border-color: var(--accent); }
 .cc-status .cit-why-h .lcf { margin: 0 4px 0 0; }
 .cit-lab.cc-lab-r { background: #b3261e1a; color: #a3221b; } .cit-lab.cc-lab-o { background: #d9730d1f; color: #a85509; } .cit-lab.cc-lab-g { background: #2e7d3220; color: #2e7d32; }
 [data-theme="dark"] .cit-lab.cc-lab-r { color: #f2a59f; } [data-theme="dark"] .cit-lab.cc-lab-o { color: #f0b37a; } [data-theme="dark"] .cit-lab.cc-lab-g { color: #8fd694; }
-.cc-ai { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.cc-ai { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
 .cit-lab.cc-lab-y { background: #c9a4002b; color: #7d6500; } [data-theme="dark"] .cit-lab.cc-lab-y { color: #e6cf62; }
 @media (max-width: 640px) { .cc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cc-tabs a { white-space: nowrap; flex: none; } }
 /* phase 4 (PLANS/duet-circuit-phase4.md): unpublished and en banc labels, each side's test, signals for Supreme Court review */

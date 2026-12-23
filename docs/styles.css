@@ -137,6 +137,7 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; align-items: center; }
 .suggest span { color: var(--ink-3); font-size: 13.5px; margin-right: 4px; }
+:where(small) { font-size: max(.8333em, 11px); }      /* nothing smaller than 11px to read */
 .chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;
   padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-2);
@@ -308,7 +309,7 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 .jcard h3 { font: 500 21px/1.2 var(--serif); margin: 6px 0 14px; }
 .jcard .foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); }
 .jcard .foot b { color: var(--accent); font-variant-numeric: tabular-nums; }
-.badge { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 5px; margin-left: 6px; white-space: nowrap; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 5px; margin-left: 6px; white-space: nowrap; }
 
 /* ------------------------------------------------------------ author page */
 .author-head { display: flex; gap: 22px; align-items: center; }
