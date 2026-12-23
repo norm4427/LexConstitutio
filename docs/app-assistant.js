@@ -624,7 +624,7 @@
   }
   let pointsQ = null, pointsP = null;
   const citedFor = q => {
-    if (q !== pointsQ) { pointsQ = q; pointsP = Promise.all([lone(q) || !window.LexPlain ? '' : window.LexPlain.issueBox(q), window.LexCore.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).catch(() => '')]).then(x => x.filter(Boolean).join('')); }
+    if (q !== pointsQ) { pointsQ = q; pointsP = Promise.all([lone(q) || !window.LexPlain ? '' : window.LexPlain.issueBox(q), window.LexCore.loadScriptOnce('app-defined.js').then(() => window.LexDefined.box(q)).catch(() => ''), window.LexCore.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).catch(() => '')]).then(x => x.filter(Boolean).join('')); }
     return pointsP;
   };
   /* second stage: blend in meaning, then redraw (the words-only results stay up meanwhile) */

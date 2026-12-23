@@ -5,7 +5,8 @@ case, its row of each into 256 files, docs/data/casex/<xx>.js, named by the same
 
     window.CASEX_<xx> = {"<case id>": {"v": votes.js, "t": case-tags.js, "w": sc-lower.js, "i": issues.js,
                                        "s": official syllabus beside an Oyez summary (data/syllabi/, syllabi_both.py),
-                                       "n": the issues it is filed under, [[Code section, place, issue, law]] (issue-index.js)}}
+                                       "n": the issues it is filed under, [[Code section, place, issue, law]] (issue-index.js),
+                                       "d": the words its opinions define (build_defined_words.py)}}
 
 and docs/data/casex/t.js (window.CASEX_T), the name tables the rows point into. app.js casePart(name, id) puts the two
 together in the shape of the full file. Values are copied unchanged. Writes only files whose content changed.
@@ -56,6 +57,8 @@ def main():
     X = load_js(f'{DATA}/issue-index.js')
     for cid, places in json.load(open('data/issue_cases.json', encoding='utf-8')).items():
         rows.setdefault(cid, {})['n'] = [[t['k'], t['i'], t['t'], X['s'][t['k']]] for t in (X['t'][p] for p in places)]
+    for cid, words in json.load(open('data/defined_cases.json', encoding='utf-8')).items():
+        rows.setdefault(cid, {})['d'] = words
     shards = {format(i, '02x'): {} for i in range(N)}
     for cid in sorted(rows):
         shards[bucket(cid)][cid] = rows[cid]
