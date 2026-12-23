@@ -218,6 +218,14 @@ def main():
              'S': {'cases': [{k: cases[i][k] for k in ('id', 'n', 'cit', 'dec', 'y', 'citUS') if cases[i].get(k)} for i in sorted(named) if i in cases]},
              'I': {'c': {i: I['c'][i] for i in sorted(named) if i in I['c']}}}
         changed += write(f'{DATA}/justice-cases/{j}.js', f'window["JUSTICE_CASES_{j}"]={dumps(o)};\n')
+    # for the current docket's "Who may be writing each opinion": this term's argued cases already decided, their votes, the sitting justices
+    K = load_js('docket')
+    argued = {n for s in K.get('sittings') or [] for d in s['days'] for n in d['cases']}
+    term = [c for c in cases.values() if str(c.get('t')) == str(K['term']) and c.get('d') in argued]
+    now = {'S': {'cases': [{k: c[k] for k in ('id', 'n', 't', 'd', 'dec') if c.get(k)} for c in term]},
+           'V': {'j': V['j'], 'c': {c['id']: V['c'][c['id']][:3] for c in term if c['id'] in V['c']}},
+           'J': {'justices': [{k: j[k] for k in ('id', 'name', 'last', 'roles') if k in j} for j in load_js('justices')['justices'] if any(not r.get('end') for r in j.get('roles') or [])]}}
+    changed += write(f'{DATA}/term-opinions.js', f'window.TERM_OPINIONS={dumps(now)};\n')
     # for an appeals decision's page: the doctrines each Supreme Court case it cites is filed under, and the decisions in a circuit split
     D, of = load_js('doctrines')['d'], {}
     for n, d in enumerate(D):
