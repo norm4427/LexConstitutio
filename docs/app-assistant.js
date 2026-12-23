@@ -527,7 +527,7 @@
           const ws = new Set(tok(s));
           let w = 0;
           for (const [t, v] of want) if (ws.has(t)) w += v;
-          if (leads.length && !w && !/^(Holding|Summary)/.test(lab)) continue;   // after the first, a case speaks to the question's own words or by its holding
+          if (!w && !(leads.length ? /^(Holding|Summary)/ : /^(Holding|Summary|Ruling)/).test(lab)) continue;   // a case speaks to the question's own words or by its holding
           const score = au * (FACTS.test(s) || (ASKS.test(s) && !/\bheld that\b/i.test(s)) ? 0.4 : 1) * (/^Ruling/.test(lab) ? 0.6 : /^(Key|Syll)/.test(lab) ? (DECIDES.test(s) ? 0.6 : 0.4) : 1) * (DANGLES.test(s) ? 0.6 : 1) * (0.2 + w / totalW) * (/\b(held|holds|hold that|violates?|requires?|may|cannot|unconstitutional)\b/i.test(s) ? 1.2 : 1);
           if (!b || score > b.score) b = { s, score, cov: 1, r, rank: 0, lab, ws, w: w / totalW };
         }
