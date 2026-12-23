@@ -89,8 +89,9 @@ ban means note it and move on.
 2. State administrative code terms (kiro/state-admin-terms): read each state's terms page for its code and register and
    record it in PLANS/kiro-state-admin-terms.md. Check only. Status: open
 3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
-   TX, FL and NY need the owner. Status: Step 1 done (kiro/ag-terms, PLANS/kiro-ag-terms.md: 43 states; 1 clear reuse (DC),
-   2 restricted, 5 blocked, 35 unclear). Step 2 (DC import) on kiro/ag-dc.
+   TX, FL and NY need the owner. Status: terms checked Dec 23 for 42 states and DC
+   (PLANS/kiro-ag-terms.md): 0 clear reuse, 2 restricted, 5 blocked, 36 unclear. A seven-opinion DC import is on hold, not
+   published: dc.gov's license and the opinions site's own footer conflict. The owner decides.
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
