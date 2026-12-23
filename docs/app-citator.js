@@ -231,7 +231,7 @@
   }
 
   // Grid view (Shepard's Grid View, Graphical KeyCite): citing decisions by court and decade. Supreme Court rows come from
-  // the citing list above; the courts of appeals from data/circuit-sc-cites.js (published decisions since 2010, the 40 most recent).
+  // the citing list above; the courts of appeals from data/circuit-sc/ (published decisions since 2010, the 40 most recent).
   const CIRCUIT_NAMES = { ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.', ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
   function gridData(rec, byId, circ, cr) {
     const rowsOf = new Map();
@@ -294,7 +294,7 @@
           if (!box || st.view !== 'grid') return;
           if (circ || (cr && cr.g)) { box.innerHTML = gridHtml(gridData(rec, byId, circ, cr), !!(cr && cr.g)); return; }
           box.innerHTML = '<p class="muted-line">Loading the courts of appeals…</p>';
-          data('circuit-sc-cites', 'CIRCUIT_SC').then(M => { circ = (M && M[c.id]) || []; }).catch(() => { circ = []; }).then(() => { if (alive()) drawGrid(); });
+          window.LexCore.circuitCites(c.id).then(L => { circ = L; }).catch(() => { circ = []; }).then(() => { if (alive()) drawGrid(); });
         };
         const draw = keepFocus => {
           const focus = keepFocus && document.activeElement && el.contains(document.activeElement) ? [document.activeElement.dataset.yr || (document.activeElement.hasAttribute('data-q') ? 'q' : ''), document.activeElement.selectionStart] : null;

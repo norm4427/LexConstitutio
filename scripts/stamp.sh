@@ -13,7 +13,7 @@ FAILED=
 PY=
 for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then PY=$p; break; fi; done
 [ -n "$PY" ] || { echo "stamp.sh: no Python found" >&2; exit 1; }
-[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_page_picks build_article_search build_coverage build_case_extras build_article_shortrefs; do
+[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_page_picks build_circuit_sc build_article_search build_coverage build_case_extras build_article_shortrefs; do
   $PY scripts/$s.py || FAILED="$FAILED $s.py"
 done
 [ "$1" = code ] || $PY scripts/check_shards.py --write || FAILED="$FAILED check_shards.py"

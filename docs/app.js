@@ -1858,6 +1858,11 @@
     return Promise.all(ks.map(k => loadData('case/' + k, 'CASE_S_' + k))).then(() => ({
       cases: ids.map(id => { const c = window['CASE_S_' + caseShard(id)][id]; return c && { id, ...c }; }).filter(Boolean) })).catch(caseNames);
   }
+  /* Courts of appeals decisions citing a Supreme Court case, newest first: [["ca6-2026", id], ...] (scripts/build_circuit_sc.py) */
+  function circuitCites(id) {
+    const k = caseShard(id);
+    return loadData('circuit-sc/' + k, 'CSC_' + k).then(X => !X[id] ? [] : X[id].split(';').flatMap(g => { const [c, ids] = g.split(':'); return ids.split(',').map(i => [c, i]); }));
+  }
   function casePreview(id, params) {
     const tk = routeToken, k = caseShard(id);
     loadData('case/' + k, 'CASE_S_' + k).then(D => {
@@ -6191,7 +6196,7 @@
   function citeCounts(el) {
     if (el && el.querySelector('[data-cites]:empty')) loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.badges(el)).catch(() => {});
   }
-  window.LexCore = { usCit, clauseSection, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { usCit, clauseSection, citeCounts, review, articlesFor, casePart, caseShard, circuitCites, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
