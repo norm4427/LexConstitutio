@@ -47,6 +47,7 @@ global.document = { createElement: () => ({}), body: { appendChild(el) {
 } } };
 global.DOMParser = class { parseFromString(h) { return { body: { textContent: h.replace(/<[^>]+>/g, '') } }; } };
 global.LexCore = {
+  esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
   loadData: (name, g) => { run(metaFile); Object.assign(window[g], { base: 'IX/', tbase: 'TEXT/', dbase: 'DATA/' }); return Promise.resolve(window[g]); },
   loadScriptOnce: src => new Promise((res, rej) => { try { run(where(src)); res(); } catch (e) { rej(e); } }),
 };
