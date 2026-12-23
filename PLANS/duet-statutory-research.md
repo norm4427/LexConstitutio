@@ -290,6 +290,53 @@ Round 3 PC steps (after #141 and #142):
 2. `python scripts/state_session_laws.py --check`, then `--upload` (reads every state shard).
 3. `python scripts/r2_statutes_sync.py data` (the updated state-acts.js), stamp and push.
 
+## Round 4 (Dec 23, the owner asked for official text links for more states' session laws): PR on duet/state-law-links
+
+Every state site tried refused this cloud session (the agent proxy answers 403 for each one: Wisconsin,
+Minnesota, Illinois, New Jersey, D.C., Rhode Island, Iowa, Hawaii, Florida), so no state site could be opened from here.
+What could be tested in the cloud was tested against the links the state codes themselves print beside their history
+lines (from the statutes mirror: every section of the Minnesota Statutes, Code of Virginia, California Codes and Texas
+Statutes, 351,132 linked history items).
+
+- **`data/state_laws/links.json`**: link patterns built from a law's id (`{y}`, `{n:4}` zero-padded, `{y:yy}`,
+  `{y:odd}`/`{y:odd1}`/`{y:even}` for two-year sessions, `{year}` the law's year), with the years each site covers and a
+  status. `state_session_laws.py` uses only status `ok`, and only for a law whose history line gives no link.
+- **Tested (status ok):** Minnesota (regular, special and extra sessions, `revisor.mn.gov/laws/{y}/{0|1|2}/{n}/`): the
+  pattern gives the printed link for 132,136 of 132,166 history items (the other 30 print a link to a different law).
+  Virginia 1994–2024 (`legacylis.virginia.gov/cgi-bin/legp604.exe?{yy}{1|2|3}+ful+CHAP{nnnn}`): 52,038 of 52,055
+  regular-session items, 2,124 of 2,227 Special Session I, 12 of 14 Special Session II (the rest print the
+  regular-session link for the same chapter number, a different law). Before 1994 Virginia has no such page; from 2025
+  the Code links bill pages, which need the bill number.
+- **California:** the code build already made a Legislature bill link from the bill named in each history line
+  (`build_state_codes.ca_hist`, 1999 on), but the law records never used it. It is now the law's link when the bill
+  follows that law's own citation in the line ("Stats. 2019, Ch. 497, Sec. 25. (AB 991)"): 49,257 of 49,912 linked
+  items; the other 655 name the bill after a different citation ("as amended by Stats. 2024, Ch. 497 ... by Stats. 2025,
+  Ch. 67, Sec. 2. (AB 1170)") or are extraordinary-session laws, whose bills are numbered differently. In the mirror's
+  current law records California has no links, Minnesota 14,213 of 14,232 laws, Virginia 18,464 of 32,373 (13,897 of the
+  rest are before 1994), Texas 5,012 of 21,263.
+- **Candidates, not used until tested (status candidate):** D.C., Florida (1997 on), Hawaii, Iowa, Illinois (89th
+  General Assembly on), Maine (public laws), Michigan, North Carolina (S.L. numbers), New Jersey, Ohio (bill pages),
+  Oregon, Pennsylvania, Rhode Island, Wisconsin. These are the address patterns of each legislature's (or, in Florida,
+  the Department of State's) session-law pages, written from how those sites name their files; none has been opened.
+  `scripts/check_state_law_links.py` tests each on real laws from the state's index (oldest, newest and between),
+  follows robots.txt, waits 2 seconds between requests, stops a state on a 401, 403, 429, bot check or refused
+  connection, and with `--write` marks each entry `ok` (with the earliest passing year as `from`) or `failed`.
+- **Left out (no pattern):** the address needs the bill number, which the history lines don't print, or an id only the
+  site knows: Texas (its lines carry bill links already), Connecticut, Idaho, Indiana, Kansas, Louisiana, Montana,
+  Nebraska, New Hampshire, New Mexico, Oklahoma, South Carolina, South Dakota, Utah, Vermont, Washington, West Virginia,
+  Delaware (cited by volume), Illinois before 1995.
+- **Page wording:** a link to a bill page (California, Texas, Virginia from 2025) reads "The enacted bill at the state's
+  site"; other links read "The law at the state's site".
+- Tests: `tests/test_state_session_laws.py` (links built for 204 real history items, `tests/fixtures/state_law_links.json`,
+  against the printed link) and `tests/test_check_state_law_links.py` (what counts as a working link, local server).
+
+Round 4 PC steps:
+1. `python scripts/check_state_law_links.py`, read what each link gave, then `python scripts/check_state_law_links.py
+   --write` (one request every 2 seconds; 14 states × 8 laws, about 5 minutes).
+2. `python scripts/state_session_laws.py --check`, then `--upload` (California's links and the Minnesota and Virginia
+   gap-fillers need no step 1; the candidates that passed are added too).
+3. `sh scripts/stamp.sh code` for `docs/app-state-laws.js`, and push.
+
 ## What is left, ranked by value
 
 Done in round 2: the 29 U.S.C. 701–718 outline gap, the act name under each Code section heading, defined terms,
@@ -305,8 +352,9 @@ High value, lower effort:
 5. Done Dec 22: defined terms marked inside the section text (`LexActs.markTerms`).
 
 High value, higher effort:
-6. State session laws: done in round 3 for 35 codes; next, the official text links for more states (each state's
-   session-law site address pattern), and history lines for the 15 codes printed without them here.
+6. State session laws: done in round 3 for 35 codes. Official links, round 4 (Dec 23): California added, Minnesota and
+   Virginia patterns for laws whose line has no link, and 14 more states' patterns waiting for a PC test
+   (`check_state_law_links.py`). Still left: history lines for the 15 codes printed without them here.
 7. Classification tables (GovInfo has none; uscode.house.gov on the PC): exact Pub. L. section → Code section for every
    law since 1957, including uncodified and repealed sections, so amending laws get full crosswalks too.
 8. Rulemaking chain: Federal Register final rules → the CFR parts → the statute, with effective dates, and court
