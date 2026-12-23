@@ -99,7 +99,7 @@ ban means note it and move on.
    (SC, already built), 22 unclear, 9 restricted as worded, 13 blocked, 5 vendor-hosted. The owner decides on the 22 and 9.
 3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
    TX, FL and NY need the owner. Status: terms checked Dec 23 for 42 states and DC
-   (PLANS/kiro-ag-terms.md): 0 clear reuse, 2 restricted, 5 blocked, 36 unclear. A seven-opinion DC import is on hold, not
+   (PLANS/kiro-ag-terms.md): 0 clear reuse, 14 restricted, 6 blocked, 23 unclear. A seven-opinion DC import is on hold, not
    published: dc.gov's license and the opinions site's own footer conflict. The owner decides.
 
 
