@@ -56,28 +56,39 @@
   // near the top alike, the state's highest court goes first
   const highFirst = list => list.map((h, i) => [i - (isHigh(h) ? 2.5 : 0), h]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
-  /* One state's decisions on a question: { list: up to three, with excerpts, typed: the search a reader could go on with } */
-  async function inState(st, text) {
-    await ready();
-    const X = T(), words = wordsOf(text), filters = { st }, L = [];
+  // published opinions of the courts of appeals first, the same way
+  const publishedFirst = list => list.map((h, i) => [i - (MODES.circuit.best(h) ? 2.5 : 0), h]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+
+  /* The decisions on a question, from one state ({ st }), every state, or the courts of appeals (by 'circuit', { court }):
+     { list: up to max, with excerpts, typed: the search a reader could go on with } */
+  async function leaders(by, filters, text, max = 3) {
+    await ready(MODES[by].X);
+    const X = MODES[by].X(), state = by === 'state', order = state ? highFirst : publishedFirst, L = [];
+    if (window.LexBool.detect(text)) {      // quotes and connectors, as written
+      const ast = window.LexBool.parse(text), hits = window.LexBool.retrieval(ast) ? await X.bool(ast, { limit: max * 3, filters }) : {}, got = (hits.list || []).slice();
+      await X.snippets(got, '', { n: max * 2, bool: ast, filters });
+      return { list: order(got).slice(0, max), typed: text };
+    }
+    const words = wordsOf(text, X);
     if (!words.length) return { list: L, typed: '' };
-    const R = await reader(words);
+    const R = await reader(words, X);
     let ask = words, typed = '';
     // opinions with every word in one paragraph; when few, those without the commonest word (of five or more words, the two commonest)
-    for (let k = 0; k < (words.length > 4 ? 3 : 2) && L.length < (k > 1 ? 1 : 3) && ask.length && (ask.length > 1 || words.length === 1); k++) {
-      const ast = R.ast(ask), hits = await X.bool(ast, { limit: 8, filters });
-      let got = highFirst(hits.list || []).slice(0, 6);
+    for (let k = 0; k < (words.length > 4 ? 3 : 2) && L.length < (k > 1 ? 1 : max) && ask.length && (ask.length > 1 || words.length === 1); k++) {
+      const ast = R.ast(ask), hits = await X.bool(ast, { limit: max + 5, filters });
+      let got = order(hits.list || []).slice(0, max * 2);
       // the highest court has its say when only lower courts are near the top
-      if (got.length && !k && !got.slice(0, 3).some(isHigh)) got = ((await X.bool(ast, { limit: 1, filters: { st, level: 'high' } })).list || []).slice(0, 1).concat(got);
+      if (state && got.length && !k && !got.slice(0, 3).some(isHigh)) got = ((await X.bool(ast, { limit: 3, filters: { ...filters, level: 'high' } })).list || []).slice(0, 3).concat(got);
       const at = new Map(got.map((h, i) => [h.id, i]));
-      await X.snippets(got, ask.join(' '), { n: 7, bool: ast, filters });
+      await X.snippets(got, ask.join(' '), { n: max * 2 + 3, bool: ast, filters });
       got.sort((a, b) => at.get(a.id) - at.get(b.id));
       for (const h of got) if (!L.some(x => x.id === h.id)) L.push(h);
       if (got.length) typed = typed || R.typed(ask);
       ask = R.fewer(ask);
     }
-    return { list: L.slice(0, 3), typed };
+    return { list: L.slice(0, max), typed };
   }
+  const inState = (st, text) => leaders('state', { st }, text);
 
   /* Every state or circuit: { say, typed, ast, hits, words, map: court's name -> its candidates, best first } */
   async function survey(q, filters, mode) {
@@ -204,5 +215,5 @@
     <p><button class="btn btn-ghost btn-sm" type="button" data-csv hidden>Download as a spreadsheet (CSV)</button></p>
     <p class="sx-op-source">${MODES[by].note}</p>`;
 
-  window.LexSurvey = { mount, html, inState, _forms: forms };
+  window.LexSurvey = { mount, html, inState, leaders, _forms: forms };
 })();

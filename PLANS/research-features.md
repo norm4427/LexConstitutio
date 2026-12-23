@@ -173,3 +173,4 @@ appeals, hearings for the bills section)
    the state code list or, for cases outside the citation graph, the full case list (data/cfr/bycase/). NEXT: scotus-lite.js (600 KB) on case pages, #/compare.
 85. SHIPPED Dec 23: state by state. One question, the leading decision of every state with its passage and a spreadsheet download (docs/app-state-survey.js), from 50-state surveys, State courts and the assistant.
 86. SHIPPED Dec 23: circuit by circuit, the same view for the Supreme Court and the 13 circuits, and opinion search limited to one circuit; linked from splits, Compare circuits and the assistant.
+87. SHIPPED Dec 23: the article writer searches inside appeals and state court opinions (LexSurvey.leaders), takes a state reporter cite, quotes with the page or paragraph, cites state decisions (court in the parenthetical, public domain cites), and the draft check reads them and names later reversals.

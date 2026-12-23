@@ -78,7 +78,9 @@
     const U = await units();
     return U.filter(u => u.id === x.id || u.alias === x.id || new RegExp('^' + x.id + '[sc]\\d').test(u.id)).map(u => u.text);
   }
-  const href = x => x.k === 'c' ? (x.ct ? '#/circuit/' : '#/case/') + x.id : x.k === 'a' ? '#/article/' + encodeURIComponent(x.id)
+  // a lower court's decision is a court of appeals one ("ca9/2013/872635") or a state one ("tx/1998/2453144")
+  const isState = x => x.k === 'c' && !!x.ct && !/^ca(?:\d+|dc|fc)\//.test(x.id);
+  const href = x => x.k === 'c' ? (x.ct ? isState(x) ? '#/state-court/' : '#/circuit/' : '#/case/') + x.id : x.k === 'a' ? '#/article/' + encodeURIComponent(x.id)
     : x.k === 's' ? '#/code/' + x.id : x.k === 'r' ? `#/code/cfr/${x.tt}/${x.s.split('.')[0]}${x.pt ? '' : '?s=' + encodeURIComponent(x.s)}`
       : x.k === 'u' ? '#/corner/constitution?c=' + x.id : x.k === 'b' && x.id && x.lib ? '#/library/book/' + x.id : x.k === 'w' && /^https?:\/\//i.test(x.url || '') ? x.url : '';
   const thisYear = () => new Date().getFullYear();
@@ -89,6 +91,36 @@
     if (!/Cir\./.test(ct || '')) return null;
     const doc = /^Nos?\. /.test(cite || ''), x = { k: 'c', id: h.id, ct, name: window.LexCite ? LexCite.caseName(h.title) : h.title, full: h.title, cite: doc ? '' : cite || '', docket: doc ? cite : '', date: d || '', year: (d || '').slice(0, 4) };
     return x;
+  }
+  /* A state decision ("tx/1998/2453144") as a source. */
+  async function stateSource(to) {
+    await C().loadScriptOnce('app-state-courts.js');
+    const s = await window.LexStateCourts.cited(to).catch(() => null);
+    if (!s) return null;
+    const e = s.e, d = e.d || '', x = { k: 'c', id: to, ct: s.bb, name: window.LexCite ? LexCite.caseName(e.n) : e.n, full: e.n, cite: e.c || '', docket: e.no ? `No. ${e.no}` : '', date: d, year: d.slice(0, 4), short: '' };
+    x.short = window.LexWriterCite.caseShort(x.name);
+    if (s.pd || /^(?:19|20)\d\d[ -]\D/.test(e.c || '')) x.pd = 1; else if (e.c && !s.court) x.nc = 1;
+    return x;
+  }
+  /* What later decisions did to a lower court's decision, in a few words; '' when nothing negative is known. */
+  async function treatment(x) {
+    if (x.k !== 'c' || !x.ct) return '';
+    if (isState(x)) return C().loadScriptOnce('app-state-cites.js').then(() => LexStateCites.decision(x.id)).then(t => t && t.flag ? t.label : '').catch(() => '');
+    const F = await C().loadData('ccit-flags', 'CCIT_FLAGS').catch(() => null), id = x.id.split('/').pop(), on = k => ((F && F[k]) || []).some(i => String(i) === id);
+    return on('r') ? 'Reversed, vacated, overruled or abrogated' : on('rp') ? 'Reversed, vacated, overruled or abrogated in part, or on other grounds' : '';
+  }
+  const treated = async x => { const t = await treatment(x); return t ? `${t}, according to a later decision. Open the case to see which.` : ''; };
+  /* inside(where, q): decisions whose text answers the search: where is 'circuit', 'state' (every state) or a state's name.
+     -> { rows: [{x, meta, note, snip}], more: the same search on the search page } */
+  async function inside(where, q) {
+    await C().loadScriptOnce('app-state-survey.js');
+    const by = where === 'circuit' ? 'circuit' : 'state', filters = by === 'circuit' ? { court: 'circuit' } : where === 'state' ? {} : { st: where };
+    const R = await window.LexSurvey.leaders(by, filters, q, 6);
+    const rows = await Promise.all(R.list.map(async h => {
+      const x = by === 'circuit' ? circuitSource({ id: h.loc, title: h.title, meta: h.meta }) : await stateSource(h.loc);
+      return x && { x, meta: '', snip: h.snip, note: await treated(x) };
+    }));
+    return { rows: rows.filter(Boolean), more: R.typed ? C().hashFor('search', { type: by === 'circuit' ? 'mention' : 'stateop', q: R.typed, ...filters }) : '' };
   }
   function bookSource(h) {
     const [au, y] = String(h.meta || '').split(' · ');
@@ -114,6 +146,12 @@
       }
       out.push(r);
       return out;
+    }
+    // a state decision's cite: "661 S.W.2d 497"
+    if (/^\d{1,4}[ -][A-Za-z].*[ -]\d{1,6}$/.test(q.trim()) && !/^\d+\s*(?:U\.?\s?S\.?|F\.?)\s*(?:\d|\w*Supp)/i.test(q.trim())) {
+      const hits = await C().loadScriptOnce('app-state-cites.js').then(() => LexStateCites.find(q)).catch(() => []);
+      for (const [, to] of hits.slice(0, 3)) { const x = await stateSource(to); if (x) out.push({ x, meta: '', top: true, note: await treated(x) }); }
+      if (out.length) return out;
     }
     if (!window.LexSmart) return out;
     const S = await Promise.resolve(LexSmart.ensureIndex && LexSmart.ensureIndex()).then(() => LexSmart.search(q, {})).catch(() => null);
@@ -163,5 +201,5 @@
   const LABEL = { c: 'Supreme Court', a: 'Article', s: 'U.S. Code', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page', o: 'Other source' };
   const kindName = x => x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
   const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? `U.S. Const. ${x.loc}` : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
-  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource };
+  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
 })();

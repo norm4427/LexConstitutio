@@ -1,7 +1,8 @@
 /* Footnote citations for the article writer (window.LexWriterCite). Pure functions, no page access, so tests run them in node.
    A source is a small record kept in the draft (st.src): a case {k:'c', id, name, cite, docket, date, year, short} or an article
    {k:'a', id, au:[names], t, v, j, jn (journal abbreviation), fp, y}. The others: a court of appeals decision is a case with ct
-     ("3d Cir."); {k:'s'} a U.S. Code section (tt title, s section, nm act name); {k:'r'} a regulation (tt, s, pt 1 for a whole
+     ("3d Cir."), a state decision one with its court ("Tex. Crim. App."; nc 1: the reporter names the court, so the
+     parenthetical doesn't; pd 1: a public domain cite, "1999 ME 110"); {k:'s'} a U.S. Code section (tt title, s section, nm act name); {k:'r'} a regulation (tt, s, pt 1 for a whole
      part, y); {k:'u'} the Constitution (loc "art. I, § 8, cl. 3"); {k:'b'} a book (au, t, vol, ed, y); {k:'w'} a web page
      (au, t, site, d, url, seen); {k:'o'} any other source as typed (full, short; *stars* set italics). A citation in a footnote is {s: source key, pin, sig, paren}.
    render() walks the draft's citations in footnote order and picks the Bluebook form for each one:
@@ -70,17 +71,21 @@
   const html = runs => runs.map(r => { let h = esc(r.t); if (r.sc) h = `<span class="sc">${h}</span>`; if (r.i) h = `<i>${h}</i>`; return h; }).join('');
   const text = runs => runs.map(r => r.t).join('');
 
+  // rule 10.3.3: a public domain cite carries its year, and its pin is a paragraph
+  const para = pin => pin ? `, ${/^\d/.test(pin) ? (/[-–,]/.test(pin) ? '¶¶ ' : '¶ ') : ''}${pin}` : '';
   // the citation itself, without signal
   function fullCase(x, c) {
     const r = repOf(x.cite), pin = String(c.pin || '').trim();
     const name = x.name || '';
-    if (r) return [R(name, { i: true }), R(`, ${r.vol} ${r.rep} ${r.page}${pin && pin !== r.page ? ', ' + pin : ''} (${x.ct ? x.ct + ' ' : ''}${x.year || ''})`)];
+    if (x.pd) return [R(name, { i: true }), R(`, ${x.cite}${para(pin)}`)];
+    if (r) return [R(name, { i: true }), R(`, ${r.vol} ${r.rep} ${r.page}${pin && pin !== r.page ? ', ' + pin : ''} (${x.ct && !x.nc ? x.ct + ' ' : ''}${x.year || ''})`)];
     // no reporter yet: the slip-opinion form (rule 10.8.1)
     const dt = fullDate(x.date);
     return [R(name, { i: true }), R(`, ${/^Nos?\. /.test(x.docket || '') ? '' : 'No. '}${x.docket || '___'}${pin ? ', slip op. at ' + pin : ''} (${x.ct || 'U.S.'} ${dt || x.year || ''})`)];
   }
   function shortCase(x, c) {
     const r = repOf(x.cite), pin = String(c.pin || '').trim(), sn = x.short || caseShort(x.name);
+    if (x.pd) return [R(sn, { i: true }), R(`, ${x.cite}${para(pin)}`)];
     if (r) return [R(sn, { i: true }), R(`, ${r.vol} ${r.rep} ${pin ? 'at ' + pin : r.page}`)];
     return [R(sn, { i: true }), R(pin ? `, slip op. at ${pin}` : `, No. ${x.docket || '___'}`)];
   }

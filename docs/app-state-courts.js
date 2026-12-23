@@ -354,7 +354,16 @@
     app.innerHTML = `<div class="fade-in">${head('<a href="#/state-courts">State courts</a>', 'Decision not found', 'This decision is not in the state court index. <a href="#/state-courts">Browse the state courts →</a>')}</div>`;
   }
 
+  /* what a citation to a decision needs: its index entry, the court for the parenthetical ('' when the reporter names it),
+     whether the cite is a public domain one, and the court's name; "tx/1998/2453144" (app-writer-sources.js) */
+  async function cited(to) {
+    const [st, y, id] = to.split('/');
+    await loadCourts();
+    const o = court(st), e = o && (await loadDecade(st, decOf(y))).find(x => String(x.i) === id);
+    return e ? { e, ...citeParts(st, e.c, e), bb: e.x || o.bb, name: o.name, state: o.state } : null;
+  }
   window.LexStateCourts = {
+    cited,
     view(seg, params) {
       if (seg[0] === 'state-courts' || !seg[1]) return viewHome(params);
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
