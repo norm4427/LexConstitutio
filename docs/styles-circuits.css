@@ -157,3 +157,6 @@ a.sp-row:hover { border-color: var(--accent); }
 .cs-method summary h4 { display: inline; }
 .cs-method p { margin: 8px 0; font-size: 14px; line-height: 1.55; }
 .cs-method .muted { color: var(--ink-3); font-size: 13px; }
+
+.sc-text { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; margin-top: 12px; }
+.sc-text .input { flex: 1 1 260px; width: auto; }

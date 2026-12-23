@@ -66,6 +66,7 @@
       <h1>50-state surveys</h1>
       <p>Compare how the states handle ${nIss} contested issues. Each map shows where every state stands under its own code; choose a state to read the sections behind its color and the federal appeals decisions that apply them.</p>
       <div class="si-pick"><label for="si-state">Or see one state on every issue</label><select id="si-state" class="input"><option value="">Choose a state…</option>${opts}</select></div>
+      <form class="si-pick si-ask" id="si-ask"><label for="si-q">Or compare the courts of every state on your own question</label><input id="si-q" class="input" type="search" required placeholder="good faith exception"><button class="btn btn-primary" type="submit">Compare</button></form>
       ${C.codeTabs ? C.codeTabs() : ''}
     </div>
     <section class="section si-cats si-first">${D.cats.map(g => `<div class="si-cat"><h2>${esc(g.n)}</h2><div class="si-cards">${g.issues.map(id => {
@@ -74,6 +75,7 @@
       return `<a class="si-card" href="#/states/${esc(id)}">${tileMap(D, I, { mini: true })}<div><h3>${esc(I.n)}</h3><p>${esc(I.q)}</p><p class="muted-line">${top}</p></div></a>`;
     }).join('')}</div></div>`).join('')}
     <p class="attrib">Statute text from each state’s code as published on this site (sources are credited on each code’s page). Stances are this site’s reading of the quoted sections; a court may have blocked a law, and codes change, so check the current code before relying on one.</p></section></div>`;
+    document.getElementById('si-ask').onsubmit = e => { e.preventDefault(); location.hash = C.hashFor('search', { type: 'stateop', by: 'state', q: document.getElementById('si-q').value.trim() }); };
     document.getElementById('si-state').onchange = e => { if (e.target.value) location.hash = '#/states?st=' + e.target.value; };
   }
 

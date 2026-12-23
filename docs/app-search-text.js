@@ -535,7 +535,8 @@
     const { all, eligible } = await candidates(rows, f);
     const page = pager(all, eligible, c => c.at || '', ideal * 1.5 || 1, opt.limit || 24);
     return { whole: !cut.length, note: cut.join(' '), n: all.length, exact: plan.exact && !f.optype && !f.author && !f.after && !f.before,
-      list: await page.next(), next: page.next, more: page.more, left: page.left };
+      list: await page.next(), next: page.next, more: page.more, left: page.left,
+      rows: all, pick: (some, limit) => pager(some, eligible, c => c.at || '', ideal * 1.5 || 1, limit) };   // for app-state-survey.js
   }
 
   /* ------------------------------------------------------------ snippets */

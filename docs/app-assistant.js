@@ -632,53 +632,20 @@
     const m = [...new Set([...q.matchAll(new RegExp('\\b(' + STATES + ')(?:n|an|ian)?\\b', 'gi'))].map(x => x[1].toLowerCase()))];
     return m.length === 1 ? STATES.split('|').find(x => x.toLowerCase() === m[0]) : '';
   }
-  const LOOSE = new Set('without state states law laws court courts supreme constitution constitutional constitutionally allow allows allowed permit permits permitted require requires required recognize recognizes recognized protect protects protected legal illegal lawful unlawful right rights rule rules ruled say says said decide decided hold held case cases decision decisions violate violates need needs get use uses apply applies during after before admissible valid enough'.split(' '));
-  const stateWords = (q, st) => { const all = q.replace(new RegExp('\\b' + st + "(?:n|an|ian)?(?:['’]s)?\\b", 'gi'), ' ').replace(/[^\w\s'’-]/g, ' ').split(/\s+/).filter(w => w && !QSTOP.has(stem(w.toLowerCase())) && !QSTOP.has(w.toLowerCase()));
-    const own = all.filter(w => !LOOSE.has(w.toLowerCase())); return own.length ? own : all; };
+  const stateWords = (q, st) => q.replace(new RegExp('\\b' + st + "(?:n|an|ian)?(?:['’]s)?\\b", 'gi'), ' ').replace(/[^\w\s'’-]/g, ' ').split(/\s+/)
+    .filter(w => w && !QSTOP.has(stem(w.toLowerCase())) && !QSTOP.has(w.toLowerCase())).join(' ');
   let statesQ = '', statesP = null;
   function statesFor(q) {
     const st = stateOf(q);
     if (!st) return Promise.resolve('');
     if (q === statesQ) return statesP;
     statesQ = q;
-    const words = stateWords(q, st).join(' ');
-    return statesP = !words ? Promise.resolve('') : Promise.all([window.LexCore.loadScriptOnce('app-search-text.js'), window.LexCore.loadScriptOnce('app-boolean.js')]).then(async () => {
-      const X = window.LexText.state, filters = { st }, own = (await X.ensure(), X.parse(words).words);
-      // the index holds words as written, so each is asked for in its usual forms ("draw" also as draws, drawn, drawing)
-      const one = w => /[^s]s$/.test(w) && w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss)es$/, '$1').replace(/s$/, '') : w;
-      const forms = w => {
-        const x = one(w);
-        return [...new Set([w, x, ...(/[^aeiou]y$/.test(x) ? ['ies', 'ied'].map(e => x.slice(0, -1) + e) : /e$/.test(x) ? ['s', 'd'].map(e => x + e).concat(x.slice(0, -1) + 'ing')
-          : ['s', 'ed', 'ing', ...(/w$/.test(x) ? ['n'] : [])].map(e => x + e))])];
-      };
-      const F = new Map(own.map(w => [w, forms(w)]));
-      await X.load([...F.values()].flat());
-      const df = w => (X.list(w) || { df: 0 }).df, n = w => F.get(w).reduce((a, x) => a + df(x), 0);
-      const root = w => { const L = F.get(w).filter(x => x === w || df(x)); return L.length > 1 ? `(${L.join(' OR ')})` : L[0]; };
-      // the same words as a reader would type them, for the link: landlord! /p evict!
-      const typed = w => { const x = one(w).replace(/e$/, ''); return x.length > 3 ? x + '!' : one(w); };
-      // opinions with every word in one paragraph; when few, those without the commonest word (of five or more words, the two commonest)
-      const L = [], high = new Set(Object.entries(X.FT.courts || {}).filter(([, c]) => c[3] === 'high').map(([k]) => k));
-      let ask = own.slice(0, 6), first = '';
-      for (let k = 0; k < (own.length > 4 ? 3 : 2) && L.length < (k > 1 ? 1 : 3) && ask.length && (ask.length > 1 || own.length === 1); k++) {
-        const sq = ask.map(root).join(' /p '), ast = window.LexBool.parse(sq),
-          hits = await X.bool(ast, { limit: 8, filters });
-        // near the top alike, the state's highest court goes first; and it has its say when only lower courts are there
-        const top = h => high.has(h.href.split('/')[2]);
-        let got = (hits.list || []).map((h, i) => [i - (top(h) ? 2.5 : 0), h]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 6);
-        if (got.length && !k && !got.slice(0, 3).some(top)) got = ((await X.bool(ast, { limit: 1, filters: { st, level: 'high' } })).list || []).slice(0, 1).concat(got);
-        const at = new Map(got.map((h, i) => [h.id, i]));
-        await X.snippets(got, ask.join(' '), { n: 7, bool: ast, filters });
-        got.sort((a, b) => at.get(a.id) - at.get(b.id));
-        for (const h of got) if (!L.some(x => x.id === h.id)) L.push(h);
-        if (got.length) first ||= ask.map(typed).join(' /p ');
-        const common = ask.reduce((a, b) => n(b) > n(a) ? b : a);
-        ask = ask.filter(w => w !== common);
-      }
-      if (!L.length) return '';
-      return `<section class="ra-states" aria-label="State court decisions"><h2>${esc(st)} decisions</h2><ol class="ra-list">${L.slice(0, 3).map(x => `<li class="ra-item"><div class="ra-body">
+    const words = stateWords(q, st);
+    return statesP = !words ? Promise.resolve('') : window.LexCore.loadScriptOnce('app-state-survey.js').then(() => window.LexSurvey.inState(st, words)).then(({ list, typed }) => {
+      if (!list.length) return '';
+      return `<section class="ra-states" aria-label="State court decisions"><h2>${esc(st)} decisions</h2><ol class="ra-list">${list.map(x => `<li class="ra-item"><div class="ra-body">
         <h3><a href="${esc(x.href)}">${esc(x.title)}</a></h3><div class="ra-k"><span>${esc(x.meta)}</span></div><p class="ra-snip">${x.snip}</p></div></li>`).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', q: first, st }))}">Search the text of ${esc(st)} decisions →</a></p></section>`;
+        <p><a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', q: typed, st }))}">Search the text of ${esc(st)} decisions →</a> <a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: words }))}">Compare every state →</a></p></section>`;
     }).catch(() => '');
   }
   const citedFor = q => {
