@@ -357,6 +357,9 @@ def quiet(s, homes):
         near = s_[max(0, m.start() - 12):m.start()]
         if re.search(r'\b[Ll]ots?\b[\d, and]*$', near) or NOT_HOUSE.search(s_[m.start():m.end() + 70].split(',')[0]) or re.fullmatch(r'(?:19|20)\d\d', m.group()) and re.search(r'(?:\d,|\b[Ii]n|[Ss]ince|[Dd]uring) $', near):
             return m.group()
+        f = re.match(STREET, s_[m.start():])
+        if f:       # and wherever else the decision gives it, even as somebody's business address
+            homes.add(f.group())
         return '[number left out]' if m.group()[0].isdigit() else '[address left out]'
     def phone(m):
         near = s[max(0, m.start() - 110):m.end() + 40]
@@ -379,15 +382,17 @@ def quiet(s, homes):
             if y == x:
                 break
             x = y
-        x = HOME.sub(lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()[len(m.group(1)):]) else m.group(1) + '[address left out]', x)
-        x = re.sub(FULL, lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()) else '[address left out]', x)
-        x = re.sub(r'\b(?:Route|Rt\.?|R\.?R\.?) ?#?\d+,? ?Box ?\d+[A-Z-]*', '[address left out]', x)
+        def gone(m, kept=''):
+            homes.update(y.group() for y in re.finditer(STREET, m.group()[len(kept):]))
+            return kept + '[address left out]'
+        x = HOME.sub(lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()[len(m.group(1)):]) else gone(m, m.group(1)), x)
+        x = re.sub(FULL, lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()) else gone(m), x)
+
         def sent(m):
-            listed = re.search(r'listed the address as\W*$', m.group(1))
-            if not listed and known(m, x, m.start(2), m.end(2)) or NOT_HOUSE.search(m.group(2)):
+            if known(m, x, m.start(2), m.end(2)) or NOT_HOUSE.search(m.group(2)):
                 return m.group()
-            homes.update(y.group() for y in re.finditer(STREET, m.group(2)))
-            return m.group(1) + '[address left out]'
+            return gone(m, m.group(1))
+        x = re.sub(r'(listed the address as\W{1,3})\d{1,5} (?!Mail)[^”"]{4,80}?(?=[”"])', lambda m: m.group() if re.search('(?i)New Hope|Blair Dr|Mail Service|MSC', m.group()) else m.group(1) + '[address left out]', x)
         x = SENT.sub(sent, x)
         x = re.sub(r'(\b(?:resid(?:es|ed|ing)|liv(?:es|ed|ing)|home|address)\b[^.;,]{0,50}? )Lot \d+\b', r'\1[address left out]', x)
         x = re.sub(r'(\b[Pp]ro [Ss]e\b|\bPRO SE\b)[\s,]+(?:\d|P\.? ?O\.? ?Box)(?:(?! For Respondent| Respondent).)*', r'\1', x) if len(x) < 260 else x
