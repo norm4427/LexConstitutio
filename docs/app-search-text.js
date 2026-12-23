@@ -293,8 +293,8 @@
     if (!FT.courts || !filters.st && !filters.level) return null;
     return Object.values(FT.courts).filter(c => (!filters.st || c[2] === filters.st) && (!filters.level || c[3] === filters.level));
   }
-  /* The opinions of the last year ({from, day: opinion -> date; a Supreme Court opinion only by its year}, scripts/build_fulltext_index.py write_recent), so that a search
-     limited to recent months needn't read the row of every match; null when the list belongs to another build of the index. */
+  /* The year of every opinion, and the opinions of the last year with their dates ({year, from, day: opinion -> date; a Supreme Court opinion only by its year}, scripts/build_fulltext_index.py write_recent), so that a search
+     limited by date needn't read the row of every match; null when the list belongs to another build of the index. */
   let recentP = null;
   function recent() {
     return recentP || (recentP = core().loadData(cfg.meta.replace('meta', 'recent'), cfg.global.replace('META', 'RECENT')).then(R => {
@@ -302,7 +302,12 @@
       const day = new Map(), t0 = Date.parse(R.from + 'T00:00:00Z');
       let d = 0;
       for (const e of R.d.split(',')) { const i = e.indexOf('.'); d += b36(e.slice(0, i)); day.set(d, new Date(t0 + b36(e.slice(i + 1)) * 864e5).toISOString().slice(0, 10)); }
-      return { from: R.from, day };
+      const runs = R.y.split(',').map(e => e.split('.').map(b36)), start = [];
+      runs.reduce((n, [k], i) => (start[i] = n) + k, 0);
+      const run = o => { let lo = 0, hi = runs.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (start[m] <= o) lo = m; else hi = m - 1; } return lo; };
+      return { from: R.from, day, year: o => runs[run(o)][1],
+        // how far through its year an opinion probably is: its court's opinions of a year are numbered by date
+        part: o => { const i = run(o), t = day.get(o); return t && t.startsWith(runs[i][1]) ? (Date.parse(t) - Date.parse(runs[i][1] + '-01-01')) / 316224e5 : (o - start[i]) / runs[i][0]; } };
     }).catch(() => null));
   }
   // that list, when the search asks for nothing older
@@ -310,20 +315,24 @@
     const a = filters && bound(filters.after, false), R = a ? await recent() : null;
     return R && a >= bound(R.from, false) ? R : null;
   }
-  async function candidates(rows, filters) {
+  async function candidates(rows, filters, newest) {
     const { court, after, before } = filters;
     if (filters.author && !/[a-z0-9]/.test(fold(filters.author))) throw Error('Enter a justice or judge’s name.');
     const a = bound(after, false), b = bound(before, true);
     if (a && b && a > b) throw Error('The start date must be on or before the end date.');
-    const sc = c => c.d < (FT.counts.scotus || 0), span = spans(filters), late = await recentFor(filters);
+    const sc = c => c.d < (FT.counts.scotus || 0), span = spans(filters), late = await recentFor(filters), R = (a || b) && await recent();
+    if (R) rows = rows.filter(c => { const y = R.year(c.d), s = sc(c) ? 1 : 0; return (!a || y + s >= +a.slice(0, 4)) && (!b || y - s <= +b.slice(0, 4)); });
     if (late) rows = rows.filter(c => late.day.has(c.d) && (sc(c) || late.day.get(c.d) >= a));   // the Supreme Court's exact dates are checked below
     const all = rows.filter(c => span ? span.some(([x, y]) => c.d >= x && c.d < y) : !court || (court === 'scotus') === sc(c));
     const supreme = all.filter(sc);
     const flags = { majority: [1], plurality: [1], concurrence: [2], dissent: [3], part: [2, 3] }[filters.optype];
     const by = fold(filters.author).match(/[a-z0-9]+/g) || [];
     const preferWriter = by.length || (court === 'scotus' && flags);
-    if (!a && !b && !preferWriter) return { all, eligible: () => true };
     let dates;
+    const calendar = async () => { const S = await core().caseNames(); dates = new Map(S.cases.map(c => [c.id, c.dec || String(c.y)])); };
+    if (newest && supreme.length) await calendar();
+    const date = c => { const row = docRow(c.d); return (sc(c) && dates?.get(row[3])) || row[1].split(' · ').at(-1); };
+    if (!a && !b && !preferWriter) return { all, eligible: () => true, date };
     if (supreme.length) {
       await loadDocs(supreme.map(c => c.d));
       // Use SCDB writer flags to prioritize likely authors before loading
@@ -342,20 +351,18 @@
           all.sort((x, y) => (y.writer || 0) - (x.writer || 0));
         }
       }
-      if (after?.length === 10 || before?.length === 10) {
-        const S = await core().caseNames();
-        dates = new Map(S.cases.map(c => [c.id, c.dec || String(c.y)]));
-      }
+      if (!dates && (after?.length === 10 || before?.length === 10)) await calendar();
     }
     function inRange(c) {
       if (!a && !b) return true;
-      const row = docRow(c.d);
-      const date = (sc(c) && dates?.get(row[3])) || row[1].split(' · ').at(-1);
-      if (!/^\d{4}(-\d\d-\d\d)?$/.test(date)) return false;
-      return (!a || bound(date, false) >= a) && (!b || bound(date, true) <= b);
+      const t = date(c);
+      if (!/^\d{4}(-\d\d-\d\d)?$/.test(t)) return false;
+      return (!a || bound(t, false) >= a) && (!b || bound(t, true) <= b);
     }
     // Circuit rows span hundreds of remote files. Check them one ranked batch at a time.
-    return { all: all.filter(c => !sc(c) || inRange(c)), eligible: c => sc(c) || inRange(c) };
+    // With whole years and the list of years, every one left is in range.
+    const years = R && a.endsWith('-01-01') === !!a && b.endsWith('-12-31') === !!b;
+    return { all: all.filter(c => !sc(c) || inRange(c)), eligible: c => sc(c) || inRange(c), date, years };
   }
 
   async function search(q, opt) {
@@ -383,6 +390,30 @@
     });
   }
   // the candidates in batches: each batch is re-ranked with the opinions' prominence once their rows have loaded
+  const hit = (c, ref, ideal) => ({ type: 'mention', id: c.row[3], title: c.row[0], meta: c.row[1], href: href(c.row, ref), score: Math.min(100, 100 * c.score / ideal), raw: c.score,
+    d: c.d, kind: c.row[2], loc: c.row[3], ref, all: c.all, note: c.all ? '' : 'some of the words' });
+  /* the same, newest first: a year at a time, so only its rows are read; a long year in steps, by the likely date */
+  function newestPager(all, { eligible, date }, R, refOf, limit) {
+    const byYear = new Map(), STEP = 200;
+    for (const c of all) { const y = R.year(c.d); (byYear.get(y) || byYear.set(y, []).get(y)).push(c); }
+    const steps = [...byYear.keys()].sort((x, y) => y - x).flatMap(y => {
+      const L = byYear.get(y).map(c => [R.part(c.d), c]).sort((x, z) => z[0] - x[0]).map(x => x[1]), out = [];
+      for (let i = 0; i < L.length; i += STEP) out.push(L.slice(i, i + STEP));
+      return out;
+    });
+    let queue = [], rest = all.length;
+    async function next() {
+      while (queue.length < limit && steps.length) {
+        const top = steps.shift();
+        rest -= top.length;
+        await loadDocs(top.map(c => c.d));
+        for (const c of top) c.row = docRow(c.d);
+        queue.push(...top.filter(c => c.row && eligible(c)).map(c => Object.assign(hit(c, refOf(c), 1), { date: date(c) })).sort((x, y) => y.date.localeCompare(x.date)));
+      }
+      return queue.splice(0, limit);
+    }
+    return { next, more: () => !!queue.length || !!steps.length, left: () => queue.length + rest };
+  }
   function pager(all, eligible, refOf, ideal, limit) {
       let cursor = 0, queue = [];
       async function next() {
@@ -397,11 +428,7 @@
           c.score *= (1 + T.prior * (row[4] || 0)) * (row[2] === 0 ? T.scotus : 1);
         }
         top.sort((a, b) => (b.writer || 0) - (a.writer || 0) || b.score - a.score || a.d - b.d);
-        queue = top.filter(c => c.row && eligible(c)).map(c => {
-          const ref = refOf(c);
-          return { type: 'mention', id: c.row[3], title: c.row[0], meta: c.row[1], href: href(c.row, ref), score: Math.min(100, 100 * c.score / ideal), raw: c.score,
-            d: c.d, kind: c.row[2], loc: c.row[3], ref, all: c.all, note: c.all ? '' : 'some of the words' };
-        });
+        queue = top.filter(c => c.row && eligible(c)).map(c => hit(c, refOf(c), ideal));
         return queue.splice(0, limit);
       }
       return { next, more: () => !!queue.length || cursor < all.length, left: () => queue.length + all.length - cursor };
@@ -553,9 +580,9 @@
       c.all = true;
     }
     const rows = [...C.values()].sort((a, b) => b.score - a.score || a.d - b.d), f = opt.filters || {};
-    const { all, eligible } = await candidates(rows, f);
-    const page = pager(all, eligible, c => c.at || '', ideal * 1.5 || 1, opt.limit || 24);
-    return { whole: !cut.length, note: cut.join(' '), n: all.length, exact: plan.exact && !f.optype && !f.author && !f.after && !f.before,
+    const newest = opt.newest && await recent(), K = await candidates(rows, f, !!newest), { all, eligible } = K;
+    const page = newest ? newestPager(all, K, newest, c => c.at || '', opt.limit || 24) : pager(all, eligible, c => c.at || '', ideal * 1.5 || 1, opt.limit || 24);
+    return { whole: !cut.length, note: cut.join(' '), n: all.length, newest: !!newest, exact: plan.exact && !f.optype && !f.author && (!f.after && !f.before || !!K.years),
       list: await page.next(), next: page.next, more: page.more, left: page.left,
       rows: all, pick: (some, limit) => pager(some, eligible, c => c.at || '', ideal * 1.5 || 1, limit) };   // for app-state-survey.js
   }

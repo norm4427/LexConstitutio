@@ -7,6 +7,9 @@ const data = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/data'
 for (const k of ['optext', 'statetext']) {
   const m = data(k + '-meta'), r = data(k + '-recent');
   assert.equal(r.base, m.base, `${k}: the recent list belongs to another build of the index`);
+  const runs = r.y.split(',').map(e => e.split('.').map(x => parseInt(x, 36)));
+  assert.equal(runs.reduce((a, [c]) => a + c, 0), m.N, `${k}: the years don't cover the index`);
+  assert(runs.every(([, y]) => y > 1750 && y < 2100));
   let d = 0, n = 0, last = 0;
   for (const e of r.d.split(',')) {
     const [gap, days] = e.split('.').map(x => parseInt(x, 36));
