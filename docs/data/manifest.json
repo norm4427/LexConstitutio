@@ -14,14 +14,14 @@
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 12088296
+   "bytes": 12244250
   },
   {
    "name": "cited",
    "what": "Cases each Supreme Court opinion cites",
    "files": 256,
    "address": "data/cited/",
-   "bytes": 12409263
+   "bytes": 12412337
   },
   {
    "name": "art",
@@ -41,8 +41,8 @@
   {
    "name": "op-r2",
    "what": "Other Supreme Court opinions",
-   "files": 27962,
-   "records": 27962,
+   "files": 27971,
+   "records": 27971,
    "address": "https://opinions.lexconstitutio.com/scotus/op/"
   },
   {

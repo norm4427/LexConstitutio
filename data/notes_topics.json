@@ -1581,5 +1581,979 @@
     "Menominee"
    ]
   }
+ },
+ "28/2255": {
+  "cite": "§ ?2255\\b|2255 (?:motion|petition|proceeding|relief)",
+  "since": 1948,
+  "min": 3,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.015,
+  "topics": [
+   [
+    "The one-year deadline",
+    "one-year|1-year|limitations? period|statute of limitations|2255\\(f\\)|equitable tolling|becomes final",
+    "limitation|year|final|tolling"
+   ],
+   [
+    "Issues not raised at trial or on appeal",
+    "procedural(?:ly)? default|cause and (?:actual )?prejudice|cause for (?:the|his|failing)|cause and actual|actual prejudice|on direct (?:appeal|review)",
+    "default|cause|prejudice|direct"
+   ],
+   [
+    "Second or successive motions",
+    "second or successive|successive (?:motion|petition)s?|abuse of the writ|2255\\(h\\)",
+    "successive|abuse"
+   ],
+   [
+    "Newly recognized rights and retroactivity",
+    "retroactiv(?:e|ity|ely)|\\bTeague\\b|new rule|newly recognized",
+    "retroactiv|new"
+   ],
+   [
+    "Hearings and discovery",
+    "evidentiary hearing|\\bhearing\\b|conclusively show|files and records",
+    "hearing|records"
+   ],
+   [
+    "Guilty pleas",
+    "guilty plea|plea(?:ded|s)? (?:of )?guilty|\\bRule 11\\b|plea (?:agreement|bargain|colloquy)|voluntar",
+    "plea|guilty|voluntar"
+   ],
+   [
+    "Ineffective assistance of counsel",
+    "ineffective[- ]assistance|\\bStrickland\\b|deficient performance|assistance of counsel|counsel’s (?:performance|failure)",
+    "assistance|counsel|strickland"
+   ],
+   [
+    "The saving clause and habeas corpus instead",
+    "saving clause|savings clause|inadequate or ineffective|2255\\(e\\)|§ ?2241",
+    "saving|inadequate|2241|habeas"
+   ],
+   [
+    "Errors in the sentence",
+    "illegal sentence|sentencing (?:court|error|judge|guidelines)|enhance(?:d|ment)|career offender|ACCA|resentenc",
+    "sentenc|enhance"
+   ]
+  ],
+  "skip": {
+   "Hearings": [
+    "Reed v. Farley"
+   ],
+   "Guilty": [
+    "Reed v. Farley"
+   ],
+   "Newly": [
+    "Cruz v. Arizona"
+   ]
+  }
+ },
+ "28/2241": {
+  "cite": "§ ?2241\\b|§§ ?2241|habeas corpus|\\b[Hh]abeas\\b",
+  "since": 1860,
+  "min": 5,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.025,
+  "topics": [
+   [
+    "Executive detention and the military",
+    "enemy combatant|military (?:commission|tribunal|court|authorit)|court[- ]martial|Guantanamo|belligeren|martial law",
+    "militar|combatant|martial|guantanamo|detain|belligeren"
+   ],
+   [
+    "Suspension of the writ",
+    "Suspension Clause|suspension of the (?:writ|privilege)|suspend(?:ed|ing)? the (?:writ|privilege)|privilege of the writ",
+    "suspen|privilege"
+   ],
+   [
+    "Detention and removal of noncitizens",
+    "\\balien|deport|noncitizen|Immigration|removal (?:order|proceeding)|exclusion (?:of aliens|order|proceeding)",
+    "alien|deport|noncitizen|immigra|removal|exclu"
+   ],
+   [
+    "Which court and which custodian",
+    "custodian|territorial jurisdiction|within (?:its|their|the) (?:respective )?jurisdictions?|immediate[- ]custodian|district of confinement|place of confinement",
+    "custodian|jurisdiction|confine"
+   ],
+   [
+    "Who is “in custody”",
+    "in custody|\\bon parole|\\bbail\\b|released on|restraint",
+    "custody|parole|restrain|release"
+   ],
+   [
+    "Pretrial and exhaustion of remedies",
+    "exhaust(?:ion|ed|ing)?\\b|before trial|pretrial|speedy trial|detainer",
+    "exhaust|trial|detainer"
+   ],
+   [
+    "Conditions of confinement and good-time credits",
+    "good[- ](?:conduct[- ])?time|good behavior|conditions of (?:his |their |her )?confinement|disciplin|Bureau of Prisons|length of (?:his|their) confinement",
+    "good|condition|disciplin|confinement|credit"
+   ],
+   [
+    "Extradition",
+    "extradit",
+    "extradit"
+   ],
+   [
+    "Not a substitute for an appeal",
+    "writ of error|collateral(?:ly)? attack|want of jurisdiction|without jurisdiction|substitute for (?:an )?appeal",
+    "error|collateral|jurisdiction|appeal"
+   ]
+  ],
+  "skip": {
+   "Conditions": [
+    "Cullen"
+   ],
+   "Detention": [
+    "Pettibone",
+    "Cox v."
+   ],
+   "Extradition": [
+    "Beard v."
+   ],
+   "Pretrial": [
+    "Jones v. Bock",
+    "Woodford v. Ngo"
+   ],
+   "Who is": [
+    "Horner"
+   ]
+  }
+ },
+ "28a/Civil-56": {
+  "cite": "Rule 56\\b|summary judgment|Proc\\. 56\\b",
+  "since": 1938,
+  "min": 4,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.05,
+  "topics": [
+   [
+    "When there is a genuine issue for trial",
+    "genuine (?:issue|dispute)|material fact|reasonable jury|reasonable (?:factfinder|juror)",
+    "genuine|material|reasonable"
+   ],
+   [
+    "The moving party’s burden",
+    "burden of (?:proof|production|persuasion|showing|establishing)|moving party|\\bmovant|initial (?:burden|responsibility)",
+    "burden|moving|movant"
+   ],
+   [
+    "Facts taken in the losing party’s favor",
+    "light most favorable|justifiable inferences|inferences? (?:to be )?drawn|(?:credibility|weigh(?:ing)?) (?:the )?(?:evidence|determination)|nonmov(?:ing|ant)",
+    "favorable|inference|credib|weigh|nonmov"
+   ],
+   [
+    "Affidavits and what the record must show",
+    "affidavits?|Rule 56\\([ef]\\)|personal knowledge|sworn|depositions?|mere(?:ly)? alleg",
+    "affidavit|56\\(|knowledge|sworn|deposition|alleg"
+   ],
+   [
+    "Motive, intent and state of mind",
+    "\\bmotive|\\bintent(?:ion)?\\b|state of mind|actual malice|discriminatory",
+    "motive|intent|mind|malice"
+   ],
+   [
+    "Qualified immunity at summary judgment",
+    "qualified immunity|clearly established|excessive force|videotape|immunity",
+    "immunity|established|force|videotape"
+   ],
+   [
+    "Antitrust and conspiracy cases",
+    "conspir|antitrust|Sherman",
+    "conspir|antitrust|sherman"
+   ],
+   [
+    "Appeals from summary judgment rulings",
+    "appealab|interlocutory|denial of (?:the |a )?(?:motion for )?summary judgment|1291|1292",
+    "appeal|interlocutory|denial|final"
+   ]
+  ],
+  "skip": {
+   "The moving": [
+    "US Airways"
+   ],
+   "Qualified": [
+    "Alabama v.",
+    "Professional Real",
+    "Johnson v. Fankell"
+   ],
+   "When": [
+    "Texas v."
+   ]
+  }
+ },
+ "28a/Civil-12": {
+  "cite": "Rule 12\\b|12\\(b\\)|Proc\\. 12\\b|motion to dismiss|failure to state a claim",
+  "need": "Rule 12\\b|12\\(b\\)|Rule 8\\b|8\\(a\\)|Rules of Civil Procedure",
+  "since": 1938,
+  "min": 1,
+  "hits": 3,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.02,
+  "topics": [
+   [
+    "Facts taken as true",
+    "(?:accept|assum|tak|treat)\\w* (?:\\w+ ){0,5}(?:as )?true|well-pleaded|allegations? (?:of|in) (?:the|his|their|her|petitioners?’?s?|respondents?’?s?) (?:\\w+ )?complaint",
+    "true|well-pleaded|allegation"
+   ],
+   [
+    "What a complaint must say",
+    "plausib|short and plain|Rule 8\\b|8\\(a\\)|\\bTwombly\\b|\\bIqbal\\b|no set of facts|conclusory|heightened pleading|speculative",
+    "plausib|plain|facts|conclusory|heightened|speculat|notice"
+   ],
+   [
+    "Subject-matter jurisdiction or the merits",
+    "12\\(b\\)\\(1\\)|subject[- ]matter jurisdiction|jurisdictional",
+    "jurisdiction"
+   ],
+   [
+    "Venue and improper forum",
+    "12\\(b\\)\\(3\\)|\\bvenue\\b|forum[- ]selection|1406",
+    "venue|forum"
+   ],
+   [
+    "Complaints by people without lawyers",
+    "\\bpro se\\b|in forma pauperis|1915|liberally construed|less stringent|frivolous",
+    "pro se|pauperis|liberal|stringent|frivolous"
+   ]
+  ],
+  "skip": {
+   "Venue": [
+    "Commissioner",
+    "Holywell"
+   ],
+   "Complaints": [
+    "Shapiro",
+    "Venezuela"
+   ],
+   "Subject": [
+    "Torres v.",
+    "Browder",
+    "Gonzales v.",
+    "Scarborough",
+    "Venezuela"
+   ]
+  }
+ },
+ "15/1125": {
+  "cite": "Lanham Act|[Tt]rade-?[- ]?marks?|trade dress|trade names?|§ ?43\\(a\\)",
+  "need": "Lanham|[Tt]rade-?[- ]?mark",
+  "since": 1870,
+  "min": 5,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.08,
+  "topics": [
+   [
+    "What can be a trademark: distinctive, descriptive, generic",
+    "distinctive|descriptive|\\bgeneric\\b|secondary meaning|geographical",
+    "distinct|descripti|generic|secondary|geograph"
+   ],
+   [
+    "Trade dress, color and useful features",
+    "trade dress|product design|\\bfunctional(?:ity)?\\b|\\bcolors?\\b|configuration",
+    "trade dress|design|functional|color|configuration"
+   ],
+   [
+    "Likelihood of confusion",
+    "likel(?:y|ihood) (?:of|to) (?:cause )?(?:confus|deceiv|mislead)\\w*|confusion|calculated to (?:deceive|mislead)|palm(?:ed|ing) off|passing off",
+    "confus|deceiv|mislead|palm|passing"
+   ],
+   [
+    "False advertising and who may sue",
+    "false(?:ly)? advertis|false (?:or misleading )?(?:designation|description|representation)|commercial interest|zone of interests|advertising injury|misleading",
+    "false|zone|interest|mislead"
+   ],
+   [
+    "Dilution, parody and free speech",
+    "dilut|parod|famous mark|noncommercial|First Amendment|viewpoint",
+    "dilut|parod|famous|expressive|first amendment|viewpoint|speech"
+   ],
+   [
+    "Registration and cancellation",
+    "\\bregist(?:er|ration|ered|rable)\\b|cancel(?:l?ation|l?ed)?\\b|\\bTTAB\\b|incontestab",
+    "regist|cancel|incontest|ttab"
+   ],
+   [
+    "Profits, damages and other remedies",
+    "\\bprofits\\b|\\bdamages\\b|willful|injunct",
+    "profit|damage|willful|injunct"
+   ],
+   [
+    "Use in different places, abroad and in commerce",
+    "extraterritorial|foreign (?:commerce|countr|nation)|\\babroad\\b|territor|commerce (?:that|which|among|with)|good[- ]faith",
+    "foreign|abroad|territor|commerce|good faith"
+   ],
+   [
+    "Ownership, licensing and imports",
+    "\\bassign(?:ed|ment|ee|or)?\\b|licens(?:e|ee|ing)|gray[- ]market|goodwill|good will|abandon|prior(?:ity)? use",
+    "assign|licens|gray|good-?will|good will|abandon|prior"
+   ]
+  ],
+  "skip": {
+   "Registration": [
+    "South Carolina"
+   ],
+   "Profits": [
+    "K Mart"
+   ],
+   "Ownership": [
+    "College Savings",
+    "Brown Chemical"
+   ]
+  }
+ },
+ "17/106": {
+  "cite": "[Cc]opyright(?:s|ed|able|ability)?\\b",
+  "since": 1834,
+  "min": 8,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.08,
+  "topics": [
+   [
+    "What copyright protects: ideas, facts and originality",
+    "original(?:ity)?\\b|\\bideas?\\b|\\bfacts\\b|expression|compilation|useful (?:article|art)|copyrightab",
+    "original|idea|fact|expression|useful|copyrightab"
+   ],
+   [
+    "Fair use",
+    "fair use|§ ?107\\b|transformative|parod",
+    "fair|transform|parod|107"
+   ],
+   [
+    "Public performance and broadcasts",
+    "perform(?:s|ed|ance|ances|ing)?\\b|broadcast|jukebox|cable|transmi(?:t|ssion)",
+    "perform|broadcast|transmi|cable"
+   ],
+   [
+    "Resale of copies and imports",
+    "first[- ]sale|§ ?109\\b|\\bresale|resell|import(?:ed|ation|ing)?\\b|§ ?602",
+    "sale|resell|resale|import"
+   ],
+   [
+    "Helping others infringe",
+    "contributory|contributorily|vicarious|induce(?:ment|s|d)?\\b|secondary liability|substantial noninfringing|staple",
+    "contribut|vicarious|induc|secondary|noninfring"
+   ],
+   [
+    "Authors, employees and co-owners",
+    "work[- ](?:made )?for hire|\\bemployees?\\b|joint (?:author|work)|\\bauthorship\\b|independent contractor",
+    "hire|employ|joint|author"
+   ],
+   [
+    "How long protection lasts, renewal and transfers",
+    "\\brenew(?:al|ed|als)?\\b|copyright term|limited [Tt]imes|public domain|terminat|\\bassign(?:ed|ment|ee)?\\b|derivative",
+    "renew|term|limited|public domain|assign|derivative"
+   ],
+   [
+    "Registration, notice and deposit",
+    "registr|\\bregister(?:ed)?\\b|(?:notice of|statutory) copyright|copyright notice|affix|\\bdeposit(?:ed|ing)?\\b|§ ?411",
+    "regist|notice|deposit"
+   ],
+   [
+    "Damages, profits and time to sue",
+    "statutory damages|\\bprofits\\b|\\bdamages\\b|attorney’?s?’? fees|statute of limitations|laches|injunct",
+    "damage|profit|fee|limitation|laches|injunct"
+   ],
+   [
+    "Laws and official documents",
+    "edicts|(?:judges|legislat\\w+) (?:\\w+ ){0,4}author|official (?:code|reporter)|annotations|headnotes|reports of (?:the )?decisions",
+    "edict|judge|legislat|official|annotation|report"
+   ]
+  ],
+  "skip": {
+   "What": [
+    "Professional Real",
+    "Bauer",
+    "International News"
+   ],
+   "Public perf": [
+    "Professional Real",
+    "Dowling",
+    "Rimini",
+    "Commissioner",
+    "International News"
+   ],
+   "How long": [
+    "Interstate Circuit"
+   ],
+   "Damages": [
+    "United States v.",
+    "International News"
+   ]
+  }
+ },
+ "8/1227": {
+  "cite": "deport(?:ed|able|ation|ability)?\\b|remov(?:able|al) (?:proceeding|order|of (?:an )?(?:alien|noncitizen))|removable|Immigration (?:and Nationality )?Act|noncitizens?|\\bINA\\b|exclusion (?:order|of aliens)",
+  "since": 1889,
+  "min": 5,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.03,
+  "topics": [
+   [
+    "Aggravated felonies and other crimes",
+    "aggravated felon|moral turpitude|crime of violence|categorical approach|controlled substance|conviction",
+    "felon|turpitude|violence|categorical|controlled|convict"
+   ],
+   [
+    "Cancellation, suspension and other relief",
+    "cancellation of removal|suspension of deportation|discretionary relief|voluntar(?:y|ily) depart|adjustment of status|212\\(c\\)|stop-time|continuous(?:ly)? (?:residence|presen)",
+    "cancel|suspension|discretion|depart|adjust|continuous|stop-time"
+   ],
+   [
+    "Asylum, persecution and torture",
+    "asylum|persecut|well-founded fear|withholding of (?:removal|deportation)|torture|refugee",
+    "asylum|persecut|fear|withholding|tortur|refugee"
+   ],
+   [
+    "Detention and bond",
+    "\\bbond\\b|\\bbail\\b|detain(?:ed|s|ing)?\\b|\\bdetention\\b|1226|1231",
+    "bond|bail|detain|detention"
+   ],
+   [
+    "Hearings and due process",
+    "due process|fair hearing|notice to appear|\\bhearings?\\b",
+    "process|hearing|notice"
+   ],
+   [
+    "Review by the courts",
+    "judicial review|1252|jurisdiction(?:al)?[- ]strip|habeas|petition for review|motions? to reopen|reopen",
+    "review|1252|habeas|reopen"
+   ],
+   [
+    "Evidence and burden of proof",
+    "clear,? (?:unequivocal|and convincing)|burden of proof|preponderance|exclusionary rule|\\bsilence\\b|(?:sufficien\\w+|insufficient|some|substantial|competent|probative) (?:of (?:the )?)?evidence|evidence (?:to support|supporting|obtained)",
+    "clear|burden|evidence|silence"
+   ],
+   [
+    "Power of Congress and the President over admission",
+    "plenary|sovereign(?:ty)?|power (?:to|of) (?:exclude|expel|exclusion)|1182\\(f\\)|political branches|absolute",
+    "plenary|sovereign|power|1182|political"
+   ],
+   [
+    "Political beliefs and associations",
+    "Communist|Party member|membership in|anarchist|advocat|overthrow",
+    "communist|member|anarchist|advocat|overthrow"
+   ],
+   [
+    "Illegal reentry",
+    "illegal(?:ly)? re-?ent|1326|re-?enter(?:ed|ing)?\\b|re-?entry",
+    "re-?ent|1326"
+   ],
+   [
+    "Citizenship and denaturalization",
+    "denaturaliz|expatriat|claim of citizenship|naturaliz|born (?:in|abroad)|citizenship",
+    "naturaliz|expatriat|citizen"
+   ]
+  ],
+  "skip": {
+   "Aggravated": [
+    "Fiswick",
+    "Korematsu",
+    "Heikkinen"
+   ],
+   "Asylum": [
+    "Pettibone"
+   ],
+   "Detention": [
+    "Crehore",
+    "American Car",
+    "Korematsu",
+    "Madisonville",
+    "Peckham",
+    "United States v. Nederlandsch"
+   ],
+   "Hearings": [
+    "Insurance Corp",
+    "Lloyd",
+    "The United States, Pet",
+    "Plyler"
+   ],
+   "Review": [
+    "Pettibone",
+    "Dharandas"
+   ],
+   "Power": [
+    "Alfred L",
+    "Minnesota",
+    "Rabang",
+    "Ardestani",
+    "Plyler"
+   ],
+   "Citizenship": [
+    "Crehore",
+    "Cochran",
+    "McBurney",
+    "Madisonville",
+    "Department of Commerce",
+    "Low Wah",
+    "Jama",
+    "Ceballos",
+    "Graham",
+    "Sugarman",
+    "De Canas"
+   ]
+  }
+ },
+ "18/1962": {
+  "cite": "\\bRICO\\b|Racketeer Influenced",
+  "since": 1970,
+  "min": 4,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.03,
+  "topics": [
+   [
+    "What is an enterprise",
+    "\\benterprise\\b|association[- ]in[- ]fact",
+    "enterprise|association"
+   ],
+   [
+    "A pattern of racketeering",
+    "\\bpattern\\b|continuity|relatedness",
+    "pattern|continuity|related"
+   ],
+   [
+    "Predicate crimes",
+    "predicate|\\bextort|Hobbs Act|mail fraud|wire fraud|obtainable property",
+    "predicate|extort|fraud|hobbs"
+   ],
+   [
+    "Who can sue: injury and proximate cause",
+    "proximate(?:ly)? cause|by reason of|injur(?:y|ed) (?:in|to) (?:his|its|their|her)?\\s?(?:business|property)|business or property|directness|direct relation",
+    "proximate|reason of|injur|business|direct"
+   ],
+   [
+    "Conspiracy",
+    "conspir(?:acy|e|ed|ator)|1962\\(d\\)",
+    "conspir"
+   ],
+   [
+    "Forfeiture",
+    "forfeit",
+    "forfeit"
+   ],
+   [
+    "Conduct abroad",
+    "extraterritorial|foreign|domestic injury|abroad",
+    "extraterritorial|foreign|domestic|abroad"
+   ],
+   [
+    "Time to sue, arbitration and other laws",
+    "limitations|accru(?:al|es)|arbitra|McCarran|concurrent jurisdiction|state courts?",
+    "limitation|accru|arbitra|mccarran|concurrent|state court"
+   ]
+  ]
+ },
+ "45/51": {
+  "cite": "Federal Employers’? ?Liability|Federal Employers\\'? Liability|\\bFELA\\b|Employers[’\\']? Liability|Safety Appliance|Jones Act",
+  "since": 1908,
+  "min": 2,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.02,
+  "topics": [
+   [
+    "Negligence, cause and what goes to the jury",
+    "negligen(?:ce|t)|proximate cause|played any part|jury (?:could|might|question|verdict)|sufficien(?:t|cy) (?:of (?:the )?)?evidence",
+    "negligen|cause|part|jury|evidence"
+   ],
+   [
+    "Employees in interstate commerce",
+    "interstate (?:commerce|transportation)|intrastate",
+    "interstate|intrastate"
+   ],
+   [
+    "Safety appliances and brakes",
+    "coupler|\\bbrakes?\\b|Safety Appliance|Boiler Inspection|hand ?hold|grab ?iron",
+    "coupl|brake|appliance|boiler|hold"
+   ],
+   [
+    "Assumption of risk and shared fault",
+    "assum(?:ed|ption of) (?:the |such )?risks?|contributory negligence|comparative negligence|fellow[- ]servant",
+    "risk|contributory|comparative|fellow"
+   ],
+   [
+    "Damages, death and emotional harm",
+    "\\bdamages\\b|emotional (?:distress|injury|harm)|pecuniary|beneficiar|next of kin|zone of danger",
+    "damage|emotional|pecuniary|benefici|zone"
+   ],
+   [
+    "Who is an employee or a seaman",
+    "\\bseam[ae]n\\b|\\bvessel\\b|independent contractor|master[- ]servant|in navigation|\\bcrew\\b",
+    "seam|vessel|contractor|servant|crew"
+   ],
+   [
+    "Releases, contracts and time to sue",
+    "\\breleases?\\b|limitations|\\bcontracts?\\b (?:exempt|void)|void|two years|three years|tolled",
+    "release|limitation|void|year|toll"
+   ],
+   [
+    "Which court and which law",
+    "state courts?|venue|forum non conveniens|\\bremov(?:al|ed|e)\\b|state law|concurrent jurisdiction|supersed",
+    "state|venue|forum|remov|concurrent|supersede"
+   ]
+  ],
+  "skip": {
+   "Which": [
+    "Posados",
+    "ASARCO",
+    "Wells Fargo"
+   ],
+   "Employees": [
+    "McLeod",
+    "Shreveport",
+    "United States v. California"
+   ]
+  }
+ },
+ "29/623": {
+  "cite": "ADEA|Age Discrimination in Employment",
+  "since": 1967,
+  "min": 4,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.04,
+  "topics": [
+   [
+    "Proving age was the reason",
+    "but-for|motivating factor|because of (?:\\w+ ){0,3}age|pretext|prima facie|disparate treatment|replaced by|relatively (?:old|young)|\\byounger\\b",
+    "but-for|motivat|because|pretext|prima|treatment|replac|young"
+   ],
+   [
+    "Policies that hit older workers harder",
+    "disparate[- ]impact|reasonable factors? other than age|RFOA",
+    "impact|factor|rfoa"
+   ],
+   [
+    "Age limits and job qualifications",
+    "bona fide occupational|BFOQ|mandatory retirement|retirement age|age limit",
+    "occupational|bfoq|retire|limit"
+   ],
+   [
+    "Benefit and retirement plans",
+    "benefit plans?|pension|early retirement|severance|seniority system|subterfuge",
+    "benefit|pension|retire|severance|subterfuge"
+   ],
+   [
+    "Filing a charge and time limits",
+    "\\bcharges?\\b|180 days|300 days|limitations|timely",
+    "charge|eeoc|days|limitation|timely"
+   ],
+   [
+    "State and federal government employers",
+    "Eleventh Amendment|sovereign immunity|abrogat|federal (?:employee|employer|sector|personnel)|\\bStates?\\b (?:employ|as employ)|political subdivision",
+    "amendment|immunity|abrogat|federal|state|subdivision"
+   ],
+   [
+    "Waivers, arbitration and jury trials",
+    "waive[rds]*\\b|arbitra|jury trial|trial by jury|release",
+    "waive|arbitra|jury|release"
+   ],
+   [
+    "Damages and other remedies",
+    "liquidated damages|willful|back ?pay|after-acquired|reinstate",
+    "damage|willful|back|after-acquired|reinstat"
+   ]
+  ],
+  "skip": {
+   "Filing": [
+    "O'Gilvie"
+   ],
+   "Policies": [
+    "Texas"
+   ],
+   "Benefit": [
+    "Lockheed"
+   ],
+   "Proving": [
+    "University of Texas",
+    "Equal"
+   ]
+  }
+ },
+ "28/1441": {
+  "cite": "§ ?14(?:4[1-9]|5[0-5])\\b|remov(?:al|ed) (?:to|from) (?:the |a )?(?:federal|state|State|Federal|United States (?:Circuit|District)|Circuit|District)|\\bremovable\\b|right of removal|removal (?:petition|statute|jurisdiction)|petition for (?:the )?removal|\\bremand(?:ed)? to (?:the )?[Ss]tate",
+  "since": 1875,
+  "min": 2,
+  "hits": 3,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.02,
+  "topics": [
+   [
+    "Federal claims and the complaint",
+    "well-pleaded complaint|arising under|arises under|complete(?:ly)? pre-?empt|federal question|artful",
+    "well-pleaded|arising|arise|pre-?empt|federal question|artful"
+   ],
+   [
+    "Diversity cases and who is joined",
+    "diversity|fraudulent(?:ly)? join|diverse citizenship|citizens? of (?:different|the same|another)|separable controversy|amount in controversy|separate and independent",
+    "diversity|join|citizen|separa|amount"
+   ],
+   [
+    "Federal officers",
+    "federal officer|1442|officer of the United States|color of (?:such |his |federal )?office|colorable",
+    "officer|1442|color"
+   ],
+   [
+    "Civil rights removal",
+    "1443|equal civil rights|denied or cannot enforce|civil rights",
+    "1443|civil rights|denied|enforce"
+   ],
+   [
+    "How and when to remove",
+    "(?:20|30|thirty|twenty)[- ]days?|1446|notice of removal|timely|\\bbond\\b|service of (?:process|the)|formal(?:ly)? serv",
+    "day|1446|notice|time|bond|serv"
+   ],
+   [
+    "Sending a case back and review of remands",
+    "1447|remand order|orders? (?:of )?remand|not reviewable|reviewable|1453",
+    "1447|remand|review"
+   ],
+   [
+    "Supplemental claims",
+    "supplemental jurisdiction|pendent|1367|ancillary",
+    "supplemental|pendent|1367|ancillary"
+   ],
+   [
+    "Which parties can remove",
+    "\\bdefendants?\\b (?:may|can|to) remove|counterclaim|third-party|1441\\(a\\)|plaintiff (?:may|can|could) (?:not )?remove",
+    "defendant|counterclaim|third-party|1441"
+   ]
+  ],
+  "skip": {
+   "How and": [
+    "Dada",
+    "Johnson v. Art",
+    "Kurtz",
+    "Barron"
+   ],
+   "Federal officers": [
+    "Harrow",
+    "Oakley",
+    "Malone",
+    "Arizona v. United States"
+   ],
+   "Civil rights": [
+    "Harrow"
+   ],
+   "Sending": [
+    "Patel",
+    "California Coastal",
+    "Jones v. Rath"
+   ],
+   "Supplemental": [
+    "Lascelles",
+    "California Coastal",
+    "Collins",
+    "Kennedy",
+    "Myers",
+    "Clark"
+   ]
+  }
+ },
+ "42/1981": {
+  "cite": "§§? ?198[12]\\b|§ ?1977\\b|§ ?1978\\b|Civil Rights Act of 1866|1866 Act",
+  "since": 1866,
+  "min": 4,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.04,
+  "topics": [
+   [
+    "Private discrimination",
+    "private (?:discriminat|act|conduct|individual|schools?|part(?:y|ies))|state action|Thirteenth Amendment",
+    "private|state action|thirteenth"
+   ],
+   [
+    "Contracts and jobs",
+    "make and enforce|mak(?:e|ing) (?:and enforcement )?(?:of )?contracts?|contractual relationship|employment contract",
+    "contract|employ"
+   ],
+   [
+    "Housing and property",
+    "1982|(?:real|personal) (?:and personal )?property|rent(?:al)?\\b|purchase|\\blease",
+    "1982|property|rent|purchase|lease"
+   ],
+   [
+    "Race, ancestry and ethnic groups",
+    "ancestry|ethnic|\\bwhite (?:persons?|citizens?|employees?)|\\bJew|\\bArab|racial(?:ly)? (?:character|discriminat)",
+    "ancestr|ethnic|white|jew|arab|rac"
+   ],
+   [
+    "Retaliation",
+    "retaliat",
+    "retaliat"
+   ],
+   [
+    "Proving race was the cause",
+    "but-for|purposeful|intentional(?:ly)? discriminat|discriminatory (?:intent|purpose|motiv)|pretext|prima facie|motivating",
+    "but-for|purpose|intent|motiv|pretext|prima"
+   ],
+   [
+    "State and local governments",
+    "municipalit|respondeat superior|\\bcity\\b|school district|1983",
+    "municipal|respondeat|city|district|1983"
+   ],
+   [
+    "Time to sue",
+    "limitations|1658|borrow(?:ed|ing)?\\b",
+    "limitation|1658|borrow"
+   ]
+  ],
+  "skip": {
+   "Housing": [
+    "Japan",
+    "General Building",
+    "CBOCS"
+   ],
+   "Retaliation": [
+    "Lytle"
+   ],
+   "Time": [
+    "International Union"
+   ]
+  }
+ },
+ "11/523": {
+  "cite": "[Bb]ankruptcy|\\bdischarg(?:e|ed|eable|eability)\\b",
+  "need": "[Bb]ankrupt",
+  "since": 1898,
+  "min": 5,
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.06,
+  "topics": [
+   [
+    "Debts from fraud or false statements",
+    "false pretenses|actual fraud|\\bfraud(?:ulent)?\\b|523\\(a\\)\\(2\\)|false representation",
+    "fraud|false"
+   ],
+   [
+    "Willful injury and breach of trust",
+    "willful(?:ly)? and malicious|523\\(a\\)\\([46]\\)|defalcation|fiduciary|embezzle",
+    "willful|malicious|defalcation|fiduciary|embezzl"
+   ],
+   [
+    "Fines, taxes and restitution",
+    "523\\(a\\)\\([17]\\)|restitution|\\btax(?:es)? (?:debts?|claims?|liabilit)|penalt(?:y|ies)",
+    "restitution|tax|penalt|fine"
+   ],
+   [
+    "Student loans, support and alimony",
+    "student loan|undue hardship|alimony|maintenance|child support|divorce",
+    "student|hardship|alimony|support|divorce"
+   ],
+   [
+    "The automatic stay and the discharge order",
+    "automatic stay|§ ?362\\b|discharge (?:order|injunction)|§ ?524\\b|contempt",
+    "stay|discharge|contempt|362|524"
+   ],
+   [
+    "Property of the estate and exemptions",
+    "property of the estate|§ ?541\\b|\\bexempt(?:ion|ions|ed)?\\b|homestead|§ ?522\\b",
+    "estate|541|exempt|homestead"
+   ],
+   [
+    "Preferences and fraudulent transfers",
+    "\\bpreferences?\\b|preferential|fraudulent (?:transfer|conveyance)|avoid(?:ance|ed)? (?:the |a )?transfer|§ ?54[4789]\\b|§ ?60\\b",
+    "preferen|transfer|conveyance"
+   ],
+   [
+    "Reorganization and repayment plans",
+    "Chapter 1[123]|reorganiz|confirm(?:ation|ed)? (?:of )?(?:the |a )?plan|cramdown|absolute priority|disposable income",
+    "chapter|reorgani|plan|cramdown|priority|income"
+   ],
+   [
+    "Secured creditors and liens",
+    "secured (?:creditor|claim|part)|\\bliens?\\b|§ ?506\\b|collateral",
+    "secured|lien|506|collateral"
+   ],
+   [
+    "Power of bankruptcy courts",
+    "core proceeding|Article III|bankruptcy (?:judge|court)s? (?:may|lack|ha[sd]|power|authority|jurisdiction)|summary jurisdiction|\\bStern\\b|equitable power|§ ?105\\b",
+    "core|article iii|bankruptcy|jurisdiction|power"
+   ],
+   [
+    "States and sovereign immunity",
+    "sovereign immunity|Eleventh Amendment|\\bCode\\b abrogat|abrogat",
+    "immunity|amendment|abrogat"
+   ]
+  ],
+  "skip": {
+   "Fines": [
+    "Lagos"
+   ],
+   "Property": [
+    "Gitlitz",
+    "Helvering"
+   ],
+   "Willful": [
+    "Wolf",
+    "Commodity"
+   ],
+   "Student": [
+    "United States v. Kras"
+   ]
+  }
+ },
+ "42/4332": {
+  "cite": "\\bNEPA\\b|National Environmental Policy|environmental impact statements?",
+  "since": 1970,
+  "min": 3,
+  "hits": 3,
+  "share": 0.45,
+  "misread": "",
+  "dense": 0.04,
+  "topics": [
+   [
+    "When an impact statement is required",
+    "major [Ff]ederal action|significantly affect|environmental assessment|human environment|proposal",
+    "major|significant|assessment|environment|proposal"
+   ],
+   [
+    "What the statement must discuss",
+    "\\balternatives?\\b|hard look|mitigat|reasonably foreseeable|worst case|detailed statement|cumulative|supplement",
+    "alternative|hard look|mitigat|foresee|worst|detail|cumulative|supplement"
+   ],
+   [
+    "How courts review it",
+    "arbitrary|capricious|substitute (?:its|their)|deferen(?:ce|tial)|procedural|rule of reason",
+    "arbitrary|defer|procedur|substitut|reason"
+   ],
+   [
+    "Who can sue",
+    "\\bstanding\\b|injury in fact|zone of interests|ripe|adversely affected|members",
+    "standing|injur|zone|ripe|member"
+   ],
+   [
+    "Injunctions",
+    "injuncti|irreparable|balance of (?:the )?equities",
+    "injunct|irreparable|equit"
+   ]
+  ],
+  "skip": {
+   "When": [
+    "Hughes"
+   ]
+  }
  }
 }

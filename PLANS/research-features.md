@@ -135,4 +135,10 @@ appeals, hearings for the bills section)
 58. SHIPPED Dec 23: lighter pages again: Code sections with an overview 2.0 MB to 0.7 MB, regulation pages with guidance 0.4 MB less, case pages 0.2 MB less.
 59. SHIPPED Dec 23: words the Court has defined (#/defined): 1,832 sentences that say what one of 1,373 words or phrases means, with the page and
     whether the Court or a separate opinion said it. In main search and the research assistant for questions about a word, and on case pages.
-60. NEXT: opinion text for per curiams since 2020 that only have a slip opinion (Taylor v. Riojas, McKesson v. Doe).
+60. SHIPPED Dec 23: text for nine recent rulings read from the Court's own PDFs (Taylor v. Riojas, McKesson v. Doe, Texas v. New Mexico, Goldey v. Fields,
+    Hamm v. Smith, Pitts v. Mississippi, Clark v. Sweeney, District of Columbia v. R.W., Zorn v. Linton). A new file in data/opinions_from_print goes to R2
+    with the "Opinion text repair" workflow (split=true, upload=true). The rest without text are dismissals and one-line orders.
+61. SHIPPED Dec 23: fourteen more by issue (117 issues): habeas corpus (28 U.S.C. sections 2241 and 2255), Rules 12 and 56, trademarks, copyright, deportation, RICO, railroad
+    and seaman injuries, age discrimination, removal, sections 1981 and 1982, bankruptcy and NEPA. 327 of 362 known cases under the expected issue; "dense" in
+    data/notes_topics.json keeps out opinions that only mention the statute.
+62. NEXT: lighter pages for the Cases list, justices, outline weeks and clauses (each about 2 MB), then definitions from the courts of appeals.

@@ -117,8 +117,8 @@ Features track
 1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
    uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-3. opinion text for older cases: done Dec 22. 28,725 of 29,392 Supreme Court cases have it, 14,502 of them added from
-   CourtListener's public bulk files. 667 stay without (very short orders, no page-numbered text, or a scan that can't be read).
+3. opinion text for older cases: done Dec 22. 28,734 of 29,392 Supreme Court cases have it, 14,502 of them added from
+   CourtListener's public bulk files. 658 stay without (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
 1. state appellate case law (L): done Dec 22. Every state's high court and DC's (53 courts) and 45 intermediate appeals courts,
