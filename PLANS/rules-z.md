@@ -1,5 +1,15 @@
 # State court rules from Montana through Wyoming
 
+## Dec 23, 2026 · Pennsylvania (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Pennsylvania stays link-only.
+
+The Unified Judicial System site [pacourts.us](https://www.pacourts.us/) has no robots.txt (HTTP 404), but its [rules-committees pages](https://www.pacourts.us/courts/supreme-court/committees/rules-committees) do not host the consolidated adopted rule text. The committee pages (Civil, Criminal, Appellate, Evidence) describe each committee and publish proposals and public-comment drafts, not the operative rules. The page itself directs readers to the Pennsylvania Code for adopted rules (its "Researching the Rules" document).
+
+The official, complete adopted text of the Pennsylvania Rules of Civil Procedure (Title 231 Pa. Code), Criminal Procedure (Title 234), Appellate Procedure (Title 210) and Evidence (Title 225) is published only in the Pennsylvania Code at [pacodeandbulletin.gov](https://www.pacodeandbulletin.gov/). Its [robots.txt](https://www.pacodeandbulletin.gov/robots.txt) (read Dec 23, 2026) sets `User-agent: *` to `Disallow: /`: a full ban on generic automated agents (it also names and blocks GPTBot, ChatGPT-User, Amazonbot and others). Under the project's rules a robots ban means stop for the state; the block was not worked around.
+
+No rule text could be collected from an official source that permits automated access. Pennsylvania remains the directory link already in `data/rules-z-links.json` (the rules-committees page). No adapter, test or state-materials file is added for PA in this run. Revisit if the Supreme Court of Pennsylvania later posts a court-hosted consolidated rules PDF, or if an official source's robots policy changes.
+
 ## Dec 21, 2026 · Wyoming civil and criminal procedure
 
 The [civil rules index](https://www.wyocourts.gov/court-rules/wyoming-rules-of-civil-procedure/) and [court PDF](https://www.wyocourts.gov/app/uploads/2025/01/WY-Rules-of-Civ.-Procedure-Eff.-9-21-26.pdf?v=1786719300) yield 97 rules, excluding repealed Rule 3.1. The reader uses the September 21, 2026 versions of Rules 4 and 41. For Rule 3.2 the index lists March 20, but the [signed order](https://www.wyocourts.gov/app/uploads/2026/01/Order-Amending-Rule-3.2-of-the-Wyoming-Rules-of-Civil-Procedure-effective-March-30-2026.pdf) and compilation give March 30, 2026.
@@ -62,4 +72,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, New York, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
