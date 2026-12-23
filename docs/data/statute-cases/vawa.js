@@ -1,0 +1,1 @@
+window["STATUTE_CASES_vawa"]={"c":[["1999/99-5","United States v. Morrison","529 U.S. 598",2000,"A case in which the Court found that sections of the Violence Against Women Act were unconstitutional under the Commerce Clause.",28]],"o":[],"n":0};

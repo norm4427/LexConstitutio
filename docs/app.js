@@ -1315,10 +1315,16 @@
     if (window[globalName]) return Promise.resolve(window[globalName]);
     if (!loading[name]) loading[name] = new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = window.lcUrl((name === 'articles' ? bulkUrl('articles/articles') : 'data/' + name) + '.js');
-      s.onload = () => res(globalName === 'SCOTUS' ? scdbLinks(window[globalName]) : globalName === 'SCOTUS_LITE' ? liteCases(window[globalName]) : window[globalName]); s.onerror = () => { delete loading[name]; rej(new Error(`Couldn't load data/${name}.js`)); };
+      s.onload = () => res(globalName === 'SCOTUS' ? scdbLinks(window[globalName]) : globalName === 'SCOTUS_LITE' ? liteCases(window[globalName]) : name.startsWith('picks/') ? addPicks(window[globalName]) : window[globalName]); s.onerror = () => { delete loading[name]; rej(new Error(`Couldn't load data/${name}.js`)); };
       document.body.appendChild(s);
     });
     return loading[name];
+  }
+  // the articles a page names, from data/picks/ (scripts/build_page_picks.py), so the page need not load the article list
+  const picked = new Map(), artRec = id => byId.get(id) || picked.get(id);
+  function addPicks(P) {
+    for (const [id, a] of Object.entries(P.a)) { a.a ||= []; a.tp ||= []; picked.set(id, a); }
+    return P;
   }
   // data/scotus-lite.js holds one list per field (scripts/build_case_shards.py); the pages read one record per case
   function liteCases(L) {
@@ -3310,7 +3316,7 @@
       <details class="fc-peeks"><summary>Preview the cards</summary>${gs.length ? `<h3>Guide cards</h3>${gs.map(cardHtml).join('')}` : ''}${cs.length ? `<h3>Case cards</h3>${cs.map(cardHtml).join('')}` : ''}</details>`;
   }
   function viewSyllabi(cid, wk) {
-    withData([['syllabi', 'SYLLABI'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
+    withData([['syllabi', 'SYLLABI'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['guide', 'GUIDE'], ['books', 'BOOKS'], ...(parseInt(wk, 10) > 0 ? [['picks/outlines', 'PICKS_outlines']] : [])], (Y, S, G, B) => {
       caseMap(S);
       const course = cid && Y.courses.find(c => c.id === cid);
       const done = lsJson(SYL_DONE) || {};
@@ -3352,7 +3358,7 @@
           <p class="attrib">${course.id === 'philosophy' ? 'The weeks follow the main lines of political thought the framers drew on, in the order the Constitution’s clauses took them up; the case, article and video selections are drawn from this site’s collection by topic. Primary texts are public domain (Project Gutenberg, Wikisource and the Library of Congress); the clause links and their bases are credited on each week.' : `Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments. Chapter numbers follow recent editions of each textbook.`}</p>`;
       } else {
         const w = course.weeks[n - 1], icon = w.g[0];
-        const cases = w.c.map(x => caseById.get(x)).filter(Boolean), arts = w.a.map(x => byId.get(x)).filter(Boolean), classics = (w.k || []).map(x => byId.get(x)).filter(Boolean);
+        const cases = w.c.map(x => caseById.get(x)).filter(Boolean), arts = w.a.map(artRec).filter(Boolean), classics = (w.k || []).map(artRec).filter(Boolean);
         const guides = w.g.map(g => G.topics.find(t => t.id === g)).filter(Boolean);
         const reads = (w.r || []).map(r => ({ b: B.books.find(b => b.id === r.b), ch: r.ch })).filter(r => r.b);
         try { localStorage.setItem(SYL_LAST, JSON.stringify({ c: course.id, w: n })); } catch (e) {}
@@ -3427,7 +3433,7 @@
   const doctrineLearn = () => Promise.all([loadData('doctrine-learn', 'DOCTRINE_LEARN'), loadData('doctrines-index', 'DOCTRINES_INDEX')]).catch(() => [null, null]);
   const researchLinks = (ids, X) => (ids || []).map(id => X.d.find(d => d[0] === id)).filter(Boolean)
     .map(d => `<a href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a> <span class="muted">${fmt(d[4])} cases · ${fmt(d[5])} articles</span>`).join(' · ');
-  function viewDoctrine(partId, secId) { withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['commentary', 'COMMENTARY']], (A, Q, C) => renderDoctrine(A, partId, secId, Q, C)); }
+  function viewDoctrine(partId, secId) { withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['commentary', 'COMMENTARY'], ['picks/doctrine', 'PICKS_doctrine']], (A, Q, C) => renderDoctrine(A, partId, secId, Q, C)); }
   // In-depth commentary from the Constitution Annotated (CRS, Library of Congress; public domain)
   function commentaryHtml(C, secId) {
     const essays = (C && C.sections[secId]) || [];
@@ -3475,7 +3481,7 @@
           ${commentaryHtml(C, s.id)}
           ${(s.corner.length || s.articles.length) ? `<div class="doc-block doc-more">
             ${s.corner.length ? `<div><h3>Originalist's Corner</h3><div class="tags">${s.corner.map(c => `<a class="tag corner-tag" href="#/corner/${esc(c)}">${esc(CORNER_NAMES[c] || c)}</a>`).join('')}</div></div>` : ''}
-            ${s.articles.length ? `<div><h3>Scholarship</h3><ul class="mini-list">${s.articles.map(id => byId.get(id)).filter(Boolean).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc(a.a.slice(0, 2).join(', '))}${a.a.length > 2 ? ' et al.' : ''} · ${esc(journalById[a.j]?.name || '')}${a.y ? ' · ' + a.y : ''}${a.c != null ? ' · ' + fmt(a.c) + ' citations' : ''}</div></li>`).join('')}</ul></div>` : ''}
+            ${s.articles.length ? `<div><h3>Scholarship</h3><ul class="mini-list">${s.articles.map(artRec).filter(Boolean).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc(a.a.slice(0, 2).join(', '))}${a.a.length > 2 ? ' et al.' : ''} · ${esc(journalById[a.j]?.name || '')}${a.y ? ' · ' + a.y : ''}${a.c != null ? ' · ' + fmt(a.c) + ' citations' : ''}</div></li>`).join('')}</ul></div>` : ''}
           </div>` : ''}
         </section>`).join('')}
         ${quizHtml('doctrine:' + p.id, Q && Q.doctrine[p.id], 'Socratic review: ' + p.title.replace(/^[IVXL]+\.\s*/, ''), 'Questions in the style of a law school cold call: the facts, holdings and reasoning of the key cases, and how the rules apply to new hypotheticals.')}
@@ -3527,14 +3533,14 @@
     for (const p of A.parts) if (p.sections.some(s => s.id === secId)) return { href: `#/doctrine/${p.id}/${secId}`, title: p.sections.find(s => s.id === secId).title, part: p.title };
     return null;
   }
-  function viewGuideTopic(id) { withData([['guide', 'GUIDE'], ['scotus', 'SCOTUS'], ['books', 'BOOKS'], ['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['foundations', 'FOUNDATIONS'], ['constitution', 'CONSTITUTION']], (G, S, B, A, Q, F, K) => renderGuideTopic(G, S, id, B, A, Q, F, K)); }
-  function renderGuideTopic(G, S, id, B, A, Q, F, K) {
-    caseMap(S);
+  function viewGuideTopic(id) { withData([['guide', 'GUIDE'], ['picks/guide', 'PICKS_guide'], ['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['foundations', 'FOUNDATIONS']], (G, P, A, Q, F) => renderGuideTopic(G, P, id, A, Q, F)); }
+  function renderGuideTopic(G, P, id, A, Q, F) {
+    const cases = new Map(scdbLinks({ cases: P.c }).cases.map(c => [c.id, c]));
     const i = G.topics.findIndex(t => t.id === id);
     const t = G.topics[i];
     if (!t) return viewNotFound();
     const prev = G.topics[i - 1], next = G.topics[i + 1];
-    const arts = t.articles.map(x => byId.get(x)).filter(Boolean);
+    const arts = t.articles.map(artRec).filter(Boolean);
     const [main, ...more] = t.videos;
     app.innerHTML = `<div class="fade-in"><div class="article guide-page">
       <div>
@@ -3544,7 +3550,7 @@
         ${(() => {
           const f = F && F.topics[t.id];
           if (!f) return '';
-          const cls = (f.clauses || []).map(cid => K && K.clauses.find(c => c.id === cid)).filter(Boolean);
+          const cls = (f.clauses || []).map(cid => P.k.find(c => c.id === cid)).filter(Boolean);
           const ovClause = cls.find(c => c.conan && c.conan.overview);
           const ov = ovClause && ovClause.conan.overview;
           const [, secIds] = GUIDE_LINKS[t.id] || [[], []];
@@ -3569,14 +3575,14 @@
           <p class="muted-line" style="margin-top:-4px">Longer talks, debates and panels on this topic from law schools, universities and civic institutions.</p>
           <div class="vgrid guide-lectures">${t.lectures.map(v => videoTile(v, t.id)).join('')}</div>` : ''}
         ${(t.books || []).length ? `<h2>Start with a book</h2>
-        <div class="guide-books">${t.books.map(bid => B.books.find(x => x.id === bid)).filter(Boolean).map(b => `<a class="guide-book" href="#/book/${esc(b.id)}">
+        <div class="guide-books">${t.books.map(bid => P.b.find(x => x.id === bid)).filter(Boolean).map(b => `<a class="guide-book" href="#/book/${esc(b.id)}">
           ${bookCover(b, 'sm')}
           <span><b>${esc(b.title.split(':')[0])}</b><em>${esc(b.authors.join(', '))} · ${b.year}</em><span>${esc(b.note)}</span>
           ${b.gr ? `<small>${stars(b.gr.rating)} ${b.gr.rating.toFixed(2)} on Goodreads</small>` : ''}</span>
         </a>`).join('')}</div>` : ''}
         <h2>Essential cases</h2>
         <div class="cards">${t.cases.map(x => {
-          const c = x.id && caseById.get(x.id);
+          const c = x.id && cases.get(x.id);
           return c ? caseCard(c) : `<article class="card"><h3>${esc(x.n)}</h3><div class="card-meta"><span>${x.y}</span></div></article>`;
         }).join('')}</div>
         <h2>Start reading</h2>
@@ -3687,10 +3693,11 @@
     education: 'Education', health: 'Health', tech: 'Technology & Communications', ip: 'Intellectual Property' };
   const statTagName = t => STAT_TAGS[t] || topicById[t]?.name || t;
   function viewStatutes(id, params) {
-    withData([['statutes', 'STATUTES'], id || window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
-      caseMap(S);
-      if (id) return renderStatutePage(ST, decodeURIComponent(id), I, params);
-      renderStatuteIndex(ST, params);
+    if (!id) return withData([['statutes', 'STATUTES']], ST => renderStatuteIndex(ST, params));
+    id = decodeURIComponent(id);
+    withData([['statutes', 'STATUTES']], ST => {
+      if (!ST.statutes.some(s => s.id === id)) return viewNotFound();
+      withData([['statutes', 'STATUTES'], ['statute-cases/' + id, 'STATUTE_CASES_' + id]], (_, R) => renderStatutePage(ST, id, R, params));
     });
   }
   function renderStatuteIndex(ST, params) {
@@ -3735,12 +3742,11 @@
         <p class="attrib">${rows ? (fromCg ? 'Bill, sponsor, key actions and recorded votes from <a href="https://www.congress.gov/" target="_blank" rel="noopener">Congress.gov</a> (Library of Congress); roll calls from the House Clerk and the Senate; Congressional Record pages on GovInfo.' : `Bill, sponsor and votes from the legislative-history box of the Wikipedia article <a href="${esc(s.wiki.url)}" target="_blank" rel="noopener">“${esc(s.wiki.title)}”</a> (CC BY-SA 4.0); Congress.gov has no bill record for laws this old.`) + ' ' : ''}${L.plaw ? 'Enacted text from GovInfo (U.S. Government Publishing Office).' : ''}</p>`;
   }
 
-  function renderStatutePage(ST, id, I, params) {
+  function renderStatutePage(ST, id, R, params) {
     const s = ST.statutes.find(x => x.id === id);
-    if (!s) return viewNotFound();
     document.title = `${s.n} · Lex Constitutio`;
     const all = params.get('all') === '1';
-    const cs = s.cases.map(cid => caseById.get(cid)).filter(Boolean);
+    const cs = R.c, caseLink = ([cid, n, cit, y]) => `<a href="#/case/${esc(cid)}"><b>${esc(n)}</b> <span>${esc(cit)}${y ? ` (${y})` : ''}</span></a>`;
     const shown = all ? cs : cs.slice(0, 25);
     let lastH = null;
     const body = s.paras.map(p => { const h = p.h && p.h !== lastH ? `<h3>${esc(p.h)}</h3>` : ''; lastH = p.h; return h + `<p>${esc(p.p)}</p>`; }).join('');
@@ -3759,7 +3765,7 @@
         <div id="st-landmark-leghist"></div>
         <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
-          <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(usCit(c))}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
+          <ul class="stat-cases">${shown.map(c => `<li>${caseLink(c)}${c[4] ? `<p>${esc(c[4])}</p>` : ''}${c[5] ? `<em>${fmt(c[5])} later citations</em>` : ''}</li>`).join('')}</ul>
           ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No indexed cases name this statute.</p>'}
         <div id="stat-opn"></div>
       </div>
@@ -3794,14 +3800,9 @@
         <p class="attrib" style="margin:6px 0 0">Constitutional doctrines whose landmark cases construe this statute.</p>`;
     }).catch(() => {});
     // more notes of decisions: opinions whose text names the statute (statute-notes.js, found by string matching)
-    loadData('statute-notes', 'STATUTE_NOTES').then(N => {
-      const rows = (N.s[s.id] || []).map(([cid, k]) => [caseById.get(cid), k]).filter(r => r[0]);
-      const host = document.getElementById('stat-opn');
-      if (!host || !rows.length) return;
-      host.innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(rows.length)} more Supreme Court cases)</small></h3>
+    if (R.o.length) document.getElementById('stat-opn').innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(R.n)} more Supreme Court cases)</small></h3>
         <p class="muted-line">Found by reading the opinion text: the majority opinion names the statute at least twice. Ranked by how often it does.</p>
-        <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(usCit(c))}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
-    }).catch(() => {});
+        <ul class="stat-cases">${R.o.map(c => `<li>${caseLink(c)}<em>names it ${c[4]} times</em></li>`).join('')}</ul>`;
     // pre-1994 GovInfo legislative history links (Public Papers, Statutes at Large, Serial Set finding aid)
     loadData('landmark-leghist', 'LANDMARK_LEGHIST').then(LH => {
       const host = document.getElementById('st-landmark-leghist');
@@ -4093,15 +4094,15 @@
     app.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => go({ sort: b.dataset.sort })));
     app.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => go({ cat: b.dataset.cat })));
   }
-  function viewBook(id) { withData([['books', 'BOOKS']], B => renderBook(B, id)); }
-  function renderBook(B, id) {
+  function viewBook(id) { withData([['books', 'BOOKS'], ['picks/books', 'PICKS_books']], (B, P) => renderBook(B, P, id)); }
+  function renderBook(B, P, id) {
     const b = B.books.find(x => x.id === id);
     if (!b) return viewNotFound();
-    const revs = b.reviews.map(r => byId.get(r)).filter(Boolean);
-    const citing = (b.sc || []).map(r => byId.get(r)).filter(Boolean);
+    const revs = b.reviews.map(artRec).filter(Boolean);
+    const citing = (b.sc || []).map(artRec).filter(Boolean);
     const related = B.books.filter(x => x.cat === b.cat && x.id !== b.id).slice(0, 6);
-    const authorLinks = b.authors.map(n => authorIndex.has(normName(n)) ? `<a href="${authorHref(n)}">${esc(n)}</a>` : esc(n)).join(', ');
-    const inIndex = b.authors.filter(n => authorIndex.has(normName(n)));
+    const authorLinks = b.authors.map(n => P.by[normName(n)] ? `<a href="${authorHref(n)}">${esc(n)}</a>` : esc(n)).join(', ');
+    const inIndex = b.authors.filter(n => P.by[normName(n)]);
     app.innerHTML = `<div class="fade-in"><div class="article book-page">
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/books">Books</a><span>/</span><a href="${hashFor('books', { cat: b.cat })}">${esc(b.cat)}</a></div>
@@ -4146,7 +4147,7 @@
           <dt>Topic</dt><dd><a class="tag" href="${hashFor('books', { cat: b.cat })}">${esc(b.cat)}</a>${b.intro ? ' <span class="tag tag-audio">Good first read</span>' : ''}</dd>
         </dl></div>
         ${b.guide ? `<div class="panel"><h4>Recommended in the guide</h4><ul class="mini-list">${b.guide.map(g => `<li><a class="t" href="#/guide/${esc(g.id)}">${esc(g.title)}</a></li>`).join('')}</ul></div>` : ''}
-        ${inIndex.length ? `<div class="panel"><h4>Articles by the author</h4><ul class="mini-list">${inIndex.map(n => { const e = authorIndex.get(normName(n)); return `<li><a class="t" href="${authorHref(n)}">${esc(e.name)}</a><div class="m">${e.items.length} article${e.items.length === 1 ? '' : 's'} in the index</div></li>`; }).join('')}</ul></div>` : ''}
+        ${inIndex.length ? `<div class="panel"><h4>Articles by the author</h4><ul class="mini-list">${inIndex.map(n => { const [name, k] = P.by[normName(n)]; return `<li><a class="t" href="${authorHref(n)}">${esc(name)}</a><div class="m">${k} article${k === 1 ? '' : 's'} in the index</div></li>`; }).join('')}</ul></div>` : ''}
       </aside>
     </div></div>`;
   }
@@ -4158,7 +4159,7 @@
     madison: "Madison's Notes of Debates", kent: "Kent's Commentaries", cooley: "Cooley's General Principles", antifederalist: 'The Anti-Federalists', blackstone: "Blackstone's Commentaries",
     documents: 'Founding documents', vattel: "Vattel's Law of Nations", locke: 'Locke, Two Treatises' };
   function viewConstitution(params) {
-    withData([['constitution', 'CONSTITUTION'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (K, S, I) => renderConstitution(K, S, I, params));
+    withData([['constitution', 'CONSTITUTION'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT'], ...(params.get('c') ? [['picks/clauses', 'PICKS_clauses']] : [])], (K, S, I) => renderConstitution(K, S, I, params));
   }
   function renderConstitution(K, S, I, params) {
     caseMap(S);
@@ -4257,7 +4258,7 @@
       <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service, 2022 ed.), essays ${esc(c.conan.overview.id)}${c.conan.dev.length ? ' and following' : ''}; public domain. <a href="#/library/book/conan/e/${encodeURIComponent(c.conan.overview.id)}">Read these essays in full in the library →</a></p>`]);
     if (c.cases.length) secs.push(['cases', `Leading cases <small>${c.nCases > c.cases.length ? `top ${c.cases.length} of ${fmt(c.nCases)}` : ''}</small>`, `<p class="ac-intro">Cases the Supreme Court Database classifies under this provision, ranked by how often later Supreme Court opinions cite them.</p>
       <ol class="mini-list ranked">${c.cases.map(id => { const k = caseById.get(id); if (!k) return ''; const m = I.c[id]; return `<li><a class="t" href="#/case/${esc(id)}">${esc(k.n)}</a><div class="m">${esc(k.cit || '')}${k.y ? ' · ' + k.y : ''}${m ? ` · ${fmt(m[2])} later Supreme Court citations` : ''}</div></li>`; }).join('')}</ol>`]);
-    if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = byId.get(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
+    if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = artRec(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
       ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}
       <a class="btn btn-ghost btn-sm ac-all" href="#/scholarship?f=${encodeURIComponent('k:' + c.id)}">Scholarship map →</a>`]);
     if (c.founding.length) secs.push(['founding', 'Founding-era commentary', c.founding.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(SRC_LABEL[p.s] || p.s)}${p.loc ? ', ' + esc(p.loc) : ''}</footer></blockquote>`).join('')]);
@@ -5212,8 +5213,9 @@
   const plainText = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
   const caseHolding = c => (c && c.ds || '').replace(/^A case in which the Court (held|decided|ruled|found|concluded|considered|addressed|examined|determined|established)/i, 'The Court $1').replace(/^A case (?:that|in which) the Court (?:that\s+)?(?=(?:the|a|an|he|she|both|[A-Z])\b)/, 'The Court held that ').replace(/^A case (?:that|in which) the Court that\s+/i, 'The Court held that ').replace(/^A case (?:that|in which) (?:the Court )?/i, 'The Court ');
   function viewGames(game, scope) {
-    withData([['flashcards', 'FLASHCARDS'], ['scotus', 'SCOTUS'], ['games', 'GAMES'], ['votes', 'VOTES'], ['docket', 'DOCKET'], ['guide-cards', 'GUIDE_CARDS'], ['syllabi', 'SYLLABI'], ['quizzes', 'QUIZZES']], (F0, S, GM, V, K, GC, Y, Q) => {
-      caseMap(S);
+    if (!game) { gScope = null; if (!scope) return renderGameHub(); }
+    withData([['flashcards', 'FLASHCARDS'], ['picks/games', 'PICKS_games'], ['games', 'GAMES'], ['votes', 'VOTES'], ['docket', 'DOCKET'], ['guide-cards', 'GUIDE_CARDS'], ['syllabi', 'SYLLABI'], ['quizzes', 'QUIZZES']], (F0, P, GM, V, K, GC, Y, Q) => {
+      caseMap({ cases: P.c });
       const F = fcAugment(F0, GC, Y);
       gScope = null;
       if (scope && F.dcards[scope]) {
@@ -5646,10 +5648,6 @@
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
     // Doctrine pages render immediately and load article-refs.js in the background (app-doctrines.js).
-    const refs = seg[0] === 'book' || seg[0] === 'doctrine'
-      || (seg[1] && seg[0] === 'guide')
-      || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
-      || (path === 'corner/constitution' && params.get('c'));
     // an article page draws at once from its own small file and is drawn again in full when the article list arrives
     if (seg[0] === 'article' && !haveArticles) {
       const token = routeToken, id = decodeURIComponent(seg.slice(1).join('/'));
@@ -5667,7 +5665,7 @@
       try { await prepareBrowse(seg, params); browsing = true; } catch (e) { browse = null; }   // the full list below still works
       if (token !== routeToken) return;
     }
-    if ((full && !haveArticles && !browsing) || (refs && !haveRefs)) {
+    if (full && !haveArticles && !browsing) {
       const token = routeToken;
       const preview = target === location.pathname && app.querySelector('#stub');
       if (!preview) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';

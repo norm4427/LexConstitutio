@@ -1,0 +1,1 @@
+window["STATUTE_CASES_doma"]={"c":[["2012/12-307","United States v. Windsor","570 U.S. 744",2013,"A case in which the Court found that the Defense of Marriage Act (DOMA) was unconstitutional under the equal protection clause of the Fifth Amendment.",10]],"o":[],"n":0};

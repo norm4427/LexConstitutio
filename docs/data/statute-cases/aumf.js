@@ -1,0 +1,1 @@
+window["STATUTE_CASES_aumf"]={"c":[["2003/03-1027","Rumsfeld v. Padilla","542 U.S. 426",2004,"",4],["2008/08-368","Al-Marri v. Spagone","555 U.S. 1220",2009,"A case the Court dismissed regarding whether the Authorization for Use of Military Force authorizes the President to indefinitely detain lawful United States residents without criminal charge or trial.",0]],"o":[],"n":0};

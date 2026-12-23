@@ -1,0 +1,1 @@
+window["STATUTE_CASES_milcom"]={"c":[["2007/06-1195","Boumediene v. Bush","553 U.S. 723",2008,"A case in which the Court held that the Military Commissions Act of 2006 violated the Suspension Clause of the Constitution.",13]],"o":[],"n":0};

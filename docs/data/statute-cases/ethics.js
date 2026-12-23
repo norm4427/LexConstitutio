@@ -1,0 +1,1 @@
+window["STATUTE_CASES_ethics"]={"c":[["1987/87-1279","Morrison v. Olson","487 U.S. 654",1988,"",27],["1994/93-1170","United States v. National Treasury Employees Union","513 U.S. 454",1995,"",13]],"o":[],"n":0};

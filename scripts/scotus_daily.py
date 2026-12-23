@@ -459,6 +459,8 @@ if st.returncode:   # a list for another page could not be rebuilt: say so, but 
     failed.append('stamp.sh')
     say('  stamp.sh:', (st.stderr or st.stdout).strip()[-300:])
 run([sys.executable, 'scripts/fix_text.py'])
+if SCOTUS in changed:      # stamp.sh rebuilt the cases that Guide, statute and game pages name (scripts/build_page_picks.py)
+    derived += ['docs/data/picks', 'docs/data/statute-cases']
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
 cw_changed = cw_changed and bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
 if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed and not ru_changed:
