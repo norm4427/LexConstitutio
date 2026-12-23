@@ -1132,9 +1132,12 @@
           <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${href(q, 'mention')}">Search the opinions →</a></div></div></section>`;
         if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
       } else {
+        const law = R.law && !(R.best && (R.best.key || R.best.whole)) ? window.LexPlain.lawCard(R.law) : '', lawFirst = law && (!start || window.LexPlain.asksLaw(q));
+        if (lawFirst) body += law;
         if (R.best) body += bestCard(R);
         if (start) body += window.LexPlain.card(start, R.issue);
         else if (R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
+        if (law && !lawFirst) body += law;
       }
       for (const t of ORDER) {
         if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
@@ -1249,9 +1252,9 @@
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
-    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q)])).catch(() => null);
+    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q), window.LexPlain.law(q)])).catch(() => null);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
-      [R.plain, R.issue] = await plain || [];
+      [R.plain, R.issue, R.law] = await plain || [];
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);

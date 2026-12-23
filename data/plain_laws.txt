@@ -1,0 +1,333 @@
+# Everyday questions and the federal law that answers them -> docs/data/plain-laws.js (scripts/build_plain_laws.py).
+# = the law's name | the section to quote, "title/section#subsection" | other sections worth opening
+# ~ or ~! patterns, as in data/plain_topics.txt ("~!": distinctive words, however long the question is)
+# Headings and quotations come from the U.S. Code itself; nothing about a law is typed here but its name.
+
+= Freedom of Information Act | 5/552#a/3/A | 5/552a, 5/552b
+~! government/federal/agency/fbi/public record*/documents/files get/request*/see/access*/copies/lets/obtain
+~! foia
+~! freedom information
+~! records/documents/files government/agency/agencies/fbi/cia/federal
+~! fbi/cia file/files
+~! get/see my file/files/records
+= Privacy Act of 1974 | 5/552a#b | 5/552
+~! privacy act
+~! government/agency/agencies share*/keep*/disclos* information/data/records about/me/my/personal
+= Administrative Procedure Act | 5/706#2/A | 5/553, 5/702, 5/704, 5/551
+~! administrative procedure
+~! notice comment
+~! challenge*/sue*/overturn*/review agency/agencies rule*/action*/decision*/regulation*
+= Age Discrimination in Employment Act | 29/623#a/1 | 29/631, 29/626
+~! age/older/old/elderly/ageism discriminat*/fired/fire/fires/hire*/laid work*/job*/employ*/boss/federal
+~! age discrimination
+~! fire*/fired/hire*/hiring old/older/age/elderly
+= Title VII of the Civil Rights Act of 1964 | 42/2000e-2#a/1 | 42/2000e, 42/2000e-3, 42/2000e-5
+~! discriminat*/fired/fire/hire*/harass* race/sex/religion/religious/color/gender/pregnan*/national work*/job*/employ*/boss/hiring
+~! title vii
+~! employment discrimination
+= Americans with Disabilities Act | 42/12112#a | 42/12182, 42/12132, 42/12102
+~! disab*/wheelchair*/blind/deaf discriminat*/job*/work*/employ*/store*/restaurant*/business*/accommodat*/ramp*/law*
+~! ada accommodat*/disab*/work*
+~! disab*/wheelchair*/blind/deaf boss/refus*/fire*/fired/deny/denied/ramp*/access*
+~! service dog*/animal*
+= Fair Housing Act | 42/3604#a | 42/3605, 42/3607, 42/3613
+~! landlord*/rent/renting/housing/apartment*/house discriminat*/race/religion/disab*/children/family/refus*
+~! fair housing
+~! housing/rent/renting/apartment* denied/deny disab*/race/religion/because/kids/children
+~! housing disab*/disabilit* denied/discriminat*
+= Fair Labor Standards Act | 29/206#a/1 | 29/207, 29/213, 29/216
+~! minimum wage
+~! overtime
+~! child labor
+~! paid/pay overtime/hourly/hours/breaks law/boss/employer/work
+= Family and Medical Leave Act | 29/2612#a/1 | 29/2614, 29/2615
+~! family/medical/parental/maternity/paternity/unpaid/sick leave
+~! fmla
+~! time off baby/birth/sick/family/work
+~! leave baby/birth/born/newborn/sick/pregnan*/adopt*/surgery/parent*/family
+= Equal Pay Act | 29/206#d/1 | 42/2000e-5
+~! equal/less/same/paid pay/paid/wage*/work women/woman/sex/men/gender
+~! equal pay
+~! women/woman paid/pay/earn* less/equal/same/more
+= National Labor Relations Act | 29/157 | 29/158, 29/159
+~! union/unions/unionize* join/form/organiz*/right/fired/strike*/start/employ*
+~! right strike
+~! union/unions/unionize*/unionizing
+= Occupational Safety and Health Act | 29/654#a/1 | 29/660
+~! workplace/job/work/employer* safe/safety/dangerous/unsafe/hazard*
+~! osha
+= ERISA | 29/1132#a/1/B | 29/1001, 29/1144
+~! erisa
+~! pension*/retirement/401k employer*/plan*/sue/protect*/law/benefits
+= Worker Adjustment and Retraining Notification Act | 29/2102#a | 29/2101
+~! layoff*/laid notice/warning/60/off mass/plant/notice/days
+~! warn act
+= Civil Rights Act of 1871 (Section 1983) | 42/1983 | 42/1988, 42/1985
+~! sue/suing police/cop/cops/officer*/official*/city/warden rights/violat*/federal/brutality
+~! section 1983
+~! police/cop/cops/officer*/official* violat*/abuse* rights law/sue/act/hold
+~! civil rights lawsuit*/sue/suing
+= Federal Tort Claims Act | 28/1346#b/1 | 28/2680, 28/2675
+~! sue/suing federal/united government/states negligen*/injur*/tort*/accident*/damages
+~! tort claims
+= Voting Rights Act | 52/10301#a | 52/10101, 52/10303, 52/10307
+~! voting/vote/voter* race/racial/discriminat*/minority/act
+~! voting rights act
+~! race/racial/minority/minorities voting/vote/voters/districts law/act/federal
+= National Voter Registration Act | 52/20507#a | 52/20504
+~! motor voter
+~! register*/registration/purge* vote/voter* federal/national/dmv/license/roll*
+= Help America Vote Act | 52/21082#a | 52/21083
+~! provisional ballot*
+~! help america vote
+= Federal Election Campaign Act | 52/30116#a/1/A | 52/30118, 52/30121, 52/30104
+~! campaign contribution*/donat*/finance limit*/law*/federal/foreign*/legal/much
+~! foreign*/foreigner* donat*/contribut* campaign*/election*/candidate*
+~! limit*/much/legal/law donat*/donate/give/contribut* campaign*/candidate*/politician*
+= Presidential Records Act | 44/2202 | 44/2203, 44/2204
+~! president*/white record*/documents/papers own*/keep*/belong*/act/take
+= Insurrection Act | 10/251 | 10/252, 10/253, 18/1385
+~! insurrection act
+~! president* troops/military/army/soldiers/guard city/cities/states/streets/domestic*/protest*/home
+= Posse Comitatus Act | 18/1385 | 10/275, 10/251
+~! posse comitatus
+~! military/army/soldiers police/arrest*/law enforce*/civilian*/americans/citizens/domestic*
+= War Powers Resolution | 50/1541#c | 50/1543, 50/1544
+~! war powers
+~! president* war/troops/attack* congress/approval/without/declar*
+= National Emergencies Act | 50/1621#a | 50/1622, 50/1701
+~! national/declare emergency/emergencies
+= Vacancies Reform Act | 5/3345#a/1 | 5/3346, 5/3347
+~! acting secretary/official*/director*/head
+~! vacancies act
+= Impoundment Control Act | 2/683#a | 2/684, 2/682
+~! impound*
+~! president* refus*/withhold*/spend/freeze money/funds/funding congress/appropriat*/spend/approved
+= Hatch Act | 5/7323#a | 5/7324
+~! hatch act
+~! government/federal employee*/worker* campaign*/political/politic*/partisan
+= Whistleblower Protection Act | 5/2302#b/8 | 5/1221, 31/3730
+~! whistleblow*
+~! whistleblower*/whistleblowing
+~! report*/expos* fraud/waste/wrongdoing/corruption government/agency/federal/boss/fired
+= False Claims Act | 31/3729#a/1 | 31/3730
+~! false claims
+~! defraud*/fraud government/medicare/medicaid report*/money/sue/cheat*
+~! qui tam
+= Religious Freedom Restoration Act | 42/2000bb-1 | 42/2000bb, 42/2000bb-2
+~! religious freedom restoration
+~! rfra
+~! religious/religion freedom law/act/statute/federal
+= Religious Land Use and Institutionalized Persons Act | 42/2000cc#a/1 | 42/2000cc-1
+~! rluipa
+~! church*/mosque/temple/synagogue zoning/build/land
+= Title IX | 20/1681#a | 20/1682
+~! title ix/9
+~! school*/college*/sports/education sex/gender/girls/women discriminat*/equal/funding/harass*
+~! title ix
+~! sexual harass*/assault* school*/college*/campus/university
+= Title VI of the Civil Rights Act of 1964 | 42/2000d | 42/2000d-1
+~! title vi/6
+~! federal funds/funding/funded race/racial discriminat*
+= Individuals with Disabilities Education Act | 20/1415#a | 20/1412, 20/1400
+~! special education
+~! school* disab*/iep/autis* child/student*/law/services/must
+= Family Educational Rights and Privacy Act | 20/1232g#b/1 | 20/1232g
+~! ferpa
+~! school*/student*/college*/grades record*/grades/transcript* privacy/private/share*/parent*/see
+= HIPAA health privacy | 42/1320d-6#a | 42/1320d-2
+~! hipaa
+~! medical/health/doctor* record*/information private/privacy/share*/disclos*/confidential*
+~! medical/health/patient record*/information law/protect*/see/who/access
+= Emergency Medical Treatment and Labor Act | 42/1395dd#a | 42/1395dd
+~! emergency room/hospital/department treat*/refus*/turn*/insurance/pay/must
+~! emtala
+~! hospital*/er/ambulance turn*/refus*/deny/denied insurance/treat*/pay/away/me
+= Affordable Care Act | 42/18116#a | 42/18001, 26/5000A, 42/300gg-13
+~! affordable care
+~! obamacare
+~! preexisting/pre-existing condition*
+= Controlled Substances Act | 21/841#a | 21/812, 21/844
+~! marijuana/cannabis/weed federal/illegal/schedule/crime/law/legal
+~! drug/drugs federal/schedule/illegal possess*/sell*/deal*/crime/law/penalt*
+= Gun Control Act (who may not have a gun) | 18/922#g | 18/924, 18/921
+~! felon*/convict*/who own/have/buy/possess gun/guns/firearm*
+~! background check* gun/guns/firearm*/buy
+~! federal gun/guns/firearm* law/laws/ban*/prohibit*
+= Gun-Free School Zones Act | 18/922#q/2/A | 18/924
+~! gun/guns/firearm* near/school school*/zone*
+= Wiretap Act | 18/2511#1 | 18/2510, 18/2518
+~! record/recording/tape/wiretap* call*/phone/conversation*/someone/secretly/legal
+~! wiretap*
+= Stored Communications Act | 18/2703#a | 18/2701, 18/2702
+~! police/government/fbi/subpoena* email*/messages/facebook/google/provider* get/read/access/without/warrant*
+~! stored communications
+= Foreign Intelligence Surveillance Act | 50/1804#a | 50/1881a, 50/1802
+~! fisa
+~! foreign intelligence/surveillance surveillance/spy*/court/warrant*/act
+~! spy/spying/surveil* foreigner*/overseas/abroad/americans/government/nsa
+= Computer Fraud and Abuse Act | 18/1030#a/2 | 18/1030
+~! hack*/hacking
+~! computer fraud
+= Section 230 of the Communications Decency Act | 47/230#c/1 | 47/230
+~! section 230
+~! website*/facebook/platform*/internet/twitter/social liable/liability/sued/sue/responsible post*/users/content/say/publish*
+~! youtube/facebook/platform*/website*/twitter/reddit/google/instagram/tiktok sued/sue/liable/responsible
+= Digital Millennium Copyright Act | 17/512#c/1 | 17/1201
+~! dmca
+~! takedown*/copyright youtube/notice/website*/online/internet
+= Copyright fair use | 17/107 | 17/106, 17/504, 17/302
+~! fair use
+~! copyright* use/copy/quote/song*/music/book*/long/infring*
+~! copyright/copyrighted
+~! quote/quoting/sample/sampling song*/book*/lyrics/movie*/music
+= Lanham Act (trademarks) | 15/1114#1 | 15/1125, 15/1052
+~! trademark*
+= Patent Act | 35/101 | 35/102, 35/103, 35/271
+~! patent* what/can/law/invention*/idea*/infring*/get
+= Sherman Antitrust Act | 15/1 | 15/2, 15/18
+~! antitrust
+~! monopol*/price-fixing/price/cartel* illegal/law/fix*/federal/break/compan*
+~! monopoly/monopolies/antitrust
+~! compan*/business* fix/fixing/collud* prices/price
+= Securities Exchange Act | 15/78j#b | 15/78p, 15/78t-1
+~! insider trading
+~! securities fraud
+~! stock/stocks fraud/lie*/lying/mislead*
+= Sarbanes-Oxley Act | 18/1519 | 18/1514A, 15/7241
+~! sarbanes*
+~! destroy*/shred* evidence/documents/records
+= Racketeer Influenced and Corrupt Organizations Act (RICO) | 18/1962#c | 18/1961, 18/1964
+~! rico act/law/statute/charge*/case/claim*/what/conspiracy
+~! racketeer*
+= Fair Credit Reporting Act | 15/1681i#a/1/A | 15/1681b, 15/1681s-2
+~! credit report*/score/bureau*
+~! credit report*/score*/error*/mistake*/check*/bureau*
+= Fair Debt Collection Practices Act | 15/1692d | 15/1692c, 15/1692e, 15/1692k
+~! debt collect*
+~! bill collector*
+= Truth in Lending Act | 15/1601#a | 15/1635, 15/1640
+~! truth lending
+~! loan*/lender*/credit disclos*/interest/hidden terms/cost*/rate*/law
+~! payday/predatory loan*/lend*
+= Telephone Consumer Protection Act | 47/227#b/1/A | 47/227
+~! robocall*/telemarket*
+~! spam/unwanted call*/texts/text/phone
+= Federal Arbitration Act | 9/2 | 9/4, 9/10
+~! arbitration
+= Bankruptcy Code | 11/523#a | 11/362, 11/727, 11/1328
+~! bankruptcy/bankrupt debt*/file/filing/student/loans/discharg*/chapter/house/keep
+~! bankruptcy/bankrupt
+= Clean Air Act | 42/7401#b/1 | 42/7411, 42/7409, 42/7604
+~! air pollution/pollut*/quality/clean
+~! greenhouse/emissions/climate
+~! air pollut*/clean/quality
+= Clean Water Act | 33/1311#a | 33/1344, 33/1362, 33/1365
+~! water/river*/lake*/wetland* pollut*/dump*/clean/discharg*
+= Endangered Species Act | 16/1538#a/1/B | 16/1533, 16/1536
+~! endangered/threatened species/animal*
+= National Environmental Policy Act | 42/4332#C | 42/4331
+~! environmental impact/review statement*/study/project*/federal
+~! nepa
+= Superfund law (CERCLA) | 42/9607#a | 42/9601, 42/9606
+~! superfund
+~! cercla
+~! toxic/hazardous waste clean*/pay*/liable/site*
+= Immigration and Nationality Act: asylum | 8/1158#a/1 | 8/1101, 8/1231
+~! asylum
+= Immigration and Nationality Act: who can be deported | 8/1227#a/2/A | 8/1182, 8/1229a, 8/1229b
+~! deport*/deportation green/crime*/law/immigrant*/removal/hearing/can/what
+= Immigration and Nationality Act: becoming a citizen | 8/1427#a | 8/1423, 8/1401
+~! naturaliz*
+~! become/becoming/apply* citizen/citizenship
+~! citizen/citizenship become/apply*/naturaliz*/test how/requirement*/long/law/years/i
+= Hiring workers without papers | 8/1324a#a/1/A | 8/1324, 8/1324b
+~! hire*/hiring/employ* undocumented/illegal/unauthorized immigrant*/worker*/aliens
+= Indian Child Welfare Act | 25/1912#a | 25/1915, 25/1911
+~! indian/native/tribal/tribe* child*/adopt*/foster welfare/adopt*/custody/foster/act
+= Major Crimes Act | 18/1153#a | 18/1152, 18/1162
+~! crime*/murder* reservation*/indian* country/federal/tribe*/who/prosecut*
+= Antiterrorism and Effective Death Penalty Act (habeas corpus) | 28/2254#d | 28/2244, 28/2255
+~! aedpa
+~! habeas state/federal/deadline/law/statute/prisoner*
+~! challenge*/appeal* conviction*/sentence* federal state/prisoner*/law
+~! prisoner*/inmate* challenge*/overturn* conviction*
+= Prison Litigation Reform Act | 42/1997e#a | 28/1915
+~! prison*/inmate*/jail* sue/lawsuit*/grievance*/complain*/exhaust*
+= Speedy Trial Act | 18/3161#c/1 | 18/3162
+~! speedy trial
+~! long/days/how trial/tried/charged/indictment before/start*/federal/within/until
+~! long/time government/prosecutor*/they bring/start*/wait* trial
+= Bail Reform Act | 18/3142#e/1 | 18/3142, 18/3143
+~! bail federal/law/act/judge/deny/denied
+= Hate Crimes Prevention Act | 18/249#a/1 | 18/241, 18/242
+~! hate crime*
+~! hate crime*
+= Criminal violations of rights by officials | 18/242 | 18/241
+~! police/officer*/official* crime/criminal/prosecut*/charged/jail violat*/rights/civil/beat*
+= Perjury | 18/1621 | 18/1623, 18/1001
+~! perjury
+~! lie/lying/lied oath/court/testif*
+~! witness*/someone lie/lies/lying/lied court/oath/trial/stand
+= False statements to federal agents | 18/1001#a | 18/1621
+~! lie/lying/lied fbi/federal/agent*/congress/government/investigat*
+= Obstruction of justice | 18/1512#c | 18/1503, 18/1505, 18/1519
+~! obstruct*
+~! witness* tamper*/intimidat*/threaten*
+~! threaten*/intimidat* judge*/juror*/witness*
+= Treason | 18/2381 | 18/2383, 18/2384
+~! treason
+~! seditio*
+= Espionage Act | 18/793#e | 18/794, 18/798
+~! espionage
+~! classified/secret documents/information leak*/keep*/crime/publish*/illegal/mishandl*
+= Bribery of public officials | 18/201#b | 18/666, 18/1346
+~! bribe*/bribery
+~! take/taking/accept*/give/pay*/gift*/gifts money/gifts/bribe* official*/politician*/senator*/congressman/judge*
+= Federal contempt of Congress | 2/192 | 2/194
+~! contempt congress
+~! ignor*/refus*/defy* congressional/congress subpoena*
+= Electoral Count Act | 3/15#b | 3/5, 3/1
+~! electoral count
+~! count*/certif* electoral votes
+~! vice president reject*/overturn*/count* electoral/votes
+= Presidential Succession Act | 3/19#a/1 | 3/19
+~! president* succession/succeed*/line/dies/next dies/vice/speaker/line/after
+~! who/what president if/when/dies/after vice dies/after/die/next/both
+= Judicial recusal | 28/455#a | 28/144
+~! recus*
+~! judge*/justice* conflict/bias*/step/disqualif* interest/aside/case/law
+= Freedom of Access to Clinic Entrances Act | 18/248#a/1 | 18/248
+~! block*/obstruct* clinic*/abortion entrance*/clinic*
+~! clinic entrances
+= Partial-Birth Abortion Ban Act | 18/1531#a | 18/1461
+~! partial-birth/partial abortion
+= Comstock Act | 18/1461 | 18/1462
+~! comstock
+~! abortion mail*/pills
+= Respect for Marriage Act | 1/7#a | 28/1738C
+~! federal marriage/married law/recogni*/same-sex/gay
+~! respect marriage
+= Social Security disability benefits | 42/423#d/1/A | 42/405, 42/1382
+~! social security disab*/benefit*/denied/appeal*/deny
+= Tax: what counts as income | 26/61#a | 26/63, 26/7201
+~! income tax*/what/count* gift*/tip*/counts/taxable/definition/what
+= Tax evasion | 26/7201 | 26/7203, 26/7206
+~! tax/taxes evasion/evad*/pay/paying refus*/crime/jail/not/dont/cheat*
+~! tax evasion
+= Tax-exempt organizations | 26/501#c/3 | 26/170
+~! 501c3/501
+~! church*/nonprofit*/charit* politic*/endors*/exempt*/tax-exempt/candidate*
+= Selective Service | 50/3802#a | 50/3811
+~! selective service
+~! register* draft
+= USERRA | 38/4311#a | 38/4312
+~! military/reserve*/guard/veteran* job/jobs/fired/employ* back/keep/fired/deploy*/leave/discriminat*
+= Stolen Valor Act | 18/704#b | 18/704
+~! stolen valor
+~! fake/false/lie*/lying medal*/military/veteran*
+= Federal removal of a lawsuit | 28/1441#a | 28/1446, 28/1447
+~! move/remove/removal lawsuit/case/state federal court
+= Diversity jurisdiction | 28/1332#a | 28/1331, 28/1391
+~! diversity jurisdiction
+~! sue someone another/different state federal/court

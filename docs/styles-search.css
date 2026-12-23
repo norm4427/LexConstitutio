@@ -171,3 +171,5 @@
 .cs-form #cs-q { flex: 1; min-width: 0; }
 .cs-form #cs-st { flex: none; width: 190px; }
 @media (max-width: 560px) { .cs-form #cs-st { width: 100%; } }
+.sx-lawq { margin: 8px 0 6px; padding: 0 0 0 12px; border-left: 2px solid var(--line); font: 15.5px/1.5 var(--serif); color: var(--ink-2); overflow-wrap: anywhere; }
+#ra-law .sx-best { margin: 0 0 18px; }

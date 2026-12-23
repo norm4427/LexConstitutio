@@ -81,5 +81,18 @@
         <blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote></li>`).join('')}</ul>
       <p><a class="link-arrow" href="${esc(issueHref(t))}">${t.n > 3 ? `All ${t.n} decisions on this issue` : 'Notes of decisions'} under ${esc(secName(t.k))} →</a></p></section>`;
   })).then(h => h || '').catch(() => '');
-  window.LexPlain = { issueBox, match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
+  /* the federal law an everyday question asks about ("what law lets me see government records"), with the Code's own words:
+     data/plain-laws.js (scripts/build_plain_laws.py) */
+  const laws = () => window.LexCore.loadData('plain-laws', 'PLAIN_LAWS');
+  const law = q => laws().then(X => { const b = find(X.t, q); return b && b.t; }).catch(() => null);
+  // a question that asks for the law itself, or how a private person is protected, is answered by the statute first
+  const asksLaw = q => /\b(?:what|which|is there an?|name of the)\b.{0,30}\b(?:law|laws|act|statute|statutes)\b|\bfederal (?:law|crime|statute)s?\b|\bact\b/i.test(q);
+  function lawCard(t) {
+    const esc = window.LexCore.esc, [key, cite, head] = t.k[0], at = t.a ? '/' + t.a : '', sub = t.a ? '(' + t.a.split('/').join(')(') + ')' : '';
+    return `<section class="sx-best sx-start sx-law" aria-label="Federal law"><div class="sx-bt"><div class="sx-bk">Federal law</div>
+      <h2><a href="#/code/${esc(key + at)}">${esc(t.t)}</a></h2>
+      <blockquote class="sx-lawq">${esc(t.q)}</blockquote><p class="sx-bm">${esc(cite + sub)} · ${esc(head)}</p>
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/code/${esc(key)}">Read the section →</a>${t.k.slice(1).map(k => `<a class="chip" href="#/code/${esc(k[0])}" title="${esc(k[2])}">${esc(k[1])}</a>`).join('')}</div></div></section>`;
+  }
+  window.LexPlain = { law, asksLaw, lawCard, issueBox, match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
 })();
