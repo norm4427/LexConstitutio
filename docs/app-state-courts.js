@@ -293,7 +293,7 @@
           <p class="muted-line cc-src">${SRC} Headnotes, syllabi and summaries are left out: only the court's own opinions are shown. Older opinions were scanned from print, so a word may be misread; check the printed report before quoting.</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
-        ${nCited ? `<div class="case-panel" data-panel="cited"${tab === 'cited' ? '' : ' hidden'}>
+        ${nCited ? `<div class="case-panel" data-panel="cited"${tab === 'cited' ? '' : ' hidden'}><div data-csearch></div>
           ${X ? otherCourts(X, st) : ''}
           ${later.length ? `<h2 class="cc-h2">${esc(o.name)} <span class="muted">${fmt(own)}</span></h2><ul class="cc-sclist">${later.map(r => `<li>${gLink(r[0], r[1] > 1 ? ` <span class="muted">· ${fmt(r[1])} mentions</span>` : '')}</li>`).join('')}</ul>${rec.n > later.length ? `<p class="muted-line">Showing ${fmt(later.length)} of ${fmt(rec.n)}.</p>` : ''}` : ''}
           <p class="muted-line" style="font-size:13px">Constitutional decisions come first, then those that cite it most. A citation does not tell whether the later court followed or questioned the decision.${X && X[2].some(r => !r[6]) ? ' ↗ opens a decision at CourtListener.' : ''}</p></div>` : ''}
@@ -317,6 +317,8 @@
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('sc-cite'), citeFor); }
       const fb0 = app.querySelector('.cc-status .cit-flag');
       if (fb0) fb0.addEventListener('click', () => { const pop = app.querySelector('.cc-status .cit-pop'); pop.hidden = !pop.hidden; fb0.setAttribute('aria-expanded', String(!pop.hidden)); });
+      const cs = app.querySelector('[data-csearch]');
+      if (cs) loadScriptOnce('app-citing-search.js').then(() => window.LexCitingSearch.mount(cs, { name: e.n, cites: [e.c], state: 1 })).catch(() => {});
       let opShown = false, toaShown = false;
       const showTab = k => {
         app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
