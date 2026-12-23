@@ -28,7 +28,7 @@
    "what": "Article pages",
    "files": 256,
    "address": "data/art/",
-   "bytes": 112846586
+   "bytes": 112870298
   },
   {
    "name": "op",
@@ -122,7 +122,7 @@
    "files": 8123,
    "records": 257690,
    "address": "data/sx/",
-   "bytes": 61294251
+   "bytes": 61292847
   },
   {
    "name": "article-words",
