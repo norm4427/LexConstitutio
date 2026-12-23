@@ -1,0 +1,25 @@
+{
+ "court": "ca10",
+ "checked": "2026-12-22",
+ "status": "Sources and terms checked; the rules PDF (209 pages, made December 16, 2026) and the memo were fetched on December 22, 2026. The reader is still to be written. See PLANS/duet-federal-rules-next.md.",
+ "robots": "www.ca10.uscourts.gov/robots.txt allows /sites/ for every agent, with Crawl-delay: 10.",
+ "terms": "Rules adopted by the judges of the court: government works (17 U.S.C. § 105) and edicts of government. No copyright notice on the rules page.",
+ "sources": {
+  "rules_home": "https://www.ca10.uscourts.gov/clerk/rules",
+  "rules": "https://www.ca10.uscourts.gov/sites/ca10/files/clerk/2027Rules_Final_0.pdf",
+  "redline": "https://www.ca10.uscourts.gov/sites/ca10/files/clerk/2027Rules_FullRedlinePostCommentPeriod.pdf",
+  "memo": "https://www.ca10.uscourts.gov/sites/ca10/files/clerk/2027PublicRulesMemo.pdf",
+  "archive": "https://www.ca10.uscourts.gov/clerk/rules-archive"
+ },
+ "rules_effective": "2027-01-01",
+ "frap_effective": "2026-12-01",
+ "previous": {"rules": "https://www.ca10.uscourts.gov/sites/ca10/files/clerk/2026Rules_0.pdf", "effective": "2026-01-01"},
+ "layout": [
+  "209 pages: title page, table of contents (roman numbers), then the text with printed page numbers at the foot.",
+  "Each federal rule's text comes first, headed \"Fed. R. App. P. Rule 3. Appeal as of Right—How Taken\" in the contents, then the circuit's own rule under it, \"10th Cir. R. 3\", with numbered parts 3.1, 3.2 ... each with its own heading (\"3.3 Fees.\").",
+  "The circuit rules are set in a sans-serif face and the federal rules in a serif face; parts are lettered (A), (B) and numbered (1), (2) with hanging indents; lettered parts open with a bold heading (\"(A) Notification.\").",
+  "A bar in the right margin runs beside some text (printed page 8, parts of 3.2 and 3.3). It probably marks this year's changes: check it against the memo before dating parts by it.",
+  "The contents list every part with its page, as the Eleventh Circuit's file does, so --check can confirm every part was found."
+ ],
+ "changes": "The 2027 memo (dated September 18, 2026, before the comment period closed) lists the changes proposed for January 1, 2027: 6, 25.3, 25.4, 30.1(D), 42.4, 46.4(B), 46.5, Form 5, and the removal of local forms. Check them against the final rules or the redline; the archive page has earlier years' memos for older dates. Add them here as {\"date\": ..., \"parts\": \"3.3 28.1 ...\"} once read."
+}

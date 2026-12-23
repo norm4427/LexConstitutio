@@ -10,8 +10,8 @@
            data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
    scripts/build_flra.py, scripts/mspb_decisions.py, scripts/ptab_decisions.py, scripts/oshrc_decisions.py and
-   scripts/eab_decisions.py. The state boards' (#/code/state-agency/<wvgb|nytax|caperb>) have the same files, from scripts/wv_grievances.py,
-   scripts/ny_tax_appeals.py and scripts/ca_perb.py. */
+   scripts/eab_decisions.py. The state boards' (#/code/state-agency/<wvgb|nytax|caperb|ncoah>) have the same files, from scripts/wv_grievances.py,
+   scripts/ny_tax_appeals.py, scripts/ca_perb.py and scripts/nc_oah.py. */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -75,7 +75,12 @@
       intro: n => `Find and read ${n} decisions of the California Public Employment Relations Board on unions, bargaining and unfair practices in schools, universities, cities, counties and state offices.`,
       hint: 'A name, a case number, or words such as retaliation', rx: /(?!)/, name: n => n, who: b => b, paren: r => `Cal. P.E.R.B. ${r[3]}`,
       no: r => r[4], site: 'perb.ca.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
-      later: "Descriptions and later history are the Board's own notes. Decisions marked not precedential, and some others, are only listed." }
+      later: "Descriptions and later history are the Board's own notes. Decisions marked not precedential, and some others, are only listed." },
+    ncoah: { tab: 'North Carolina administrative judges', state: true, wait: true, title: 'North Carolina administrative law judge decisions', years: true, home: 'https://www.oah.nc.gov/administrative-law-judge-decisions', by: 'North Carolina Office of Administrative Hearings', sum: 'Issue',
+      intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, public jobs and state fines.`,
+      hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
+      no: r => r[4], site: 'oah.nc.gov', file: "office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
+      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
