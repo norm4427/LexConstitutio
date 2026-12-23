@@ -216,8 +216,8 @@ Higher effort / higher value first
 5. Unified administrative search (#/code/admin), citing lists and court rulings on regulations (#/code/admin/validity,
    hand-checked, data/reg_treatment.json) are live since Dec 22; see PLANS/admin-law-search.md. Law review articles that cite
    each part are shown too (Dec 22). Left: West Virginia grievance decisions in the search, more rulings.
-6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations (texts still downloading). Under way: West Virginia public employee grievances. Next to check: North Carolina OAH. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
-7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
+6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations (texts still downloading). Under way: West Virginia public employee grievances, North Carolina administrative law judges (2001 to today). Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
+7. Comparative state regulations: side-by-side reading of 13 states on 26 subjects is live at #/code/regs/compare. Changes
    between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.

@@ -1541,7 +1541,7 @@ def mo_name(path):
         l = squash(l)
         if re.match(r'Title\b|Page$|\d+ CSR\b', l) and lines:
             break
-        if lines or re.match(r'Chapter\s+\w+\s*[—–-]', l):
+        if (lines or re.match(r'Chapter\s+\w+\s*[—–-]', l)) and l not in lines:   # some title pages print every line twice
             lines.append(l)
     return squash(re.sub(r'^Chapter\s+\w+\s*[—–-]\s*', '', ' '.join(lines)))
 
@@ -1660,7 +1660,9 @@ def ozark(codes, listed, problems):
         if not secs:
             problems.append(f'{c}: no rules ({h})')
             continue
-        g = re.sub(r'\s+Chapter\s+\w+(?:\s+-\s.*)?$', '', g)
+        g = re.sub(r'\s+Chapter\s+\w+(?:\s+-\s.*)?$', '', g).rstrip(' :-')
+        g = re.sub(r"(?<![\w'’])(?!(?:of|and|the|for|to|in|on|by|with|a|an|or)\b)[a-z](?=[a-z])", lambda m: m.group(0).upper(), g)
+        g = re.sub(r'(?<= - )[a-z]', lambda m: m.group(0).upper(), g).replace('Mo Healthnet', 'MO HealthNet')
         if not h or re.fullmatch(r'Chapter \w+', h):
             h = mo_name(os.path.join(RAW, 'mo', 'ch', c + '.pdf')) or h
         key = secs[0]['n'].split('.')[0]
