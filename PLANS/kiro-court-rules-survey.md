@@ -15,7 +15,8 @@ read as permission; for a candidate I name the terms page I opened or say none w
 Verdicts: **candidate** (full current text on an official host, robots allows the path, and
 the terms and footer I opened state no limit on copying the rule text); **terms question**
 (full text and access fine, but terms or footer wording limits copying or reserves rights —
-the owner decides); **partial** (only amendments/orders or some sets); **vendor-hosted**;
+the owner decides); **restricted** (the site's terms claim ownership or bar copying, or the rules page's footer says "All
+rights reserved"); **partial** (only amendments/orders or some sets); **vendor-hosted**;
 **blocked**. Already recorded blocks in PLANS (not re-requested here): AK, ID, LA, MI, MS, MO,
 ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 
@@ -278,7 +279,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   Access to the change orders is clean (robots allows, no restrictive terms, no rights-reserved
   footer), but there is no full-text set on an official host to import.
 
-## KS — Kansas · verdict: terms question (restricted) · read Dec 24, 2026
+## KS — Kansas · verdict: restricted · read Dec 24, 2026
 
 - **Rules page:** https://kscourts.gov/Rules-Orders/Rules (Kansas Judicial Branch host,
   kscourts.gov). This is the `ks` directory address.
@@ -304,7 +305,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   permission to access the Service.")
 - **Footer copyright wording (rules page and terms page):** "Copyright © 2026 Kansas Judicial
   Branch. All Rights Reserved." — restricted.
-- **Verdict:** terms question (restricted). The full current rules (2026 Rulebook PDF + per-rule
+- **Verdict:** restricted. The full current rules (2026 Rulebook PDF + per-rule
   HTML) are on the court host and a generic agent is allowed by robots, but the Terms &
   Conditions claim the site's "original content ... exclusive property of Kansas Judicial
   Branch" and the footer reserves all rights, so reuse is the owner's call.
@@ -432,7 +433,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   court's own host; no robots file restricts the `/Content/` path; the rule host links no terms
   page limiting reuse and carries no rights-reserved footer.
 
-## CT — Connecticut · verdict: terms question (restricted) · read Dec 24, 2026
+## CT — Connecticut · verdict: restricted · read Dec 24, 2026
 
 - **Rules page:** https://www.jud.ct.gov/pb.htm ("Court Rules — Connecticut Practice Book, Code
   of Evidence and Probate Court Rules of Procedure"), CT Judicial Branch host (jud.ct.gov). The
@@ -459,7 +460,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   State of Connecticut Judicial Branch."). Discrepancies defer to the print version.
 - **Footer copyright wording:** the operative copyright claim is the on-page statement above
   (no separate "All Rights Reserved" footer line was shown).
-- **Verdict:** terms question (restricted). The full current rules (Practice Book PDF + Code of
+- **Verdict:** restricted. The full current rules (Practice Book PDF + Code of
   Evidence PDF) are on the court host and a generic agent is allowed by robots, but the court
   expressly states the Practice Book "is copyrighted by the Secretary of the State" and that the
   notes/commentaries/histories/tables "may not be reproduced ... without ... express written
@@ -596,7 +597,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 # Ranking of candidates (best first)
 
 Candidates (full current text on an official host, robots allows the path, terms + footer
-impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms questions AL, KS, CT, AR-note;
+impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms question AL; restricted KS, CT;
 partials NE, OR, CO, SD; vendor-hosted VT, KY; blocked SC, NH, NJ, NM, DC, AR.)
 
 Ranked by: number of sets, how cleanly the format splits into rules, then state size.
@@ -674,8 +675,9 @@ Ranked by: number of sets, how cleanly the format splits into rules, then state 
 
 **Counts by verdict (20 jurisdictions):**
 - candidate — 5: MT, NV, UT, IN, IL
-- terms question — 3: AL (West print named authoritative), KS (Terms reserve + "All Rights
-  Reserved"), CT (Practice Book "copyrighted by the Secretary of the State")
+- terms question — 1: AL (West print named authoritative)
+- restricted — 2: KS (terms claim ownership, "All Rights Reserved"), CT (Practice Book "copyrighted by the Secretary of
+  the State")
 - partial — 4: NE (appellate only; rest statutory), OR (ORAP + UTCR; civil/criminal/evidence
   statutory), CO (rule-change orders only), SD (adoption orders only)
 - vendor-hosted — 2: VT (LexisNexis; also "All rights reserved" footer), KY (Westlaw; also "All
@@ -695,7 +697,7 @@ Ranked by: number of sets, how cleanly the format splits into rules, then state 
 5. MT · 3 sets (civil/appellate/evidence; no criminal rule set) · one PDF per set ·
    https://courts.mt.gov/Courts/rules/
 
-**Terms questions, with the exact deciding words:**
+**Terms question and restricted, with the exact deciding words:**
 - **AL** — "the print version published by West© ... will be considered authoritative." (full:
   "In the event of discrepancies between the electronic version of the Alabama Rules of Court and
   the print version published by West© the print version will be considered authoritative.")
@@ -725,4 +727,6 @@ footers; their rule text is vendor-hosted (LexisNexis / Westlaw).
   mattered I used the `&`-free equivalent (UT `viewall.php?type=<set>`, IL
   `/resources/<uuid>/file`).
 
-Survey complete.
+**Claude's review (Dec 24):** reopened robots.txt for IN, UT, NV and IL and the rules index footers for IN, UT and NV; they
+match the rows above. The other rows were not rechecked. "Candidate" means no limit was found on the pages opened, not that a
+licence was given: the rule text itself is imported as government edicts, as for the states already built.
