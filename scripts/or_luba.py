@@ -546,14 +546,16 @@ DWELL = re.compile(r"(?:\b(?:resid(?:es?|ed|ing|ence)|lives?|lived|living|home|h
 FALSE = re.compile(r"\d+[a-z]*-\d+[a-z]*,? (?:C\.? ?)?G\.? ?S\b|[1-6]?\d{1,2},? U\. ?S\.,? \d+|\S+,? (?:Pa\b|The\b|EHB|D\. ?& ?C|January|February|March|April|May|June|July|August|September|October|November|December|Or\b|Or\.|Oregon (?:Laws|LUBA|App)|LUBA|OLCC|P2d|P3d|US\b|U\.? ?S\.? (?:Supreme|Court|C)|F\b|F\.|Wash|Cal|Friends|S\. ?Ct|L\. ?Ed|NW2d|SW2d|SE2d|NE2d|Supreme|Record|Petition|Ordinance|Goal|Board|Council|Metro|ORS|OAR|Act|Plan)\b")
 BEFORE = re.compile(r"(?:\b(?:Or|App|LUBA|P[23]d|US|F[23]d|Supp|ORS|OAR|Goals?|Policy|Policies|[Ss]ections?|[Cc]hapter|ch|[Pp]ages?|pp?|at|No|Nos|Lots?|Records?|Rec|[Ee]xhibits?|Ordinance|[Pp]arcels?|[Hh]ighways?|Hwy|Route|I|Interstate|SR|OR|[Ff]igures?|[Tt]able|[Ii]tems?|[Pp]hase|[Ss]tep|[Nn]umber|[Cc]onditions?|[Cc]riteri(?:on|a)|[Tt]rips|[Zz]ones?|Zoning|[Aa]ssignments?|[Pp]aragraphs?|[Nn]otes?|[Bb]rief|[Rr]eview|Response|Tr|Transcript|Ex|App)\.? ?(?:\d+[-–/]?\d*,? ?(?:and |to |, )?)*)$")
 YEARS = re.compile(r'(?:19|20)\d\d')
-DATE = re.compile(r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
+DATE = re.compile(r'\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
+ODD = re.compile(r'(?:(?<=\.\.\.)|(?<=…)|(?<=(?:19|20)\d\d, )|(?<=\bbetween )|(?<![\w.,$§/:#–-])(?=\d+ ?[/&]))(\d{1,6}[A-Z]?(?: ?[/&] ?\d{1,6}(?:\.\d+)?)?)(?=,? (?:' + DIR + r' )?(?:' + WORD + r' ){1,3}?(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Drive|Dr\.|Lane|Ln\.?|Circle|Place|Terrace|Boulevard|Blvd\.?)(?![\w.]*\d))')
+UNITNO = re.compile(r'(?<=#)(\d{1,5})(?= (?:' + WORD + r' ){1,2}(?:Court|Ct|Street|Road|Avenue|Drive|Lane|Circle|Place)\b)')
 BLOCK = re.compile(r'\d{2,6} [Bb]lock')
 
 
 def private(t, zips=ZIP, phones=PHONE, more=None, suspect=None):
     """The places in a passage that give a house number, a box, a postcode, a telephone number or an e-mail address: [(start, end, what is said instead)]"""
     out = []
-    for rx, say in ((POST, '[box left out]'), (more, '[box left out]'), (zips, ''), (phones, '[telephone number left out]'), (MAIL, '[e-mail address left out]')):
+    for rx, say in ((POST, '[box left out]'), (more, '[number left out]'), (zips, ''), (phones, '[telephone number left out]'), (MAIL, '[e-mail address left out]')):
         if not rx:
             continue
         out += [(m.start(), m.end(), say) for m in rx.finditer(t)]
@@ -571,6 +573,7 @@ def private(t, zips=ZIP, phones=PHONE, more=None, suspect=None):
             if YEARS.fullmatch(m.group(1)) and home and re.match(r'\S+ (?:[A-Z][a-z]+ )?(?:Plan|Code|Act|Comprehensive)', rest):
                 continue
             out.append((a, b, '[number left out]'))
+    out += [(*m.span(1), '[number left out]') for rx in (ODD, UNITNO) for m in rx.finditer(t)]      # after dots or a date, two numbers, or "#2 Caddy Court"
     for m in (suspect or SUSPECT).finditer(t):       # a number before a town and the state: in a list of lawyers a suite or a page, elsewhere a house
         n = re.search(r'\d+(?:-\d{4})?[A-Z]?\b', m.group())
         if n and not FALSE.match(m.group()) and not YEARS.fullmatch(n.group()) and not re.match(r'\d+,? (?:In |(?:[A-Z]\w+ ){1,2}County\b)', m.group()):
