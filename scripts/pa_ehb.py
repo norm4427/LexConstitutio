@@ -524,7 +524,7 @@ def pick(names, first, others=()):
 ZIP = re.compile(r'(?<=PA )1\d{4}(?:-\d{4})?|(?<=PA\. )1\d{4}(?:-\d{4})?|(?<=Pa\. )1\d{4}(?:-\d{4})?|(?<=PA, )1\d{4}(?:-\d{4})?|(?<=Pennsylvania )1\d{4}(?:-\d{4})?|(?<=Pennsylvania, )1\d{4}(?:-\d{4})?')
 PHONE = re.compile(r'\(?\b(?:215|267|412|484|570|610|717|724|814|878)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b')
 RD = re.compile(r'\bR\. ?D\. ?(?:#|No\. ?)?\d+(?:,? Box \d+\w*)?|\bBox \d{2,4}\w?(?=,? [A-Z])')
-quiet = lambda runs, after='': luba.quiet(runs, after, ZIP, PHONE, RD)
+quiet = lambda runs, after='': luba.quiet(runs, after, ZIP, PHONE, RD, SUSPECT)
 
 
 SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:Pennsylvania|PA|Pa)\b(?!\.? ?(?:Code|Bull|C|D|Cmwlth|Super|EHB|St))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+|(?<=Pennsylvania )1\d{4}")
@@ -532,7 +532,7 @@ SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z]
 
 def left(t):
     """What still looks like an address after quiet(): stops the job until a person has read it."""
-    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE, RD)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group())]
+    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE, RD, SUSPECT)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group())]
 
 
 # ---------------------------------------------------------------- build

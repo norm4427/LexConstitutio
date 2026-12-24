@@ -550,7 +550,7 @@ DATE = re.compile(r'(?:January|February|March|April|May|June|July|August|Septemb
 BLOCK = re.compile(r'\d{2,6} [Bb]lock')
 
 
-def private(t, zips=ZIP, phones=PHONE, more=None):
+def private(t, zips=ZIP, phones=PHONE, more=None, suspect=None):
     """The places in a passage that give a house number, a box, a postcode, a telephone number or an e-mail address: [(start, end, what is said instead)]"""
     out = []
     for rx, say in ((POST, '[box left out]'), (more, '[box left out]'), (zips, ''), (phones, '[telephone number left out]'), (MAIL, '[e-mail address left out]')):
@@ -571,6 +571,10 @@ def private(t, zips=ZIP, phones=PHONE, more=None):
             if YEARS.fullmatch(m.group(1)) and home and re.match(r'\S+ (?:[A-Z][a-z]+ )?(?:Plan|Code|Act|Comprehensive)', rest):
                 continue
             out.append((a, b, '[number left out]'))
+    for m in (suspect or SUSPECT).finditer(t):       # a number before a town and the state: in a list of lawyers a suite or a page, elsewhere a house
+        n = re.search(r'\d+(?:-\d{4})?[A-Z]?\b', m.group())
+        if n and not FALSE.match(m.group()) and not YEARS.fullmatch(n.group()) and not re.match(r'\d+,? (?:In |(?:[A-Z]\w+ ){1,2}County\b)', m.group()):
+            out.append((m.start() + n.start(), m.start() + n.end(), '[number left out]'))
     out.sort()
     keep_, end = [], -1
     for x in out:
@@ -582,19 +586,23 @@ def private(t, zips=ZIP, phones=PHONE, more=None):
 
 def quiet(runs, after='', *local):
     """The runs without private addresses. after: the start of the next paragraph, where an address may run on."""
-    flat = ''.join(t for t, _ in runs)
-    spans = [x for x in private(flat + (' ' + after[:80] if after else ''), *local) if x[0] < len(flat)]
-    for a, b, say in reversed(spans):
-        pos, new = 0, []
-        for t, i in runs:
-            s, e = max(a - pos, 0), min(b - pos, len(t))
-            if s < e:
-                t2 = t[:s] + (say if a >= pos else '') + t[e:]
-            else:
-                t2 = t
-            new.append([t2, i])
-            pos += len(t)
-        runs = new
+    whole = ''
+    for x in (runs := [list(x) for x in runs]):       # two spaces would hide a street from its number
+        x[0] = re.sub(r'\s+', ' ', x[0])
+        x[0] = x[0].lstrip() if whole.endswith(' ') else x[0]
+        whole = x[0] or whole
+    for _ in range(30):      # taking one number out can bring another into view
+        flat = ''.join(t for t, _ in runs)
+        spans = [x for x in private(flat + (' ' + after[:80] if after else ''), *local) if x[0] < len(flat)]
+        if not spans:
+            break
+        for a, b, say in reversed(spans):
+            pos, new = 0, []
+            for t, i in runs:
+                s, e = max(a - pos, 0), min(b - pos, len(t))
+                new.append([t[:s] + (say if a >= pos else '') + t[e:] if s < e else t, i])
+                pos += len(t)
+            runs = new
     return runs
 
 
