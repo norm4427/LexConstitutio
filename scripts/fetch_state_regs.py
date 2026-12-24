@@ -58,8 +58,9 @@ _last = [0.0]
 PACE = [1.0]   # seconds between requests
 
 
-def get(url, path, force=False, form=None, opener=None):
-    """The page at url, cached at path; None for a real 404. Timeouts are retried, never recorded as gaps."""
+def get(url, path, force=False, form=None, opener=None, broken=False):
+    """The page at url, cached at path; None for a real 404. Timeouts are retried, never recorded as gaps.
+    broken: also None, not cached, when the site answers three times that it has an error of its own (one bad file in Utah)."""
     if not force and os.path.exists(path):
         with open(path, 'rb') as f:
             return f.read()
@@ -83,6 +84,8 @@ def get(url, path, force=False, form=None, opener=None):
                 return None
             if e.code in (401, 403, 429):
                 sys.exit(f'STOP: HTTP {e.code} from {url}')
+            if broken and e.code == 500 and attempt == 2:
+                return None
             print('  retry', e, url, flush=True)
         except OSError as e:
             print('  retry', e, url, flush=True)
@@ -690,9 +693,11 @@ def ut():
         ask = json.dumps({'ruleTypeId': 51, 'versionIds': [r['ruleVersionId'] for r in t['ruleResults']]}).encode()
         for r in json.loads(get(api + 'ruleVersion', os.path.join(d, 'ls', f"{t['titleNumber']}.json"), REFRESH, ask)):
             c, v = r['ruleReference'].strip().upper(), r['ruleVersionId']
-            data = r['docxName'] and get(f"{api}ruleVersionFile/{v}/file/{r['docxName']}", os.path.join(d, 'files', f'{v}.json'))
+            data = r['docxName'] and get(f"{api}ruleVersionFile/{v}/file/{r['docxName']}", os.path.join(d, 'files', f'{v}.json'), broken=True)
             if not data:
                 gone.append(c)
+                if len(gone) > 25:
+                    sys.exit(f'STOP: {len(gone)} rules without a file: {gone}')
                 continue
             with open(os.path.join(d, 'ch', c + '.docx'), 'wb') as f:
                 f.write(base64.b64decode(json.loads(data)['fileContent']))
