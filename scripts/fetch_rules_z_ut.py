@@ -56,6 +56,8 @@ HEAD = re.compile(r"^Rule\s+([0-9]+[A-Za-z]?(?:\.[0-9]+)?)\.?\s*(.*)$", re.S)
 
 # The first block of the advisory-committee-note / amendment-history section. A <p>
 # whose text begins this way ends the rule text; everything after it is editorial.
+# The leading "(" guard on nothing is unnecessary: every pattern here starts past a
+# subsection marker, so a real "(c) Effective date ..." subsection is never matched.
 NOTE = re.compile(
     r"^\s*(?:"
     r"(?:\d{4}\s+)?(?:Advisory\s+)?Committee\s+Notes?\b"
@@ -68,6 +70,11 @@ NOTE = re.compile(
     r"|Prior\s+rule\s+amendments\b"
     r"|Note\s+[Aa]dopted\b"
     r"|Adopted\s+20\d\d\b"
+    # amendment-history trailer: "Effective November 1, 2017", "Amended effective
+    # Feb. 29, 2024, pursuant to ...". A genuine subsection begins with "(", so the
+    # anchored "Effective"/"Amended" never swallows "(c) Effective date ...".
+    r"|Effective\s+[A-Z][a-z.]+\.?\s+\d"
+    r"|Amended\s+effective\b"
     r")", re.I)
 
 
