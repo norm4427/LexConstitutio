@@ -5,6 +5,7 @@
 # states' own headings. Leave a state out when its code has no rule on the topic.
 
 [foster] Foster homes and child placing | Children and schools
+de: 14 DE Admin. Code 936
 ia: 441-113; 441-108; 441-117
 in: 465 IAC 2@^465 IAC 2-1\.5-
 ky: 922 KAR 1@^922 KAR 1:(305|310|350|490|495)
@@ -19,6 +20,7 @@ sd: 67:42:05; 67:42:18
 wv: 78-2
 
 [childcare] Child care centers | Children and schools
+de: 14 DE Admin. Code 933; 14 DE Admin. Code 934
 ia: 441-109
 in: 470 IAC 3@^470 IAC 3-4\.7-
 ky: 922 KAR 2@^922 KAR 2:(090|120|190)
@@ -34,6 +36,7 @@ sd: 67:42:17
 wv: 78-1
 
 [immunize] School immunization | Children and schools
+de: 14 DE Admin. Code 804
 ia: 641-7
 in: 410 IAC 1@^410 IAC 1-1-
 ky: 902 KAR 2@^902 KAR 2:060
@@ -49,6 +52,7 @@ sd: 44:81:*
 wv: 64-95
 
 [speced] Special education | Children and schools
+de: 14 DE Admin. Code 92[2-9]
 ia: 281-41
 in: 511 IAC 7
 ky: 707 KAR 1
@@ -64,6 +68,7 @@ sd: 24:05:*
 wv: 126-16
 
 [teachers] Teacher licensing | Children and schools
+de: 14 DE Admin. Code 1510; 14 DE Admin. Code 1511; 14 DE Admin. Code 1512
 ia: 282-13; 282-27
 in: 511 IAC 14; 511 IAC 15; 511 IAC 16; 511 IAC 17
 ky: 16 KAR 2; 16 KAR 4
@@ -79,6 +84,7 @@ sd: 24:28:*
 wv: 126-136
 
 [hospitals] Hospital licensing | Health and food
+de: 16 DE Admin. Code 3370
 ia: 481-51
 in: 410 IAC 15
 ky: 902 KAR 20@^902 KAR 20:(009|016)
@@ -94,6 +100,7 @@ sd: 44:75:*
 wv: 71-12
 
 [nursinghomes] Nursing homes | Health and food
+de: 16 DE Admin. Code 3201; 16 DE Admin. Code 3210
 ia: 481-58; 481-61
 in: 410 IAC 16.2
 ky: 902 KAR 20@^902 KAR 20:(046|048|300)
@@ -109,6 +116,7 @@ sd: 44:73:*
 wv: 71-15
 
 [food] Restaurants and retail food | Health and food
+de: 16 DE Admin. Code 4458
 ia: 481-31
 in: 410 IAC 7@^410 IAC 7-2[46]-
 ky: 902 KAR 45@^902 KAR 45:005
@@ -123,6 +131,7 @@ sd: 44:02:07
 wv: 64-17
 
 [tattoo] Tattooing and body piercing | Health and food
+de: 16 DE Admin. Code 4451
 ia: 481-492
 in: 410 IAC 1@^410 IAC 1-5-
 ky: 902 KAR 45@^902 KAR 45:0(65|70)
@@ -137,6 +146,7 @@ sd: 44:12:01; 44:12:02
 wv: 64-80
 
 [pharmacy] Pharmacies and pharmacists | Licensed work
+de: 24 DE Admin. Code 2500
 ia: 481-552
 in: 856 IAC 1
 ky: 201 KAR 2
@@ -152,6 +162,7 @@ sd: 20:51:*
 wv: 15-1
 
 [cosmetology] Cosmetologists and barbers | Licensed work
+de: 24 DE Admin. Code 5100; 16 DE Admin. Code 4453
 ia: 481-940; 481-941; 481-943
 in: 820 IAC 2; 820 IAC 3; 820 IAC 4; 820 IAC 7
 ky: 201 KAR 12; 201 KAR 14
@@ -167,6 +178,7 @@ sd: 20:42:*; 20:39:*
 wv: 3-*
 
 [realestate] Real estate brokers and agents | Licensed work
+de: 24 DE Admin. Code 2900
 in: 876 IAC 5; 876 IAC 6; 876 IAC 7; 876 IAC 8
 ky: 201 KAR 11
 la: 46:LXVII.[1-9]; 46:LXVII.[1-5][0-9]
@@ -180,6 +192,7 @@ sd: 20:69:0[1-4]; 20:69:1[1458]
 wv: 174-1
 
 [funeral] Funeral homes and embalmers | Licensed work
+de: 24 DE Admin. Code 3100
 ia: 481-900; 481-901
 in: 832 IAC *
 ky: 201 KAR 15
@@ -195,6 +208,7 @@ sd: 20:45:*
 wv: 6-*
 
 [air] Air quality permits and limits | Environment
+de: 7 DE Admin. Code 1102; 7 DE Admin. Code 1103; 7 DE Admin. Code 1130
 ia: 567-2[1-4]; 567-3[013]
 in: 326 IAC 2; 326 IAC 1
 ky: 401 KAR 5[0-9]; 401 KAR 6[0135]
@@ -210,6 +224,7 @@ sd: 74:36:*
 wv: 45-*
 
 [solidwaste] Landfills and solid waste | Environment
+de: 7 DE Admin. Code 1301
 ia: 567-102
 in: 329 IAC 10
 ky: 401 KAR 47; 401 KAR 48
@@ -225,6 +240,7 @@ sd: 74:27:*
 wv: 33-1
 
 [water] Surface water quality standards | Environment
+de: 7 DE Admin. Code 7401
 ia: 567-61
 in: 327 IAC 2
 ky: 401 KAR 10
@@ -240,6 +256,7 @@ sd: 74:51:*
 wv: 47-2
 
 [drinking] Drinking water systems | Environment
+de: 16 DE Admin. Code 4462
 ia: 567-4*
 in: 327 IAC 8
 ky: 401 KAR 8
@@ -255,6 +272,7 @@ sd: 74:04:12
 wv: 64-3
 
 [tanks] Underground storage tanks | Environment
+de: 7 DE Admin. Code 1351; 7 DE Admin. Code 1352
 ia: 567-135; 567-134; 567-136
 in: 329 IAC 9
 ky: 401 KAR 42
@@ -270,6 +288,7 @@ sd: 74:56:01
 wv: 33-30
 
 [radiation] Radiation protection | Environment
+de: 16 DE Admin. Code 4465
 ia: 641-3[789]; 641-4[0-9]
 in: 410 IAC 5; 410 IAC 5.*
 ky: 902 KAR 100
@@ -285,6 +304,7 @@ sd: 44:03:01
 wv: 64-23
 
 [hunting] Hunting seasons and rules | Outdoors and commerce
+de: 7 DE Admin. Code 3900
 ia: 571-106; 571-98; 571-96; 571-91; 571-108
 in: 312 IAC 9@^312 IAC 9-3-; 312 IAC 9@^312 IAC 9-4-
 ky: 301 KAR 2@hunt|elk|bear
@@ -298,6 +318,7 @@ sd: 41:06:*
 wv: 58-4[5-9]; 58-5[0-7]
 
 [alcohol] Alcohol sales licenses | Outdoors and commerce
+de: 4 DE Admin. Code 50[1-7]; 4 DE Admin. Code 70[1-4]
 ia: 701-10[0-9][0-9]
 in: 905 IAC 1
 ky: 804 KAR 4; 804 KAR 7
@@ -313,6 +334,7 @@ sd: 64:75:*
 wv: 175-2; 175-5; 176-1
 
 [securities] Securities, brokers and advisers | Outdoors and commerce
+de: 6 DE Admin. Code Rules
 ia: 191-50
 in: 710 IAC 4
 ky: 808 KAR 10
@@ -328,6 +350,7 @@ sd: 20:08:*
 wv: 111-1
 
 [claims] Insurance claim handling | Outdoors and commerce
+de: 18 DE Admin. Code 902; 18 DE Admin. Code 903
 ia: 191-15@laim
 ky: 806 KAR 12@claims settlement
 mo: 20 CSR 100-1
