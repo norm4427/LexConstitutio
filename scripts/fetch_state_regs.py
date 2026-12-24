@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de nh [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de nh ri [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -36,6 +36,9 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       robots.txt (its address returns the site's page). Neither state says anything on reuse (Dec 24, 2026).
   nh  gc.nh.gov/rules/about_rules/listagencies.aspx, each agency's table of contents, then its chapters, Word pages saved as
       HTML. robots.txt asks for 11 seconds between requests. It answers GitHub's machines but not every other one.
+
+  ri  rules.sos.ri.gov/Organizations, each subchapter's list, then the page of each part, which holds the whole regulation. No
+      robots.txt, no terms on reuse (Dec 24, 2026).
 
 One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five; New Hampshire: one in eleven). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
@@ -573,6 +576,38 @@ def nh():
     pages('nh', [r[0] for r in rows], lambda f: f'{base}state_agencies/{f}.html')
 
 
+def ri():
+    """One page lists the titles, chapters and subchapters; each subchapter's page lists its parts; a part's page has the whole
+    regulation. rows: ["100-RICR-40-00-1", name, date in force, title]."""
+    base = 'https://rules.sos.ri.gov/'
+    only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    d = os.path.join(RAW, 'ri')
+    index = get(base + 'Organizations', os.path.join(d, 'index.html'), REFRESH).decode('utf-8', 'replace')
+    subs = list(dict.fromkeys(re.findall(r'/Organizations/SubChapter/(\d{3}-\d\d-\d\d)"', index)))
+    if len(subs) < 200:
+        sys.exit(f'STOP: only {len(subs)} subchapters on the list')
+    rows = []
+    for sub in subs:
+        if only and sub[:3] not in only:
+            continue
+        s = (get(f'{base}Organizations/SubChapter/{sub}', os.path.join(d, 'ls', sub + '.html'), REFRESH) or b'').decode('utf-8', 'replace')
+        t = re.search(r'(?s)&lt;&lt; Title (\d+)\s*<span> - </span>\s*(.*?)</a>', s)
+        parts = {}
+        for n, label in re.findall(r'(?s)regulations/Part/(%s-\d+[A-Z]?)"[^>]*>\s*<label[^>]*>(.*?)</label>' % sub, s, re.I):
+            parts[n] = re.sub(r'\s*\(\d{3}-RICR[^)]*\)$', '', text(label))
+        for n, name in parts.items():
+            s = get(base + 'regulations/Part/' + n, os.path.join(d, 'ch', n.replace('-', '-RICR-', 1) + '.html'), REFRESH)
+            if s is None:
+                print('  not found', n, flush=True)
+                continue
+            if re.search(rb'<strong>\s*(IN)?ACTIVE RULE', s + b'<strong>ACTIVE RULE').group(1):   # no longer in force
+                continue
+            m = re.search(r'Effective\s*(\d\d)/\d\d/(\d{4})', text(s.decode('utf-8', 'replace')))
+            rows.append([n.replace('-', '-RICR-', 1), '' if re.fullmatch(r'Part \w+', name) else name, f'{m.group(2)}-{m.group(1)}' if m else '', f'Title {t.group(1)}: {text(t.group(2))}' if t else 'Title ' + n[:3]])
+        print('ri', sub, len(rows), flush=True)
+    save('ri', rows)
+
+
 def de():
     """The JSON the site's own page loads: the titles, each title's tree, then each regulation. These take a POST with the page's path."""
     api = 'https://regulations.delaware.gov/api/AdminCode/'
@@ -615,4 +650,4 @@ def de():
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh, 'ri': ri}[st]()

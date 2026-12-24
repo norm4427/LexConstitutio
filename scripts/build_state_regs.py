@@ -77,6 +77,9 @@ INFO = {
     'nh': {'state': 'New Hampshire', 'name': 'New Hampshire Code of Administrative Rules', 'cite': 'N.H. Code Admin. R.', 'sec': '', 'ch': '',
            'by': 'New Hampshire Office of Legislative Services', 'home': 'https://gc.nh.gov/rules/about_rules/listagencies.aspx',
            'url': 'https://gc.nh.gov/rules/about_rules/listagencies.aspx', 'short': 'N.H. Admin. R.', 'min': [500, 12000]},
+    'ri': {'state': 'Rhode Island', 'name': 'Rhode Island Code of Regulations', 'cite': '', 'sec': '', 'ch': '',
+           'by': 'Rhode Island Department of State', 'home': 'https://rules.sos.ri.gov/Organizations',
+           'url': 'https://rules.sos.ri.gov/regulations/Part/{ri}', 'short': 'RICR', 'min': [1000, 8000]},
     'de': {'state': 'Delaware', 'name': 'Delaware Administrative Code', 'cite': '', 'sec': '', 'ch': '',
            'by': 'Delaware Registrar of Regulations', 'home': 'https://regulations.delaware.gov/AdminCode',
            'url': 'https://regulations.delaware.gov/AdminCode/{de}', 'short': 'DE Admin. Code', 'min': [1000, 5000]},
@@ -2414,8 +2417,78 @@ def granite(codes, listed, problems):
             yield x['c'], re.sub(r'^[-–\s]+', '', x['h']), '', group, x['pre'], x['s']
 
 
+# ---------------------------------------------------------------- Rhode Island: one page for each part, its Word styles kept as classes
+RI_LINK = re.compile(r'(?<![\w-])(\d{3}-RICR-\d\d-\d\d-\d+[A-Z]?(?:\.\d+)?)|(?<![\w.-])(\d+[A-Z]?(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?)(?![\w-])|§+\s?(\d+\.\d+)(?![\w-])')
+
+
+def ri_links(t, codes, here):
+    """ "R.I. Gen. Laws § 23-3-5.1", "250-RICR-40-05-1.5", and "§ 1.5(A)" for a section of the same part"""
+    res, at = [], 0
+    for m in RI_LINK.finditer(t):
+        a = m.start()
+        if m.group(1):
+            to = '@' + m.group(1)
+        elif m.group(2):
+            to = codes.key(m.group(2))
+        else:
+            to = '@' + here + m.group(3)[m.group(3).index('.'):] if m.group(3).split('.')[0] == here.split('-')[-1] and not re.search(r'(?:C\.?F\.?R\.?|Code|RICR\S*)\s*$', t[:a]) else None
+        if to:
+            res += [t[at:a], [to, m.group(0)]]
+            at = m.end()
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def ocean(c, codes):
+    """"100-RICR-40-00-1" and its sections, "100-RICR-40-00-1.1"."""
+    with open(os.path.join(RAW, 'ri', 'ch', c + '.html'), encoding='utf-8', errors='replace') as f:
+        s = f.read()
+    over = re.search(r'(?s)Regulation Authority:?(.*?)(?:Purpose and Reason|<a class)', s)
+    law = ri_links(squash(html.unescape(re.sub(r'<[^>]+>', ' ', over.group(1)))), codes, c) if over else []
+    i, j = s.find('id="first"'), s.find('id="second"')
+    if i < 0 or not re.search(r'<strong>\s*ACTIVE RULE', s):
+        return '', [], []
+    s = re.sub(r'(?s)<head>.*?</head>|<style.*?</style>|<script.*?</script>|<!--.*?-->|</?(?:html|body)[^>]*>', '', s[s.index('>', i) + 1:s.rindex('<', i, j)])
+    k = re.search(r'(?s)Download Regulation.*?</div>', s)
+    root = lxml.html.fromstring('<div>' + (s[k.end():] if k else s) + '</div>')
+    raise_sup(root)
+    part, secs, pre, cur, n, deep = c.split('-')[-1], [], [], None, 0, 0
+    for e in leaves(root):
+        into = cur['b'] if cur else pre
+        if e.tag in ('img', 'table'):
+            into += [['fig']] if e.tag == 'img' else rows(e)
+            continue
+        kids = [k for k in e if isinstance(k.tag, str)]
+        if len(kids) > 1 and not (e.text or '').strip() and re.fullmatch(r'\s*(?:\(?\w{1,5}[.)]+|[\d.]+)\s*', kids[0].text_content()) and not (kids[0].tail or '').strip():
+            kids[0].tail = ' '   # the number stands in a box of its own
+        cls, t = e.get('class') or '', squash(e.text_content())
+        if not t:
+            continue
+        m = re.match(r'%s\.(\d+)(?!\.?\d)\.?\s*(.*)' % re.escape(part), t)
+        if m and len(t) < 300 and ('heading1' in cls.lower().replace('-', '') or int(m.group(1)) == n + 1 and (e.tag[0] == 'h' or e.find('.//b') is not None or not cls.startswith('pt-RICRPara') and len(t) < 160)) and int(m.group(1)) > n:
+            n, deep = int(m.group(1)), 0
+            cur = section(f'{c}.{n}', m.group(2))
+            if re.search(r'\b(Reserved|Repealed|RESERVED|REPEALED)\b', cur['h']) and len(cur['h']) < 40:
+                cur['st'] = 'gone'
+            secs.append(cur)
+            continue
+        if 'Heading' in cls or 'Subheading' in cls:
+            into.append(['h', t])
+            continue
+        d = re.search(r'Paragraph(\d)', cls)
+        w = re.search(r'margin-left:\s*([\d.]+)in', e.get('style') or '')
+        deep = int(d.group(1)) - 1 if d else max(0, round(float(w.group(1)) * 2) - 1) if w else deep if e.tag == 'li' or cls.startswith('pt-List') else 0
+        into.append(['p', tidy([y for x in pieces(e, lambda *_: None) for y in ri_links(x, codes, c)]), min(deep, 6)])
+    if not secs and pre:
+        secs, pre = [dict(section(c, ''), b=pre)], []
+    for s in secs:
+        s['a'] = law
+        if len(s['b']) == 1 and s['b'][0][0] == 'p' and re.fullmatch(r'\W*(Reserved|Repealed)\W*', plain(s['b'][0][1]), re.I):
+            s['st'] = 'gone'
+    return '', pre, secs
+
+
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes, 'nh': granite}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond, 'ri': ocean}
 
 
 # ---------------------------------------------------------------- shared output
@@ -2481,7 +2554,7 @@ def build(st):
     dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
     lost, good = Counter(), 0
 
-    first = {c[0]: c[5][0]['n'] for c in chapters if c[5]} if st == 'de' else {}   # a whole regulation: its first section
+    first = {c[0]: c[5][0]['n'] for c in chapters if c[5]} if st in ('de', 'ri') else {}   # a whole regulation: its first section
 
     def settle(ps):
         """Keep links to this code's sections only where the section is here."""
