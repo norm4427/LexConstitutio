@@ -169,13 +169,14 @@ COMMENTS = re.compile(
     r"|Comments?[ \t]*(?:\r?\n|\())", re.I)
 # A trailing adoption/amendment history paragraph.
 HISTORY = re.compile(
-    r"^(?:Adopted|Amended|Added|Repealed|Rescinded|Formerly|Renumbered|Deleted"
-    r"|Abrogated|Order\b|Effective)\b.*(?:eff\.|effective|immediately|repealed"
-    r"|rescinded|abrogated|deleted)", re.I | re.S)
+    r"^(?:Adopted|Amended|Added|Corrected|Revised|Promulgated|Suspended|Repealed"
+    r"|Rescinded|Formerly|Renumbered|Deleted|Abrogated|Order\b|Effective)\b"
+    r".*(?:eff\.|effective|immediately|repealed|rescinded|abrogated|deleted)",
+    re.I | re.S)
 # A line that opens the history block.
 HISTVERB = re.compile(
-    r"^(?:Adopted|Amended|Added|Repealed|Rescinded|Formerly|Renumbered|Deleted"
-    r"|Abrogated|Order|Effective)\b", re.I)
+    r"^(?:Adopted|Amended|Added|Corrected|Revised|Promulgated|Suspended|Repealed"
+    r"|Rescinded|Formerly|Renumbered|Deleted|Abrogated|Order|Effective)\b", re.I)
 
 
 def read_robots():
@@ -297,7 +298,8 @@ def extract(data, key, title):
         starts_sub = bool(re.match(r"\((?:[a-zA-Z]|\d{1,2}|[ivxlc]+)\)(?:\s|$|\()", ln)) \
             or bool(re.match(r"\d{1,2}\.\s+[A-Z]", ln))
         starts_hist = bool(HISTVERB.match(ln))
-        if (starts_sub or starts_hist) and (not cur or re.search(r"[.:;)\]]$|; and$|; or$", cur.strip())):
+        ends_clause = not cur or re.search(r"[.:;)\]\u201d\u2019\"']$|; and$|; or$", cur.strip())
+        if (starts_sub or starts_hist) and ends_clause:
             if cur.strip():
                 paras.append(cur.strip())
             cur = ln
