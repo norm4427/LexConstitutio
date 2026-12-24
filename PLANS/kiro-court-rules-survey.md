@@ -252,3 +252,28 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   on LexisNexis; the court host offers proposals and two years of promulgated amendments; and
   every page's footer reserves all rights, so even the amendment text is the owner's call. Not
   a candidate.
+
+## CO — Colorado · verdict: partial (rule-change orders only on the court host) · read Dec 24, 2026
+
+- **Rules page:** https://www.coloradojudicial.gov/supreme-court/adopted-proposed-rule-changes?status_rule_change=adopted
+  (Colorado Judicial Branch host, coloradojudicial.gov). This is the `co` directory address.
+- **Sets with full current text / format:** The page lists only **rule-change orders** as PDFs
+  (e.g. "Rule Change 2026(16)"), each showing "rules with edits and strikethroughs, then ... the
+  rules in their updated form after changes." It does not host the **consolidated current text**
+  of the civil (C.R.C.P.), criminal (Crim. P.), appellate (C.A.R.) or evidence (C.R.E.) rule
+  sets. Colorado's consolidated "Colorado Court Rules" are published commercially (LexisNexis),
+  not on the court host.
+- **Host:** court's own (coloradojudicial.gov) for the change orders. No court-hosted
+  consolidated set was found.
+- **robots.txt (coloradojudicial.gov):** HTTP 200, standard Drupal file. `User-agent: *`
+  disallows only `/core/`, `/profiles/`, `/web.config`, admin/search/user/media-oembed paths,
+  `/dockets` and `/sealed-case`; the `/supreme-court/adopted-proposed-rule-changes` path and
+  `/sites/default/files/` (where the order PDFs sit) are allowed.
+- **Terms page:** the page footer links no terms/copyright/privacy page — the footer is an A-Z
+  Directory / Glossary / How Do I? list with a feedback form. No terms page was found linked;
+  I did not find one.
+- **Footer copyright wording:** none — no "© ... All Rights Reserved" line in the footer.
+- **Verdict:** partial. The court host publishes only adopted/proposed rule-change orders, not
+  the consolidated rule sets; the full current text is a commercial (LexisNexis) publication.
+  Access to the change orders is clean (robots allows, no restrictive terms, no rights-reserved
+  footer), but there is no full-text set on an official host to import.
