@@ -187,3 +187,39 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   consolidated rule sets; the full text is statute-form in the SDCL on a JS-SPA Legislature
   host. I did not read the state-portal Privacy/Disclaimer pages (URLs use `&`), so the terms
   are not fully checked. Not a clean four-set candidate on the court host.
+
+
+## UT — Utah · verdict: candidate · read Dec 24, 2026
+
+- **Rules page:** https://legacy.utcourts.gov/rules/ (Utah State Courts' own host,
+  legacy.utcourts.gov; this is the `ut` directory address). The main site www.utcourts.gov
+  links to it as "Court Rules."
+- **Sets with full current text / format:** All four standard sets, each its own set index with
+  one HTML page per rule at `/rules/view.php?type=<set>&rule=<n>`, organized into Parts with
+  headings, plus a "View all" single page (`viewall.php?type=<set>`):
+  - Rules of Civil Procedure (urcp.php)
+  - Rules of Criminal Procedure (urcrp.php)
+  - Rules of Appellate Procedure (urap.php)
+  - Rules of Evidence (ure.php)
+  Also present: Small Claims, ADR, Juvenile, Business & Chancery, Code of Judicial
+  Administration, and Rules of Professional Practice. Full current text in HTML.
+- **Host:** court's own (legacy.utcourts.gov), not a commercial publisher.
+- **robots.txt (legacy.utcourts.gov):** HTTP 200. `User-agent: *` disallows many paths
+  including `/resources/rules/comments/` and `/resources/rules/approved/` (the amendment/comment
+  areas), `*/search/*` and `/*?site=*`, but **not** `/rules/` or `/rules/view.php?type=...` —
+  the path the rule pages sit on is allowed. (The main host www.utcourts.gov robots is similar
+  and also allows the `/rules/`-equivalent content; its only rules-area disallows are the same
+  comments/approved amendment paths.)
+- **Terms page:** the rules pages' footer links only "Privacy Policy" →
+  https://www.utcourts.gov/en/about/administration/privacy-policy.html (plus Contact and
+  Website Comments). Deciding words: the policy "describes how the Administrative Office of the
+  Courts ... collects, uses, and discloses" information — it governs data collection (cookies,
+  social media) only; its one "terms of use" reference is to **external** sites ("please refer
+  to the website's posted privacy policy and terms of use"). It states no limit on copying the
+  rule text and claims no copyright over the court's content. No separate terms-of-use page is
+  linked.
+- **Footer copyright wording (rules pages):** "© 2017-2026 Utah Courts" — no "All Rights
+  Reserved."
+- **Verdict:** candidate. All four sets as per-rule HTML on the court's own host; robots allows
+  `/rules/`; the only footer policy link (Privacy Policy) imposes no reuse limit; and the footer
+  carries "© 2017-2026 Utah Courts" with no rights-reserved claim.
