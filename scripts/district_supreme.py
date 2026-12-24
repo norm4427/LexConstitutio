@@ -17,8 +17,8 @@ import district_courts as D  # noqa: E402
 
 COURT = D.KEY
 OUT, CACHE = 'data/district-supreme.json' if COURT == 'dcd' else f'data/district-supreme-{COURT}.json', 'data/raw/district/sc'
-BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.'}[COURT]          # as the Court's order lists name it
-IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?'}[COURT]
+BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.', 'cand': r'D\. ?C\. N\. ?D\. ?Cal\.'}[COURT]          # as the Court's order lists name it
+IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?', 'cand': r'(?:N\. ?D\. ?Cal\.|ND ?Cal\.?|D\. ?C\. N\. ?D\. ?Cal\.) ?'}[COURT]
 SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
 # Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
 NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458'),

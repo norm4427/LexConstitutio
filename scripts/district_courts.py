@@ -27,6 +27,7 @@ import build_state_cases as S  # noqa: E402
 COURTS = {
     'dcd': {'up': 'cadc', 'name': 'U.S. District Court for the District of Columbia', 'short': 'District of Columbia', 'bb': 'D.D.C.', 'upn': 'D.C. Circuit', 'upbb': 'D.C. Cir.', 'own': True, 'inup': True},
     'nysd': {'up': 'ca2', 'name': 'U.S. District Court for the Southern District of New York', 'short': 'Southern District of New York', 'bb': 'S.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.', 'gap': 'Most of its decisions from 2017 and 2018 are missing.'},
+    'cand': {'up': 'ca9', 'name': 'U.S. District Court for the Northern District of California', 'short': 'Northern District of California', 'bb': 'N.D. Cal.', 'upn': 'Ninth Circuit', 'upbb': '9th Cir.'},
 }
 KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
 CFG = COURTS[KEY]
@@ -512,7 +513,11 @@ NY = (r"(?<![\w§$.:-])\d{1,5}(?:[-–]\d+)?,? (?:(?:East|West|Upper|E\.|W\.) )?
 # "141 West 116 Street", "3700 E. 153 St.", "2526 Bronx Park East", "749 F.D.R. Drive", "100 United Nations Plaza"
 NY += (r"|(?<![\w§$.:-])\d{1,5}(?:[-–]\d+)?,? (?:(?:(?:[Ee]ast|[Ww]est|EAST|WEST|E\.{1,2}|W\.{1,2}|[EW]) \d{1,3} ?(?:st|nd|rd|th|ST|ND|RD|TH)?|\d{1,3}(?:ST|ND|RD|TH|st|nd|rd|th)?) (?:[Ss]treet|STREET|St|ST|[Aa]venue|AVENUE|Ave|AVE|[Rr]oad|ROAD|[Pp]lace|PLACE|[Dd]rive|DRIVE|PL)\b\.?|Bronx Park (?:East|West|South|North)|F\.? ?D\.? ?R\.? Drive"
        r"|(?:United Nations|U\.?N\.?) Pl?[ia]za|(?:" + NOT_NAME + r"[A-Z][a-z'’]+ ){1,2}(?:Plaza|Path|Crescent|Loop|Oval|Walk|Mews|Bend|Expressway|Concourse|Turnpike|Tpke|PI|Heights|Park (?:East|West|South|North))\b\.?|[A-Z][A-Z]+ (?:[A-Z]+ )?(?:STREET|AVENUE|ROAD|PLACE|DRIVE|LANE|BOULEVARD|PARKWAY)\b)(?:,? (?:Apt|Apartment|Unit|APT|#)\.? ?(?:No\. |# ?)?\w{1,5})?")
-RX_STREET = re.compile((STREET + '|' + NY if KEY == 'nysd' else STREET).replace("[a-z'’]", "[a-zà-ÿ'’]"))
+# streets of California: "55 Via Verde", "1200 El Camino Real", "2100 Broadway", "400 Example Way", "9000 Highway 9", "77 EXAMPLE STREET"
+CA = (r"(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )\d{1,5}(?:[-–]\d+)?,? (?:(?:[NSEW]\.?|North|South|East|West) )?(?:The Embarcadero|Broadway|Alameda de las Pulgas|(?!(?:Los (?:Angeles|Gatos|Altos|Alamos)|Las (?:Vegas|Cruces)|El (?:Paso|Salvador|Cerrito|Centro|Dorado))\b)(?:El|La|Las|Los|Via|Calle|Camino|Avenida|Paseo|Corte|Rancho|Vista|Loma|Alameda) (?:(?:de|del|la|las|los|el) ){0,2}[A-Z][a-z]+(?: (?:de|del|la|las|los|el|[A-Z][a-z]+)\b){0,2}(?! ?v\.)"
+      r"|(?:State |U\.S\. |County )?(?:Highway|Hwy\.?|Road|Route|Avenue) \d{1,3}\b|(?:" + NOT_NAME + r"[A-Z][a-z'’]+ ){1,2}(?:Plaza|Path|Crescent|Loop|Walk|Row|Commons?|Glen|Canyon|Grade|Expressway|Real|Way|Heights)\b(?! (?:v\.|Inc|LLC|Corp))|\d{1,3}(?:ST|ND|RD|TH|st|nd|rd|th) (?:STREET|AVENUE|ST|AVE)\b\.?"
+      r"|[A-Z][A-Z]+ (?:[A-Z]+ )?(?:STREET|AVENUE|ROAD|PLACE|DRIVE|LANE|BOULEVARD|PARKWAY|COURT|WAY|CIRCLE)\b)(?:,? (?:Apt|Apartment|Unit|APT|#)\.? ?(?:No\. |# ?)?\w{1,5})?")
+RX_STREET = re.compile((STREET + '|' + {'nysd': NY, 'cand': CA}[KEY] if KEY in ('nysd', 'cand') else STREET).replace("[a-z'’]", "[a-zà-ÿ'’]"))
 # an address broken over two paragraphs: "she resided at 180" / "Hawthorne Avenue, Apartment 2A"
 RX_BROKEN = [re.compile(r"\b(?:resid(?:es?|ed|ing)|lives?|lived|living|home|residence|apartment) (?:is |was |located )?at (\d{1,5})$"), re.compile(r"^((?:[A-Z][a-z'’]+ ){1,2}" + WAY + r",? (?:Apt|Apartment|Unit)\.? ?#? ?\w{1,4})\b"),
              # a home's address, whatever its street is called: "her home located at 4 Example Bend"
@@ -523,7 +528,7 @@ RX_HOME = re.compile(r"\b(?:resid(?:e[ds]?|ing|ent|ence|ences)|liv(?:es|ed|ing)|
 RX_OFFICE = re.compile(r"\b(?:Suite|Ste|Floor|offices?|Inc|LLC|L\.L\.C|LLP|P\.C|Corp|Corporation|Company|Co\.|Bank|restaurant|stores?|supermarket|market|Pharmacy|station(?! ?wagon)|terminal|hotel|inn|nightclub|night ?club|clinic|hospital|school|university|church|"
                        r"embassy|chancery|headquarters|Department|Dep['’]t|Bureau|Commission|Agency|Administration|Attorney General|Counsel|Attorneys? for|shelter|office building|museum|jail|prison|courthouse|court|library|theater|theatre|mailroom|garage|center|liquor|Mayor|White House|Clerk)\b", re.I)
 # addresses of courts and agencies, whatever stands next to them
-RX_PUBLIC = re.compile(r"(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen")
+RX_PUBLIC = re.compile(r"(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen|4[55]0 Golden Gate|28[04] (?:South|S\.) (?:1st|First)|1301 Clay|1515 Clay|3140 Boeing|1390 Market|850 Bryant|(?:1|One) Dr\. Carlton|95 (?:7th|Seventh) St|70 (?:West|W\.) Hedding|5325 Broder|1455 Market St")
 RX_PERSON = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr)\. (?:[A-Z][\w.'’-]* ?){1,4}|[Pp]ro [Ss]e|[Pp]laintiffs?|[Dd]efendants?|[Pp]etitioners?),? ?(?:(?:of|at),? )?$")
 MONTH = r"(?:Jan(?:uary|\.)?|Feb(?:ruary|\.)?|Mar(?:ch|\.)?|Apr(?:il|\.)?|May|June?|July?|Aug(?:ust|\.)?|Sept?(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?)"
 DATE = r"(?:[\dO]{1,2}[/-][\dO]{1,2}[/-](?:19|20)?\d\d|" + MONTH + r" \d{1,2}(?:st|nd|rd|th)?, ?\d{4}|\d{1,2} " + MONTH + r",? \d{4})(?!\d|[/-]\d)"
@@ -549,6 +554,9 @@ RX_PRIVATE = [
     ('account', re.compile(r'\bVIN\b[ :#]{0,3}(?:[Nn]umbers? |[Nn]o\. )?([A-HJ-NPR-Z\d]{11,17})\b')),
     ('account', re.compile(r"(?<![\w$§.])#? ?(\d{3,4} \d{3,4} \d{4}(?: \d{4})?)(?= ?\((?:CD|checking|savings)|,? (?:held|in the name))")),
     ('account', re.compile(r'\b(\d{7,8}[A-Z])(?= NYSID)|\baccount (?:\[number\] |n\* ?)(\d{5,12})\b|\bPlates (?:license |a )((?:[A-Z]{2,3})?\d{4,6})\b')),
+    # a California prison's or jail's number for a person: "CDCR No. AB1234", "John Doe (K-12345)", "PFN: ABC123"
+    ('account', re.compile(r"\b(?:CDCR?|CDC-?R|PFN|[Pp]risoner|[Ii]nmate|[Bb]ooking)\b\.? ?(?:[Ii]dentification )?(?:[Nn]umbers?|[Nn]os?\.?|ID|#)?[ :#(]{0,3}([A-Z]{1,3}-?\d{3,6}|\d{8,10})\b")),
+    ('account', re.compile(r"(?<=[a-zA-Z.] \()#? ?([A-HJKPTVWXZ]-?\d{5}|[A-Z]{2}-?\d{4})(?=\))|(?<=[A-Z]{3}, )#? ?([A-HJKPTVWXZ]-?\d{5}|[A-Z]{2}-?\d{4})(?=,)")) if KEY == 'cand' else ('account', re.compile(r'(?!)')),
     ('account', re.compile(r'\b(A ?#? ?\d{2,3}[- ]\d{3}[- ]\d{3})\b')),
 ]
 LEFT = {'ssn': '[number left out]', 'dob': '[date left out]', 'phone': '[number left out]', 'mail': '[e-mail address left out]', 'account': '[number left out]', 'home': '[address left out]'}
@@ -578,7 +586,9 @@ def private(t, also=(), named=()):
                 continue                                      # New York City's Department of Buildings
             if k == 'ssn' and re.match(r'(?:19|20)\d\d$', m[g]):
                 continue
-            if k == 'phone' and re.search(r'224-3121$|^(?:1-)?800-', m[g]):
+            if k == 'dob' and re.search(r'\b(?:\d(?:st|nd|rd|th)|Jr\.[’\']s|King[’\']s) $', t[max(0, m.start() - 8):m.start()]):
+                continue                                      # "Martin Luther King, Jr.'s Birthday", a firm's "75th Birthday Campaign"
+            if k == 'phone' and re.search(r'224-3121$|^(?:1-)?800-|999-1000$', m[g]):
                 continue                                      # the Capitol switchboard, a business
             # "Id. 1111 9-12" and "issuing a license. (AR-000153)" cite the record; a Treasury account; an exhibit's number
             if k == 'account' and (re.match(r'(?:Id|id|iD)\b|(?:accounts?|licen[sc]e|card|polic\w+|alien|tag|plate)\. ', m[0]) or re.match(r'20X|TI\d{8}', m[g]) or re.search(r'(?:Doc\.|Remedy|EDIS)[ #]*$', t[:m.start()]) or re.search(r'pdf/$', t[:m.start()])):
@@ -588,7 +598,7 @@ def private(t, also=(), named=()):
             if k == 'account' and re.search(r"^.{0,45}?, \d+ (?:F\.|B\.R\.|WL) ?(?:Supp|\dd|\d)", t[m.end():m.end() + 70]) and not re.search(r'In re|File', t[max(0, m.start() - 60):m.start()]):
                 continue                                      # part of a case's name: "Contents of Account No. 208-06070, 847 F.Supp. 329"
             # a regulation, a statute, a year or a range of pages is no number of anybody's
-            if k == 'account' and (len(re.sub(r'\D', '', m[g])) < (5 if re.match('acc', m[0], re.I) else 4 if re.match('(?:tag|plate)', m[0], re.I) and re.search('[A-Z]', m[g]) else 6) or re.search(r'^(?:19|20)\d\d[ –-]+(?:19|20)\d\d$|^\d{1,5}-\d\d?$|^\d\d-\d\d-(?:19|20)\d\d', m[g]) or re.match(r'reg', m[0], re.I) and not re.match(r'\d{5}-\d{3}$', m[g])
+            if k == 'account' and not (KEY == 'cand' and re.fullmatch(r'[A-Z]{1,3}-?\d{4,6}', m[g])) and (len(re.sub(r'\D', '', m[g])) < (5 if re.match('acc', m[0], re.I) else 4 if re.match('(?:tag|plate)', m[0], re.I) and re.search('[A-Z]', m[g]) else 6) or re.search(r'^(?:19|20)\d\d[ –-]+(?:19|20)\d\d$|^\d{1,5}-\d\d?$|^\d\d-\d\d-(?:19|20)\d\d', m[g]) or re.match(r'reg', m[0], re.I) and not re.match(r'\d{5}-\d{3}$', m[g])
                                    or re.search(r'(?:Army|Mun\.?|Loan|Hospital|Managerial|Procedures and the) $', t[:m.start()])):
                 continue
             out.append((m.start(g), m.end(g), k))
@@ -627,14 +637,25 @@ def private(t, also=(), named=()):
 CUTS = []          # what was taken out, for a person to read (kept on this computer, never printed)
 
 
+# "McKay turned eighteen on May 4, 2010 ... conduct before May 4, 2010": the birthday again, without the words that give it away
+RX_TURNED = next(rx for k, rx in RX_PRIVATE if k == 'dob' and 'turn(?:ed' in rx.pattern)
+
+
+def birthdays(paras):
+    days = {m[1] for p in paras for m in RX_TURNED.finditer(p[0])}
+    return re.compile('|'.join(re.escape(d) + r'(?!\d)' for d in sorted(days))) if days else None
+
+
 # read by hand: the words beside an address look like a business or a building, but it is somebody's home. By decision, so the address isn't written here
 HOMES = {'1873433', '7315889', '9881598', '2371012'}
 
 
-def cut(p, tally, also=(), named=()):
+def cut(p, tally, also=(), named=(), days=None):
     """Takes private details out of one reader paragraph [text, stars, notes, italics, links, flag], keeping every offset right"""
     for _ in range(4):                  # what stands beside a cut can show the next address to be a home
         found = private(p[0], also, named)
+        if days:
+            found = sorted(found + [(m.start(), m.end(), 'dob') for m in days.finditer(p[0]) if not any(a < m.end() and m.start() < b for a, b, _ in found)])
         if not found:
             return
         for s, e, k in reversed(found):
@@ -690,13 +711,14 @@ def write_file(job):
         before = sum(tally.values())
         named = {core(m[0]) for m in RX_STREET.finditer(r['name'])}
         also = {core(p[0][s:e]) for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k == 'home'}
+        days = birthdays([p for x in d['ops'] for p in x['p'] + [q for f in x.get('fn') or [] for q in f[1]]])
         if cid in HOMES:
             also |= {core(m[0]) for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0])}
         for x in d['ops']:
             for ps in [x['p']] + [f[1] for f in x.get('fn') or []]:
                 fifth(ps)
                 for q in ps:
-                    cut(q, tally, also, named)
+                    cut(q, tally, also, named, days)
         hits += sum(tally.values()) > before
         atomic_write(os.path.join(SHARDS, KEY, year, cid + '.js'),
                      'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(f'd/{KEY}/{cid}') + ']=' + dumps(d) + ';')
