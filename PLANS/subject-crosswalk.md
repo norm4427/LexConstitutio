@@ -1,5 +1,8 @@
 # Subject Crosswalk — First Draft for Owner Review
 
+The owner approved the draft on Dec 23, 2026, and it is live as the "Also see" boxes. `scripts/build_subject_links.py` holds the pairs left out as wrong and
+the few added by hand; edit those lists there, not the draft.
+
 Generated **2026-12-22** by `scripts/build_subject_crosswalk.py` (read-only across the site's data files; nothing is shown on the site yet).
 Structured output: `data/subject_crosswalk_draft.json`.
 

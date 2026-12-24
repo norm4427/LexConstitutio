@@ -37,6 +37,7 @@ FILES = {
     'case_impact': 'article citations',
     'statutes': 'federal statutes',
     'issues': 'issues',
+    'elements': 'the elements of each test',
     'state-issues': 'the 50-state surveys',
     'downloads': 'downloads',
     'emergency': 'the emergency docket',

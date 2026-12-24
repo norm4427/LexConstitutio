@@ -356,6 +356,7 @@
       <h1>${esc(label)}</h1>
       <div class="publine">${kind === 'a' ? 'Issue area' : 'Legal issue'} · ${fmt(cases.length)} Supreme Court case${cases.length === 1 ? '' : 's'}</div>
       <p class="muted-line">Cases the Supreme Court Database codes with this ${kind === 'a' ? 'issue area' : 'issue'}, most cited by later decisions first. These are the Database’s own categories (an open analogue of headnote topics), not West Key Numbers.</p>
+      ${kind === 'i' ? `<div data-also="issue:${esc(code)}"></div>` : ''}
       ${subs}
       <h2>Cases</h2>
       <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
