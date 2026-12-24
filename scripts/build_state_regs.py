@@ -74,6 +74,9 @@ INFO = {
     'mt': {'state': 'Montana', 'name': 'Administrative Rules of Montana', 'cite': 'Mont. Admin. R.', 'sec': '', 'ch': 'Chapter',
            'by': 'Montana Secretary of State', 'home': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74',
            'url': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74', 'short': 'ARM', 'min': [250, 6000]},
+    'nh': {'state': 'New Hampshire', 'name': 'New Hampshire Code of Administrative Rules', 'cite': 'N.H. Code Admin. R.', 'sec': '', 'ch': '',
+           'by': 'New Hampshire Office of Legislative Services', 'home': 'https://gc.nh.gov/rules/about_rules/listagencies.aspx',
+           'url': 'https://gc.nh.gov/rules/about_rules/listagencies.aspx', 'short': 'N.H. Admin. R.', 'min': [500, 12000]},
     'de': {'state': 'Delaware', 'name': 'Delaware Administrative Code', 'cite': '', 'sec': '', 'ch': '',
            'by': 'Delaware Registrar of Regulations', 'home': 'https://regulations.delaware.gov/AdminCode',
            'url': 'https://regulations.delaware.gov/AdminCode/{de}', 'short': 'DE Admin. Code', 'min': [1000, 5000]},
@@ -2242,7 +2245,176 @@ def diamond(c, codes):
     return re.sub(r'^(?:%s|Part \d+|\d+\.0)[\s–-]+' % re.escape(num), '', name), pre, secs
 
 
-WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes}   # these read files that hold several of the reader's chapters
+# ---------------------------------------------------------------- New Hampshire: Word pages saved as HTML, one or more chapters in each
+_NHS = r'\d+(?:-[A-Z]+)?:\s?\d+(?:-[a-z]+)?(?!\d)'
+NH_LINK = re.compile(r'(?<![\w-])((?!CFR|USC|RSA)[A-Z][A-Za-z]{0,5}(?:-[A-Z][A-Za-z]{0,4})?) (\d{3,5}\.\d{2,3})(?!\d)|(?<![\w-])(%s)|(?<=\d )(U\.S\.C\.?|USC|CFR) ?\d*' % _NHS)
+
+
+def nh_links(t, codes):
+    """ "RSA 21-I:4 and RSA 21-I:5" and "Adm 102.04(a)"; settle() drops the rules that are not here."""
+    res, at = [], 0
+    for m in NH_LINK.finditer(t):
+        if m.group(1):
+            to = f'@{m.group(1)} {m.group(2)}'
+        elif m.group(3) and re.search(r'\bRSAs?\b', t[max(0, m.start() - 200):m.start()]):   # "8:30" is a time
+            to = codes.key(m.group(3).replace(' ', ''))
+        else:
+            continue
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def nh_depth(t, was):
+    """(a), (1), a., 1., (i); nothing for a paragraph without a mark"""
+    m = re.match(r'(?:\(([a-z]{1,3}|\d{1,3})\)|([a-z]{1,2}|\d{1,2})\.)\s', t)
+    if not m:
+        return None
+    if m.group(2):
+        return 3 if m.group(2).isdigit() else 2
+    return 1 if m.group(1).isdigit() else 4 if was >= 3 and re.fullmatch('[ivxl]+', m.group(1)) else 0
+
+
+def granite(codes, listed, problems):
+    """The state's chapter ("Env-Wq 1000") is the reader's; its parts are the headings between sections. What each rule
+    carries out is in a table at the chapter's end, which gives the sections their statutes."""
+    head = re.compile(r'(CHAPTER|PART|Part)\s+([A-Z][\w-]*(?: ?- ?[A-Z]\w*)?)\s+(\d{3,5})\b[\s:.–-]*(.*)')
+    for name, _, _, group in listed:
+        p = os.path.join(RAW, 'nh', 'ch', name + '.html')
+        if not os.path.exists(p):
+            problems.append(f'{name}: no page')
+            continue
+        with open(p, 'rb') as f:
+            data = f.read()
+        s = data.decode('utf-8' if re.search(rb'charset="?utf-8', data[:3000], re.I) else 'cp1252', 'replace')
+        s = re.sub(r'(?s)<!--.*?-->|<!\[[^>]*\]>|<script.*?</script>|<style.*?</style>', '', s)
+        root = lxml.html.fromstring(s).find('.//body')
+        for e in list(root.iter('del')):
+            e.drop_tree()
+        raise_sup(root)
+        chaps, chap, cur, part, mode, was, last = [], None, None, '', '', 0, ''
+        for e in leaves(root):
+            t = squash(e.text_content()) if e.tag != 'img' else ''
+            if e.tag not in ('img', 'table') and not t:
+                continue
+            m = head.match(t) if e.tag not in ('img', 'table') and len(t) < 400 else None
+            if m and m.group(1) == 'CHAPTER':
+                pre = m.group(2).replace(' ', '')
+                chap = {'c': f'{pre} {m.group(3)}', 'p': pre, 'h': m.group(4), 'pre': [], 's': [], 'law': []}
+                chaps.append(chap)
+                cur, part, mode, was = None, '', '', 0
+                continue
+            if not chap:
+                continue
+            if m and m.group(2).replace(' ', '') == chap['p'] and (mode != 'app' or int(m.group(3)) > int(part)):   # an appendix can stand in the middle
+                part, cur, mode, law = m.group(3), None, '', None
+                chap['part'] = f"Part {chap['p']} {part}: {m.group(4)}".rstrip(': ')
+                chap['partlaw'] = None
+                if re.search(r'\b(RESERVED|EXPIRED|REPEALED)\b', m.group(4)):
+                    chap['s'].append(dict(section(f"{chap['p']} {part}", m.group(4)), st='gone', part=chap['part'], own=None, at=len(chap['pre']), raw=t))
+                    cur = chap['s'][-1]
+                continue
+            into = chap['s'][-1]['b'] if mode == 'app' and chap['s'] else cur['b'] if cur else chap['pre']
+            if e.tag in ('img', 'table'):
+                if e.tag == 'table' and mode == 'app' and re.search('(?i)statut', squash(' '.join(plain(x[1]) if x[0] == 'p' else x[1] for x in into[-2:] if x[0] in 'hp') + ' ' + t[:200])):
+                    chap.setdefault('tables', []).append(rows(e))
+                into += [['fig']] if e.tag == 'img' else rows(e)
+                continue
+            if re.match(r'APPENDI(X|CES)\b|Appendix( [A-Z0-9])?\W{0,3}(:|$|[A-Z])', t) and len(t) < 200 and part:
+                mode = 'app'
+                (chap['s'][-1]['b'] if chap['s'] else chap['pre']).append(['h', t])
+                continue
+            m = re.match(r'(?:Section )?([A-Z][\w-]*(?: ?- ?[A-Z]\w*)?)\s+(\d{3,5})\.(\d{2,3})(?!\d)[\s.:]*(.*)', t) if mode != 'app' else None
+            if m and m.group(1).replace(' ', '').lower() == chap['p'].lower() and m.group(2) == part:
+                n, rest = f"{chap['p']} {part}.{m.group(3)}", m.group(4)
+                u = squash(' '.join(x.text_content() for x in e.iter('u')))
+                q = re.match(r'(.{2,200}?)\s*[.:](?=\s|$)\s*(.*)', rest)
+                h, body = rest, ''
+                if u and rest.startswith(u[:12]):   # the heading is underlined, sometimes in several pieces
+                    k = 0
+                    for w in e.iter('u'):
+                        w = squash(w.text_content())
+                        i = rest.find(w, k) if w else -1
+                        if 0 <= i <= k + 3:
+                            k = i + len(w)
+                    h, body = rest[:k], rest[k:].lstrip(' .')
+                elif re.match(r'["“]', rest) and re.match(r'["“]([^"”]{1,100})["”]', rest):   # a definition stands under its own term
+                    h, body = re.match(r'["“]([^"”]{1,100})["”]', rest).group(1).rstrip(',.'), rest
+                elif q:
+                    h, body = q.group(1), q.group(2)
+                cur = dict(section(n, h.rstrip(' .:')), part=chap['part'], own=chap.get('partlaw'), at=len(chap['pre']), raw=t)
+                chap['s'].append(cur)
+                mode, was = '', 0
+                if re.search(r'\b(RESERVED|EXPIRED|REPEALED|Reserved|Expired|Repealed)\b', cur['h']) and len(body) < 60:
+                    cur['st'] = 'gone'
+                if body:
+                    cur['b'].append(['p', nh_links(body, codes), 0])
+                continue
+            w = re.search(r'margin-left:\s*([\d.]+)(pt|in)', e.get('style') or '')
+            far = w and float(w.group(1)) * (72 if w.group(2) == 'in' else 1) > 180
+            if cur and mode != 'app' and (re.match(r'Source\b\W', t) or far and (mode == 'src' or re.match(r'(New\.|#\d|\(See Revision)', t)) or mode == 'src' and re.match(r'(New\.|#\d{3})', t)):
+                mode = 'src'
+                cur['x'].append(nh_links(t, codes))
+                continue
+            if mode == 'src':
+                mode = ''
+            m = re.match(r'(?:Statutory )?Authority(?::\s*|\s+(?=RSA))(.*)', t, re.I) if not cur else None
+            if m:
+                ps = nh_links(t, codes)
+                got = cut(ps, len(t) - len(m.group(1)))
+                if part:
+                    chap['partlaw'] = got
+                    continue
+                chap['law'] = got
+            ps = nh_links(t, codes)
+            d = nh_depth(t, was)
+            if d is not None:
+                was = d
+            if into is chap['pre'] and part and chap.get('noted') != part:
+                chap['noted'] = part
+                into.append(['h', chap['part']])
+            into.append(['p', ps, d if d is not None else 1 if w and cur and not far and was else 0])
+        if not chaps:
+            problems.append(f'{name}: no chapter')
+        for x in chaps:
+            # the state's revision notes list rules by number too; a rule itself ends in a "Source." note
+            real = {s['n'] for s in x['s'] if s['x']}
+            fake = [s for s in x['s'] if not s['x'] and (s['n'] in real or not s['b'] and not s['st'])]
+            for s in reversed(fake):
+                x['pre'][s['at']:s['at']] = [['p', nh_links(s['raw'], codes), 0]] + s['b'][re.sub(r'\W', '', plain(s['b'][0][1])) in re.sub(r'\W', '', s['raw']) if s['b'] and s['b'][0][0] == 'p' else 0:]
+            x['s'] = [s for s in x['s'] if not any(s is f for f in fake)]
+            byrule = {}
+            for t in x.get('tables', []):
+                for r in t:
+                    cells = [c if isinstance(c, str) else c[0] for c in r[1]]
+                    law = ' '.join(cells[1:])
+                    if len(cells) < 2 or 'RSA' not in law:
+                        continue
+                    for a, b in re.findall(r'(\d{3,5}(?:\.\d{2,3})?)(?:\([\w)( -]*\))?(?:\s*(?:-|–|through|thru|to)\s*(?:%s\s*)?(\d{3,5}(?:\.\d{2,3})?))?' % re.escape(x['p']), cells[0]):
+                        for s in x['s']:
+                            n, (lo, hi) = s['n'].split(' ')[1], (a, b or a)
+                            if '.' in n and tuple(map(int, lo.split('.'))) <= tuple(map(int, n.split('.')))[:lo.count('.') + 1] and tuple(map(int, n.split('.')))[:hi.count('.') + 1] <= tuple(map(int, hi.split('.'))) or lo == x['c'].split(' ')[1]:
+                                byrule.setdefault(s['n'], [])
+                                if law not in byrule[s['n']]:
+                                    byrule[s['n']].append(law)
+            used = {w for s in x['s'] for b in s['b'] if b[0] == 'p' for w in re.findall(r"[A-Za-z0-9'’]+", plain(b[1]))}
+            title = lambda g: re.sub(r'(?<=: ).*', lambda m: uncap(m.group(0), used), g)
+            x['pre'] = [['h', title(b[1])] if b[0] == 'h' else b for b in x['pre']]
+            shown = None
+            for s in x['s']:
+                own, g, _, _ = s.pop('own'), s.pop('part'), s.pop('at'), s.pop('raw')
+                s['g'], shown = title(g) if g != shown else '', g
+                s['a'] = nh_links('; '.join(byrule.get(s['n'], [])), codes) or list(own or x['law'])
+                tail = plain(s['x'][-1]) if s['x'] else ''
+                if not s['st'] and not s['b'] and re.search(r'(EXPIRED[:,]? \d[\d-]*|\brpld by #.{1,40})\W*$', tail):
+                    s['st'] = 'gone'
+            if not x['s'] and not re.search('EXPIRED|RESERVED|REPEALED', x['h'], re.I):
+                problems.append(f"{x['c']}: no sections ({x['h'][:60]})")
+            yield x['c'], re.sub(r'^[-–\s]+', '', x['h']), '', group, x['pre'], x['s']
+
+
+WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes, 'nh': granite}   # these read files that hold several of the reader's chapters
 PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond}
 
 
