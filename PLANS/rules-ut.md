@@ -18,7 +18,8 @@ consent/reproduce/republish/redistribute/copyright/license, governs only persona
 and device data and sets no limit on copying or reusing rule text. Only the
 promulgated text and heading are copied, under the government edicts doctrine
 (Compendium § 313.6(C)(2)). One request per set, three seconds apart, a generic
-nameless agent; a combined SHA-256 pins the four cached pages.
+nameless agent; a combined SHA-256 pins the four cached pages, leaving out the
+time each was opened.
 
 Counts: civil 115, criminal 55, appellate 68, evidence 80 (318). The pages show
 "Only currently active rules," so every rule is in force; no reserved/repealed
@@ -34,3 +35,7 @@ Run `python scripts/fetch_rules_z_ut.py`, the builder (or `_build_one.py ut`), t
 `python -m unittest tests.test_rules_ut`. An independent re-extraction confirmed the
 heading list matches both ways and that every omitted 25+-character line is a note,
 header or history line. Recheck source, terms and digest before refreshing.
+
+Claude's review (Dec 24): compared all 318 rules with the full text of the saved pages, apart from Kiro's filters; nothing
+between a rule's heading and its notes is missing. Fixed list items that ran together (URE 402, 407), about 85 places where
+the page's own markup leaves out a space, and links that opened the set's index instead of the rule.

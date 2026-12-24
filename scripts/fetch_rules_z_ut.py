@@ -42,7 +42,7 @@ INDEX = SITE + "/rules/"
 TERMS = "https://www.utcourts.gov/en/about/administration/privacy-policy.html"
 DATE = "2026-12-24"            # review snapshot (fallback effective date)
 UA = "Mozilla/5.0 (compatible)"
-PIN = "569a1e1b60f80341c657dd5f0c1182f1cb25b429962b9f8282cb002a8a3ff3c1"
+PIN = "bca9bde3274863b75aac817d7460585e05181505b060df8393f4519aee26364f"
 
 # set code -> (kind, Utah citation prefix, expected currently-active rule count)
 SETS = {
@@ -111,6 +111,25 @@ def clean_line(text):
     return text
 
 
+def block_lines(el):
+    """One block's text, with each <br> and each list item on its own line.
+
+    Adjacent inline tags often have no space between them in the source ("case.</strong>The",
+    "with<a>Rule 6"), so a space is added where a tag boundary would run two words together.
+    """
+    out = [""]
+    for node in el.descendants:
+        if getattr(node, "name", None) in ("br", "li"):
+            out.append("")
+        elif isinstance(node, NavigableString):
+            text = str(node)
+            if re.search(r"[a-z.;:,]$", out[-1]) and re.match(r"[A-Z(]", text) or (
+                    out[-1].endswith(")") and re.match(r"[A-Z]", text)):
+                out[-1] += " "
+            out[-1] += text
+    return [line for line in map(clean_line, out) if line]
+
+
 def table_lines(tbl):
     rows = []
     for tr in tbl.find_all("tr"):
@@ -141,6 +160,8 @@ def rule_text(body):
             continue
         if any(el in t.descendants for t in seen_tables):
             continue  # a <p> inside a table already rendered
+        if el.find("p"):
+            continue  # its inner paragraphs follow
         text = clean_line(el.get_text())
         if not text:
             continue
@@ -150,7 +171,7 @@ def rule_text(body):
             continue
         if text.startswith("Only currently active rules are being displayed"):
             continue
-        lines.append(text)
+        lines.extend(block_lines(el))
     return "\n".join(lines).strip()
 
 
@@ -195,7 +216,7 @@ def extract(set_code, raw):
             continue
         docs[key] = dict(id=key, number=f"{SETS[set_code][1]} {number}", title=title,
                          text=text, date=effective_date(g),
-                         url=f"{INDEX}{set_code}.php#{number}")
+                         url=f"{INDEX}view.php?type={set_code}&rule={number}")
     return list(docs.values())
 
 
@@ -206,7 +227,8 @@ def main():
     for set_code in SETS:
         raw = fetch(set_code, robots)
         hasher.update(set_code.encode())
-        hasher.update(raw)
+        # The page prints the time it was opened beside every rule: leave that out of the digest.
+        hasher.update(re.sub(rb"Rule printed on [^<]*", b"", raw))
         pages[set_code] = raw
     digest = hasher.hexdigest()
     if PIN is not None and digest != PIN:

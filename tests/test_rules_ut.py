@@ -41,7 +41,7 @@ class UtahRules(unittest.TestCase):
                 self.assertRegex(row["date"], r"^\d{4}-\d{2}-\d{2}$")
                 self.assertRegex(
                     row["url"],
-                    r"^https://legacy\.utcourts\.gov/rules/[a-z]+\.php#[0-9A-Za-z.]+$")
+                    r"^https://legacy\.utcourts\.gov/rules/view\.php\?type=[a-z]+&rule=[0-9A-Za-z.]+$")
                 # No committee notes or amendment/effective-date trailers.
                 self.assertNotRegex(row["text"], BANNED, (kind, key))
 
@@ -96,6 +96,10 @@ class UtahRules(unittest.TestCase):
         self.assertTrue(app["1"]["text"].startswith("(a) Applicability of rules."))
 
     def test_each_subdivision_on_its_own_line(self):
+        # The source sets two rules' items as HTML lists; they must not run together.
+        evidence = read("ut-evidence")
+        self.assertIn("\na statute; or\nrules applicable in courts of this state.\n", evidence["402"]["text"])
+        self.assertIn("pay money under Rule 7(j)(8)", read("ut-civil")["62"]["text"])
         # Lettered or numbered subdivisions start at the beginning of a line.
         civil = read("ut-civil")
         lines = civil["73"]["text"].split("\n")
