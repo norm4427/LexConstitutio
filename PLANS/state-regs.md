@@ -50,3 +50,7 @@ New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 
 Rhode Island (Dec 24): a subchapter's page lists its parts, and a part's page holds the whole regulation with its Word styles as classes, which give the sections and depths. The reader's chapter is the part (100-RICR-40-00-1). Every section carries the authority named on the page's Overview tab. Parts marked inactive are left out.
 
 To look at a new state before it goes live, run the workflow with `hold` ticked: it builds, keeps the files with the run and publishes nothing.
+
+Arkansas (Dec 24): the tree the site's menu loads gives titles, chapters, subchapters, parts and subparts; each section is a page of its own, about one a second, so the first download takes several runs. The reader's chapter is the part (3 CAR pt. 1). Depth comes from runs of seven hard spaces. The Notes tab gives the authority and the codification notes. Some appendixes are PDFs only and say so.
+
+Utah (Dec 24): the site's JSON lists 2,387 rules in force and gives each one's Word file. The reader's chapter is the rule (R51-3). Its last lines name the law behind it, which every section carries. Depth follows the order in which kinds of numbering appear, because older rules use A., 1., a. where newer ones use (1), (a), (i); the coal rules count in three digits (131.200).
