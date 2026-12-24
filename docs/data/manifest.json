@@ -65,7 +65,7 @@
    "files": 1045,
    "records": 100205,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 37989354
+   "bytes": 37980451
   },
   {
    "name": "ddc",
@@ -129,7 +129,7 @@
    "files": 8025,
    "records": 251443,
    "address": "data/sx/",
-   "bytes": 60319548
+   "bytes": 60307487
   },
   {
    "name": "article-words",
@@ -275,7 +275,7 @@
   {
    "name": "site/points-cir",
    "what": "Files served from storage: points-cir",
-   "files": 6375,
+   "files": 6372,
    "address": "https://opinions.lexconstitutio.com/site/points-cir/"
   },
   {
