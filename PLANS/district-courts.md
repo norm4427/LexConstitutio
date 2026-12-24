@@ -48,6 +48,17 @@ case numbers and leaves them out.
 - Details the Washington rules missed: "West 116 Street", apartments, addresses split over two paragraphs, 7-digit phones, state prisoner numbers,
   "DATE Date of Birth". "DOB" is also the city's Department of Buildings.
 
+## Northern California
+
+- Extract: "State courts build" run 51641313776 (courts `cand,ca9`), artifacts kept until about Jan 7, 2027. Every step takes `--court cand`.
+- A hole in the source: until mid-2019 CourtListener's bulk file has only decisions printed in reporters (about 200 a year), against 3,600 or more a year since.
+  The page says so (`gap`).
+- The court's papers carry line numbers in the margin, which run into the text and read as house numbers ("against 5 Alameda County", "12 THE COURT").
+  `RX_LINE` keeps those; a house number followed by a line number ("4540 19 Example Avenue") is cut whole.
+- Orders print the court's free legal help desk's telephone and e-mail for people without a lawyer; those stay (`RX_HELP`), as do jails and government buildings (`RX_HALL`).
+- Three-judge appeals affirmed in one line without a citation were matched by names and read by hand. Six appeal outcomes were set by hand (`OUTCOME`),
+  among them Holmes, where one opinion affirmed one case and reversed the other.
+
 ## Personal details
 
 Taken out of the text and marked "[address left out]" and so on: home addresses, Social Security, account and telephone numbers, birth dates, private
@@ -70,6 +81,6 @@ check the upload count before adding one, and add one court at a time.
 
 ## Left
 
-- Other districts; next, the Northern District of California. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
+- Other districts, not chosen yet. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
 - `docs/data/sc-lower.js` gives Halperin v. Kissinger as the decision below Nixon v. Fitzgerald: an error carried over from the Supreme Court Database.
 - Later history is found only in the D.C. Circuit, and many unpublished judgments give no reasons and no case number.

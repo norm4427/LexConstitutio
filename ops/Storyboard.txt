@@ -127,8 +127,8 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
 1. federal specialty courts: the Court of Federal Claims, the Court of Appeals for the Armed Forces and the Foreign Intelligence Surveillance Court are live. Next: another court on Duet's list
    (PLANS/duet-specialty-courts.md).
-2. more federal district courts (M per court): the District of Columbia and the Southern District of New York are live
-   (PLANS/district-courts.md). Next: the Northern District of California (the next most cited), one at a time. Check the upload count first.
+2. more federal district courts (M per court): the District of Columbia, the Southern District of New York and the Northern District of
+   California are live (PLANS/district-courts.md). Paused Dec 24 on usage; the next court is not chosen. One at a time; check the upload count first.
 3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions) and Tenth
    Circuit (rules) are live. Left: more circuits (Sixth: Duet), then the busiest districts, one at a time (PLANS/federal-local-rules.md).
 4. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
