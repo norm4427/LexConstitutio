@@ -165,14 +165,16 @@ def keep(pdf, out):
     os.replace(out + '.part', out)
 
 
-def lift(pdf):
-    """-> (1 if read from pictures, [[[line, left, top, right, height, size, style, words]]]) style: 1 italic, 2 bold"""
-    pics = subprocess.run(['pdfimages', '-list', '-l', '2', pdf], capture_output=True).stdout.decode('utf-8', 'replace').splitlines()[2:]
+def lift(pdf, pages_=()):
+    """pages_: the first and last to read, of a volume; else all.
+    -> (1 if read from pictures, [[[line, left, top, right, height, size, style, words]]]) style: 1 italic, 2 bold"""
+    span = ['-f', str(pages_[0]), '-l', str(pages_[1])] if pages_ else []
+    pics = subprocess.run(['pdfimages', '-list', *(span or ['-l', '2']), pdf], capture_output=True).stdout.decode('utf-8', 'replace').splitlines()[2:]
     if any(int(c[3]) > 1000 and int(c[4]) > 1000 for c in (x.split() for x in pics) if len(c) > 5 and c[3].isdigit() and c[4].isdigit()):
-        return 1, ocr(pdf)
-    x = subprocess.run(['pdftohtml', '-xml', '-i', '-hidden', '-stdout', pdf], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
+        return 1, ocr(pdf, span)
+    x = subprocess.run(['pdftohtml', '-xml', '-i', '-hidden', '-stdout', *span, pdf], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
     if len(re.sub(r'<[^>]+>|\s', '', x)) < 200:
-        return 1, ocr(pdf)
+        return 1, ocr(pdf, span)
     sizes = {i: int(s) for i, s in re.findall(r'<fontspec id="(\d+)" size="(-?\d+)"', x)}
     pages = []
     for pg in re.findall(r'<page [^>]*>(.*?)</page>', x, re.S):
@@ -195,12 +197,12 @@ def upright(pdf, to, turn):
             im.rotate(-turn, expand=True).save(p)
 
 
-def ocr(pdf):
+def ocr(pdf, span=()):
     pages = []
     with tempfile.TemporaryDirectory() as d:
-        subprocess.run(['pdftoppm', '-r', '200', '-gray', pdf, os.path.join(d, 'p')], check=True, capture_output=True, timeout=600)
+        subprocess.run(['pdftoppm', '-r', '200', '-gray', *span, pdf, os.path.join(d, 'p')], check=True, capture_output=True, timeout=600)
         names, turn = sorted(os.listdir(d)), 0
-        for f in names[:1]:
+        for f in [] if span else names[:1]:
             t = subprocess.run(['tesseract', os.path.join(d, f), '-', '--psm', '0'], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
             m, sure = re.search(r'Rotate: (\d+)', t), re.search(r'Orientation confidence: ([\d.]+)', t)
             turn = int(m[1]) if m and sure and float(sure[1]) > 4 else 0
