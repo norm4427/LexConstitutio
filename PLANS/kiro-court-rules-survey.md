@@ -484,3 +484,21 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Footer copyright wording:** not opened.
 - **Verdict:** blocked. The court host returned 403 to a generic agent on robots.txt; the block
   was not worked around. Revisit if courts.nh.gov stops returning 403.
+
+## NJ — New Jersey · verdict: blocked · read Dec 24, 2026
+
+- **Rules page (not read):** the NJ Judiciary publishes the "Rules Governing the Courts of the
+  State of New Jersey" on njcourts.gov. I requested
+  https://www.njcourts.gov/attorneys/rules-of-court and it returned **HTTP 403 Forbidden**.
+- **robots.txt (www.njcourts.gov):** HTTP 200, standard Drupal file; the rules path is not
+  disallowed. Access was allowed by robots, but the rules page itself 403'd.
+- **Stop for the state:** under this run's rule, one 403 on a New Jersey state host means stop
+  for the whole state. After the 403 I sent no further requests to any NJ state host.
+- **Sets with full current text / format:** not read (403). (New Jersey's court rules are a
+  single unified body — Part I general, Part II appellate, Part III criminal, Part IV civil,
+  plus the Rules of Evidence — adopted by the NJ Supreme Court.)
+- **Host:** njcourts.gov is the court's own host.
+- **Terms page:** not opened.
+- **Footer copyright wording:** not opened.
+- **Verdict:** blocked. The rules page returned 403 to a generic agent; per the New Jersey stop
+  rule, no further NJ state host was requested. Revisit if njcourts.gov stops returning 403.
