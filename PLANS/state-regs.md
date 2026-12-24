@@ -45,4 +45,12 @@ Wisconsin (Dec 24): not used. The Legislature says it restricts automated traffi
 
 Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is the regulation (5 DE Admin. Code 101) and its sections are the "1.0" headings; one printed without numbered sections stands as a single section. Older pages have lost their section signs in the state's own copy, which are put back only where a number follows. Statute links use the title named in the citation, since Delaware's section numbers start again in every title.
 
+New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 11 seconds between requests as robots.txt asks. The state's chapter (Env-Wq 1000) is the reader's. Statutes come from the table in each chapter's appendix. Revision notes list rules by number too: a number without a "Source." note is put back among the notes. Built with `hold` only: the pages are silent on reuse and the site's policy page answers 403, so someone has to read it before publishing.
+
+Rhode Island (Dec 24): a subchapter's page lists its parts, and a part's page holds the whole regulation with its Word styles as classes, which give the sections and depths. The reader's chapter is the part (100-RICR-40-00-1). Every section carries the authority named on the page's Overview tab. Parts marked inactive are left out.
+
 To look at a new state before it goes live, run the workflow with `hold` ticked: it builds, keeps the files with the run and publishes nothing.
+
+Arkansas (Dec 24): the tree the site's menu loads gives titles, chapters, subchapters, parts and subparts; each section is a page of its own, about one a second, so the first download takes several runs. The reader's chapter is the part (3 CAR pt. 1). Depth comes from runs of seven hard spaces. The Notes tab gives the authority and the codification notes. Some appendixes are PDFs only and say so.
+
+Utah (Dec 24): the site's JSON lists 2,387 rules in force and gives each one's Word file. The reader's chapter is the rule (R51-3). Its last lines name the law behind it, which every section carries. Depth follows the order in which kinds of numbering appear, because older rules use A., 1., a. where newer ones use (1), (a), (i); the coal rules count in three digits (131.200).

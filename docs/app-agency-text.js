@@ -106,7 +106,12 @@
       intro: n => `Find and read ${n} opinions in California tax appeals: the State Board of Equalization's on franchise and income tax, and the Office of Tax Appeals' since 2018.`,
       hint: 'A name, 2019-OTA-408P, or words such as late filing penalty', rx: /(?!)/, name: n => n, who: b => b, paren: r => /SBE/.test(r[13]) ? 'Cal. State Bd. of Equalization' : 'Cal. Off. of Tax Appeals',
       no: r => r[4], site: 'ota.ca.gov', file: "Office's PDF", scan: "This text was typed or read from an old page and has some misread letters, so check a quotation against the office's PDF.",
-      later: "An opinion marked not precedential may not be relied on as precedent. This page doesn't show what a court did next. House numbers and private telephone numbers are left out." }
+      later: "An opinion marked not precedential may not be relied on as precedent. This page doesn't show what a court did next. House numbers and private telephone numbers are left out." },
+    ctfoi: { tab: 'Connecticut public records', state: true, wait: true, title: 'Connecticut freedom of information decisions', years: true, home: 'https://portal.ct.gov/foi/decisions/final-decisions/final-decisions', by: 'Connecticut Freedom of Information Commission', sum: 'The complaint',
+      intro: n => `Find and read ${n} decisions of Connecticut's Freedom of Information Commission on public records and open meetings, from 1975 to 1985 and since 2012.`,
+      hint: 'A name, 2023-0465, or words such as police report', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Conn. Freedom of Info. Comm’n',
+      no: r => r[4], site: 'portal.ct.gov', file: "Commission's copy", scan: "This text was read from a picture of the pages and has some misread letters, so check a quotation against the Commission's copy.",
+      later: "This page doesn't show what a court did next. The decisions of 1986 to 2011 are on the Commission's own site. Private addresses and telephone numbers are left out." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
