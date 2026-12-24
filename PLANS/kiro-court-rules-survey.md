@@ -336,3 +336,36 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   Westlaw; the court host carries local rules under an "All rights reserved" footer. Not a
   candidate. (Matches the standing rules-a.md note that Kentucky still lacks a verified public
   statewide rules source.)
+
+## AL — Alabama · verdict: terms question (West© print named authoritative) · read Dec 24, 2026
+
+- **Rules page:** https://judicial.alabama.gov/Library/RulesOfCourt (Alabama Judicial System /
+  State Law Library host, judicial.alabama.gov). This is the `al` directory address.
+- **Sets with full current text / format:** All four standard sets, each its own set index that
+  lists the rules as **one PDF per rule** on the court host (e.g.
+  `/docs/library/rules/cv1.pdf`), organized into Parts with Roman-numeral headings, plus
+  appendices:
+  - Rules of Civil Procedure (/library/CivilProcedure)
+  - Rules of Criminal Procedure (/library/CriminalProcedure)
+  - Rules of Appellate Procedure (/library/AppellateProcedure)
+  - Rules of Evidence (/library/RulesEV)
+  Also: Expedited Civil Action, Small Claims, Juvenile, Judicial Administration, Canons, JIC,
+  COJ. "All rules are in pdf format."
+- **Host:** court's own (judicial.alabama.gov), not a commercial publisher — but see the terms
+  note about West.
+- **robots.txt (judicial.alabama.gov):** HTTP 404 — no robots file, no stated restriction on
+  the `/docs/library/rules/` path where the PDFs sit.
+- **Terms page:** the rules page links no separate terms/copyright page; instead it carries an
+  on-page **Notice**. Deciding words: "the print version published by West© ... will be
+  considered authoritative." (full sentence: "In the event of discrepancies between the
+  electronic version of the Alabama Rules of Court and the print version published by West© the
+  print version will be considered authoritative.") It also disclaims accuracy/timeliness and
+  says the site "is not intended to replace the official version found in Code of Alabama 1975."
+- **Footer copyright wording (rules pages):** "Copyright © 2026 Alabama Judicial System" — no
+  "All Rights Reserved."
+- **Verdict:** terms question. Access and format are clean (all four sets as per-rule PDFs on
+  the court host, no robots file, no rights-reserved footer), but the court names "the print
+  version published by West©" as the authoritative text and the online compilation is unofficial
+  — so whether the posted PDFs carry West's editorial copyright, and whether to rely on them, is
+  the owner's call. (Matches the rules-a.md note that Alabama is pending permission/extraction
+  review and that some court pages point to external publishers.)
