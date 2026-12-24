@@ -38,6 +38,7 @@
         ${g.qs.map(q => `<details class="rq-q" id="rq-${esc(q.slug)}"${q.slug === open ? ' open' : ''} data-text="${esc((q.q + ' ' + q.cases.map(c => c.n + ' ' + c.quotes.map(x => x.q).join(' ')).join(' ')).toLowerCase())}">
           <summary><span>${esc(q.q)}</span><span class="rq-n">${q.cases.length} ${q.cases.length === 1 ? 'case' : 'cases'}</span></summary>
           <div class="rq-body">${q.cases.map(caseBlock).join('')}
+            <div data-also="rights:${esc(q.slug)}"></div>
             <p class="rq-link"><a href="#/rights?q=${esc(q.slug)}" data-copy-q="${esc(q.slug)}">Link to this question</a></p></div></details>`).join('')}</div>`).join('')}
       <p class="attrib">Quotations from the Court’s opinions as published in the United States Reports and the Supreme Court Reporter (texts from the Caselaw Access Project, Harvard Law School Library, and the Library of Congress). The questions and the choice of cases are this site’s. Opinions are public domain.</p>
     </section></div>`;

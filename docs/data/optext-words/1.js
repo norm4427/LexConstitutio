@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["1"]="01 27mn";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["1"]="01 27ei";

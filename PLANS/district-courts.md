@@ -1,0 +1,72 @@
+# Federal district courts (#/district-courts)
+
+Two courts: the District of Columbia (the pilot, Dec 24, 2026) and the Southern District of New York (`nysd`).
+
+## Why these courts
+
+New York came second because the opinions already here cite it most (1,133 times; the next, the Northern District of California, 428).
+The District of Columbia hears most constitutional challenges to the federal government, and about 1,450 of its decisions were already on the site, filed by
+CourtListener under the D.C. Circuit. Those keep working: an old `#/circuit/cadc/...` address of a constitutional decision opens its page here.
+
+CourtListener also files some 130 decisions of the District of Massachusetts (2017-2019) under this court. `massachusetts()` tells them by their
+case numbers and leaves them out.
+
+## What a reader gets
+
+- A list by decade: search by name, judge, number or citation; filter by clause, by "Appealed or reviewed" and by "In a printed reporter".
+- A page per decision: the opinion with its links, the court's later decisions citing it, authorities, "On appeal" and "Supreme Court review".
+- The Supreme Court's cases and shorter rulings link back: "Trial court", or "Decision below" when the case went there directly.
+- "Authority": a trial court's decision binds no other judge. Three-judge courts and magistrate judges are labelled.
+
+## How it is built (`scripts/district_courts.py`)
+
+1. The workflow "State courts build" (courts `dcd,cadc`, build off) streams CourtListener's bulk files and keeps both courts' records. No PACER.
+2. `--flag`: the appeals courts' word tally, then a stricter rule, `keep()`, because trial courts recite standing and Bivens in passing.
+   The first rule was wrong about 1 time in 10. Since then other bills of rights, "arising under the Constitution" formulas, school
+   due process hearings and the January 6 background are ignored; in a fresh hand-read sample of 60, about 1 in 20 was only thinly constitutional.
+3. `--appeals`: a D.C. Circuit decision belongs to a case when it prints the same case number and shares a party, or when it cites the
+   decision within four years and shares an uncommon party name (and no case numbers disagree). "Affirmed", "reversed" and "vacated" are shown
+   only where the opinion's own words all agree.
+4. `scripts/district_supreme.py --find` matches decisions to the Supreme Court's review (113 decisions, 110 cases and rulings, each read by hand; the
+   `NOT`, `READ` and `DID` tables hold what the reading settled) -> `data/district-supreme.json`. After the build, `--publish` writes
+   `docs/data/sc-district.js` for the Supreme Court pages.
+5. `--build`: joins second copies, takes out personal details, writes the index and the reader files.
+6. `--scan`: stops the run if a personal detail is left; `--scan --show` writes what a person should read to `data/raw/district/dcd-scan.tsv`.
+
+`.github/workflows/district-courts.yml` runs steps 2, 3, 5 and 6 from an extract's run id and, with `upload` on, sends the opinions to R2
+(`opinions/district/op/`). Commit its artifact, then run `build_coverage.py`, `build_asof.py` and the stamp.
+
+## New York
+
+- Extract: "State courts build" run 51587328418 (courts `nysd,ca2`), artifacts kept until about Jan 7, 2027. Every step takes `--court nysd`.
+- Left out as not decisions: scheduling and form orders, service orders, and lawyers' letters and motions the judge merely signed (`form_order()`).
+- A hole in the source: CourtListener's bulk file has 398 of this court's decisions for 2017, 16 for 2018 and 3,074 for 2019, against 9,000 or more
+  a year since. Department of Commerce v. New York (351 F. Supp. 3d 502) and Trump v. Vance (395 F. Supp. 3d 283)
+  are among the missing.
+- Appeals: a case number alone links only within five years, and the outcome is shown only for the case's last decision before the appeal, because big
+  dockets (Teamsters, Gambino) run for decades. These stricter rules are not yet applied to the District of Columbia.
+- Details the Washington rules missed: "West 116 Street", apartments, addresses split over two paragraphs, 7-digit phones, state prisoner numbers,
+  "DATE Date of Birth". "DOB" is also the city's Department of Buildings.
+
+## Personal details
+
+Taken out of the text and marked "[address left out]" and so on: home addresses, Social Security, account and telephone numbers, birth dates, private
+e-mail addresses. Records CourtListener blocks from search engines (480) are left out whole. Addresses of offices, businesses and public
+places stay, and so do those inside a case's name. 
+The first published version (Dec 24) had missed details in many decisions: 486 were taken down the same day and put back after the rule was turned round.
+An address is now cut unless the words beside it say it is an office, a business or a public place. What had been missed: addresses with no
+"lives at" beside them (searches, warrants, evictions, mailing addresses), street names without "NW", numbered streets, and bare phone and account numbers.
+To take opinions down fast, run `district-courts.yml` with `withdraw` set to their `year/id`s, separated by commas.
+Cloudflare may go on serving a copy it already holds for up to two hours after that.
+For any new court, read `--scan --show` and a random sample of whole opinions BEFORE the first upload.
+
+## Cost
+
+About 6,800 uploads and 75 MB compressed for this court, inside the month's free allowance. All 94 districts would be far bigger:
+check the upload count before adding one, and add one court at a time.
+
+## Left
+
+- Other districts; next, the Northern District of California. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
+- `docs/data/sc-lower.js` gives Halperin v. Kissinger as the decision below Nixon v. Fitzgerald: an error carried over from the Supreme Court Database.
+- Later history is found only in the D.C. Circuit, and many unpublished judgments give no reasons and no case number.

@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0"]="00 66f";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0"]="00 660";

@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["g4"]="0g4 a,20,300,21,244,250466,27,280,29j,2cw,2gf,2kj,2md,2s 1g,3v,3youth,2yu 3";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["g4"]="0g4 a,20,300,21,244,250466,27,280,29j,2cw,2gf,2kj,2md,2s 1g,3v,3youth,2yu";

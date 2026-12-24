@@ -53,7 +53,8 @@ def main():
         regs = json.load(f)
     n = {'usc': js('usctext-meta.js')['N'], 'regs': [[k, v['state'], v['live'], v['got']] for k, v in sorted(regs.items(), key=lambda x: x[1]['state'])],
          'splits': 0, 'guidance': sum(a[1] for a in G['agencies']), 'searchable': js('optext-meta.js')['counts'], 'arttext': js('arttext-meta.js')['N']}
-    out = {'sc': dict(sorted(sc.items())), 'ca': ca, 'st': st, 'ar': dict(sorted(ar.items())), 'jn': len(A['journals']), 'n': n}
+    dc = [[k, v['name'], v['n'], v['nc'], int(v['from']), int(v['to']), v['nap'], v.get('gap', '')] for k, v in js('district-courts.js')['courts'].items()]
+    out = {'dc': dc, 'sc': dict(sorted(sc.items())), 'ca': ca, 'st': st, 'ar': dict(sorted(ar.items())), 'jn': len(A['journals']), 'n': n}
     s = 'window.COVERAGE=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
     with open(os.path.join(DATA, 'coverage.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(s)

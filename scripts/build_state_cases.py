@@ -65,11 +65,24 @@ STATES = {
 STATES.update({k: {'short': v['court'], **v} for k, v in state_court_settings.COURTS.items()})
 
 
-# Federal courts read with --extract only; scripts/federal_claims.py builds their pages. Not in STATES, which other scripts walk.
+# Federal courts read with --extract only; scripts/federal_claims.py and scripts/district_courts.py build their pages. Not in STATES,
+# which other scripts walk. unpub: keep decisions of every status, with the status ('st'), what the docket says of the case
+# ('dk'), whether CourtListener keeps the record from search engines ('hide'), and the head of the printed report ('hm', only to read
+# the numbers of the cases appealed; never shown).
 FEDERAL = {
     'uscfc': {'court': 'United States Court of Federal Claims', 'cl_court': 'uscfc', 'anycourt': True, 'rep': ['Fed. Cl.', 'Cl. Ct.']},
     'cc': {'court': 'United States Court of Claims', 'cl_court': 'cc', 'anycourt': True, 'rep': ['Ct. Cl.', 'Cl. Ct.']},
+    'armfor': {'court': 'United States Court of Appeals for the Armed Forces', 'cl_court': 'armfor', 'anycourt': True, 'rep': ['M.J.', 'C.M.A.']},
+    'cma': {'court': 'United States Court of Military Appeals', 'cl_court': 'cma', 'anycourt': True, 'rep': ['C.M.A.', 'M.J.']},
+    'fisc': {'court': 'United States Foreign Intelligence Surveillance Court', 'cl_court': 'fisc', 'anycourt': True, 'unpub': True, 'rep': ['F. Supp. 2d']},
+    'fiscr': {'court': 'United States Foreign Intelligence Surveillance Court of Review', 'cl_court': 'fiscr', 'anycourt': True, 'unpub': True, 'rep': ['F.3d', 'F.4th']},
+    'dcd': {'court': 'United States District Court for the District of Columbia', 'cl_court': 'dcd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'cadc': {'court': 'United States Court of Appeals for the District of Columbia Circuit', 'cl_court': 'cadc', 'anycourt': True, 'unpub': True, 'rep': []},
+    'nysd': {'court': 'United States District Court for the Southern District of New York', 'cl_court': 'nysd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'ca2': {'court': 'United States Court of Appeals for the Second Circuit', 'cl_court': 'ca2', 'anycourt': True, 'unpub': True, 'rep': []},
 }
+CLUSTER_MORE = ('blocked', 'posture', 'procedural_history', 'disposition', 'headmatter')
+DOCKET_MORE = ('assigned_to_str', 'nature_of_suit', 'cause', 'appeal_from_str', 'appeal_from_id', 'originating_court_information_id', 'date_filed', 'blocked')
 
 
 def log(*a):
@@ -187,13 +200,19 @@ def do_extract(sts, dumps=None, stream=False):
     if missing:
         sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
     dk = {}
-    for r in cb.records('dockets', ('id', 'court_id', 'docket_number'), stream):
+    for r in cb.records('dockets', ('id', 'court_id', 'docket_number') + DOCKET_MORE, stream):
         st = court_st.get(r.get('court_id'))
         if st:
-            dk[r['id']] = (r['court_id'], r.get('docket_number') or '')
+            more = {k: r[k] for k in DOCKET_MORE if r.get(k)} if any(STATES[x].get('unpub') for x in st) else None
+            dk[r['id']] = (r['court_id'], r.get('docket_number') or '', more)
+    if any(STATES[st].get('unpub') for st in sts):          # the number of the case below, for appeals
+        below = {v[2]['originating_court_information_id']: v[2] for v in dk.values() if v[2] and v[2].get('originating_court_information_id')}
+        for r in cb.records('originating-court-information', ('id', 'docket_number'), stream):
+            if r['id'] in below and r.get('docket_number'):
+                below[r['id']]['below'] = r['docket_number']
     log('extract: dockets', dict(collections.Counter(v[0] for v in dk.values())))
     cl, cl_st, skipped = {}, {}, collections.Counter()
-    for r in cb.records('opinion-clusters', ('id', 'docket_id', 'precedential_status', 'date_filed', 'case_name', 'case_name_short', 'case_name_full', 'judges'), stream):
+    for r in cb.records('opinion-clusters', ('id', 'docket_id', 'precedential_status', 'date_filed', 'case_name', 'case_name_short', 'case_name_full', 'judges') + CLUSTER_MORE, stream):
         d = dk.get(r.get('docket_id'))
         if d is None:
             continue
@@ -201,11 +220,18 @@ def do_extract(sts, dumps=None, stream=False):
         if st is None:
             skipped[d[0] + ':other years'] += 1
             continue
-        if r.get('precedential_status') != 'Published':
+        if r.get('precedential_status') != 'Published' and not STATES[st].get('unpub'):
             skipped[d[0] + ':' + (r.get('precedential_status') or '?')] += 1
             continue
         cl[r['id']] = {'id': r['id'], 'date': r.get('date_filed') or '', 'name': r.get('case_name') or r.get('case_name_short') or '',
                        'full': r.get('case_name_full') or '', 'docket': d[1], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
+        if STATES[st].get('unpub'):
+            cl[r['id']].update(st=r.get('precedential_status') or '', dk=dict(d[2] or {}, id=r['docket_id']))
+            if 't' in (r.get('blocked'), (d[2] or {}).get('blocked')):
+                cl[r['id']]['hide'] = 1
+            hm = re.sub(r'<[^>]+>|\s+', ' ', ' '.join(r.get(k) or '' for k in CLUSTER_MORE[1:])).strip()
+            if hm:
+                cl[r['id']]['hm'] = hm[:6000]
         if d[0] in STATES[st].get('sub', {}):
             cl[r['id']]['crt'] = d[0]
         cl_st[r['id']] = st

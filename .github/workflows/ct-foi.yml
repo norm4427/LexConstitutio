@@ -1,0 +1,53 @@
+# Decisions of Connecticut's Freedom of Information Commission (#/code/state-agency/ctfoi): the yearly lists, PDFs and pages on
+# portal.ct.gov, then the reader files to R2 (bucket "opinions", agency/ctfoi/). Weekly, or by hand.
+# The PDFs are pictures of pages. A run that stops early goes on from the cache of the last.
+name: Connecticut public records decisions
+on:
+  schedule:
+    - cron: '25 13 * * 1'
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'Minutes to spend downloading (at most 300)', default: '300'}
+      publish: {description: 'Upload to the site (only after the scan of a build has been reviewed)', type: boolean, default: false}
+permissions:
+  contents: read
+concurrency:
+  group: ct-foi
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/ctfoi
+          key: ctfoi-${{ github.run_id }}
+          restore-keys: ctfoi-
+      - name: Download
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+          pip install -q lxml pillow
+          python -u scripts/ct_foi.py --fetch --minutes ${MINUTES:-240}
+        env:
+          MINUTES: ${{ inputs.minutes }}
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
+        with:
+          path: data/raw/agency/ctfoi
+          key: ctfoi-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/ct_foi.py
+      - name: Scan for private addresses
+        run: python -u scripts/ct_foi.py --scan
+      - name: Upload   # only after the scan passed: it stops the job when a decision nobody has read may name a private home
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
+        run: |
+          pip install -q boto3
+          python -u scripts/ct_foi.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

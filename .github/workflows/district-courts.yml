@@ -1,0 +1,101 @@
+# Federal district court decisions (#/district-courts; scripts/district_courts.py, PLANS/district-courts.md) on GitHub's runners.
+# First run "State courts build" for courts dcd,cadc with build off (its extract step reads CourtListener's bulk files, about an hour), then
+# this one with that run's id. It makes the reader files, the index (artifact "district-<court>", to be committed) and, with upload on, sends the
+# reader files to R2 (opinions/district/op/). It stops before the upload when a private detail is left in a reader file.
+name: District courts build
+on:
+  workflow_dispatch:
+    inputs:
+      extract_run:
+        description: 'The "State courts build" run that extracted the court and its appeals court (dcd,cadc or nysd,ca2)'
+        required: false
+        default: ''
+      court:
+        description: The district court (scripts/district_courts.py COURTS)
+        type: choice
+        options: [dcd, nysd]
+        default: dcd
+      withdraw:
+        description: 'Instead of building: opinions to take off R2 (1984/1760187,1994/2008421), until a corrected copy is uploaded'
+        required: false
+        default: ''
+      upload:
+        description: Upload the reader files to R2
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: district-courts-${{ inputs.court }}
+  cancel-in-progress: false
+jobs:
+  withdraw:
+    if: inputs.withdraw != ''
+    runs-on: ubuntu-latest
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      IDS: ${{ inputs.withdraw }}
+    steps:
+      - run: |
+          echo "$IDS" | tr ',' '\n' | grep -E '^[0-9]{4}/[0-9]+$' | sed 's/$/.js/' > list.txt
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          wc -l < list.txt
+          rclone delete "r2:opinions/district/op/${{ inputs.court }}" --files-from list.txt --s3-no-check-bucket
+  build:
+    if: inputs.withdraw == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs/data
+            data
+            site-data/articles
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-${{ inputs.court }}
+          path: data/raw/statecourts/cl/${{ inputs.court }}
+          run-id: ${{ inputs.extract_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-${{ inputs.court == 'nysd' && 'ca2' || 'cadc' }}
+          path: data/raw/statecourts/cl/${{ inputs.court == 'nysd' && 'ca2' || 'cadc' }}
+          run-id: ${{ inputs.extract_run }}
+          github-token: ${{ github.token }}
+      - run: python -u scripts/district_courts.py --flag --court ${{ inputs.court }}
+      - run: python -u scripts/district_courts.py --appeals --court ${{ inputs.court }}
+      - run: python -u scripts/district_courts.py --build --court ${{ inputs.court }}
+      - run: python -u scripts/district_courts.py --scan --court ${{ inputs.court }}
+      - name: Upload to R2
+        if: inputs.upload
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python -u scripts/district_courts.py --upload --court ${{ inputs.court }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: district-${{ inputs.court }}
+          path: |
+            site-data/district
+            site-data/district-cite
+            docs/data/district-courts.js
+          retention-days: 30

@@ -45,13 +45,7 @@ Rules for Antigravity:
 - Don't touch the Codex items above or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-New items start at 34. Open:
-31. Subject crosswalk, first draft (antigravity/subject-crosswalk): the site's subject systems don't know about each other:
-   Supreme Court Database issues (issues.js), the 125 research doctrines, learning doctrine and Guide topics, Corner topics,
-   case tags, article topics, state issues (state-issues.js) and rights questions (rights.js). Write a machine-suggested
-   map between them to data/subject_crosswalk_draft.json, each pair with its reason and a confidence, and a review list in
-   PLANS/subject-crosswalk.md with every low-confidence pair. Don't show anything on the site: the owner checks the draft
-   first, then a later item adds "Also see" links. Status: draft merged Dec 22, waiting on the owner's review of PLANS/subject-crosswalk.md
+New items start at 34. None open.
 
 
 KIRO TASKS (the owner runs these in Kiro on a computer without the PC's data; other sessions: don't start these items)
@@ -63,9 +57,10 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 4. State court rules, source check for the states not yet settled (kiro/rules-survey): AL, AR, CO, CT, DC, IN, KS, KY, MT, NE,
    NH, NJ, NM, NV, OR, SC, SD, UT, VT, and the Illinois Supreme Court Rules beyond evidence. For each, the official rules page,
    format, robots.txt, terms and footer wording, and a rank for building, in PLANS/kiro-court-rules-survey.md. Check only.
-   Status: started Dec 23
+   Status: checked Dec 24. Can be built: IN, UT, IL, NV, MT. The owner decides on terms: AL, and NE and OR (appellate rules only). Not usable now:
+   AR, CO, CT, DC, KS, KY, NH, NJ, NM, SC, SD, VT.
 5. State court rules, builds from item 4 (kiro/rules-<st>): the best-ranked states whose access and terms are both clear, one
-   state per PR, each started after the one before it is merged. Status: waiting on item 4
+   state per PR. Status: started Dec 24, in this order: IN, UT, IL, NV, MT
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
@@ -77,8 +72,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
 - agency guidance: agencies' own lists, and court decisions that set guidance aside (PLANS/agency-guidance.md).
-- elements and standards directory (#39 in PLANS/research-features.md), once the owner approves the subject crosswalk. It
-  reuses the argument maps. The rest of that list is built.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -96,10 +89,10 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 
 
 OWNER STEPS
-- subject crosswalk: review PLANS/subject-crosswalk.md (Antigravity item 31; the elements directory waits on it too).
 - DC attorney general opinions: seven are ready but on hold until the owner has written permission (oag@dc.gov).
-- state administrative codes: say whether to use any of the 22 states whose terms are unclear or the 9 that restrict reuse
-  (PLANS/kiro-state-admin-terms.md). Minnesota and North Carolina stay (decided Dec 23; look again if the site ever has ads or charges).
+- state administrative codes: decided Dec 24. Official codes whose terms are silent on reuse, or only bar commercial use, may be
+  used while the site is free and has no ads (look again if that changes; this covers MN and NC too). Sites that block
+  automated tools, reserve all rights or bar republishing stay out (PLANS/kiro-state-admin-terms.md).
 - attorney general opinions: no state checked clearly allows reuse (PLANS/kiro-ag-terms.md); TX, FL and NY were left to the owner.
 - check, if not already settled: the hand-picked pairs in PR #82 (historical laws on doctrine and case pages).
 - doctrine pages: say whether the phrase rules may cover decisions before 2025. It would add about 196 cases, such as
@@ -125,19 +118,18 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
   6-3 reversals and calls 9-0 in about 75% of test cases (45% actual). Next: fix the headline rule, then text features from
   the local model, last 25 years, held-out test set; adopt only if it predicts better.
 - circuit courts, older years (PLANS/circuit-courts.md; skipped for now, owner Dec 21).
-- federal district court opinions, pilot (L; GO Dec 23, next up, in its own thread): constitutional opinions from one district from
-  CourtListener bulk files, linked to their appeals and labelled for precedential weight. Check storage cost first;
-  no PACER. Not the parked trial filings.
 - lower-court litigation analytics, pilot (L, local model; Dec 21 audit): motion type, disposition, standard of review
   and remedy taken from opinions with the passage as evidence; show denominators and missing data. No judge win rates.
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
-1. federal specialty courts: the Court of Federal Claims is live. Next, if the owner wants it: another court on Duet's list
+1. federal specialty courts: the Court of Federal Claims, the Court of Appeals for the Armed Forces and the Foreign Intelligence Surveillance Court are live. Next: another court on Duet's list
    (PLANS/duet-specialty-courts.md).
-2. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions) and Tenth
+2. more federal district courts (M per court): the District of Columbia and the Southern District of New York are live
+   (PLANS/district-courts.md). Next: the Northern District of California (the next most cited), one at a time. Check the upload count first.
+3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions) and Tenth
    Circuit (rules) are live. Left: more circuits (Sixth: Duet), then the busiest districts, one at a time (PLANS/federal-local-rules.md).
-3. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
+4. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. The owner approved the drafted camps Dec 21; sorting more works into camps is paused for low precision.
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
 OLC, follow/alerts/RSS, scholar maps, research projects, SEO pages, the Connected panel, rulemaking chain, agency
@@ -163,7 +155,7 @@ PARKED / LATER
 
 
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value)
-What is live is listed at #/coverage and in the Statutes menu (state regulations: 13 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
+What is live is listed at #/coverage and in the Statutes menu (state regulations: 15 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
 
 In order of value:
 1. More state administrative codes. ops/state-admin-codes.csv says which state sites allow it; PLANS/state-regs.md has
@@ -173,7 +165,7 @@ In order of value:
 3. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
    labelled binding or not: what is left is in the Claude Code queue.
 4. Court rulings on regulations (#/code/admin/validity, hand-checked, data/reg_treatment.json): more rulings (118 so far).
-5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today). Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
+5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today), Oregon land use appeals (1979 to today). Read but not shown yet: Pennsylvania environmental hearings, California tax appeals, Connecticut public records, California water board. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 6. Comparative state regulations: changes between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.

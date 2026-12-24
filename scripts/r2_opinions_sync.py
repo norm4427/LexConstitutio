@@ -10,6 +10,7 @@ compressed). The bucket keeps lex-audio's old layout, so only the host in the si
 Parts:
     circuit     data/raw/circuits/shards/**.js      -> r2:opinions/circuit/op/   (build_circuits.py --upload)
     state       data/raw/statecourts/shards/**.js   -> r2:opinions/state/op/     (build_state_cases.py --upload; state supreme courts)
+    district    data/raw/district/shards/**.js      -> r2:opinions/district/op/  (district_courts.py --upload; federal district courts)
     scotus-op   data/raw/op_r2/*.js                 -> r2:opinions/scotus/op/    (build_opinions_r2.py --upload)
     scotus-pdf  ../pdf-mirror/scotus/**.pdf         -> r2:opinions/scotus/       (mirror_pdfs.py)
     words       data/raw/fws/*.js                   -> r2:opinions/site/words/ (build_word_search.py --upload; founding-era word index)
@@ -29,6 +30,7 @@ PARTS = {
     'state': (os.path.join(ROOT, 'data', 'raw', 'statecourts', 'shards'), 'r2:opinions/state/op/', True),   # scripts/build_state_cases.py
     'state-cite': (os.path.join(ROOT, 'docs', 'data', 'state-court-cite'), 'r2:opinions/state/cite/', True),   # build_state_cases.py --index (gitignored)
     'state-cited': (os.path.join(ROOT, 'data', 'raw', 'state_cited'), 'r2:opinions/state/cited/', True),   # build_state_cited_by.py (state-cited.yml)
+    'district': (os.path.join(ROOT, 'data', 'raw', 'district', 'shards'), 'r2:opinions/district/op/', True),   # district_courts.py --build
     'argtext': (os.path.join(ROOT, 'docs', 'data', 'argtext'), 'r2:opinions/argtext/', True),   # build_argument_analysis.py turn texts (gitignored)
     'scotus-op': (os.path.join(ROOT, 'data', 'raw', 'op_r2'), 'r2:opinions/scotus/op/', True),
     'scotus-pdf': (os.path.join(PARENT, 'pdf-mirror', 'scotus'), 'r2:opinions/scotus/', False),

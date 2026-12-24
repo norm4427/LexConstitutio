@@ -1,0 +1,53 @@
+# Decisions in California tax appeals (#/code/state-agency/caota): the lists and PDFs of ota.ca.gov, then the reader files to R2
+# (bucket "opinions", agency/caota/). Weekly, or by hand. The site asks for ten seconds between requests, so the first download takes
+# several runs: each goes on from the cache of the last.
+name: California tax appeals
+on:
+  schedule:
+    - cron: '20 14 * * 1'
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'Minutes to spend downloading (at most 300)', default: '300'}
+      publish: {description: 'Upload to the site (only after the scan of a build has been reviewed)', type: boolean, default: false}
+permissions:
+  contents: read
+concurrency:
+  group: ca-tax-appeals
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/caota
+          key: caota-${{ github.run_id }}
+          restore-keys: caota-
+      - name: Download
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+          pip install -q lxml pillow
+          python -u scripts/ca_tax_appeals.py --fetch --minutes ${MINUTES:-240}
+        env:
+          MINUTES: ${{ inputs.minutes }}
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
+        with:
+          path: data/raw/agency/caota
+          key: caota-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/ca_tax_appeals.py
+      - name: Scan for private addresses
+        run: python -u scripts/ca_tax_appeals.py --scan
+      - name: Upload   # only after the scan passed: it stops the job when a decision nobody has read may name a private home
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
+        run: |
+          pip install -q boto3
+          python -u scripts/ca_tax_appeals.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

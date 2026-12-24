@@ -1,5 +1,6 @@
 """Rules of the opinion text readers: python tests/test_opinion_text.py (no network, no PDFs)."""
 import os
+import re
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 import ocr_repair as R
@@ -95,4 +96,21 @@ assert ops(LONG, 'Mr. Justice Day, dissenting.') == [('majority', 2, 0)]
 assert ops(LONG, 'Mr. Justice McReynolds', 'is of opinion that the judgment should be reversed.', LONG) == [('majority', 4, 0)]
 assert ops(LONG, 'Mr. Justice Holmes', 'delivered the opinion of the court.', LONG) == [('majority', 4, 0)]
 assert ops(LONG, 'Mr. Justice Day, dissenting in the Jewel case, wrote: “It is not so.”', LONG) == [('majority', 3, 0)]
+# the Court's words filed under a dissent go back where they belong, with their notes (court_text.py)
+import court_text as Y  # noqa: E402
+para = lambda t, notes=(): [t, [], [list(x) for x in notes], [], [[0, 3, 'x', '', 0]], 0]  # noqa: E731
+gertz = {'first': 323, 'ops': [{'k': 'majority', 'a': 'Mr. Justice Powell', 'p': [para(LONG, [(5, 0)])], 'fn': [['1', []]]},
+                               {'k': 'dissent', 'a': 'Mr. Justice Marshall', 'p': [para('Mr. Justice Marshall'), para('dissented in Rosenbloom. See 403 U. S., at 78.', [(9, 0)]), para(LONG)],
+                                'fn': [['2', []]]},
+                               {'k': 'dissent', 'a': 'Mr. Justice White', 'p': [para('Mr. Justice White, dissenting.')], 'fn': []}]}
+assert [len(Y.fix('1973/72-617', gertz)) for _ in range(2)] == [1, 0]
+main = gertz['ops'][0]
+assert [o['k'] for o in gertz['ops']] == ['majority', 'dissent'] and [f[0] for f in main['fn']] == ['1', '2'] and len(main['p']) == 3
+assert main['p'][1][0].startswith('Mr. Justice Marshall dissented in Rosenbloom.') and main['p'][1][2] == [[30, 1]] and main['p'][1][4][1][:2] == [21, 24]
+old = {'first': 1, 'ops': [{'k': 'majority', 'a': 'Mr. Justice Story', 'p': [para(LONG)], 'fn': []},
+                           {'k': 'dissent', 'a': 'Mr. Justice Daniel', 'p': [para('Mr. Justice Daniel, dissenting.'), para(LONG), para('Order.'), para('This cause came on to be heard.', [(4, 0)])], 'fn': [['*', []]]}]}
+assert [len(Y.fix('scdb/1850-999', old)) for _ in range(2)] == [1, 0]
+assert [(o['k'], o['a'], len(o['p']), len(o['fn'])) for o in old['ops']][1:] == [('dissent', 'Mr. Justice Daniel', 2, 0), ('other', Y.ORDERED, 2, 1)]
+assert [re.search(r"LABEL = /(.*)/;", open('docs/app-opinion.js', encoding='utf-8').read()).group(1)] == ['^(?:Order of the Court|Final order of the Court|Order of reference|Reporter’s note|Arguments of counsel|Appendix)$']
+assert set(Y.LABELS) == {'Order of the Court', 'Final order of the Court', 'Order of reference', 'Reporter’s note', 'Arguments of counsel', 'Appendix'}
 print('ok')
