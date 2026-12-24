@@ -114,6 +114,7 @@
         ['home', '#/learn', 'Learning home', 'Where to start, and where you left off'],
         ['guide', '#/guide', 'Guide', 'Constitutional law in plain English'],
         ['doctrines', '#/doctrines', 'Doctrines', 'Each doctrine’s cases, articles and competing views'],
+        ['elements', '#/elements', 'Elements & standards', 'What each legal test requires, in the Court’s words', { tab: 'Elements', on: /^#\/elements/, words: 'legal test prongs factors standard of review burden preliminary injunction section 1983' }],
         ['rights', '#/rights', 'Your rights', 'Everyday questions, answered from the Court’s opinions'],
         ['research-guides', '#/research-guides', 'Research guides', 'Checklists for suits, appeals, exhaustion and preserving issues', { tab: 'Research guides', words: 'practice litigation appeal exhaustion preservation checklist how to' }]] },
       { label: 'Courses', pages: [
