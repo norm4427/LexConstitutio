@@ -30,7 +30,10 @@
     return a.length > 70 ? a.slice(0, 67) + '…' : a;
   }
 
-  const byline = o => o.who || shortAuthor(o.a);   // who: the justice's name put right (data/op-who, build_opinion_authors.py)
+  // what the report prints after the opinions, which no Justice signed (LABELS in scripts/court_text.py): its name stands alone
+  const LABEL = /^(?:Order of the Court|Final order of the Court|Order of reference|Reporter’s note|Arguments of counsel|Appendix)$/;
+  const kindOf = o => LABEL.test(o.a || '') ? o.a : KIND[o.k] || 'Opinion';
+  const byline = o => LABEL.test(o.a || '') ? '' : o.who || shortAuthor(o.a);   // who: the justice's name put right (data/op-who, build_opinion_authors.py)
 
   async function opinionData(id, ctx) {
     const ix = window.OPINION_INDEX || {};
@@ -201,13 +204,13 @@
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
       ${problem ? `<p class="muted-line" role="status">${esc(problem)} No passage highlighted.</p>` : ''}
       <div class="op-bar">
-        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(byline(o))}</span>` : ''}</a>`).join('')}</div>
+        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(kindOf(o))}${byline(o) && (i || o.k !== 'majority') ? ` <span>${esc(byline(o))}</span>` : ''}</a>`).join('')}</div>
         <div class="op-tools">${ctx.toaHref ? `<a class="op-toa-link" href="${esc(ctx.toaHref)}">Table of authorities</a>` : `<button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>`}
           <span class="op-size"><button type="button" data-act="dn" aria-label="Smaller text">A−</button><button type="button" data-act="up" aria-label="Larger text">A+</button></span>${window.LexFocus ? LexFocus.button() : ''}</div>
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
       <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}"${oi === cur ? '' : ' hidden'}>
-        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(byline(o))}</span>` : ''}</h3>
+        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(kindOf(o))}${byline(o) ? `<span>${esc(byline(o))}</span>` : ''}</h3>
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
@@ -667,7 +670,7 @@
       const o = d.ops[hit.oi], path = '#/case/' + id;
       const page = hit.page;
       return {
-        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: byline(o),
+        href: passageHref(path, hit), label: kindOf(o), author: byline(o),
         src: d.src, cite: d.cite, pg: page && page.pg,
         pageHref: page && path + '?' + new URLSearchParams({ tab: 'opinion', op: page.oi, pg: page.pg })
       };

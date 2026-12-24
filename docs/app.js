@@ -2667,7 +2667,7 @@
       const W = (window.OP_WHO || {})[c.id], p = document.getElementById('case-opinions');
       if (!W || !p || !p.isConnected) return false;
       const KIND = { majority: 'Opinion of the Court', joint: 'Joint opinion', plurality: 'Plurality opinion', concurrence: 'Concurrence', dissent: 'Dissent', part: 'Concurring in part, dissenting in part' };
-      p.querySelector('ul').innerHTML = W.map(([k, a, pg], i) => `<li><a class="t" href="${esc(tabHref('opinion'))}${i ? '&op=' + i : ''}">${esc(a || KIND[k] || 'Opinion')}</a><div class="m">${a ? esc(KIND[k] || 'Opinion') : ''}${pg ? `${a ? ' · ' : ''}p. ${pg}` : ''}</div></li>`).join('');
+      p.querySelector('ul').innerHTML = W.map(([k, a, pg], i) => `<li><a class="t" href="${esc(tabHref('opinion'))}${i ? '&op=' + i : ''}">${esc(a || KIND[k] || 'Opinion')}</a><div class="m">${[a && k !== 'label' ? esc(KIND[k] || 'Opinion') : '', pg ? `p. ${pg}` : ''].filter(Boolean).join(' · ')}</div></li>`).join('');
       p.hidden = false;
       return true;
     }).catch(() => false);

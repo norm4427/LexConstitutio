@@ -605,7 +605,7 @@
       const author = trim((o.a || '').split(/,? with whom|,? joined by| (?:delivered|announced) |, dissenting|, concurring/i)[0]);
       const name = fold(author).match(/[a-z0-9]+/g) || [];
       if (by.some(w => !name.includes(w))) return;
-      const label = [types[o.k], author].filter(Boolean).join(' · ');
+      const label = (/^(?:Order|Final order|Reporter’s|Arguments of|Appendix)/.test(author) ? [author] : [types[o.k], author]).filter(Boolean).join(' · ');   // entries no Justice signed (scripts/court_text.py)
       // app-opinion.js suppresses the repeated author heading. Never link there.
       const lead = o.a && trim(o.p[0]?.[0]) === trim(o.a);
       (o.p || []).forEach((p, para) => {
