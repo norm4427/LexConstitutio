@@ -92,7 +92,7 @@
       hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
       no: r => r[4], site: 'oah.nc.gov', file: "Office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
       later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Home addresses, many house numbers, private telephone numbers and certificates of service are left out." },
-    orluba: { tab: 'Oregon land use', state: true, wait: true, exact: true, title: 'Oregon land use appeals', years: true, home: 'https://www.oregon.gov/luba/Pages/Final-Opinions.aspx', by: 'Oregon Land Use Board of Appeals', sum: 'The decision under review',
+    orluba: { tab: 'Oregon land use', state: true, exact: true, title: 'Oregon land use appeals', years: true, home: 'https://www.oregon.gov/luba/Pages/Final-Opinions.aspx', by: 'Oregon Land Use Board of Appeals', sum: 'The decision under review',
       intro: n => `Find and read ${n} decisions of the Oregon Land Use Board of Appeals, which reviews what cities and counties decide on zoning, permits, subdivisions and growth plans.`,
       hint: 'A name, 28 Or LUBA 561, or words such as home occupation', rx: /(\d{1,3})\s*(Or\.?\s*LUBA)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'Or LUBA', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? r[3] : `Or. LUBA ${r[3]}`,
       no: r => r[4], site: 'oregon.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's PDF.",
@@ -111,7 +111,12 @@
       intro: n => `Find and read ${n} decisions of Connecticut's Freedom of Information Commission on public records and open meetings, from 1975 to 1985 and since 2012.`,
       hint: 'A name, 2023-0465, or words such as police report', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Conn. Freedom of Info. Comm’n',
       no: r => r[4], site: 'portal.ct.gov', file: "Commission's copy", scan: "This text was read from a picture of the pages and has some misread letters, so check a quotation against the Commission's copy.",
-      later: "This page doesn't show what a court did next. The decisions of 1986 to 2011 are on the Commission's own site. Private addresses and telephone numbers are left out." }
+      later: "This page doesn't show what a court did next. The decisions of 1986 to 2011 are on the Commission's own site. Private addresses and telephone numbers are left out." },
+    cawater: { tab: 'California water', state: true, dated: true, wait: true, title: 'California water board decisions', years: true, home: 'https://www.waterboards.ca.gov/board_decisions/adopted_orders/', by: 'California State Water Resources Control Board', sum: 'Summary',
+      intro: n => `Find and read ${n} decisions and orders of California's State Water Resources Control Board and its predecessors on water rights since the 1920s and on water quality since 1970.`,
+      hint: 'A name, Decision 1485, WR 95-10, or words such as Mono Lake', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Cal. State Water Res. Control Bd.',
+      no: r => r[4], site: 'waterboards.ca.gov', file: "Board's PDF", scan: "This text was read from a picture of typed pages and has some misread letters, so check a quotation against the Board's PDF.",
+      later: "The Board treats the decisions it adopted itself as precedent, but not orders signed by its staff. This page doesn't show what a court or the Board did next. Private addresses and telephone numbers are left out." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
