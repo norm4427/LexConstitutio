@@ -27,6 +27,7 @@ import build_state_cases as S  # noqa: E402
 COURTS = {
     'dcd': {'up': 'cadc', 'name': 'U.S. District Court for the District of Columbia', 'short': 'District of Columbia', 'bb': 'D.D.C.', 'upn': 'D.C. Circuit', 'upbb': 'D.C. Cir.', 'own': True, 'inup': True},
     'nysd': {'up': 'ca2', 'name': 'U.S. District Court for the Southern District of New York', 'short': 'Southern District of New York', 'bb': 'S.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.', 'gap': 'Most of its decisions from 2017 and 2018 are missing.'},
+    'cand': {'up': 'ca9', 'name': 'U.S. District Court for the Northern District of California', 'short': 'Northern District of California', 'bb': 'N.D. Cal.', 'upn': 'Ninth Circuit', 'upbb': '9th Cir.'},
 }
 KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
 CFG = COURTS[KEY]

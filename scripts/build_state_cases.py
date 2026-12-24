@@ -77,7 +77,9 @@ FEDERAL = {
     'dcd': {'court': 'United States District Court for the District of Columbia', 'cl_court': 'dcd', 'anycourt': True, 'unpub': True, 'rep': []},
     'cadc': {'court': 'United States Court of Appeals for the District of Columbia Circuit', 'cl_court': 'cadc', 'anycourt': True, 'unpub': True, 'rep': []},
     'nysd': {'court': 'United States District Court for the Southern District of New York', 'cl_court': 'nysd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'cand': {'court': 'United States District Court for the Northern District of California', 'cl_court': 'cand', 'anycourt': True, 'unpub': True, 'rep': []},
     'ca2': {'court': 'United States Court of Appeals for the Second Circuit', 'cl_court': 'ca2', 'anycourt': True, 'unpub': True, 'rep': []},
+    'ca9': {'court': 'United States Court of Appeals for the Ninth Circuit', 'cl_court': 'ca9', 'anycourt': True, 'unpub': True, 'rep': []},
 }
 CLUSTER_MORE = ('blocked', 'posture', 'procedural_history', 'disposition', 'headmatter')
 DOCKET_MORE = ('assigned_to_str', 'nature_of_suit', 'cause', 'appeal_from_str', 'appeal_from_id', 'originating_court_information_id', 'date_filed', 'blocked')
