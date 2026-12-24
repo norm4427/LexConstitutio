@@ -590,3 +590,139 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   the `/rules/` and `/resources/` paths; and the page carries no copyright claim, no terms page
   and no rights-reserved footer. (Evidence is already imported, so this completes the four sets
   for Illinois.)
+
+---
+
+# Ranking of candidates (best first)
+
+Candidates (full current text on an official host, robots allows the path, terms + footer
+impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms questions AL, KS, CT, AR-note;
+partials NE, OR, CO, SD; vendor-hosted VT, KY; blocked SC, NH, NJ, NM, DC, AR.)
+
+Ranked by: number of sets, how cleanly the format splits into rules, then state size.
+
+1. **Indiana (IN)** — 4 sets (Trial=civil, Criminal, Appellate, Evidence). Cleanest split:
+   one HTML page per rule (`/Content/<set>/rule<n>/current.htm`) **and** a whole-set Word + PDF
+   download per set. Large state (~6.9M). Court host, no robots file, no terms/rights-reserved.
+2. **Utah (UT)** — 4 sets (URCP, URCrP, URAP, URE). Per-rule HTML (`view.php?type=X&rule=N`)
+   plus a single "view all" page per set. Large state (~3.4M). Court host, robots allows
+   `/rules/`, Privacy-only policy, no rights-reserved footer. (Per-rule URLs use `&`, so an
+   importer on this machine would read the `viewall.php?type=<set>` page, which has no `&`.)
+3. **Illinois (IL)** — effectively 4 (civil Art. II/III, criminal Art. IV–VI, appellate
+   Art. III/VI here; **evidence already on the site**). One signed PDF per rule, reached through
+   the court's `/resources/<uuid>/file` redirect. Largest of the five (~12.5M). Court host, robots
+   allows `/rules/` and `/resources/`, no terms page, no rights-reserved footer. Ranked below
+   IN/UT because the index is ASP.NET-rendered (rule list + resource UUIDs must be parsed from
+   the `?a=<article>` pages) and the text is in PDFs, not HTML.
+4. **Nevada (NV)** — 3 sets (NRCP, NRCrP, NRAP; evidence is statutory). One big HTML file per
+   set on the Legislature (LCB) host; rules split internally by "Rule N." headers and `[...]`
+   history notes. ~3.2M.
+5. **Montana (MT)** — 3 sets (civil, appellate, evidence; no court criminal-rule set). One PDF
+   per set on the court host; rules split internally. Small state (~1.1M).
+
+# Top three — how to split the rules (for an importer)
+
+## 1. Indiana — rules.incourts.gov
+- **Rule boundary / heading:** each rule is its own page `/Content/<set>/rule<id>/current.htm`
+  (ids like `rule1`, `rule3-1`, `rule4-11`; evidence `rule101`). The page's first content line
+  is the heading "Rule N. Title" (e.g. "Rule 101. Scope"). The set index
+  (`/Content/<set>/default.htm`) lists every rule link grouped under Part headings
+  (Roman numerals, e.g. "I. Scope of Rules").
+- **Rule text:** plain paragraphs after an "Effective <date>" line; subsections carry labels
+  "(a)", "(b)", "(1)", "(A)" with their own run-in sub-headings in evidence.
+- **History notes:** a "Version History" table at the foot (columns Effective / Obsolete /
+  Amended) links prior-version pages (`/<id>/<mm-dd-yyyy>.htm`) and the amending order PDF on
+  in.gov. A whole-set "Updated, Effective <date>" line sits on the set index.
+- **Committee comments:** not shown as a block on these current-rule pages (Indiana's comments,
+  where they exist, are in the amending orders). An importer takes heading + body; drop the
+  Version History table and the site chrome. Whole-set Word/PDF downloads
+  (`/pdf/PDF - <Set>/<set>.pdf`, `/docx/DOCX - <Set>/<set>.docx`) are an alternative source.
+
+## 2. Utah — legacy.utcourts.gov
+- **Rule boundary / heading:** on the per-set "view all" page (`viewall.php?type=<set>`), each
+  rule begins with a bold "Rule N. Title." line; the set index (`<set>.php`) groups rules under
+  Part headings. (The per-rule page is `view.php?type=<set>&rule=N`.)
+- **Rule text:** after a "Rule printed on <date> ... Go to .../rules for current rules" line and
+  an "Effective: <date>" line, the body uses "(a)", "(b)", "(1)", "(A)" labels (criminal uses
+  the expanded "(b)(1)(A)" style).
+- **History notes:** amendment info appears inline as the "Effective:" date and, in evidence,
+  as trailing "Amended effective <date>, pursuant to ..." lines.
+- **Committee comments:** an "Advisory Committee Notes" (civil/appellate) or "2011 Advisory
+  Committee Note." + "Original Advisory Committee Note." (evidence) block follows the rule text;
+  appellate notes carry an "Adopted <year>" marker. An importer keeps heading + body and must
+  decide whether to keep the Advisory Committee Notes; drop the "Rule printed on ..." line and
+  the "Only currently active rules are being displayed" banner.
+
+## 3. Illinois — illinoiscourts.gov (Supreme Court Rules)
+- **Rule boundary / heading:** the Article listing (`?a=<article>`, e.g. `a=ii` civil, `a=iv`
+  criminal, `a=iii` appellate) is an ASP.NET table pairing a rule number
+  (`lblRuleNum_<n>` → "Rule 101") with a resource link `/resources/<uuid>/file`. Each resource
+  is one PDF whose first line is "Rule N. Title".
+- **Rule text:** PDF body with "(a)", "(b)", "(1)" labels; the PDF is digitally signed by the
+  Reporter of Decisions (a signature block appears in the extracted text and should be dropped).
+- **History notes:** a single "Amended effective <date>; amended <date>, eff. <date>; ..." line
+  after the rule body lists the full amendment chain.
+- **Committee comments:** a "Committee Comments" section (with "(Revised <date>)") and sometimes
+  a separate "Commentary" block follow the history line. An importer parses the PDF per rule,
+  keeps heading + body (+ optionally the committee comments), and drops the Reporter's digital-
+  signature text and page running heads ("-2-"). Evidence is already imported by the same
+  signed-PDF mechanism (`fetch_rules_a_il.py`).
+
+---
+
+# Summary
+
+**Counts by verdict (20 jurisdictions):**
+- candidate — 5: MT, NV, UT, IN, IL
+- terms question — 3: AL (West print named authoritative), KS (Terms reserve + "All Rights
+  Reserved"), CT (Practice Book "copyrighted by the Secretary of the State")
+- partial — 4: NE (appellate only; rest statutory), OR (ORAP + UTCR; civil/criminal/evidence
+  statutory), CO (rule-change orders only), SD (adoption orders only)
+- vendor-hosted — 2: VT (LexisNexis; also "All rights reserved" footer), KY (Westlaw; also "All
+  rights reserved" footer)
+- blocked — 6: SC (robots `Disallow: /`), AR (403 on opinions.arcourts.gov), NH (403), NJ (403,
+  state stop), NM (403 on nmonesource.com), DC (403)
+
+**Ranked candidates (sets · format · address):**
+1. IN · 4 sets (civil/criminal/appellate/evidence) · per-rule HTML + whole-set Word/PDF ·
+   https://rules.incourts.gov/Content/index.htm
+2. UT · 4 sets · per-rule HTML (+ per-set "view all") ·
+   https://legacy.utcourts.gov/rules/
+3. IL · 3 here + evidence already on site · per-rule signed PDFs via `/resources/<uuid>/file` ·
+   https://www.illinoiscourts.gov/rules/supreme-court-rules/
+4. NV · 3 sets (civil/criminal/appellate; evidence statutory) · one HTML file per set ·
+   https://www.leg.state.nv.us/CourtRules/
+5. MT · 3 sets (civil/appellate/evidence; no criminal rule set) · one PDF per set ·
+   https://courts.mt.gov/Courts/rules/
+
+**Terms questions, with the exact deciding words:**
+- **AL** — "the print version published by West© ... will be considered authoritative." (full:
+  "In the event of discrepancies between the electronic version of the Alabama Rules of Court and
+  the print version published by West© the print version will be considered authoritative.")
+- **KS** — "original content ... are and will remain the exclusive property of Kansas Judicial
+  Branch." (+ footer "Copyright © 2026 Kansas Judicial Branch. All Rights Reserved.")
+- **CT** — "The Official Connecticut Practice Book is copyrighted by the Secretary of the State."
+  (+ "The explanatory notes, commentaries ... histories and tables may not be reproduced in any
+  form or distributed without the express written permission of the State of Connecticut
+  Judicial Branch.")
+
+**Also restricted by footer wording** (not candidates): VT and KY carry "All rights reserved"
+footers; their rule text is vendor-hosted (LexisNexis / Westlaw).
+
+**Unfinished / uncertain:**
+- SD: I could not read the state-portal Privacy/Disclaimer pages (www.sd.gov URLs use `&`, a
+  shell chaining character disallowed this run); the SDCL full text is on a JS-SPA Legislature
+  host served through an `/api/`. Recorded as partial on the court host.
+- OR: the current ORAP list is a JS-rendered SharePoint document-library view, so the per-rule
+  PDF URLs were not enumerated from static HTML.
+- NV: reached via the Legislative Counsel Bureau host after the nvcourts.gov self-help subdomain
+  403'd on robots; I stopped for nvcourts.gov and used the separate official LCB host.
+- AR / NM: the official rule-text hosts (opinions.arcourts.gov, nmonesource.com — same Lexum
+  platform) return 403 to a generic agent although robots allows the path; recorded blocked,
+  not worked around.
+- Utah per-rule URLs (`view.php?type=X&rule=N`) and some state-portal pages use `&`, a shell
+  chaining character disallowed this run, so they could not be fetched directly; where that
+  mattered I used the `&`-free equivalent (UT `viewall.php?type=<set>`, IL
+  `/resources/<uuid>/file`).
+
+Survey complete.
