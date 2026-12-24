@@ -10,6 +10,7 @@ Two kinds, both found by reporter cite, docket number and judges (Dec 2026):
   3. Decisions listed twice (a slip copy and the reporter's): data/circuit_doubles.json from find_circuit_doubles.py, joined
      like "same". The kept entry takes what only the other had (cite, link to the court's copy, judges, review, sound), and its
      name as "an" when the two names share no party.
+  4. data/circuit_right_cites.json, from circuit_right_cites.py: the reporter cite of decisions shown with another or none.
 build_circuits.py --index applies the same rules to new bulk data (district(), relocate()).
 
     python scripts/fix_circuit_courts.py          then build_circuit_judges.py --counts, build_circuit_cites.py,
@@ -23,6 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXES = json.load(open(os.path.join(ROOT, 'data', 'circuit_fixes.json'), encoding='utf-8'))
 MOVE, SAME, DROP, CITE = (FIXES[k] for k in ('move', 'same', 'drop', 'cite'))
 _f = os.path.join(ROOT, 'data', 'circuit_doubles.json')
+_r = os.path.join(ROOT, 'data', 'circuit_right_cites.json')         # circuit_right_cites.py: the cite a decision is cited by
+CITE = {**(json.load(open(_r, encoding='utf-8')) if os.path.exists(_r) else {}), **CITE}
 SAME = {**(json.load(open(_f, encoding='utf-8'))['same'] if os.path.exists(_f) else {}), **SAME}
 SAME = {i: [m[0]] + SAME.get(m[2], m)[1:] for i, m in SAME.items()}      # a kept copy that was itself joined to another
 BB = {'cadc': 'D.C. Cir.', 'cafc': 'Fed. Cir.', 'ca1': '1st Cir.', 'ca2': '2d Cir.', 'ca3': '3d Cir.', **{f'ca{n}': f'{n}th Cir.' for n in range(4, 12)}}
