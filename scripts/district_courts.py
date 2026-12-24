@@ -385,7 +385,7 @@ def weight(r):
     return ''
 
 
-NOT_NAME = r"(?!(?:The|This|These|Those|That|A|An|In|On|As|At|If|It|Its|Is|For|To|Of|By|And|But|Or|No|Nor|Not|So|See|Id|Tr|Cir|Ct|Our|Each|Supreme|Superior|District|Circuit|Federal|Trial|Municipal|Juvenile|County|State|Compl|Although|Because|While|When|Whether|Since|Under|With|However|Moreover|Here|There|Plaintiff|Plaintiffs|Defendant|Defendants|U|Judge|Justice|Chief|Even|After|Before|First|Second|January|February|March|April|May|June|July|August|September|October|November|December)\b(?! (?:Street|Avenue|St|Ave|Place|Terrace|Road|Drive|Lane|Boulevard)\b))"
+NOT_NAME = r"(?!(?:Emails?|Letter|The|This|These|Those|That|A|An|In|On|As|At|If|It|Its|Is|For|To|Of|By|And|But|Or|No|Nor|Not|So|See|Id|Tr|Cir|Ct|Our|Each|Supreme|Superior|District|Circuit|Federal|Trial|Municipal|Juvenile|County|State|Compl|Although|Because|While|When|Whether|Since|Under|With|However|Moreover|Here|There|Plaintiff|Plaintiffs|Defendant|Defendants|U|Judge|Justice|Chief|Even|After|Before|First|Second|January|February|March|April|May|June|July|August|September|October|November|December)\b(?! (?:Street|Avenue|St|Ave|Place|Terrace|Road|Drive|Lane|Boulevard)\b))"
 QUAD = r"(?:[,.]? ?(?:N\. ?W|N\. ?E|S\. ?E|S\. ?W|NW|NE|SE|SW|Northwest|Northeast|Southeast|Southwest)\b\.?)"
 ORDINAL = r"\d{1,3}(?:st|nd|rd|th|d)"
 WAY = r"(?:Street|St|ST|AVE|Avenue|Ave|Road|Rd|Drive|Lane|Ln|Terrace|Terr|Boulevard|Blvd|Parkway|Pkwy|Highway|Hwy|Alley|Pike|Trail)"
@@ -469,6 +469,11 @@ def private(t, also=()):
         out.append((m.start(), m.end(), 'home'))
     if also:
         out += [(m.start(), m.end(), 'home') for m in RX_STREET.finditer(t) if core(m[0]) in also]
+        # the same address again in short form ("his house at 10 Example Court)"), which the pattern alone does not take for an address
+        for c in also:
+            if len(c.split()) == 3:
+                out += [(m.start(), m.end(), 'home') for m in re.finditer(r'(?<![\w-])' + r',? '.join(re.escape(w) + r'\.?' for w in c.split()) + r'(?:,? ' + WAY + r'\b\.?)?(?!\w)' + QUAD + '?', t, re.I)
+                        if not any(x[0] < m.end() and m.start() < x[1] for x in out)]
     out = sorted(set(out))
     return [x for n, x in enumerate(out) if not n or x[0] >= out[n - 1][1]]
 

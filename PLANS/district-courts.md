@@ -44,6 +44,7 @@ The first published version (Dec 24) had missed details in many decisions: 486 w
 An address is now cut unless the words beside it say it is an office, a business or a public place. What had been missed: addresses with no
 "lives at" beside them (searches, warrants, evictions, mailing addresses), street names without "NW", numbered streets, and bare phone and account numbers.
 To take opinions down fast, run `district-courts.yml` with `withdraw` set to their `year/id`s, separated by commas.
+Cloudflare may go on serving a copy it already holds for up to two hours after that.
 For any new court, read `--scan --show` and a random sample of whole opinions BEFORE the first upload.
 
 ## Cost

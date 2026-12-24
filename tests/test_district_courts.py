@@ -51,6 +51,7 @@ for t in ('born on or after January 1, 1950', 'Jack was born on March 22, 1876',
           'id. at 7. The Court finds', 'see id. 1111 9-12, 14', 'Id. 501-502, 109 S.Ct.', 'EDIS Doc. ID 699436 at 2', 'issuing a license. (AR-000153-54) Such',
           'he was born in Hawaii. See Pl. Pet., Ex. F (Jan. 31, 2012)', 'a birthdate, and an address. Id. ¶ 50. On about November 9, 2019, he', '42 U.S.C. §§ 405.900–405.1140', 'from Account 20X6133', 'call 202-224-3121', '3 Decision on the Motion'):
     assert not gone(t), (t, gone(t))
+assert [x[2] for x in D.private('the loan (his property at 10 Example Court) closed', {'10 example court'})] == ['home']
 # what follows a cut keeps its place: a link after the address still covers the same words
 t = 'Roe lives at 10 Example Street, N.W., and cites Baker v. Carr here.'
 i = t.index('Baker')
