@@ -595,7 +595,7 @@ collection and copying; see [rules-in.md](rules-in.md). The row below was writte
 # Ranking of candidates (best first)
 
 Candidates (full current text on an official host, robots allows the path, terms + footer
-impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms question AL, NE, OR; restricted KS, CT;
+impose no limit): **UT, IL, NV, MT** (IN was removed Dec 24: its terms bar automated collection). (Not candidates: terms question AL, NE, OR; restricted KS, CT;
 partials CO, SD; vendor-hosted VT, KY; blocked SC, NH, NJ, NM, DC, AR.)
 
 Ranked by: number of sets, how cleanly the format splits into rules, then state size.
@@ -672,7 +672,7 @@ Ranked by: number of sets, how cleanly the format splits into rules, then state 
 # Summary
 
 **Counts by verdict (20 jurisdictions):**
-- candidate — 5: MT, NV, UT, IN, IL
+- candidate — 4: MT, NV, UT, IL (IN was removed Dec 24, see its row)
 - terms question — 3: AL (West print named authoritative), NE (linked policies bar republishing; appellate only), OR (no
   commercial copying; ORAP + UTCR only)
 - restricted — 2: KS (terms claim ownership, "All Rights Reserved"), CT (Practice Book "copyrighted by the Secretary of
@@ -728,8 +728,16 @@ footers; their rule text is vendor-hosted (LexisNexis / Westlaw).
   mattered I used the `&`-free equivalent (UT `viewall.php?type=<set>`, IL
   `/resources/<uuid>/file`).
 
+**Owner's decision (Dec 24):** official state court rules and regulations may be used where the site doesn't clearly allow reuse
+but doesn't forbid it for a free site; ask again if the site ever charges or carries ads. OR can be built (appellate rules). NE
+(its policies bar republishing) and AL (West's print edition is the authoritative one) stay link-only. Sites that block
+automated tools, reserve all rights or bar republishing stay out.
+
 **Claude's review (Dec 24):** opened robots.txt, the rules pages, their footers and the policy pages they link for IN, UT, IL,
 NV, MT, NE and OR. The first five match the rows above. NE and OR changed from partial to terms question: the first check had
 missed the deciding words on both policy pages. The other rows were not rechecked. KS and CT name Claude's crawler in the
 robots.txt bans quoted above, which is one more reason not to build them. "Candidate" means no limit was found on the pages
 opened, not that a licence was given: the rule text itself is imported as government edicts, as for the states already built.
+
+**Second terms check (Dec 24):** after Indiana's separate courts terms page was found, looked for one for IL, NV, MT and OR: home
+pages, policy links, the IL and MT sitemaps, and one web search each for IL, NV and MT. None was found beyond the pages already listed.

@@ -120,14 +120,14 @@ def block_lines(el):
     out = [""]
     for node in el.descendants:
         if getattr(node, "name", None) in ("br", "li"):
-            out.append("")
+            out.append("• " if node.name == "li" else "")     # the source's own bullets
         elif isinstance(node, NavigableString):
             text = str(node)
             if re.search(r"[a-z.;:,]$", out[-1]) and re.match(r"[A-Z(]", text) or (
                     out[-1].endswith(")") and re.match(r"[A-Z]", text)):
                 out[-1] += " "
             out[-1] += text
-    return [line for line in map(clean_line, out) if line]
+    return [line for line in map(clean_line, out) if line.strip("• ")]
 
 
 def table_lines(tbl):

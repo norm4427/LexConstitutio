@@ -98,7 +98,7 @@ class UtahRules(unittest.TestCase):
     def test_each_subdivision_on_its_own_line(self):
         # The source sets two rules' items as HTML lists; they must not run together.
         evidence = read("ut-evidence")
-        self.assertIn("\na statute; or\nrules applicable in courts of this state.\n", evidence["402"]["text"])
+        self.assertIn("\n• a statute; or\n• rules applicable in courts of this state.\n", evidence["402"]["text"])
         self.assertIn("pay money under Rule 7(j)(8)", read("ut-civil")["62"]["text"])
         # Lettered or numbered subdivisions start at the beginning of a line.
         civil = read("ut-civil")

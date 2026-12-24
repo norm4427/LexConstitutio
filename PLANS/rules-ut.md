@@ -24,7 +24,8 @@ time each was opened.
 Counts: civil 115, criminal 55, appellate 68, evidence 80 (318). The pages show
 "Only currently active rules," so every rule is in force; no reserved/repealed
 placeholders. Effective dates run 1989 (URCrP 1) to 2026; where a rule shows none,
-the Dec 24, 2026 snapshot date is used. URCP 26 is listed twice (a one-digit fee-
+the Dec 24, 2026 snapshot date is used, and the reader labels it "read".
+ URCP 26 is listed twice (a one-digit fee-
 table typo in the second); the correct first copy is kept.
 
 Left out: advisory committee notes, amendment/effective-date history, the "Rule
