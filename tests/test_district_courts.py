@@ -33,10 +33,20 @@ for t, want in (
         ("Plaintiff's date of birth as December 6, 1947, which", ['December 6, 1947']), ('date of birth is October 16,1971;', ['October 16,1971']),
         ('Plaintiff resides at 10 Example Street, N.W., Washington', ['10 Example Street, N.W.']), ('a homeowner whose property is located at 10 Example Street N.W., Washington', ['10 Example Street N.W.']),
         ('Mr. Roe of 22 Sample Road, Bethesda', ['22 Sample Road']), ('call (202) 555-0100 or write roe@example. com today', ['(202) 555-0100', 'roe@example. com']),
-        ('social security number 000-12-3456 was', ['000-12-3456'])):
+        ('social security number 000-12-3456 was', ['000-12-3456']),
+        # an address goes unless something says that it is an office, a business or a public place
+        ('officers went to 10 Example Street, N.W. and knocked', ['10 Example Street, N.W.']), ('identified 1054 Sample Place as his residence', ['1054 Sample Place']),
+        ('stated that he was at 1801 28th Place, S.E., Apt. 1, that night', ['1801 28th Place, S.E., Apt. 1']), ('property at 28437 N. 112th Way, Scottsdale', ['28437 N. 112th Way']),
+        ('She lives in a house near the store at 10 Example Street, NE', ['10 Example Street, NE']),
+        ('D.Q., a minor, was born in Washington, D.C., on August 13, 1994', ['August 13, 1994']), ('celebrated his birthday on October 10', ['October 10']), ('(DOB 1/2/1980)', ['1/2/1980']),
+        ('a warrant from the court to search 1101 Sample Terrace, N.W.', ['1101 Sample Terrace, N.W.']), ('at 625-B Example Street, S.E., that day', ['625-B Example Street, S.E.']), ('the search of her home at 1016 17 Place N. E., Apt. #4.', ['1016 17 Place N. E., Apt. #4']),
+        ('The Metropolitan Police Department responded to a call at 3107 Sample Road, S.E., Washington', ['3107 Sample Road, S.E.']), ('told the Department that the occupants of 1655 34th Street, N. W. had plants', ['1655 34th Street, N. W.']),
+        ('VIN: SALTR19434A829815, registered', ['SALTR19434A829815']), ('account number 41610 in', ['41610']), ('Telephone Nos. Day ( 202 ) 555-0757 Evening 555-0757', ['( 202 ) 555-0757', '555-0757']),
+        ('phone number 555-0100 was', ['555-0100']), ('his passport (# 012345678) was', ['012345678']), ('Account Number 5078 7717 3717', ['5078 7717 3717']), ('D.C. tag 889-429', ['889-429']), ('VIN 1G8CS18R5H8100000', ['1G8CS18R5H8100000'])):
     assert gone(t) == want, (t, gone(t))
 for t in ('born on or after January 1, 1950', 'Jack was born on March 22, 1876', 'email=RW@dc.uscourt.gov, c=US', 'the restaurant located at 10 Example Street, NE',
           '2910 Georgia Avenue LLC filed suit', 'Search Warrants of Property at 104 East Tenth St., Kansas City, Mo., 367 U.S. 717, 81', 'the Department of Justice at 950 Pennsylvania Avenue, NW',
+          '3900 Watson Place, Inc. says that 3900 Watson Place must show', 'Search, 21 Ohio St. L.J. 467', 'In 2009, Z Street filed', 'their birthdays all falling on dates between March 1, 2006 and December 11, 2007', 'on the 1700 block of U Street, N.W.', 'who are born on or before May 4, 1950', 'a license. Section 2-3305.6(e)',
           'id. at 7. The Court finds', '3 Decision on the Motion'):
     assert not gone(t), (t, gone(t))
 # what follows a cut keeps its place: a link after the address still covers the same words

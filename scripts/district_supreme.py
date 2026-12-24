@@ -1,0 +1,212 @@
+"""Which Supreme Court cases reviewed a federal district court's decision, for the links both ways (#/district-court <-> #/case, #/ruling).
+
+python scripts/district_supreme.py --find      # needs site-data/district (a build of district_courts.py); reads opinions from the site's own store
+python scripts/district_supreme.py --publish   # docs/data/sc-district.js from data/district-supreme.json, only the decisions the site has
+
+A link needs a printed citation, not a name alone:
+  h  the syllabus of the Supreme Court case ends with the decision's citation ("218 F. Supp. 302, reversed")
+  r  a summary ruling prints it ("Affirmed on appeal from D. C. D. C. Reported below: 345 F. Supp. 1025")
+  o  the opinion cites it with the court and year ("530 F. Supp. 2d 274 (DC 2008)"), not under another case's name, and the two share a party
+  u  the case came through the appeals court, whose judgment the Court reviewed: the site already links the appeals court's decision in the case to the Supreme Court's review of it (docs/data/sc-lower.js), or the opinion says so
+  m  read by hand (READ below)
+data/district-supreme.json: {district decision: [[Supreme Court case or "ruling/<id>", name, cite, date, what it did, how], ...]}
+"""
+import argparse, collections, concurrent.futures, glob, json, os, re, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import district_courts as D  # noqa: E402
+
+COURT = 'dcd'
+OUT, CACHE = 'data/district-supreme.json', 'data/raw/district/sc'
+SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
+# Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
+NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458')}
+# Found by reading what the rules leave out: cited under its own name ("see Parker v. District of Columbia, 311 F. Supp. 2d 103"), consolidated
+# under another name, or affirmed in one line that prints no citation ("Affirmed on appeal from D. C. D. C."). What the Court did to this judgment.
+READ = {
+    ('2314354', '2007/07-290'): 'affirmed', ('2453223', '2007/06-1195'): 'reversed and remanded', ('2453368', '2007/06-1195'): 'reversed and remanded', ('1668378', '1987/87-1279'): 'reversed',
+    ('1531559', '1983/81-757'): 'reversed', ('7329146', '2019/18-587'): 'affirmed', ('1797191', '1992/91-740'): 'affirmed', ('1873745', '1976/75-1605'): 'affirmed',
+    ('2346552', '1967/9'): 'affirmed', ('1438290', '1963/461'): 'reversed and remanded', ('1441655', '1940-1955/348us26'): 'affirmed, as modified', ('1756035', 'scdb/1953-080'): 'reversed',
+    ('2309270', '2008/08-322'): 'reversed and remanded', ('10635330', '2025/25-332'): 'reversed and remanded', ('4888805', '2021/21-12'): 'affirmed',
+    ('8775814', 'ruling/o8192445'): 'affirmed', ('2593538', 'ruling/o8192670'): 'affirmed', ('2183136', 'ruling/o8940213'): 'affirmed', ('2002244', 'ruling/o105614'): 'reversed',
+    ('1441873', 'ruling/o2466390'): 'affirmed', ('1643512', 'ruling/o9010971'): 'affirmed', ('1413548', 'ruling/o9007467'): 'affirmed', ('2245251', 'ruling/o9001967'): 'affirmed',
+    ('1421743', 'ruling/o9000269'): 'affirmed', ('2339637', 'ruling/o8990541'): 'affirmed', ('1606801', 'ruling/o8987427'): 'affirmed', ('2126265', 'ruling/o8986115'): 'affirmed',
+    ('2594228', 'ruling/o8984802'): 'affirmed', ('1886114', 'ruling/o9063697'): 'affirmed', ('1677640', 'ruling/o9064610'): 'affirmed', ('1791783', 'ruling/o9043255'): 'affirmed',
+    ('1867561', 'ruling/o9045114'): 'affirmed', ('2478923', 'ruling/o9262325'): 'affirmed', ('2450111', 'ruling/o9259358'): 'affirmed',
+}
+# the outcome where the closing words don't give it plainly
+DID = {'1961/648': 'vacated and remanded', '1975/75-436': 'affirmed in part, reversed in part', '1972/72-634': 'reversed', '2003/02-1674': 'affirmed in part, reversed in part', '2007/07-320': 'reversed and remanded',
+       '1981/81-395': 'reversed and remanded', 'ruling/o110906': 'affirmed'}
+
+
+def js(path, mark='='):
+    s = open(path, encoding='utf-8').read()
+    return json.loads(s[s.index(mark) + len(mark):].rstrip().rstrip(';'))
+
+
+def cite_key(m):
+    return f"{m[1]} F. Supp. {m[2] + ' ' if m[2] else ''}{m[3]}"
+
+
+def district():
+    out = {}
+    for f in sorted(glob.glob(f'site-data/district/{COURT}-*.js')):
+        out.update({e['i']: e for e in js(f, ']=')})
+    return out
+
+
+def text_of(cid):
+    """The Supreme Court opinion's plain text, from the site's own store"""
+    name = cid.replace('/', '_') + '.js'
+    p = os.path.join(CACHE, name)
+    if not os.path.exists(p):
+        here = os.path.join('docs/data/op', name)
+        try:
+            s = open(here, encoding='utf-8').read() if os.path.exists(here) else urllib.request.urlopen(urllib.request.Request('https://opinions.lexconstitutio.com/scotus/op/' + name, headers={'User-Agent': 'Mozilla/5.0 (site build)'}), timeout=60).read().decode('utf-8')
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            s = ''
+        os.makedirs(CACHE, exist_ok=True)
+        open(p, 'w', encoding='utf-8').write(s)
+    s = open(p, encoding='utf-8').read()
+    if not s:
+        return '', ''
+    d = json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
+    body = '\n'.join(q[0] for o in d['ops'] for q in o['p'] + [q for f in o.get('fn') or [] for q in f[1]])
+    lead = next((o for o in d['ops'] if o['k'] in ('majority', 'plurality', 'per curiam', 'percuriam', 'opinion')), d['ops'][0])
+    return body, ' '.join(q[0] for q in lead['p'][-4:])
+
+
+def did(t):
+    """what the Court did, from its last words; '' when they don't say it plainly"""
+    s = re.sub(r'\s+', ' ', t)[-420:]
+    hit = re.findall(r"\b(affirmed(?: in part)?|reversed(?: in part)?|vacated(?: in part)?|remanded|dismissed)\b", s, re.I)
+    w = [x.lower() for x in hit]
+    if not w or 'dismissed' in w and len(set(w)) > 1:
+        return 'dismissed' if w and w[-1] == 'dismissed' else ''
+    main = [x for x in dict.fromkeys(w) if x != 'remanded']
+    if len(main) > 1:
+        return 'affirmed in part, reversed in part' if {x.split()[0] for x in main} == {'affirmed', 'reversed'} else ''
+    return ' and '.join(main + (['remanded'] if 'remanded' in w and main and main[0].split()[0] in ('reversed', 'vacated') else [])) if main else ''
+
+
+def find():
+    dd = district()
+    by_cite, often = collections.defaultdict(list), collections.Counter()
+    for i, e in dd.items():
+        for m in SUPP.finditer(e.get('c') or ''):
+            by_cite[cite_key(m)].append(i)
+        often.update(D.words(e['n']))
+    cases = {c['id']: c for c in js('docs/data/scotus.js')['cases']}
+    out, n = collections.defaultdict(dict), collections.Counter()
+    party = lambda i, name: D.words(dd[i]['n']) & D.words(name) - D.OFFICES  # noqa: E731
+    date = lambda c: str(c.get('dec') or c['y'])  # noqa: E731
+
+    def add(i, sid, name, cite, when, disp, how):
+        if (i, sid) in NOT or not 0 <= int(when[:4]) - int(dd[i]['d'][:4]) <= 14 or len(when) > 4 and when < dd[i]['d']:
+            return
+        old = out[i].get(sid)
+        if not old or 'hrou'.index(how) < 'hrou'.index(old[5]):
+            out[i][sid] = [sid, name, cite, when, disp or (old[4] if old and old[5] != 'u' else ''), how]
+            n[how] += not old
+
+    for f in sorted(glob.glob('docs/data/headnotes/*.js')):
+        if 'HEADNOTES,' not in open(f, encoding='utf-8').read():
+            continue
+        s = open(f, encoding='utf-8').read()
+        for sid, v in json.loads(s[s.index('HEADNOTES,') + 10:s.rindex('}') + 1]).items():
+            h = (v.get('h') or '')[-700:]
+            for m in SUPP.finditer(h):
+                for i in by_cite.get(cite_key(m), []):
+                    c = cases.get(sid)
+                    if c and party(i, c['n']):
+                        w = re.match(r"[,;]? (?:decree |judgments? )?((?:reversed|affirmed|vacated)[a-z ,]{0,50})\.", h[m.end():], re.I)
+                        add(i, sid, c['n'], c.get('cit') or '', date(c), w[1].lower() if w else '', 'h')
+    rows = {r[0]: r for r in js('site-data/rulings/index.js')['rows']}
+    for f in sorted(glob.glob('site-data/rulings/t/*.js')):
+        for rid, v in js(f, ']=').items():
+            t = ' '.join(q[0] for o in v['ops'] for q in o['p'])
+            r = rows.get(rid)
+            for m in SUPP.finditer(t) if r else ():
+                if re.search(r'(?:Reported below|below, see|D\. ?C\. D\. ?C\.)[^A-Z]{0,8}(?:[^.]{0,60}[;,] )?(?:No\. [\w-]+, )?$', t[:m.start()]) or party_in(D, dd, by_cite, m, r[2]):
+                    for i in by_cite.get(cite_key(m), []):
+                        add(i, 'ruling/' + rid, r[2], r[3], r[4], (r[7] or '').lower(), 'r')
+    # through the appeals court
+    lower = js('docs/data/sc-lower.js')
+    up = collections.defaultdict(list)
+    for sid, v in lower['c'].items():
+        if v[0].startswith('cadc-'):
+            up[str(v[1])].append((sid, lower['disp'].get(str(v[3]), '')))
+    for i, e in dd.items():
+        for a in e.get('ap') or []:
+            for sid, disp in up.get(str(a[0]), []):
+                c = cases[sid]
+                add(i, sid, c['n'], c.get('cit') or '', date(c), disp, 'u')
+    # in the opinion
+    named = collections.defaultdict(list)
+    for c in cases.values():
+        for w in D.words(c['n']):
+            named[w].append(c)
+    cand = collections.defaultdict(set)
+    for i, e in dd.items():
+        if SUPP.search(e.get('c') or ''):
+            for w in D.words(e['n']) - D.OFFICES:
+                for c in named[w] if often[w] <= 200 else ():
+                    if 0 <= int(date(c)[:4]) - int(e['d'][:4]) <= 9:
+                        cand[c['id']].add(i)
+    D.log(f'{len(cand)} Supreme Court opinions to read')
+    with concurrent.futures.ThreadPoolExecutor(16) as p:
+        texts = dict(zip(cand, p.map(text_of, cand)))
+    for sid, (t, last) in texts.items():
+        c = cases[sid]
+        for m in SUPP.finditer(t):
+            for i in set(by_cite.get(cite_key(m), [])) & cand[sid]:
+                before, after = t[max(0, m.start() - 90):m.start()], t[m.end():m.end() + 60]
+                year = re.match(r",? ?(?:(?:at )?\d+(?:[-–]\d+)?(?:, n\. ?\d+)?,? ?)?(?:and n\. \d+ )?\((?:(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?)?(\d{4})", after)
+                if ' v. ' not in before and 'In re' not in before and (year and year[1] in (dd[i]['d'][:4], str(int(dd[i]['d'][:4]) + 1)) or re.match(r'\.? ?(?:[;,.\n]|$)', after)):
+                    add(i, sid, c['n'], c.get('cit') or '', date(c), did(last), 'o')
+    for (i, sid), disp in READ.items():
+        if i in dd:
+            r = rows[sid[7:]] if sid.startswith('ruling/') else None
+            c = cases.get(sid)
+            out[i][sid] = [sid, r[2] if r else c['n'], r[3] if r else c.get('cit') or '', r[4] if r else date(c), disp, 'm']
+    for i, m in out.items():
+        for sid, x in m.items():
+            low = lower['c'].get(sid)
+            if low and x[5] != 'm' and low[0].startswith('cadc-'):      # the judgment before the Court was the appeals court's
+                x[4], x[5] = lower['disp'].get(str(low[3]), '') or x[4], 'u'
+            x[4] = DID.get(sid, x[4])
+    for (i, sid) in (('2314354', '2007/07-290'), ('2453223', '2007/06-1195'), ('2453368', '2007/06-1195'), ('1668378', '1987/87-1279'), ('1531559', '1983/81-757'), ('1797191', '1992/91-740'), ('2002244', 'ruling/o105614'), ('1604159', '1975/75-436'),
+                     ('1599785', '1994/93-1170'), ('2662368', '2014/13-1080')):
+        if sid in out.get(i, {}):
+            out[i][sid][5] = 'u'
+    res = {i: sorted(m.values(), key=lambda x: x[3]) for i, m in sorted(out.items()) if m}
+    open(OUT, 'w', encoding='utf-8', newline='').write('{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, ensure_ascii=False) for k, v in res.items()) + '\n}\n')
+    D.log(f"{len(res)} district decisions, {len({x[0] for v in res.values() for x in v})} Supreme Court cases and rulings, first evidence {dict(n)}")
+
+
+def party_in(D, dd, by_cite, m, name):
+    return any(D.words(dd[i]['n']) & D.words(name) - D.OFFICES for i in by_cite.get(cite_key(m), []))
+
+
+def publish():
+    dd, out = district(), {}
+    for i, v in json.load(open(OUT, encoding='utf-8')).items():
+        e = dd.get(i)
+        for sid, name, cite, when, disp, how in v if e else ():
+            out.setdefault(sid, []).append([COURT, e['d'][:4], i, e['n'], e.get('c') or e.get('no') or '', disp, how])
+    for v in out.values():
+        v.sort(key=lambda x: (x[1], x[2]), reverse=True)
+    open('docs/data/sc-district.js', 'w', encoding='utf-8', newline='').write('window.SC_DISTRICT=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
+    D.log(f'sc-district.js: {len(out)} Supreme Court cases and rulings')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--find', action='store_true')
+    ap.add_argument('--publish', action='store_true')
+    a = ap.parse_args()
+    if a.find:
+        find()
+    if a.publish:
+        publish()

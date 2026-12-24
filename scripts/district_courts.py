@@ -85,14 +85,24 @@ def cases(court=KEY):
 
 # ---------------------------------------------------------------- the constitutional filter
 
-ART3 = {'a3', 'a3s1', 'a3s2', 'a3s2c1'}
+ART3 = {'a3', 'a3s1', 'a3s1c1', 'a3s2', 'a3s2c1'}
 RX_GROUP = re.compile(r'\b(First|Second|Fourth) Amendment (?=Found|Coalition|Project|Law)')      # parties and litigants, not the amendment
+# words that name the Constitution without being about it
+RX_FORMULA = re.compile(r"""\b(?:Tax ?payers?['’]?s?|Passengers?['’]?s?|Patients?['’]?s?|Police|Officers?['’]?s?|Rights|Credit ?[Cc]ard ?[Hh]olders?['’]?|Members?|Students?|Homeowners?['’]?|Tenants?['’]?|Residents?['’]?|Consumers?|Customers?['’]?|Workers?|Employees?['’]?)[,\s]{1,2}Bill\ of\ Rights
+    |Rule\ 50\ of\ the\ Bill\ of\ Rights
+    |(?:aris\w+\ under|secured\ by)\ the\ (?:(?:U\.\ ?S\.|United\ States|Federal)\ )?Constitution,?\ (?:(?:and|or)\ )?(?:federal\ )?(?:laws?|statutes?|treaties)\b
+    |same\ case\ or\ controversy\ under\ Article\ III\ of\ the\ (?:United\ States\ |U\.\ ?S\.\ )?Constitution
+    |\b(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth)\ Amendment\ (?:(?:to\ (?:the\ |its\ |their\ )?(?:[A-Z]\w+\ ){0,3}|(?:as|and)\ )?(?:Exhibit|Agreement|Contract|Lease|Plan|Complaint|Declaration|Settlement|Monitors))""", re.X)
+RX_SCHOOL = re.compile(r'(?i)due process (?:administrative )?(?:hearings?|complaints?)\b')        # the hearing a parent gets under the special education law
 RX_REACH = re.compile(r'personal jurisdiction|minimum contacts|long[- ]arm|nonresident defendant', re.I)
 
 
 def analyze(t, snip=False):
     """build_circuits' tally. In the District of Columbia an unnamed "due process" is the Fifth Amendment's: the Fourteenth binds states."""
-    a = S.bc().analyze(RX_GROUP.sub(r'\1 Amendmt ', t), snip)
+    t = RX_FORMULA.sub('…', RX_GROUP.sub(r'\1 Amendmt ', t))
+    if re.search(r'Individuals with Disabilities|\bIDEA\b|[Hh]andicapped|1415', t):
+        t = RX_SCHOOL.sub('…', t)
+    a = S.bc().analyze(t, snip)
     if a['dp']:
         a['k']['am5'] += a['dp']
         a['dp'] = 0
@@ -110,6 +120,8 @@ def keep(f, t):
         return int(score >= 2 and len(re.findall(r'\bBivens\b', t)) < 2)
     if cl <= ART3:
         return int(score >= 8 or per >= 2)
+    if cl == {'am12'} and re.search(r'Capitol (?:Riot|[Bb]uilding|[Gg]rounds)', t):                    # the count of electoral votes told as background in the January 6 cases
+        return 0
     if cl <= {'am5', 'am14s1'} | ART3 and len(RX_REACH.findall(t)) >= 3:
         return 0
     return 1
@@ -373,52 +385,81 @@ def weight(r):
     return ''
 
 
-NOT_NAME = r"(?!(?:The|This|These|Those|That|A|An|In|On|As|At|If|It|Its|Is|For|To|Of|By|And|But|Or|No|Nor|Not|So|See|Id|Tr|Cir|Ct|Our|Each|Supreme|Superior|District|Circuit|Federal|Trial|Municipal|Juvenile|County|State|Compl|Although|Because|While|When|Whether|Since|Under|With|However|Moreover|Here|There|Plaintiff|Plaintiffs|Defendant|Defendants|U|Judge|Justice|Chief|Even|After|Before|First|Second|January|February|March|April|May|June|July|August|September|October|November|December)\b(?! (?:Street|Avenue|St|Ave|Place)\b))"
-QUAD = r"(?:,? (?:N\. ?W|N\. ?E|S\. ?E|S\. ?W|NW|NE|SE|SW|Northwest|Northeast|Southeast|Southwest)\b\.?)"
-STREET = (r"(?<![\w.§$:-])(?<!Nos\. )(?<!No\. )\d{1,5}(?:-\d+)? (?:[NSEW]\.? )?(?:(?:" + NOT_NAME + r"[A-Z][a-z'’]+|[A-Z]|\d{1,2}(?:st|nd|rd|th|d))(?: [A-Z][a-z'’]+){0,2} "
-          r"(?:Street|St|Avenue|Ave|Road|Rd|Drive|Lane|Ln|Terrace|Boulevard|Blvd|Parkway|Pkwy|Highway|Hwy)\b\.?|" + NOT_NAME + r"[A-Z][a-z'’]+(?: [A-Z][a-z'’]+)? (?:Court|Ct|Place|Pl|Circle|Way|Dr|Ter)\b\.?(?=" + QUAD + r"|,? (?:in )?[A-Z][a-z]+(?: [A-Z][a-z]+)?, |,? (?:Apt|Apartment|Unit|#)))"
-          + QUAD + r"?(?:,? (?:Apt|Apartment|Unit|#)\.? ?#?\w{1,5})?")
+NOT_NAME = r"(?!(?:The|This|These|Those|That|A|An|In|On|As|At|If|It|Its|Is|For|To|Of|By|And|But|Or|No|Nor|Not|So|See|Id|Tr|Cir|Ct|Our|Each|Supreme|Superior|District|Circuit|Federal|Trial|Municipal|Juvenile|County|State|Compl|Although|Because|While|When|Whether|Since|Under|With|However|Moreover|Here|There|Plaintiff|Plaintiffs|Defendant|Defendants|U|Judge|Justice|Chief|Even|After|Before|First|Second|January|February|March|April|May|June|July|August|September|October|November|December)\b(?! (?:Street|Avenue|St|Ave|Place|Terrace|Road|Drive|Lane|Boulevard)\b))"
+QUAD = r"(?:[,.]? ?(?:N\. ?W|N\. ?E|S\. ?E|S\. ?W|NW|NE|SE|SW|Northwest|Northeast|Southeast|Southwest)\b\.?)"
+ORDINAL = r"\d{1,3}(?:st|nd|rd|th|d)"
+WAY = r"(?:Street|St|ST|AVE|Avenue|Ave|Road|Rd|Drive|Lane|Ln|Terrace|Terr|Boulevard|Blvd|Parkway|Pkwy|Highway|Hwy|Alley|Pike|Trail)"
+# "Court", "Place", "Way", "Circle" are ordinary words too: a direction, a town or a flat must follow, or an ordinal go before
+STREET = (r"(?<![\w§$-])(?<!Nos\. )(?<!No\. )(?<!\d[.:])\d{1,5}(?:[-–](?:\d+|[A-Z]))?,? (?:\[ ?\] )?(?:(?:[NSEW]|S\. ?W|N\. ?W|S\. ?E|N\. ?E|SW|NW|SE|NE)\.? |(?:North|South|East|West) )?(?:(?:" + NOT_NAME + r"[A-Z][a-z'’]+(?:[A-Z][a-z]+)?[-.]?|[A-Z0]\.?|IM|" + ORDINAL + r")(?: (?:[A-Z][a-z'’]+|[NSEW])\.?-?){0,2} "
+          + WAY + r"\b\.?|(?:[NSEW]\.? )?" + ORDINAL + r" (?:Place|Pl|Way|Court|Ct|Circle)\b(?! ?Cir)\.?|\d{1,2} (?:Place|Street|St)\b\.?(?=" + QUAD + r")|" + NOT_NAME + r"[A-Z][a-z'’]+(?: [A-Z][a-z'’]+)? (?:(?:Place|Circle)\b\.?|(?:Court|Ct|Pl|Way|Square|Dr|Ter)\b\.?(?=" + QUAD + r"|,? (?:in )?[A-Z][a-z]+(?: [A-Z][a-z]+)?, |,? (?:Apt|Apartment|Unit|#))))"
+          + QUAD + r"?(?:,? (?:Apt|Apartment|Unit|#)\.? ?(?:No\. |#)?\w{1,5})?")
 RX_STREET = re.compile(STREET)
-RX_HOME = re.compile(r"\b(?:resid(?:e[ds]?|ing|ent|ence|ences)|liv(?:es|ed|ing)|homes?|homeowners?|house|household|apartment|dwelling|domicil\w+|mailing address|(?:his|her|their|plaintiff['’]s|defendant['’]s|petitioner['’]s) address|address (?:of|for)"
-                     r"|mother|father|grandmother|parents?|sister|brother|girlfriend|boyfriend|wife|husband|tenants?|families|family|children|AFDC|(?:his|her|their) (?:real )?property|owns?|search(?:ed|es)? warrants?|warrants? (?:for|to search)|bedroom|basement|porch|front door)\b", re.I)
-# a business, an office or a public place keeps its address when no word of someone's home is near
-RX_OFFICE = re.compile(r"\b(?:Suite|Ste|Floor|Room|offices?|Inc|LLC|L\.L\.C|Corp\w*|Company|Co\.|Bank|restaurant|McDonald|store|shop|market|station|hotel|club|bar|nightclub|clinic|hospital|school|church|embassy|chancery|headquarters|Department|Bureau|Commission|Agency|Administration|"
-                       r"permit|license[ds]?|lease[ds]?|landlord|vacant|developer|commercial|business|building|project|museum|jail|courthouse|library|theater|theatre|manager|mailroom|center|section|restaurant|lounge)\b", re.I)
+RX_HOME = re.compile(r"\b(?:resid(?:e[ds]?|ing|ent|ence|ences)|liv(?:es|ed|ing)|homes?|homeowners?|house|household|dwelling|domicil\w+|(?:his|her|their|plaintiff['’]s|defendant['’]s|petitioner['’]s) (?:mailing )?address"
+                     r"|mother|father|grandmother|sister|brother|girlfriend|boyfriend|wife|husband|(?:his|her|their) (?:real )?property|bedroom|driver['’]s license|eviction|evicted|foreclos\w+|return address|pro se|c/o|occupants?|tenants?|to search|warrants?)\b|\b(?:Mr|Mrs|Ms|Dr)\. [A-Z]", re.I)
+# an address stays only where the words next to it say that it is an office, a business or a public place, and none that it is someone's home
+RX_OFFICE = re.compile(r"\b(?:Suite|Ste|Floor|offices?|Inc|LLC|L\.L\.C|LLP|P\.C|Corp|Corporation|Company|Co\.|Bank|restaurant|stores?|supermarket|market|Pharmacy|station|terminal|hotel|inn|nightclub|night ?club|clinic|hospital|school|university|church|"
+                       r"embassy|chancery|headquarters|Department|Dep['’]t|Bureau|Commission|Agency|Administration|Attorney General|Counsel|Attorneys? for|shelter|office building|museum|jail|prison|courthouse|court|library|theater|theatre|mailroom|garage|center|liquor|Mayor|White House|Clerk)\b", re.I)
+# addresses of courts and agencies, whatever stands next to them
+RX_PUBLIC = re.compile(r"(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S")
 RX_PERSON = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr)\. (?:[A-Z][\w.'’-]* ?){1,4}|[Pp]ro [Ss]e|[Pp]laintiffs?|[Dd]efendants?|[Pp]etitioners?),? ?(?:(?:of|at),? )?$")
+MONTH = r"(?:Jan(?:uary|\.)?|Feb(?:ruary|\.)?|Mar(?:ch|\.)?|Apr(?:il|\.)?|May|June?|July?|Aug(?:ust|\.)?|Sept?(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?)"
 RX_PRIVATE = [
-    ('ssn', re.compile(r'(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])')),
-    ('dob', re.compile(r"\b(?:date of birth|d\.?o\.?b\.?|born on)\b[ :,(]{0,4}(?:(?:is|was|as|of|on|listed as)[ :]{1,2})?((?:\d{1,2}[/-]\d{1,2}[/-](?:19|20)?\d\d)|(?:(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, ?\d{4}))", re.I)),
-    ('phone', re.compile(r'(?<![\d-])(?:\(\d{3}\) ?|\d{3}[-.])\d{3}[-.]\d{4}(?![\d-])')),
-    ('mail', re.compile(r'\b[\w.+-]+ ?@ ?(?:[\w-]+(?:\. ?[\w-]+)*\. ?(?:com|net|org|edu|gov|mil|us|info|biz)\b|[\w-]+(?:\.[\w-]+)+|(?=…|\.\.\.))')),
-    ('account', re.compile(r'\b(?:account|passport|license|alien|card) (?:number|no\.?|#)[ :]{0,2}(?:is |was )?((?=[\w-]*\d{4})A?[\d-]{7,})', re.I)),
+    ('ssn', re.compile(r'(?<![\d-])\d{3}[-–‑]\d{2}[-–‑]\d{4}(?![\d-])')),
+    ('ssn', re.compile(r'\b(?:[Ss]ocial [Ss]ecurity (?:[Nn]umber|[Nn]o\.?|#)|SSN|S\.S\. ?#)[^.;\d]{0,25}(\d{3}[ -]?\d{2}[ -]?\d{4}|\d{4})\b(?! (?:tax|U\.S))')),
+    ('dob', re.compile(r"\b(?:birth ?dates?|birthdays?|dates? of birth|D\.?O\.?B\.?|born)\b(?! (?:(?:abroad|in [^.;]{3,40}) )?(?:on or |prior|before|after|between))[^;]{0,90}?\b((?:\d{1,2}[/-]\d{1,2}[/-](?:19|20)?\d\d)|(?:" + MONTH + r" \d{1,2}(?:st|nd|rd|th)?(?:, ?\d{4})?)|(?:\d{1,2} " + MONTH + r",? \d{4}))(?!\d|[/-]\d)")),
+    ('phone', re.compile(r'(?<![\d-])(?:\(? ?\d{3} ?\) ?|\d{3}[-.–])\d{3}[-.–]\d{4}(?![\d-])')),
+    ('phone', re.compile(r"\b(?:tele|cell(?:ular)? )?(?:phone|pager|beeper|fax|[Cc]all(?: \w+)?(?: at)?|that['’]s|Day|Evening)\b(?: (?:numbers?|[Nn]os?\b\.?))?[^.;\d]{0,20}((?:1-)?(?:\d{3}[-–])?\d{3}[-–]\d{4})(?![\d-])")),
+    ('mail', re.compile(r'(?<![\w@/])[\w.+-]+ ?@ ?(?:[\w-]+(?:\. ?[\w-]+)*\. ?(?:com|net|org|edu|gov|mil|us|info|biz|co\.\w\w)\b|[\w-]+(?:\.[\w-]+)+|(?=…|\.\.\.))')),
+    ('account', re.compile(r"\b(?:accounts?|acct|passport|licen[sc]e|alien|card|polic(?:y|ies)|VIN|tag|plate|(?<!Fed\. )(?<!Fed\.)Reg(?:ister|\.)|inmate|PDID|DCDC|I\.?D\.?)[.,]? ?(?:registration )?(?:numbers?|nos?[.,]?|#)?(?: ?(?:is|was|ending in))?[ :(#)·\n]{0,8}((?=[A-Z\d –-]*\d{3})[A-Z]{0,4}-?\d[A-Z\d]*(?:[ –-][A-Z]?\d[A-Z\d]*)*)", re.I)),
+    ('account', re.compile(r'\bVIN\b[ :#]{0,3}(?:[Nn]umbers? |[Nn]o\. )?([A-HJ-NPR-Z\d]{11,17})\b')),
+    ('account', re.compile(r"(?<![\w$§.])#? ?(\d{3,4} \d{3,4} \d{4}(?: \d{4})?)(?= ?\((?:CD|checking|savings)|,? (?:held|in the name))")),
+    ('account', re.compile(r'\b(A ?#? ?\d{2,3}[- ]\d{3}[- ]\d{3})\b')),
 ]
 LEFT = {'ssn': '[number left out]', 'dob': '[date left out]', 'phone': '[number left out]', 'mail': '[e-mail address left out]', 'account': '[number left out]', 'home': '[address left out]'}
 
 
 def core(a):
-    """An address cut down to its number and first word: "721 Yuma Street, S.E." -> "721 yuma\""""
-    return ' '.join(a.lower().split()[:2]).strip(' .,')
+    """An address cut down to its number and two words: "721 Yuma Street, S.E." -> "721 yuma street\""""
+    return ' '.join(re.sub(r'[,.]', '', a.lower()).split()[:3])
 
 
 def private(t, also=()):
     """[start, end, kind] of the private details in a passage: a person's home address, Social Security, account and telephone numbers,
-    birth dates and e-mail addresses. A government e-mail address stays. also: addresses (core) found to be homes elsewhere in the decision."""
+    birth dates and e-mail addresses. A government e-mail address stays, and so does the address of an office, a business or a public place. also: addresses (core) found to be homes elsewhere in the decision."""
     out = []
     for k, rx in RX_PRIVATE:
         for m in rx.finditer(t):
             g = 1 if rx.groups else 0
             if k == 'mail' and re.search(r'\. ?(?:gov|mil)$|uscourts?\.', m[0]):
                 continue
-            if k == 'dob' and (re.search(r'1[78]\d\d$|19[01]\d$', m[g]) or re.search(r'President \w+ was born on $', t[:m.start(g)])):      # history
+            if k == 'dob' and re.search(r'left out\]|\bbetween\b', t[m.start():m.start(1)]):
+                continue
+            if k == 'dob' and (re.search(r'1[78]\d\d$|190\d$', m[g]) or re.search(r'(?:President|Obama)\b[^.]{0,30}$', t[:m.start()]) or re.match(r' (?:birthday )?(?:part(?:y|ies)|celebration|holiday)', t[m.start() + 8:m.end()])):      # history
+                continue
+            # a regulation, a statute, a year or a range of pages is no number of anybody's
+            if k == 'account' and (len(re.sub(r'\D', '', m[g])) < (5 if re.match('acc', m[0], re.I) else 4 if re.match('(?:tag|plate)', m[0], re.I) and re.search('[A-Z]', m[g]) else 6) or re.search(r'^(?:19|20)\d\d[ –-]+(?:19|20)\d\d$|^\d+-\d\d?$|^\d\d-\d\d-(?:19|20)\d\d', m[g]) or re.match(r'reg', m[0], re.I) and not re.match(r'\d{5}-\d{3}$', m[g])
+                                   or re.search(r'(?:Army|Mun\.?|Loan|Hospital|Managerial|Procedures and the) $', t[:m.start()])):
                 continue
             out.append((m.start(g), m.end(g), k))
-    for m in RX_STREET.finditer(t):
-        a, b = t[max(0, m.start() - 130):m.start()], t[m.end():m.end() + 70]
-        if re.search(r"(?:\bv\. |\b[Ii]n re |\bmatter of |\bat |\d, )$", a) and re.search(r"^.{0,60}?(?:\bLLC|\bLtd|\bAssocs?|\bCorp|\bInc|\bP['’]ship|, \d+ (?:F\.|B\.R\.|A\.|U\. ?S\.)|, No\. )", b) or re.search(r'\bv\. $|\b[Ii]n re $', a) or re.match(r",? (?:LLC|L\.L\.C|Tenants?['’]? ?['’]?s? Ass|Assoc|Corp|Ltd)", b):
+    # an address that is a party's name ("3900 Watson Place, Inc.", "2910 Georgia Ave. LLC v. District of Columbia") stays wherever it is
+    firm = r"(?:,? (?:NW|NE|SE|SW|N\. ?W|N\. ?E|S\. ?E|S\. ?W)\.?)?,? (?:LLC|L\.L\.C|L\.? ?P\b|Inc|Tenants?['’]? ?['’]?s? Ass|Ass[o']c?|Co-op|Corp|Ltd|GP)"
+    hits = list(RX_STREET.finditer(t))
+    names = {core(m[0]) for m in hits if re.match(firm, t[m.end():m.end() + 40]) or re.search(r'(?<!Property Located at )(?<!Known as )\bv\. $', t[max(0, m.start() - 30):m.start()])}
+    for m in hits:
+        if core(m[0]) in names or re.match(r'\.? ?(?:L\. ?J|L\. ?Rev)', t[m.end():m.end() + 8]) or re.match(r'(?:19|20)\d\d, ', m[0]):   # "21 Ohio St. L.J. 467", "In 2009, Z Street"
+            continue
+        a, b = t[max(0, m.start() - 130):m.start()], t[m.end():m.end() + 90]
+        if re.search(r"^.{0,75}?(?:, \d+ (?:F\.|B\.R\.|A\.|U\. ?S\.|WL)|, No\. |, 20\d\d WL)", b) or re.search(r'\b[Ii]n re $', a):
             continue                                      # part of a case or company name: "2910 Georgia Ave. LLC v. District of Columbia"
-        home = RX_HOME.search(a) or RX_HOME.search(b) or re.search(r'\b(?:Apt|Apartment|Unit)\b|#', m[0])
-        if RX_PERSON.search(a) or home and not (RX_OFFICE.search(a[-70:]) or RX_OFFICE.search(b[:45])) or re.search(r"\b(?:resid(?:e[ds]?|ing)|liv(?:es|ed|ing)|(?:his|her|their) (?:home|house|apartment|residence|address|property)|foreclosure|mother|grandmother|homeowner|owns? (?:a |real )?(?:[\w-]+ )?property|(?:[Pp]laintiff|[Dd]efendant)['’]?s?['’]? (?:apart ?ment|house|home)\w*|apart ment building)\b[^.;]{0,60}$", a):
-            out.append((m.start(), m.end(), 'home'))
+        if re.match(r"\d+,? (?:U\. ?S|F|S|L|A|N\. ?[EWY]|P|Cal|Ohio|Pa|Va|Md|Mass|Wall|Stat|Fed|Cong|Op|Harv|Yale|Colum|Geo|Mich|Minn|Tex|Fla|Ga|Ill|Ind)\. ?(?:St|Ct|L|Supp|App|2d|3d|Rev|Reg|Rec)?\b(?!.*(?:Street|Avenue|Road|Ave|Drive))", m[0]) or re.search(r"\b(?:St|Ct|Cir)\. ?\d?d?\b ?\d", m[0] + b[:6]) and not re.search(QUAD, m[0]):
+            continue                                      # "21 Ohio St. 14", "105 S. Ct. 12"
+        if RX_PUBLIC.match(m[0]):
+            continue
+        near = re.search(r'[^.;]*$', re.sub(r'\b(?:St|Ave|Mr|Mrs|Ms|Dr|No|Inc|Co|Corp|[A-Z])\.', lambda x: x[0][:-1] + ' ', a))[0]
+        if RX_OFFICE.search(re.sub(r'(?:Metropolitan )?Police Department|\bMPD\b', ' ' * 24, near)[-80:]) or RX_OFFICE.search(b[:50]) or re.search(r'Suite|Floor', b[:30]):
+            if not (RX_HOME.search(near) or RX_PERSON.search(a) or re.search(r'\b(?:Apt|Apartment|Unit)\b|#', m[0]) or re.search(r"\b(?:home|residence|apartment|house)\b", b[:40])):
+                continue
+        out.append((m.start(), m.end(), 'home'))
     if also:
         out += [(m.start(), m.end(), 'home') for m in RX_STREET.finditer(t) if core(m[0]) in also]
     out = sorted(set(out))
@@ -508,6 +549,7 @@ def do_build():
     S.bc().get_linker()                             # loaded once, shared by the workers
     flags = json.load(open(raw('flags.json'), encoding='utf-8'))
     ap = json.load(open(raw('appeals.json'), encoding='utf-8'))
+    su = json.load(open('data/district-supreme.json', encoding='utf-8'))
     S.ROOT = 'data/raw/statecourts'
     recs = [dict(r, ops=[{k: v for k, v in o.items() if k != 'text'} for o in r['ops']]) for r in cases()]
     n0 = len(recs)
@@ -555,6 +597,8 @@ def do_build():
             e['w'] = w
         if ap.get(i):
             e['ap'] = ap[i]
+        if su.get(i):                       # Supreme Court review (district_supreme.py --find)
+            e['su'] = su[i]
         if r.get('dk', {}).get('id'):
             e['dk'] = r['dk']['id']
         if by.get(i):
@@ -576,7 +620,7 @@ def do_build():
     moved = {i: f"{meta[k]['date'][:4]}/{k}" for i, k in twins.items() if k in info}
     atomic_write(f'{INDEX}/moved-{KEY}.js', f'window.DISTRICT_MOVED=window.DISTRICT_MOVED||{{}};window.DISTRICT_MOVED["{KEY}"]={dumps(moved)};')
     out = {'updated': time.strftime('%Y-%m-%d'), 'courts': {KEY: {
-        'name': NAME, 'short': 'District of Columbia', 'bb': 'D.D.C.', 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)),
+        'name': NAME, 'short': 'District of Columbia', 'bb': 'D.D.C.', 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)), 'nsu': sum(1 for i in info if su.get(i)),
         'from': min(meta[i]['date'] for i in info)[:4], 'to': max(meta[i]['date'] for i in info)[:4], 'last': max(meta[i]['date'] for i in info),
         'dec': {k: v for k, v in sorted(years.items())}}}}
     atomic_write('docs/data/district-courts.js', 'window.DISTRICT_COURTS=' + dumps(out) + ';')
@@ -592,7 +636,10 @@ def shard_docs():
 
 # looser than private(): what a person should look at before anything is uploaded
 RX_LOOK = [('address', RX_STREET), ('ssn', re.compile(r'\b(?:SSN|[Ss]ocial [Ss]ecurity [Nn]umber)\b[^.]{0,40}\d{3}')), ('digits', re.compile(r'(?<!\d)\d{3}[- ]\d{2}[- ]\d{4}(?!\d)')),
-           ('dob', re.compile(r'\b(?:DOB|[Dd]ate of [Bb]irth|born on)\b[^.]{0,20}\d')), ('mail', re.compile(r'[\w.+-]+@[\w-]+\.(?!gov|mil)\w+'))]
+           ('dob', re.compile(r'\b(?:DOB|[Dd]ates? of [Bb]irth|[Bb]irth ?dates?|[Bb]irthday|born)\b[^.;]{0,80}?(?<!\d)(?:\d{1,2}(?:st|nd|rd|th)?,? (?:19|20)\d\d|\d+/\d+/\d+)')), ('mail', re.compile(r'[\w.+-]+ ?@ ?[\w-]+\. ?(?!gov|mil)\w+')),
+           # wider nets than private() casts, so that a kind it misses is seen
+           ('street', re.compile(r'(?<!\d)\d{2,5},? (?:[NSEW]\.? )?(?:\w[\w.’\'-]* ){1,3}(?:Street|Avenue|Road|Drive|Lane|Terrace|Place|Court|Way|Boulevard|Ave|St|Rd|Dr|Pl)\b\.?,? (?:[NS]\. ?[EW]|[NS][EW]|North|South|Apt|#)')),
+           ('flat', re.compile(r'\b(?:Apt|Apartment|Unit)\b\.? ?(?:No\. |# ?)?\d+')), ('phone', re.compile(r'(?<![\d.§-])\d{3}[-–.] ?\d{4}(?![\d-])')), ('account', re.compile(r'(?i)\b(?:account|passport|policy|licen[sc]e|VIN)\b[^.;]{0,15}\d{5}'))]
 
 
 def do_scan(show):

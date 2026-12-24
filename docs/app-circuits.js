@@ -785,6 +785,15 @@
   /* Supreme Court case page, Details panel: the court of appeals decision the Court reviewed (data/sc-lower.js, scripts/scotus_lower.py) */
   function mountBelow(el, scId) {
     if (!el) return;
+    // the trial court's decision, under whatever is said of the decision below (data/sc-district.js, scripts/district_supreme.py)
+    const trial = loadData('sc-district', 'SC_DISTRICT').catch(() => ({})).then(T => T[scId] || []);
+    const addTrial = () => trial.then(L => {
+      if (!L.length || !el.isConnected) return;
+      const direct = el.hidden && L.every(x => x[6] !== 'u');
+      if (el.hidden) el.innerHTML = '<dl class="kv"></dl>';
+      el.querySelector('dl').insertAdjacentHTML('beforeend', `<dt>${direct ? 'Decision below' : 'Trial court'}</dt>${L.map(([k, y, id, name, cite, did]) => `<dd><a href="#/district-court/${esc(k)}/${esc(y)}/${esc(id)}"><i>${esc(name)}</i></a>, ${esc(cite)} (D.D.C. ${esc(y)})${direct && did ? `<span class="muted-line" style="font-size:12px;display:block">${esc(did.charAt(0).toUpperCase() + did.slice(1))}</span>` : ''}</dd>`).join('')}`);
+      el.hidden = false;
+    });
     LexCore.casePart('sc-lower', scId).then(M => {
       const r = M && M.c[scId];
       if (!el.isConnected) return;
@@ -811,7 +820,7 @@
         el.innerHTML = `<dl class="kv"><dt>Decision below</dt><dd><a href="${caseHref(court, e)}"><i>${esc(e.n)}</i></a>, ${esc(e.c || cite)} (${esc(courtName(court))} ${esc((e.d || '').slice(0, 4))})${DISP[disp] ? `<span class="muted-line" style="font-size:12px;display:block">The Court ${esc(DISP[disp])}</span>` : ''}</dd></dl>`;
         el.hidden = false;
       });
-    }).catch(() => {});
+    }).catch(() => {}).then(addTrial);
   }
 
   window.LexCircuits = {

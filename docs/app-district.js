@@ -45,6 +45,9 @@
   // appeals: [id, date, name, cite, outcome, 'n' same case number | 'c' cites this decision, on this site, year, status]
   const appealTag = e => { const L = e.ap || []; if (!L.length) return ''; const o = L[L.length - 1][4]; return `<span class="tag" title="The D.C. Circuit decided an appeal in this case">Appealed${o && L.length === 1 ? ': ' + esc(o) : ''}</span>`; };
 
+  // Supreme Court review: [case id or 'ruling/<id>', name, cite, date, what it did, 'u' the appeals court's judgment was before it, else this court's]
+  const reviewTag = e => { const L = e.su || []; if (!L.length) return ''; const o = L.length === 1 ? L[0][4] : ''; return `<span class="tag" title="The Supreme Court reviewed this case">Supreme Court${o ? ': ' + esc(o) : ' review'}</span>`; };
+
   const PAGE = 100;
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Cases</a><span>/</span>${crumbs}</div>
@@ -56,7 +59,7 @@
       <div class="card-meta">${e.c ? `<span class="jn">${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>${esc(noOf(e.no))}</span>` : ''}${e.cb ? `<span title="Later decisions of the same court that cite this one">Cited by ${fmt(e.cb)}</span>` : ''}</div>
       <h3><a href="${caseHref(k, e)}">${esc(e.n)}</a></h3>
       ${e.j ? `<p class="abs">${bench(e)} ${esc(e.j)}.</p>` : ''}
-      <div class="tags">${appealTag(e)}${kindTag(e)}${(e.k || []).slice(0, 3).map(c => `<span class="tag">${esc(clause(c))}</span>`).join('')}${sc ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${sc}${sc >= 25 ? ' or more' : ''} Supreme Court case${sc === 1 ? '' : 's'}</span>` : ''}</div>
+      <div class="tags">${reviewTag(e)}${appealTag(e)}${kindTag(e)}${(e.k || []).slice(0, 3).map(c => `<span class="tag">${esc(clause(c))}</span>`).join('')}${sc ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${sc}${sc >= 25 ? ' or more' : ''} Supreme Court case${sc === 1 ? '' : 's'}</span>` : ''}</div>
     </article>`;
   }
 
@@ -73,14 +76,14 @@
         <div class="wrap cc-body"><p class="muted-line" style="margin:0 0 12px">A district court's decision settles its own case. It is not binding on other judges, even in the same district.</p>
         <div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${here({ d: v === ds[0] ? undefined : v, k: undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="dc-form" class="cc-search"><input class="input" id="dc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, number, citation…" aria-label="Search this decade"></form>
-          <div class="cc-checks"><label class="check"><input type="checkbox" id="dc-ap" ${ap ? 'checked' : ''}> With an appeal</label><label class="check" title="Printed in the Federal Supplement or a similar reporter"><input type="checkbox" id="dc-pr" ${pr ? 'checked' : ''}> In a printed reporter</label></div></div>
+          <div class="cc-checks"><label class="check"><input type="checkbox" id="dc-ap" ${ap ? 'checked' : ''}> Appealed or reviewed</label><label class="check" title="Printed in the Federal Supplement or a similar reporter"><input type="checkbox" id="dc-pr" ${pr ? 'checked' : ''}> In a printed reporter</label></div></div>
         <div id="dc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       document.getElementById('dc-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('dc-q').value.trim() || undefined }); });
       document.getElementById('dc-ap').addEventListener('change', ev => { location.hash = here({ ap: ev.target.checked ? '1' : undefined }); });
       document.getElementById('dc-pr').addEventListener('change', ev => { location.hash = here({ pr: ev.target.checked ? '1' : undefined }); });
       loadDecade(k, d).then(L => {
         const ws = q.toLowerCase().split(/\s+/).filter(Boolean);
-        const list = L.filter(e => (!ap || e.ap) && (!pr || printed(e)) && (!kf || (e.k || []).includes(kf)) && ws.every(w => [e.n, e.no, e.j, e.c].join(' ').toLowerCase().includes(w)));
+        const list = L.filter(e => (!ap || e.ap || e.su) && (!pr || printed(e)) && (!kf || (e.k || []).includes(kf)) && ws.every(w => [e.n, e.no, e.j, e.c].join(' ').toLowerCase().includes(w)));
         const kc = {}; L.forEach(e => (e.k || []).forEach(c => { kc[c] = (kc[c] || 0) + 1; }));
         const el = document.getElementById('dc-list'); if (!el) return;
         el.innerHTML = `<div class="cc-clauses">${Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, n]) => `<a class="tag${c === kf ? ' on' : ''}" href="${here({ k: c === kf ? undefined : c })}">${esc(clause(c))} <span class="n">${fmt(n)}</span></a>`).join('')}</div>
@@ -104,7 +107,7 @@
   function authority(e) {
     const by = e.w === '3' ? 'Decision of a three-judge district court. An appeal from one goes straight to the Supreme Court.'
       : e.w === 'm' ? 'Decision or recommendation of a magistrate judge, which a district judge can review.' : 'A trial court decision.';
-    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length ? '' : e.w === '3' ? ' Check whether the Supreme Court reviewed it before relying on it.' : ' This site has not found a D.C. Circuit decision in the case. That is no guarantee, so check for later history before relying on it.'}`;
+    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length || (e.su || []).length ? '' : e.w === '3' ? ' Check whether the Supreme Court reviewed it before relying on it.' : ' This site has not found a D.C. Circuit decision in the case. That is no guarantee, so check for later history before relying on it.'}`;
   }
   function appeals(e) {
     const L = e.ap || [];
@@ -113,6 +116,14 @@
       <div class="muted-line" style="margin:2px 0 0">${out ? `<b>${esc(cap(out))}.</b> ` : ''}${how === 'c' ? 'The opinion cites this decision.' : 'Same case, by its number.'}</div></li>`;
     return `<h2 class="cc-h2">On appeal</h2><ul class="cc-sclist">${L.map(li).join('')}</ul>
       <p class="muted-line" style="font-size:13px">Decisions of the D.C. Circuit in this case. A case can have several rulings and appeals, so the appeal may concern a ruling other than this one. The outcome is read from the appeals opinion's closing words, and is left out where they are not plain.${L.some(x => !x[6]) ? ' ↗ opens a decision at CourtListener.' : ''}</p>`;
+  }
+
+  function review(e) {
+    const L = e.su || [];
+    if (!L.length) return '';
+    const li = ([id, name, cite, date, did, how]) => `<li><a href="#/${id.startsWith('ruling/') ? '' : 'case/'}${esc(id)}"><i>${esc(name)}</i></a> <span class="muted">${esc([cite, date.length > 4 ? fmtDate(date) : date].filter(Boolean).join(' · '))}</span>
+      <div class="muted-line" style="margin:2px 0 0">${did ? `<b>${esc(cap(did))}.</b> ` : ''}${how === 'u' ? 'The Court reviewed the D.C. Circuit’s judgment in the case.' : 'The Court reviewed this court’s judgment directly.'}</div></li>`;
+    return `<h2 class="cc-h2">Supreme Court review</h2><ul class="cc-sclist">${L.map(li).join('')}</ul>`;
   }
 
   /* #/district-court/<court>/<year>/<id>?tab=opinion|cited|authorities */
@@ -142,7 +153,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/district-courts">District courts</a><span>/</span><a href="${hashFor('district-courts', { d: dec })}">${esc(o.short)}, ${esc(dec)}s</a></div>
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · ' + esc(noOf(e.no)) : ''}</div>
-        ${e.w || e.ap ? `<div class="tags cc-flags">${appealTag(e)}${kindTag(e)}</div>` : ''}
+        ${e.w || e.ap || e.su ? `<div class="tags cc-flags">${reviewTag(e)}${appealTag(e)}${kindTag(e)}</div>` : ''}
         <div class="case-acts" id="dc-cite"></div>
         <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([t, l]) => `<a href="${esc(href(t))}" data-tab="${t}" role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
@@ -150,10 +161,10 @@
             ${e.j ? `<dt>${bench(e)}</dt><dd>${esc(e.j)}</dd>` : ''}
             <dt>Authority</dt><dd>${authority(e)}</dd>
             ${(e.k || []).length ? `<dt>Constitution</dt><dd>${e.k.map(c => `<a class="tag" href="${esc(hashFor('corner/constitution', { c }))}">${esc(clause(c))}</a>`).join(' ')}</dd>` : ''}
-            ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length}${sc.length >= 25 ? ' or more' : ''} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
+            ${sc.length ? `<dt>Precedents</dt><dd>Cites ${sc.length}${sc.length >= 25 ? ' or more' : ''} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
             ${later.length ? `<dt>Cited by</dt><dd><a href="${esc(href('cited'))}" data-go="cited">${fmt(rec.n)} later decision${rec.n === 1 ? '' : 's'}</a> of this court</dd>` : ''}
           </dl>
-          ${appeals(e)}
+          ${review(e)}${appeals(e)}
           <div class="briefs">
             <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
             <a class="brief" href="https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/" target="_blank" rel="noopener"><b>CourtListener</b><span>Citing opinions and the court's own copy where there is one</span><em>courtlistener.com ↗</em></a>
@@ -205,7 +216,7 @@
     app.innerHTML = `<div class="fade-in">${head('<a href="#/district-courts">District courts</a>', 'Decision not found', 'This decision is not in the list. <a href="#/district-courts">Browse district court decisions →</a>')}</div>`;
   }
   window.LexDistrict = {
-    _test: { clause, printed, bench, authority, appeals, noOf },
+    _test: { clause, printed, bench, authority, appeals, review, noOf },
     view(seg, params) { return seg[0] === 'district-court' && seg[3] ? viewCase(seg[1], seg[2], seg[3], params) : viewCourt(seg[1] || 'dcd', params); },
     find: (k, y, id) => loadDecade(k, decOf(y)).then(L => L.find(e => String(e.i) === String(id)))
   };

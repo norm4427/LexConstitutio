@@ -100,9 +100,11 @@
         <div class="case-acts" id="ru-cite">${pdf ? `<a class="btn btn-sm" href="${esc(pdf)}" target="_blank" rel="noopener">PDF at supremecourt.gov ↗</a>` : ''}</div>
         <div class="ru-kind"><b>${KIND[r[1]].one}${r[7] ? ': ' + esc(r[7].charAt(0).toLowerCase() + r[7].slice(1).replace(': ', ', ')) : ''}</b><p>${weight(r)}</p></div>
         ${d.o ? `<p class="ru-order"><b>The order:</b> ${esc(d.o)}</p>` : ''}
+        <div id="ru-below" hidden></div>
         <div id="ru-text"${short ? ' class="ru-short"' : ''}></div></div></div></div>`;
       const citeFor = pin => window.LexCite && r[3] ? LexCite.build({ name: r[2], cite: r[3], date: r[4], court: '', pin }) : null;
       if (window.LexCite && r[3]) { LexCite.pinSource = null; const box = document.createElement('span'); document.getElementById('ru-cite').prepend(box); LexCite.button(box, citeFor); }
+      loadScriptOnce('app-circuits.js').then(() => window.LexCircuits.mountBelow(document.getElementById('ru-below'), 'ruling/' + id)).catch(() => {});
       const rid = 'r/' + id;
       (window.OPINIONS = window.OPINIONS || {})[rid] = d;
       window.LC_OPINION.show(document.getElementById('ru-text'), { id: rid, n: r[2] }, {
