@@ -502,3 +502,32 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Footer copyright wording:** not opened.
 - **Verdict:** blocked. The rules page returned 403 to a generic agent; per the New Jersey stop
   rule, no further NJ state host was requested. Revisit if njcourts.gov stops returning 403.
+
+## NM — New Mexico · verdict: blocked (403 on the official rules host) · read Dec 24, 2026
+
+- **Rules page:** the NM Judiciary site (nmcourts.gov) has no court-rules section in its
+  navigation (it offers Forms & Files, Resources, etc., not the rule text). New Mexico's court
+  rules are the NMRA (New Mexico Rules Annotated), the official publication of the **New Mexico
+  Compilation Commission** at **nmonesource.com** ("New Mexico One Source of Law").
+- **Sets with full current text / format:** not read — the official rules host 403'd (below).
+  (New Mexico's rule sets include Rules of Civil Procedure for the District Courts, Rules of
+  Criminal Procedure, Rules of Appellate Procedure and Rules of Evidence, all compiled in the
+  NMRA.)
+- **Host:** the official rules publisher is nmonesource.com (Compilation Commission, a Lexum/
+  CanLII-style platform — same software as Arkansas). nmcourts.gov (reachable) does not host the
+  rule text.
+- **robots.txt:** nmcourts.gov — HTTP 200 but empty (0 bytes), no restriction. nmonesource.com
+  — HTTP 200, `User-agent: *` disallows only a few specific `/icm/` item pages; the rules nav is
+  allowed by robots. **But** my first request to the rules navigation
+  (https://nmonesource.com/nmos/en/nav.do) returned **HTTP 403 Forbidden**. Under the project's
+  rules a 403 means stop for that host: nmonesource.com got no further requests. (New Mexico is
+  not one of the two states where one 403 stops the whole state, so nmcourts.gov was still read.)
+- **Terms page:** not reached for the rules host (403). On nmcourts.gov the footer is the policy
+  itself (see below); no separate terms page was opened because that host does not carry the
+  rule text.
+- **Footer copyright wording (nmcourts.gov):** "© 2026 New Mexico Judicial Branch. All rights
+  reserved." (nmcourts.gov does not host the rules; the rules host nmonesource.com was blocked
+  before any footer could be read).
+- **Verdict:** blocked. The official rule text host (nmonesource.com) returned 403 to a generic
+  agent though robots allowed the path; the block was not worked around, and the court site does
+  not carry the rule text. Revisit if nmonesource.com stops returning 403.
