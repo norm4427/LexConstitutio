@@ -107,3 +107,35 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   file each on the official Legislature host; evidence is statutory. robots.txt allows
   `/CourtRules/`, the only footer policy link (a contact page) states no reuse limit, and the
   footer carries a bare "© Legislative Counsel Bureau" with no rights-reserved claim.
+
+## OR — Oregon · verdict: partial (appellate + UTCR; civil/criminal/evidence statutory) · read Dec 24, 2026
+
+- **Rules page:** https://www.courts.oregon.gov/rules/Pages/default.aspx (Oregon Judicial
+  Department's own host, courts.oregon.gov).
+- **Sets with full current text / format:** The Rules Center lists Uniform Trial Court Rules
+  (UTCR, statewide trial-court rules), Supplementary Local Court Rules, and the Oregon Rules of
+  Appellate Procedure (ORAP). Of the four standard sets, only **appellate (ORAP)** is a
+  court-adopted rule set here; its current text is served from a court document library at
+  `/rules/ORAP/` (per-rule PDFs rendered through a SharePoint "Current and Future Rules" table).
+  Oregon's **civil** procedure (ORCP) is adopted by the Council on Court Procedures and
+  codified, not in this center; **criminal** procedure is statutory (ORS); **evidence** is
+  statutory (Oregon Evidence Code). So civil/criminal/evidence are not present as court rules.
+- **Host:** court's own (courts.oregon.gov), not a commercial publisher. (ORAP amendment
+  temporary-text PDFs also live on the court host; a few cross-links point to
+  oregonlegislature.gov for ORS, and to oregonlaws.org, a third-party, for ORS citations.)
+- **robots.txt (courts.oregon.gov):** HTTP 200. `User-agent: *` disallows only `/_Layouts`,
+  `/Style%20Library`, `/_vti_bin`, `/Pages/Search*.aspx`, `/Pages/404.aspx` and a few test
+  payment/billing pages; `/rules/` and `/courts/appellate/rules/` are allowed.
+- **Terms page:** footer links "Policies" → https://www.courts.oregon.gov/Pages/policies.aspx
+  and "Privacy" → /Pages/privacy.aspx. Deciding words (Policies page): "The information here is
+  not an official court record ... We provide it as is." and "you are subject to the external
+  site's policies and copyrights" (that last is about external links, not its own content). The
+  page disclaims accuracy and liability only; it states no limit on copying the rule text and
+  claims no copyright over its own content.
+- **Footer copyright wording (rules page):** none — the footer is Site Information / Policies /
+  Privacy / Site Map / ADA, with no "© ... All Rights Reserved" line.
+- **Verdict:** partial. Only the appellate set (ORAP) is a court-adopted rule set (plus the
+  statewide UTCR, not one of the four); the other three are statutory. For ORAP the source is
+  candidate-quality: court host, robots allows `/rules/`, no restrictive terms, no
+  rights-reserved footer. Note the ORAP list is JS-rendered (SharePoint), so an importer would
+  read the document-library view, not static HTML.
