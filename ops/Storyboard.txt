@@ -45,13 +45,7 @@ Rules for Antigravity:
 - Don't touch the Codex items above or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-New items start at 34. Open:
-31. Subject crosswalk, first draft (antigravity/subject-crosswalk): the site's subject systems don't know about each other:
-   Supreme Court Database issues (issues.js), the 125 research doctrines, learning doctrine and Guide topics, Corner topics,
-   case tags, article topics, state issues (state-issues.js) and rights questions (rights.js). Write a machine-suggested
-   map between them to data/subject_crosswalk_draft.json, each pair with its reason and a confidence, and a review list in
-   PLANS/subject-crosswalk.md with every low-confidence pair. Don't show anything on the site: the owner checks the draft
-   first, then a later item adds "Also see" links. Status: draft merged Dec 22, waiting on the owner's review of PLANS/subject-crosswalk.md
+New items start at 34. None open.
 
 
 KIRO TASKS (the owner runs these in Kiro on a computer without the PC's data; other sessions: don't start these items)
@@ -77,8 +71,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
 - agency guidance: agencies' own lists, and court decisions that set guidance aside (PLANS/agency-guidance.md).
-- elements and standards directory (#39 in PLANS/research-features.md), once the owner approves the subject crosswalk. It
-  reuses the argument maps. The rest of that list is built.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -96,7 +88,6 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 
 
 OWNER STEPS
-- subject crosswalk: review PLANS/subject-crosswalk.md (Antigravity item 31; the elements directory waits on it too).
 - DC attorney general opinions: seven are ready but on hold until the owner has written permission (oag@dc.gov).
 - state administrative codes: say whether to use any of the 22 states whose terms are unclear or the 9 that restrict reuse
   (PLANS/kiro-state-admin-terms.md). Minnesota and North Carolina stay (decided Dec 23; look again if the site ever has ads or charges).

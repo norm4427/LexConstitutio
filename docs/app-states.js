@@ -102,6 +102,7 @@
     ${I.sc && I.sc.length ? `<section class="section"><h2>Supreme Court decisions</h2><ul class="si-sc">${I.sc.map(c => `<li><a href="#/case/${esc(c[0])}"><i>${esc(c[1])}</i></a> <span class="si-yr">(${esc(String(c[2]))})</span>${c[3] ? `<p>${esc(c[3])}</p>` : ''}</li>`).join('')}</ul>
       ${I.doc ? `<p><a class="btn btn-ghost" href="#/doctrines/${esc(I.doc[0])}">${esc(I.doc[1])} doctrine page →</a></p>` : ''}</section>` : ''}
     ${relatedHtml(D, id)}
+    <section class="section si-first"><div data-also="states:${esc(id)}"></div></section>
     <section class="section"><p class="attrib">How states were sorted: ${esc(I.how || '')} States are placed only on the wording of the sections quoted; where the text didn’t settle a stance, the state is left unclassified. A court may have blocked a law, and codes change, so check the current code. Appeals decisions come from CourtListener (Free Law Project).</p></section></div>`;
     if (tab === 'map') wireMap(D, I);
     else wireTable(D, I);

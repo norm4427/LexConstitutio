@@ -1,0 +1,208 @@
+# The elements and standards directory (#/elements), built by scripts/build_elements.py. Names and one-line descriptions are written by
+# Claude and labelled so on the page; every quotation is the Court's own opinion (majority, plurality only when marked) and is checked
+# word for word, so an edit here that the opinion doesn't bear out stops the build.
+#   == group        = id | name | doctrine ids | words to search later courts with
+#   > what the test is for        - element | U.S. cite | quotation   (a second quotation: indented line "| cite | quotation")
+== Getting into federal court
+= standing | Article III standing | standing | standing injury in fact traceable redressable
+> What every plaintiff must show before a federal court can hear the case.
+- Injury in fact | 504 U.S. 555 | the plaintiff must have suffered an "injury in fact"
+- Concrete, even when a statute was violated | 578 U.S. 330 | Article III standing requires a concrete injury even in the context of a statutory violation.
+- Causation | 504 U.S. 555 | there must be a causal connection between the injury and the conduct complained of
+- Redressability | 504 U.S. 555 | it must be "likely," as opposed to merely "speculative," that the injury will be "redressed by a favorable decision."
+- Who must prove it | 504 U.S. 555 | The party invoking federal jurisdiction bears the burden of establishing these elements.
+= associational-standing | Standing for an association's members | organizational-standing | association standing members germane purpose participation
+> When a group may sue on its members' behalf.
+- A member could sue alone | 432 U.S. 333 | its members would otherwise have standing to sue in their own right
+- The suit fits the group's purpose | 432 U.S. 333 | the interests it seeks to protect are germane to the organization's purpose
+- Members need not take part | 432 U.S. 333 | neither the claim asserted nor the relief requested requires the participation of individual members in the lawsuit
+= ripeness | Ripeness | ripeness | ripeness fitness hardship withholding review
+> Whether a challenge has come too early.
+- Fitness and hardship | 387 U.S. 136 | both the fitness of the issues for judicial decision and the hardship to the parties of withholding court consideration
+- Not contingent on future events | 523 U.S. 296 | contingent future events that may not occur as anticipated, or indeed may not occur at all.
+= mootness | Exceptions to mootness | capable-of-repetition voluntary-cessation | mootness capable of repetition voluntary cessation
+> When a court may still decide a dispute that seems to be over.
+- Too short to litigate | 423 U.S. 147 | the challenged action was in its duration too short to be fully litigated prior to its cessation or expiration
+- Likely to happen again to the same party | 423 U.S. 147 | there was a reasonable expectation that the same complaining party would be subjected to the same action again
+- Voluntary cessation | 528 U.S. 167 | subsequent events made it absolutely clear that the allegedly wrongful behavior could not reasonably be expected to recur
+= political-question | Political question | political-question | political question textually demonstrable commitment manageable standards
+> Signs that the Constitution leaves an issue to the other branches. The first two carry the most weight.
+- Committed to another branch | 369 U.S. 186 | a textually demonstrable constitutional commitment of the issue to a coordinate political department
+- No standards to apply | 369 U.S. 186 | a lack of judicially discoverable and manageable standards for resolving it
+- A policy choice comes first | 369 U.S. 186 | the impossibility of deciding without an initial policy determination of a kind clearly for nonjudicial discretion
+= younger | Younger abstention | younger-abstention | Younger abstention ongoing state proceeding important state interests adequate opportunity
+> When a federal court must stay out of a pending state proceeding.
+- The kinds of proceedings covered | 571 U.S. 69 | "state criminal prosecutions," "civil enforcement proceedings," and "civil proceedings involving certain orders that are uniquely in furtherance of the state courts' ability to perform their judicial functions."
+- Important state interests | 457 U.S. 423 | do the proceedings implicate important state interests
+- A chance to raise the federal claim there | 457 U.S. 423 | is there an adequate opportunity in the state proceedings to raise constitutional challenges
+= personal-jurisdiction | Specific personal jurisdiction | personal-jurisdiction | specific personal jurisdiction purposeful availment arise out of or relate to contacts
+> When a court may bind a defendant from another state on claims tied to its contacts there.
+- Purposeful availment | 471 U.S. 462 | it is essential in each case that there be some act by which the defendant purposefully avails itself of the privilege of conducting activities within the forum State
+- The claim arises from or relates to the contacts | 592 U.S. 351=2020/19-368 | must arise out of or relate to the defendant's contacts
+- Fair play and substantial justice | 326 U.S. 310 | certain minimum contacts with it such that the maintenance of the suit does not offend "traditional notions of fair play and substantial justice."
+== Injunctions and stays
+= preliminary-injunction | Preliminary injunction | | preliminary injunction likelihood of success irreparable harm balance of equities public interest
+> What a party must show to get an order before the case is decided.
+- Likely success on the merits | 555 U.S. 7 | he is likely to succeed on the merits
+- Likely irreparable harm | 555 U.S. 7 | he is likely to suffer irreparable harm in the absence of preliminary relief
+- Balance of equities | 555 U.S. 7 | the balance of equities tips in his favor
+- Public interest | 555 U.S. 7 | an injunction is in the public interest
+- Never automatic | 555 U.S. 7 | A preliminary injunction is an extraordinary remedy never awarded as of right.
+= permanent-injunction | Permanent injunction | | permanent injunction irreparable injury inadequate remedy at law balance of hardships
+> What a party that has won must show to get an injunction.
+- Irreparable injury | 547 U.S. 388 | that it has suffered an irreparable injury
+- Money is not enough | 547 U.S. 388 | that remedies available at law, such as monetary damages, are inadequate to compensate for that injury
+- Balance of hardships | 547 U.S. 388 | that, considering the balance of hardships between the plaintiff and defendant, a remedy in equity is warranted
+- Public interest | 547 U.S. 388 | that the public interest would not be disserved by a permanent injunction
+= stay | Stay pending appeal | | stay pending appeal strong showing irreparably injured
+> What a court weighs before pausing an order during an appeal.
+- Strong showing on the merits | 556 U.S. 418 | whether the stay applicant has made a strong showing that he is likely to succeed on the merits
+- Irreparable injury to the applicant | 556 U.S. 418 | whether the applicant will be irreparably injured absent a stay
+- Injury to others | 556 U.S. 418 | whether issuance of the stay will substantially injure the other parties interested in the proceeding
+- Public interest | 556 U.S. 418 | where the public interest lies
+== Civil rights suits
+= section-1983 | Section 1983 claim | section-1983 | section 1983 color of state law deprivation right secured
+> What a person must prove to sue a state or local officer for violating federal rights.
+- A federal right was violated | 487 U.S. 42 | a plaintiff must allege the violation of a right secured by the Constitution and laws of the United States
+- By someone acting under color of state law | 487 U.S. 42 | must show that the alleged deprivation was committed by a person acting under color of state law
+- By a "person" | 491 U.S. 58 | neither a State nor its officials acting in their official capacities are "persons" under § 1983
+= monell | City liability under section 1983 | section-1983 | municipal liability policy or custom moving force deliberate indifference
+> When a city or county itself is liable.
+- A policy or custom | 436 U.S. 658 | it is when execution of a government's policy or custom, whether made by its lawmakers or by those whose edicts or acts may fairly be said to represent official policy, inflicts the injury
+- Not for its employees' wrongs alone | 436 U.S. 658 | a municipality cannot be held liable solely because it employs a tortfeasor
+- Failure to train | 489 U.S. 378 | the failure to train amounts to deliberate indifference to the rights of persons with whom the police come into contact
+- Causation | 520 U.S. 397 | the municipality was the "moving force" behind the injury alleged
+= qualified-immunity | Qualified immunity | qualified-immunity | qualified immunity clearly established right reasonable official
+> When an officer cannot be sued for damages.
+- The standard | 457 U.S. 800 | government officials performing discretionary functions, generally are shielded from liability for civil damages insofar as their conduct does not violate clearly established statutory or constitutional rights of which a reasonable person would have known
+- Clearly established | 563 U.S. 731 | existing precedent must have placed the statutory or constitutional question beyond debate
+- Either question may come first | 555 U.S. 223 | exercise their sound discretion in deciding which of the two prongs of the qualified immunity analysis should be addressed first
+= excessive-force | Excessive force in an arrest or stop | fourth-amendment | excessive force objective reasonableness severity of crime immediate threat resisting
+> How courts judge force under the Fourth Amendment.
+- Objective reasonableness | 490 U.S. 386 | the question is whether the officers' actions are "objectively reasonable" in light of the facts and circumstances confronting them, without regard to their underlying intent or motivation
+- The facts that matter | 490 U.S. 386 | the severity of the crime at issue, whether the suspect poses an immediate threat to the safety of the officers or others, and whether he is actively resisting arrest or attempting to evade arrest by flight
+- Judged from the scene | 490 U.S. 386 | must be judged from the perspective of a reasonable officer on the scene, rather than with the 20/20 vision of hindsight
+= deliberate-indifference | Unsafe prison conditions | punishment | deliberate indifference inmate substantial risk of serious harm subjective knowledge
+> When a prison official's failure to protect an inmate violates the Eighth Amendment.
+- Substantial risk of serious harm | 511 U.S. 825 | the inmate must show that he is incarcerated under conditions posing a substantial risk of serious harm
+- Actual knowledge | 511 U.S. 825 | the official must both be aware of facts from which the inference could be drawn that a substantial risk of serious harm exists, and he must also draw the inference
+== Due process and equal protection
+= procedural-due-process | Procedural due process | procedural-due-process | procedural due process private interest risk of erroneous deprivation government interest
+> What process is due before the government takes away liberty or property.
+- A protected interest | 408 U.S. 564 | He must, instead, have a legitimate claim of entitlement to it.
+- The private interest | 424 U.S. 319 | the private interest that will be affected by the official action
+- Risk of error and value of more process | 424 U.S. 319 | the risk of an erroneous deprivation of such interest through the procedures used, and the probable value, if any, of additional or substitute procedural safeguards
+- The government's interest | 424 U.S. 319 | the Government's interest, including the function involved and the fiscal and administrative burdens that the additional or substitute procedural requirement would entail
+= unenumerated-rights | Unenumerated fundamental rights | substantive-due-process | substantive due process deeply rooted history tradition careful description fundamental right
+> When due process protects a right the Constitution does not name.
+- Deeply rooted in history | 521 U.S. 702 | "deeply rooted in this Nation's history and tradition,"
+- Carefully described | 521 U.S. 702 | we have required in substantive-due-process cases a "careful description" of the asserted fundamental liberty interest
+= strict-scrutiny | Strict scrutiny of racial classifications | equal-protection | strict scrutiny racial classification narrowly tailored compelling interest
+> The test for any law that sorts people by race.
+- Compelling interest, narrowly tailored | 515 U.S. 200 | such classifications are constitutional only if they are narrowly tailored measures that further compelling governmental interests
+- Every government actor | 515 U.S. 200 | all racial classifications, imposed by whatever federal, state, or local governmental actor, must be analyzed by a reviewing court under strict scrutiny
+= intermediate-scrutiny | Intermediate scrutiny of sex classifications | sex-discrimination | sex classification exceedingly persuasive justification substantially related important objectives
+> The test for a law that treats men and women differently.
+- Exceedingly persuasive justification | 518 U.S. 515 | Parties who seek to defend gender-based government action must demonstrate an "exceedingly persuasive justification" for that action.
+- Important objective, substantially related means | 458 U.S. 718 | the classification serves "important governmental objectives and that the discriminatory means employed" are "substantially related to the achievement of those objectives."
+- A real reason | 518 U.S. 515 | The justification must be genuine, not hypothesized or invented post hoc in response to litigation.
+= rational-basis | Rational basis review | equal-protection | rational basis conceivable state of facts classification
+> The test for ordinary laws that burden no fundamental right or suspect class.
+- Any conceivable basis | 508 U.S. 307 | must be upheld against equal protection challenge if there is any reasonably conceivable state of facts that could provide a rational basis for the classification
+- The challenger's burden | 508 U.S. 307 | those attacking the rationality of the legislative classification have the burden "to negative every conceivable basis which might support it,"
+= discriminatory-purpose | Discriminatory purpose | discriminatory-purpose | discriminatory purpose intent disparate impact historical background sequence of events
+> What proves that a law neutral on its face was meant to discriminate.
+- Intent is required | 429 U.S. 252 | Proof of racially discriminatory intent or purpose is required to show a violation of the Equal Protection Clause.
+- Effect as a starting point | 429 U.S. 252 | may provide an important starting point
+- Historical background | 429 U.S. 252 | The historical background of the decision is one evidentiary source, particularly if it reveals a series of official actions taken for invidious purposes.
+- Sequence of events | 429 U.S. 252 | The specific sequence of events leading up to the challenged decision also may shed some light on the decisionmaker's purposes.
+== Speech, religion and arms
+= incitement | Incitement | incitement | incitement imminent lawless action likely
+> When advocating lawbreaking loses protection.
+- Aimed at imminent lawless action, and likely to cause it | 395 U.S. 444 | except where such advocacy is directed to inciting or producing imminent lawless action and is likely to incite or produce such action
+= time-place-manner | Time, place and manner rules | public-forum | time place manner content neutral narrowly tailored ample alternative channels
+> When the government may regulate how speech happens in a public forum.
+- Content neutral | 491 U.S. 781 | "are justified without reference to the content of the regulated speech,
+- Narrowly tailored | 491 U.S. 781 | they are narrowly tailored to serve a significant governmental interest
+- Other ways to speak | 491 U.S. 781 | they leave open ample alternative channels for communication of the information
+= commercial-speech | Commercial speech | commercial-speech | commercial speech substantial interest directly advances more extensive than necessary
+> When the government may limit advertising.
+- Lawful and not misleading | 447 U.S. 557 | it at least must concern lawful activity and not be misleading
+- Substantial interest | 447 U.S. 557 | we ask whether the asserted governmental interest is substantial
+- Directly advanced | 447 U.S. 557 | whether the regulation directly advances the governmental interest asserted
+- No more than necessary | 447 U.S. 557 | whether it is not more extensive than is necessary to serve that interest
+= obscenity | Obscenity | obscenity | obscenity prurient interest patently offensive serious value community standards
+> When sexual material loses First Amendment protection.
+- Prurient interest | 413 U.S. 15 | whether "the average person, applying contemporary community standards" would find that the work, taken as a whole, appeals to the prurient interest
+- Patently offensive | 413 U.S. 15 | whether the work depicts or describes, in a patently offensive way, sexual conduct specifically defined by the applicable state law
+- No serious value | 413 U.S. 15 | whether the work, taken as a whole, lacks serious literary, artistic, political, or scientific value
+= defamation | Defamation of public officials | defamation | actual malice defamation public official reckless disregard
+> What a public official must prove to win a libel suit about official conduct.
+- Actual malice | 376 U.S. 254 | prohibits a public official from recovering damages for a defamatory falsehood relating to his official conduct unless he proves that the statement was made with "actual malice"
+- Knowing or reckless | 376 U.S. 254 | with knowledge that it was false or with reckless disregard of whether it was false or not
+- Convincing clarity | 376 U.S. 254 | the proof presented to show actual malice lacks the convincing clarity which the constitutional standard demands
+= employee-speech | Speech by public employees | public-employee-speech | public employee speech citizen matter of public concern official duties
+> When a government worker's speech is protected from discipline.
+- Not part of the job | 547 U.S. 410 | when public employees make statements pursuant to their official duties, the employees are not speaking as citizens for First Amendment purposes
+- As a citizen on a matter of public concern | 547 U.S. 410 | The first requires determining whether the employee spoke as a citizen on a matter of public concern.
+- Balance with the employer's interests | 391 U.S. 563 | to arrive at a balance between the interests of the teacher, as a citizen, in commenting upon matters of public concern and the interest of the State, as an employer, in promoting the efficiency of the public services it performs through its employees
+= free-exercise | Free exercise of religion | free-exercise | free exercise neutral generally applicable strict scrutiny
+> When a law that burdens religion must meet strict scrutiny.
+- Neutral, generally applicable laws | 494 U.S. 872 | the right of free exercise does not relieve an individual of the obligation to comply with a "valid and neutral law of general applicability
+- Not neutral | 508 U.S. 520 | if the object of a law is to infringe upon or restrict practices because of their religious motivation, the law is not neutral
+- Not generally applicable | 593 U.S. 522=2020/19-123 | A law also lacks general applicability if it prohibits religious conduct while permitting secular conduct that undermines the government's asserted interests in a similar way.
+= second-amendment | Second Amendment | second-amendment | Second Amendment plain text historical tradition firearm regulation
+> How courts judge gun laws.
+- The plain text covers the conduct | 597 U.S. 1=2021/20-843 | when the Second Amendment's plain text covers an individual's conduct, the Constitution presumptively protects that conduct
+- Historical tradition | 597 U.S. 1=2021/20-843 | the government must demonstrate that the regulation is consistent with this Nation's historical tradition of firearm regulation
+- Principles, not a historical twin | 602 U.S. 680=2023/22-915 | whether the challenged regulation is consistent with the principles that underpin our regulatory tradition
+== Criminal cases
+= terry-stop | Stop and frisk | terry-stops | reasonable suspicion stop frisk armed and dangerous articulable facts
+> When police may stop and pat down a person without probable cause.
+- Specific facts | 392 U.S. 1 | the police officer must be able to point to specific and articulable facts which, taken together with rational inferences from those facts, reasonably warrant that intrusion
+- Belief that the person is armed | 392 U.S. 1 | a reasonably prudent man in the circumstances would be warranted in the belief that his safety or that of others was in danger
+= miranda | Miranda warnings | self-incrimination | Miranda custody interrogation warnings waiver
+> When statements to police need warnings first.
+- Custodial interrogation | 384 U.S. 436 | By custodial interrogation, we mean questioning initiated by law enforcement officers after a person has been taken into custody or otherwise deprived of his freedom of action in any significant way.
+- What counts as interrogation | 446 U.S. 291 | any words or actions on the part of the police (other than those normally attendant to arrest and custody) that the police should know are reasonably likely to elicit an incriminating response from the suspect
+- The warnings | 384 U.S. 436 | the person must be warned that he has a right to remain silent, that any statement he does make may be used as evidence against him, and that he has a right to the presence of an attorney, either retained or appointed
+- Waiver | 384 U.S. 436 | provided the waiver is made voluntarily, knowingly and intelligently
+= ineffective-assistance | Ineffective assistance of counsel | ineffective-assistance | ineffective assistance counsel deficient performance prejudice reasonable probability
+> When a lawyer's failings undo a conviction.
+- Deficient performance | 466 U.S. 668 | First, the defendant must show that counsel's performance was deficient.
+- Prejudice | 466 U.S. 668 | The defendant must show that there is a reasonable probability that, but for counsel's unprofessional errors, the result of the proceeding would have been different.
+= brady | Brady violation | brady | Brady favorable evidence suppressed prejudice material
+> When prosecutors' failure to turn over evidence violates due process.
+- Favorable evidence | 527 U.S. 263 | The evidence at issue must be favorable to the accused, either because it is exculpatory, or because it is impeaching
+- Suppressed by the State | 527 U.S. 263 | that evidence must have been suppressed by the State, either willfully or inadvertently
+- Prejudice | 527 U.S. 263 | prejudice must have ensued
+= batson | Batson challenge | batson | Batson peremptory strike prima facie race neutral explanation purposeful discrimination
+> How to show that a juror was struck because of race. The same steps apply to sex.
+- Prima facie case | 545 U.S. 162 | the defendant must make out a prima facie case "by showing that the totality of the relevant facts gives rise to an inference of discriminatory purpose."
+- Race-neutral reason | 476 U.S. 79 | Once the defendant makes a prima facie showing, the burden shifts to the State to come forward with a neutral explanation for challenging black jurors.
+- Purposeful discrimination | 476 U.S. 79 | The trial court then will have the duty to determine if the defendant has established purposeful discrimination.
+== Property and federal power
+= regulatory-takings | Regulatory takings | regulatory-takings | regulatory taking economic impact investment-backed expectations character of government action
+> When a rule about using property goes so far that the owner must be paid.
+- Economic impact and expectations | 438 U.S. 104 | The economic impact of the regulation on the claimant and, particularly, the extent to which the regulation has interfered with distinct investment-backed expectations are, of course, relevant considerations.
+- Character of the action | 438 U.S. 104 | So, too, is the character of the governmental action.
+- Total loss of use | 505 U.S. 1003 | when the owner of real property has been called upon to sacrifice all economically beneficial uses in the name of the common good, that is, to leave his property economically idle, he has suffered a taking
+= exactions | Permit conditions (exactions) | exactions | exaction essential nexus rough proportionality permit condition
+> When the government may demand land or money for a building permit.
+- Essential nexus | 512 U.S. 374 | we must first determine whether the "essential nexus" exists between the "legitimate state interest" and the permit condition exacted by the city
+- Rough proportionality | 512 U.S. 374 | the city must make some sort of individualized determination that the required dedication is related both in nature and extent to the impact of the proposed development
+= commerce-power | What Congress may regulate as commerce | commerce-clause | commerce clause channels instrumentalities substantially affect interstate commerce
+> The three categories the Commerce Clause reaches.
+- Channels | 514 U.S. 549 | Congress may regulate the use of the channels of interstate commerce
+- Instrumentalities, persons and things | 514 U.S. 549 | Congress is empowered to regulate and protect the instrumentalities of interstate commerce, or persons or things in interstate commerce, even though the threat may come only from intrastate activities
+- Substantial effects | 514 U.S. 549 | Congress' commerce authority includes the power to regulate those activities having a substantial relation to interstate commerce
+= dormant-commerce | Dormant Commerce Clause | dormant-commerce | dormant commerce clause burden clearly excessive local benefits discrimination
+> When a state law burdens trade between the states too much.
+- Discrimination | 437 U.S. 617 | where simple economic protectionism is effected by state legislation, a virtually per se rule of invalidity has been erected
+- Even-handed laws | 397 U.S. 137 | it will be upheld unless the burden imposed on such commerce is clearly excessive in relation to the putative local benefits
+= spending-conditions | Conditions on federal funds | spending-taxing | spending clause condition unambiguously related federal interest coercion
+> The limits on what Congress may ask of states that take federal money.
+- General welfare | 483 U.S. 203 | the exercise of the spending power must be in pursuit of "the general welfare."
+- Stated clearly | 483 U.S. 203 | it "must do so unambiguously
+- Related to the program | 483 U.S. 203 | conditions on federal grants might be illegitimate if they are unrelated "to the federal interest in particular national projects or programs."
+- Not coercive | 483 U.S. 203 | the financial inducement offered by Congress might be so coercive as to pass the point at which "pressure turns into compulsion."

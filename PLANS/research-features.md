@@ -86,7 +86,7 @@ Look and ease
 38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
 Bigger, after the above
-39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
+39. SHIPPED Dec 23 (#/elements, 39 tests, 118 elements; scripts/build_elements.py). Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
     tied to the passage that states it.
 40. SHIPPED Dec 22 as a page-by-page citator for every decision (scripts/build_page_citator.py: 226,075 page cites of 17,519 decisions; where the
     citing sentence quotes the case, the quotation is on the cited page 92% of the time). Not shipped: labels such as "limited" or "overruled" per
