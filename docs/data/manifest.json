@@ -63,9 +63,9 @@
    "name": "circuit-index",
    "what": "Courts of appeals decisions, by court and year",
    "files": 1045,
-   "records": 100205,
+   "records": 100220,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 37980451
+   "bytes": 37987586
   },
   {
    "name": "ddc",
@@ -126,10 +126,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 8025,
-   "records": 251443,
+   "files": 8026,
+   "records": 251458,
    "address": "data/sx/",
-   "bytes": 60307487
+   "bytes": 60310135
   },
   {
    "name": "article-words",
@@ -151,16 +151,16 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 728151,
+   "records": 728073,
    "address": "data/optext-words/",
-   "bytes": 4123466
+   "bytes": 4120637
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
-   "files": 8697,
-   "records": 129243,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261223-0950/"
+   "files": 8696,
+   "records": 128944,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261224-0248/"
   },
   {
    "name": "code-search",
@@ -237,10 +237,28 @@
    "address": "https://opinions.lexconstitutio.com/site/described-cir/"
   },
   {
+   "name": "site/district",
+   "what": "Files served from storage: district",
+   "files": 28,
+   "address": "https://opinions.lexconstitutio.com/site/district/"
+  },
+  {
+   "name": "site/district-cite",
+   "what": "Files served from storage: district-cite",
+   "files": 24,
+   "address": "https://opinions.lexconstitutio.com/site/district-cite/"
+  },
+  {
    "name": "site/executive",
    "what": "Files served from storage: executive",
    "files": 528,
    "address": "https://opinions.lexconstitutio.com/site/executive/"
+  },
+  {
+   "name": "site/fisa",
+   "what": "Files served from storage: fisa",
+   "files": 80,
+   "address": "https://opinions.lexconstitutio.com/site/fisa/"
   },
   {
    "name": "site/lib",

@@ -72,8 +72,14 @@ STATES.update({k: {'short': v['court'], **v} for k, v in state_court_settings.CO
 FEDERAL = {
     'uscfc': {'court': 'United States Court of Federal Claims', 'cl_court': 'uscfc', 'anycourt': True, 'rep': ['Fed. Cl.', 'Cl. Ct.']},
     'cc': {'court': 'United States Court of Claims', 'cl_court': 'cc', 'anycourt': True, 'rep': ['Ct. Cl.', 'Cl. Ct.']},
+    'armfor': {'court': 'United States Court of Appeals for the Armed Forces', 'cl_court': 'armfor', 'anycourt': True, 'rep': ['M.J.', 'C.M.A.']},
+    'cma': {'court': 'United States Court of Military Appeals', 'cl_court': 'cma', 'anycourt': True, 'rep': ['C.M.A.', 'M.J.']},
+    'fisc': {'court': 'United States Foreign Intelligence Surveillance Court', 'cl_court': 'fisc', 'anycourt': True, 'unpub': True, 'rep': ['F. Supp. 2d']},
+    'fiscr': {'court': 'United States Foreign Intelligence Surveillance Court of Review', 'cl_court': 'fiscr', 'anycourt': True, 'unpub': True, 'rep': ['F.3d', 'F.4th']},
     'dcd': {'court': 'United States District Court for the District of Columbia', 'cl_court': 'dcd', 'anycourt': True, 'unpub': True, 'rep': []},
     'cadc': {'court': 'United States Court of Appeals for the District of Columbia Circuit', 'cl_court': 'cadc', 'anycourt': True, 'unpub': True, 'rep': []},
+    'nysd': {'court': 'United States District Court for the Southern District of New York', 'cl_court': 'nysd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'ca2': {'court': 'United States Court of Appeals for the Second Circuit', 'cl_court': 'ca2', 'anycourt': True, 'unpub': True, 'rep': []},
 }
 CLUSTER_MORE = ('blocked', 'posture', 'procedural_history', 'disposition', 'headmatter')
 DOCKET_MORE = ('assigned_to_str', 'nature_of_suit', 'cause', 'appeal_from_str', 'appeal_from_id', 'originating_court_information_id', 'date_filed', 'blocked')

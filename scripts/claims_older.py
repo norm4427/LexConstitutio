@@ -161,12 +161,12 @@ def paras(raw):
 KIND = {'040dissent': 'Dissenting opinion', '030concurrence': 'Concurring opinion', '035concurrenceinpart': 'Opinion concurring in part and dissenting in part', '070rehearing': 'On rehearing'}
 
 
-def text(r):
-    """All the opinions of a decision -> items, footnotes"""
+def text(r, reporter=OWN):
+    """All the opinions of a decision -> items, footnotes. reporter: whose page numbers the text carries"""
     ops = r['ops']
     if any(o['type'] == '020lead' for o in ops):            # the same opinion again, from another reporter
         ops = [o for o in ops if o['type'] != '010combined']
-    own = next((OWN.match(c) for c in r['cites'] if OWN.match(c)), None)
+    own = next((reporter.match(c) for c in r['cites'] if reporter.match(c)), None)
     items, notes = [], []
     for o in sorted(ops, key=lambda o: o['type']):
         x = Read(int(own.group(3)) if own else 0)
@@ -258,6 +258,14 @@ def dump(path, obj):
         json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
 
 
+def misdated(rows):
+    vol = collections.defaultdict(list)
+    for r in rows:
+        vol[r[5][0].rsplit(' ', 1)[0]].append(int(r[3][:4]))
+    usual = {v: statistics.median(ys) for v, ys in vol.items() if v}
+    return [r[0] for r in rows if not r[1] or abs(usual.get(r[5][0].rsplit(' ', 1)[0], int(r[3][:4])) - int(r[3][:4])) > 2]
+
+
 def make(folder):
     cases, cites, tally = [], collections.defaultdict(list), collections.Counter()
     for p in sorted(glob.glob(os.path.join(folder, '**', 'cases-*.jsonl.gz'), recursive=True)):
@@ -298,11 +306,7 @@ def make(folder):
             else:
                 tally['notes'] += 1
     # a date years away from the rest of its volume is wrong, and an opinion without a name can't be found: both are left out
-    vol, usual = collections.defaultdict(list), {}
-    for r in rows:
-        vol[r[5][0].rsplit(' ', 1)[0]].append(int(r[3][:4]))
-    usual = {v: statistics.median(ys) for v, ys in vol.items() if v}
-    odd = [r[0] for r in rows if not r[1] or abs(usual.get(r[5][0].rsplit(' ', 1)[0], int(r[3][:4])) - int(r[3][:4])) > 2]
+    odd = misdated(rows)
     tally['no name or a wrong date'] = len(odd)
     rows = [r for r in rows if r[0] not in odd]
     for k in odd:

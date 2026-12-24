@@ -1,5 +1,5 @@
-/* Cases > District courts (PLANS/district-courts.md): constitutional decisions of federal trial courts, linked to their appeals. The pilot has one
-   court, the District of Columbia's. Loaded on first visit to #/district-courts or #/district-court/... by app.js.
+/* Cases > District courts (PLANS/district-courts.md): constitutional decisions of federal trial courts, linked to their appeals: the District of
+   Columbia's and the Southern District of New York's. Loaded on first visit to #/district-courts or #/district-court/... by app.js.
    Data (scripts/district_courts.py): data/district-courts.js (counts); on the R2 mirror site/district/<court>-<decade>.js (one entry per decision),
    site/district-cite/<court>-<decade>.js (the court's own citing and cited decisions) and district/op/<court>/<year>/<id>.js (the opinion,
    shown with app-opinion.js). */
@@ -21,7 +21,8 @@
     if (m) return m[1] === '6' && m[2] === '2' ? 'Supremacy Clause' : `Art. ${ROM[m[1]]}, cl. ${m[2]}`;
     return id;
   }
-  let DC = null;
+  let DC = null, NOW = null;      // NOW: the court on the page
+  const up = () => NOW || { up: 'cadc', upn: 'D.C. Circuit', upbb: 'D.C. Cir.' };
   const court = k => DC && DC.courts[k];
   const loadCourts = () => loadData('district-courts', 'DISTRICT_COURTS').then(D => (DC = D));
   const decOf = y => String(y).slice(0, 3) + '0';
@@ -43,7 +44,7 @@
   const bench = e => / and /.test(e.j) ? 'Judges' : 'Judge';
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   // appeals: [id, date, name, cite, outcome, 'n' same case number | 'c' cites this decision, on this site, year, status]
-  const appealTag = e => { const L = e.ap || []; if (!L.length) return ''; const o = L[L.length - 1][4]; return `<span class="tag" title="The D.C. Circuit decided an appeal in this case">Appealed${o && L.length === 1 ? ': ' + esc(o) : ''}</span>`; };
+  const appealTag = e => { const L = e.ap || []; if (!L.length) return ''; const o = L[L.length - 1][4]; return `<span class="tag" title="The ${esc(up().upn)} decided an appeal in this case">Appealed${o && L.length === 1 ? ': ' + esc(o) : ''}</span>`; };
 
   // Supreme Court review: [case id or 'ruling/<id>', name, cite, date, what it did, 'u' the appeals court's judgment was before it, else this court's]
   const reviewTag = e => { const L = e.su || []; if (!L.length) return ''; const o = L.length === 1 ? L[0][4] : ''; return `<span class="tag" title="The Supreme Court reviewed this case">Supreme Court${o ? ': ' + esc(o) : ' review'}</span>`; };
@@ -63,17 +64,19 @@
     </article>`;
   }
 
-  /* #/district-courts (and #/district-court/<court>): ?d=<decade>&q=&k=&ap=1&pr=1 */
+  /* #/district-courts (and #/district-court/<court>): ?c=<court>&d=<decade>&q=&k=&ap=1&pr=1 */
   function viewCourt(k, params) {
     loadCourts().then(() => {
-      const o = court(k);
+      k = params.get('c') || k;
+      const o = NOW = court(k), all = Object.entries(DC.courts), first = all[0][0];
       if (!o) return viewNF();
       const ds = decades(k), d = ds.includes(params.get('d')) ? params.get('d') : ds[0];
       const q = (params.get('q') || '').trim(), kf = params.get('k') || '', ap = params.get('ap') === '1', pr = params.get('pr') === '1';
-      const here = over => hashFor('district-courts', Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, ap: ap ? '1' : undefined, pr: pr ? '1' : undefined }, over));
+      const here = over => hashFor('district-courts', Object.assign({ c: k === first ? undefined : k, d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, ap: ap ? '1' : undefined, pr: pr ? '1' : undefined }, over));
       app.innerHTML = `<div class="fade-in">${head('<span>District courts</span>', 'District court decisions',
-        `Read what the federal trial court in Washington, D.C. has decided on constitutional questions, and what became of each case on appeal. ${fmt(o.nc)} decisions, ${esc(o.from)} to ${esc(o.to)}. ${SRC}`)}
-        <div class="wrap cc-body"><p class="muted-line" style="margin:0 0 12px">A district court's decision settles its own case. It is not binding on other judges, even in the same district.</p>
+        `Read what federal trial courts have decided on constitutional questions, and what became of each case on appeal. ${esc(o.short)}: ${fmt(o.nc)} decisions, ${esc(o.from)} to ${esc(o.to)}. ${SRC}`)}
+        <div class="wrap cc-body"><p class="muted-line" style="margin:0 0 12px">A district court's decision settles its own case. It is not binding on other judges, even in the same district.${o.gap ? ' ' + esc(o.gap) : ''}</p>
+        ${all.length > 1 ? `<div class="seg" role="group" aria-label="Court" data-keep-scroll style="margin:0 0 12px">${all.map(([i, x]) => `<a href="${hashFor('district-courts', { c: i === first ? undefined : i })}" class="${i === k ? 'on' : ''}">${esc(x.short)}</a>`).join('')}</div>` : ''}
         <div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${here({ d: v === ds[0] ? undefined : v, k: undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="dc-form" class="cc-search"><input class="input" id="dc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, number, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="dc-ap" ${ap ? 'checked' : ''}> Appealed or reviewed</label><label class="check" title="Printed in the Federal Supplement or a similar reporter"><input type="checkbox" id="dc-pr" ${pr ? 'checked' : ''}> In a printed reporter</label></div></div>
@@ -107,22 +110,22 @@
   function authority(e) {
     const by = e.w === '3' ? 'Decision of a three-judge district court. An appeal from one goes straight to the Supreme Court.'
       : e.w === 'm' ? 'Decision or recommendation of a magistrate judge, which a district judge can review.' : 'A trial court decision.';
-    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length || (e.su || []).length ? '' : e.w === '3' ? ' Check whether the Supreme Court reviewed it before relying on it.' : ' This site has not found a D.C. Circuit decision in the case. That is no guarantee, so check for later history before relying on it.'}`;
+    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length || (e.su || []).length ? '' : e.w === '3' ? ' Check whether the Supreme Court reviewed it before relying on it.' : ` This site has not found a ${up().upn} decision in the case. That is no guarantee, so check for later history before relying on it.`}`;
   }
   function appeals(e) {
     const L = e.ap || [];
     if (!L.length) return '';
-    const li = ([id, date, name, cite, out, how, on, y, st]) => `<li><a href="${on ? `#/circuit/cadc/${esc(y)}/${esc(id)}` : `https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/" target="_blank" rel="noopener`}"><i>${esc(name)}</i>${on ? '' : ' ↗'}</a> <span class="muted">${esc([cite, 'D.C. Cir.', fmtDate(date)].filter(Boolean).join(' · '))}</span>
+    const li = ([id, date, name, cite, out, how, on, y, st]) => `<li><a href="${on ? `#/circuit/${esc(up().up)}/${esc(y)}/${esc(id)}` : `https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/" target="_blank" rel="noopener`}"><i>${esc(name)}</i>${on ? '' : ' ↗'}</a> <span class="muted">${esc([cite, up().upbb, fmtDate(date)].filter(Boolean).join(' · '))}</span>
       <div class="muted-line" style="margin:2px 0 0">${out ? `<b>${esc(cap(out))}.</b> ` : ''}${how === 'c' ? 'The opinion cites this decision.' : 'Same case, by its number.'}</div></li>`;
     return `<h2 class="cc-h2">On appeal</h2><ul class="cc-sclist">${L.map(li).join('')}</ul>
-      <p class="muted-line" style="font-size:13px">Decisions of the D.C. Circuit in this case. A case can have several rulings and appeals, so the appeal may concern a ruling other than this one. The outcome is read from the appeals opinion's closing words, and is left out where they are not plain.${L.some(x => !x[6]) ? ' ↗ opens a decision at CourtListener.' : ''}</p>`;
+      <p class="muted-line" style="font-size:13px">Decisions of the ${esc(up().upn)} in this case. A case can have several rulings and appeals, so the appeal may concern a ruling other than this one. The outcome is read from the appeals opinion's closing words, and is left out where they are not plain.${L.some(x => !x[6]) ? ' ↗ opens a decision at CourtListener.' : ''}</p>`;
   }
 
   function review(e) {
     const L = e.su || [];
     if (!L.length) return '';
     const li = ([id, name, cite, date, did, how]) => `<li><a href="#/${id.startsWith('ruling/') ? '' : 'case/'}${esc(id)}"><i>${esc(name)}</i></a> <span class="muted">${esc([cite, date.length > 4 ? fmtDate(date) : date].filter(Boolean).join(' · '))}</span>
-      <div class="muted-line" style="margin:2px 0 0">${did ? `<b>${esc(cap(did))}.</b> ` : ''}${how === 'u' ? 'The Court reviewed the D.C. Circuit’s judgment in the case.' : 'The Court reviewed this court’s judgment directly.'}</div></li>`;
+      <div class="muted-line" style="margin:2px 0 0">${did ? `<b>${esc(cap(did))}.</b> ` : ''}${how === 'u' ? `The Court reviewed the ${esc(up().upn)}’s judgment in the case.` : 'The Court reviewed this court’s judgment directly.'}</div></li>`;
     return `<h2 class="cc-h2">Supreme Court review</h2><ul class="cc-sclist">${L.map(li).join('')}</ul>`;
   }
 
@@ -132,7 +135,7 @@
     const dec = decOf(y);
     const few = loadDecade(k, dec).then(L => C.casesOf((L.find(x => String(x.i) === String(id)) || {}).sc || [])).catch(() => ({ cases: [] }));
     Promise.all([loadCourts(), loadDecade(k, dec), loadCite(k, dec), few]).then(([, L, CT, S]) => {
-      const o = court(k), e = L.find(x => String(x.i) === String(id));
+      const o = NOW = court(k), e = L.find(x => String(x.i) === String(id));
       if (!o) return viewNF();
       if (!e) {
         return loadScriptOnce(`${C.bulkUrl(`district/moved-${k}.js`)}?v=${window.LC_VER || ''}`).catch(() => {}).then(() => {
@@ -150,7 +153,7 @@
       const gLink = (gid, extra) => { const g = G[gid]; return `<a href="${g[3] ? `#/district-court/${k}/${esc(g[0])}/${esc(gid)}` : `https://www.courtlistener.com/opinion/${encodeURIComponent(gid)}/x/" target="_blank" rel="noopener`}"><i>${esc(g[1])}</i>${g[3] ? '' : ' ↗'}</a> <span class="muted">${esc([g[2], g[0]].filter(Boolean).join(' · '))}</span>${extra || ''}`; };
       app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}">
         <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/district-courts">District courts</a><span>/</span><a href="${hashFor('district-courts', { d: dec })}">${esc(o.short)}, ${esc(dec)}s</a></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/district-courts">District courts</a><span>/</span><a href="${hashFor('district-courts', { c: k === Object.keys(DC.courts)[0] ? undefined : k, d: dec })}">${esc(o.short)}, ${esc(dec)}s</a></div>
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · ' + esc(noOf(e.no)) : ''}</div>
         ${e.w || e.ap || e.su ? `<div class="tags cc-flags">${reviewTag(e)}${appealTag(e)}${kindTag(e)}</div>` : ''}

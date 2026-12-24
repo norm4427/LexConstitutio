@@ -57,10 +57,12 @@
         ['splits', '#/splits', 'Circuit splits', 'Questions the circuits answer differently'],
         ['compare', '#/circuits/compare', 'Compare circuits', 'Two circuits on the same question'],
         ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court'],
-        ['casurvival', '#/survival?court=ca', 'Precedent survival', 'How long circuit precedents stand before being overruled', { tab: 'Survival', on: /^#\/survival\?(.*&)?court=ca(&|$)/, words: 'lifespan overruled abrogated en banc' }]] },
+        ['casurvival', '#/survival?court=ca', 'Precedent survival', 'How long circuit precedents stand before being overruled', { tab: 'Survival', on: /^#\/survival\?(.*&)?court=ca(&|$)/, words: 'lifespan overruled abrogated en banc' }],
+        ['military', '#/military-appeals', 'Military appeals', 'The highest court for courts-martial', { tab: 'Military', words: 'caaf court of appeals for the armed forces court of military appeals court-martial ucmj' }]] },
       { label: 'Trial courts', pages: [
-        ['district', '#/district-courts', 'District court decisions', 'Washington, D.C.’s federal trial court, with the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. federal trial court f. supp. injunction' }],
-        ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
+        ['district', '#/district-courts', 'District court decisions', 'Federal trial courts in Washington and New York, and the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. sdny s.d.n.y. southern district new york federal trial court f. supp. injunction' }],
+        ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }],
+        ['fisa', '#/fisa-court', 'Foreign intelligence court', 'Rulings on national security surveillance', { tab: 'FISA court', words: 'fisc fiscr foreign intelligence surveillance court nsa section 702 section 215 wiretap' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 
@@ -87,7 +89,7 @@
         ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs|local-rules|jury|state-agency|constitutions)[a-z]{2})|state-(laws?|constitution))/ }],
         ['constsearch', '#/code/constitutions', 'Search state constitutions', 'What each state’s constitution says on a subject', { tab: 'Constitution search', on: /^#\/code\/constitutions/, words: 'privacy arms education environment bill of rights compare' }],
         ['regs', '#/code/regs', 'State regulations', 'State administrative codes', { tab: 'Regulations', on: /^#\/code\/regs/ }],
-        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal california perb public employment relations labor north carolina administrative law judges hearings oah contested case' }],
+        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal california perb public employment relations labor north carolina administrative law judges hearings oah contested case oregon luba land use board of appeals zoning' }],
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
 
