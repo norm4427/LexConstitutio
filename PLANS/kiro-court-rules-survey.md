@@ -277,3 +277,34 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   the consolidated rule sets; the full current text is a commercial (LexisNexis) publication.
   Access to the change orders is clean (robots allows, no restrictive terms, no rights-reserved
   footer), but there is no full-text set on an official host to import.
+
+## KS — Kansas · verdict: terms question (restricted) · read Dec 24, 2026
+
+- **Rules page:** https://kscourts.gov/Rules-Orders/Rules (Kansas Judicial Branch host,
+  kscourts.gov). This is the `ks` directory address.
+- **Sets with full current text / format:** The page is a searchable rule list and links the
+  consolidated current adopted rules as one court PDF: "BROWSE: Rules Adopted by the Supreme
+  Court (**2026 Rulebook in PDF**)" at `/KSCourts/media/KsCourts/Rules/2026-RuleBook.pdf`;
+  individual rules also have their own HTML pages (e.g. "General Principles and Guidelines for
+  the District Courts"). These are the Kansas Supreme Court Rules (appellate practice, district
+  courts, attorney/judicial discipline, etc.). Kansas's **civil** and **criminal** procedure
+  and **evidence** are statutory (Kansas Code of Civil Procedure K.S.A. ch. 60; Code of Criminal
+  Procedure ch. 22; evidence in ch. 60), not separate court-rule sets, so those three sets are
+  not court rules here.
+- **Host:** court's own (kscourts.gov), not a commercial publisher.
+- **robots.txt (kscourts.gov):** HTTP 200. `User-agent: *` has `Allow: /` with
+  `Content-Signal: search=yes,ai-train=no,use=reference` (AI-training reserved; search and
+  reference use allowed). Named AI-training crawlers (GPTBot, ClaudeBot, CCBot, etc.) are fully
+  disallowed, but a generic nameless agent is allowed. The rules path and `/KSCourts/media/...`
+  PDF path are allowed. (No 403 occurred; robots and both pages returned 200.)
+- **Terms page:** footer links "Terms & Conditions" → https://kscourts.gov/Footer/Terms-Conditions
+  (plus Privacy, ADA, Non-Discrimination). Deciding words (Intellectual Property section):
+  "original content ... are and will remain the exclusive property of Kansas Judicial Branch."
+  (The terms also say "If you disagree with any part of the terms then you do not have
+  permission to access the Service.")
+- **Footer copyright wording (rules page and terms page):** "Copyright © 2026 Kansas Judicial
+  Branch. All Rights Reserved." — restricted.
+- **Verdict:** terms question (restricted). The full current rules (2026 Rulebook PDF + per-rule
+  HTML) are on the court host and a generic agent is allowed by robots, but the Terms &
+  Conditions claim the site's "original content ... exclusive property of Kansas Judicial
+  Branch" and the footer reserves all rights, so reuse is the owner's call.
