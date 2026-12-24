@@ -465,3 +465,22 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   notes/commentaries/histories/tables "may not be reproduced ... without ... express written
   permission." Reuse is the owner's call (the promulgated rule text vs the copyrighted
   apparatus).
+
+## NH — New Hampshire · verdict: blocked · read Dec 24, 2026
+
+- **Rules page (not opened):** the NH Judicial Branch publishes the court rules on
+  courts.nh.gov (no verified directory link is in data/rules-z-links.json for `nh`). I did not
+  open the rules page — see robots/403 below.
+- **robots.txt (www.courts.nh.gov):** my first request, to robots.txt itself, returned **HTTP
+  403 Forbidden**. Under the project's rules a 403 means stop for that host: I sent courts.nh.gov
+  no further requests of any kind (no rules page, no other page, no subdomain). (New Hampshire
+  is not one of the two states where one 403 stops the whole state, but the only official host
+  for NH court rules is courts.nh.gov.)
+- **Sets with full current text / format:** not opened (403).
+- **Host:** courts.nh.gov is the court's own host; NH's court rules (Rules of Civil/Criminal
+  Procedure, Rules of the Supreme Court incl. appellate, Rules of Evidence) are adopted by the
+  NH Supreme Court. The Legislature's site publishes the RSA (statutes), not court rules.
+- **Terms page:** not opened.
+- **Footer copyright wording:** not opened.
+- **Verdict:** blocked. The court host returned 403 to a generic agent on robots.txt; the block
+  was not worked around. Revisit if courts.nh.gov stops returning 403.
