@@ -41,3 +41,37 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Verdict:** candidate. 3 sets (civil, appellate, evidence) as one PDF each, court host,
   robots.txt absent (404), the one linked governance page (Privacy & Security) limits nothing
   about copying rule text, and the rules page footer carries no copyright claim.
+
+## NE — Nebraska · verdict: partial (appellate only) · read Dec 24, 2026
+
+- **Rules page:** https://nebraskajudicial.gov/supreme-court-rules (court's own host,
+  nebraskajudicial.gov). "These rules are all the codified Nebraska Supreme Court Rules."
+- **Sets with full current text / format:** The Supreme Court Rules are codified by topic into
+  six chapters (1 Administrative Operations, 2 Appeals, 3 Attorneys, 4 Children and Families,
+  5 Judges, 6 Trial Courts), each chapter > article > numbered section (e.g. "§ 1-1301.
+  Donations."). Full current text is HTML, one page per section, with a "Printer-Friendly
+  Version" HTML export per chapter (`/book/export/html/<id>`). Of the four standard sets, only
+  **appellate** is a court-adopted rule set here: Chapter 2, Article 1 "Nebraska Court Rules of
+  Appellate Practice." Nebraska's civil procedure, criminal procedure and evidence are
+  **statutory** (Neb. Rev. Stat.), not court-adopted rule sets, so civil/criminal/evidence are
+  not present as rules.
+- **Host:** court's own (nebraskajudicial.gov), not a commercial publisher.
+- **robots.txt (nebraskajudicial.gov):** HTTP 200, standard Drupal file. `User-agent: *`
+  disallows only `/core/`, `/profiles/`, admin/search/user/media-oembed paths and README files;
+  `/supreme-court-rules/` and `/book/export/html/` are not disallowed — the path the rule pages
+  sit on is allowed.
+- **Terms page:** the rules page links no terms/copyright page; its footer links only "Privacy
+  Policy" → http://www.nebraska.gov/privacypol.html, which meta-refreshes to
+  http://www.nebraska.gov/policies/ (the Nebraska.gov state-portal policies, operated by
+  Nebraska Interactive, LLC / Tyler Technologies). Deciding words: that page governs the eGov
+  portal's privacy, security, user submissions and DMCA process only; on reuse of rule text it
+  says nothing. Its one use restriction is on user conduct: "You may not use contact information
+  provided on the Site for unauthorized purposes, including marketing." (not about copying rule
+  text). No Judicial Branch terms/copyright page was found linked.
+- **Footer copyright wording (rules page):** "© 2026 Nebraska Judicial Branch" — no "All Rights
+  Reserved."
+- **Verdict:** partial. Only the appellate set (Ch. 2 Art. 1) is a court-adopted rule set; the
+  rest of the four are statutory in Nebraska. For that appellate set the source is
+  candidate-quality: court host, robots allows the path, full HTML text, and neither the linked
+  state-portal Privacy Policy nor the "© 2026 Nebraska Judicial Branch" footer limits copying
+  rule text.
