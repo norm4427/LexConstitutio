@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["dk"]="0dk t,23w,294,2a,3rlin,2bc,3toi,3x,2c 3m,3lm 2,2d 8,2e,3nwspt 2,2fcriot,2g 2,2h 3,2k 2,33,2l l,2n 6,2p 2,2qy,2sc,3tain,2t 1nj,3entry c,3g 2,3s t,2v 3,2w m,3att,2y,32,3stra";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["dk"]="0dk t,23w,294,2a,3rlin,2bc,3toi,3x,2c 3l,3lm 2,2d 8,2e,3nwspt 2,2fcriot,2g 2,2h 3,2k 2,33,2l l,2n 6,2p 2,2qy,2sc,3tain,2t 1n6,3entry c,3g 2,3s t,2v 3,2w m,3att,2y,32,3stra";

@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["zb"]="0zb e,26e,294,2a d,3raz r,2bp,2ecause,3dski,3rkot 2,2haraz,3k,2ichorski,4iak,3egien 3,3g,4niew 2,3lski,3nden 2,3rka,2l,3c,2o,3llah 2,3row,6ski,3t,3zien,2s,2zl";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["zb"]="0zb e,26e,294,2a d,3raz r,2bp,2ecause,3dski,3rkot 2,2haraz,3k,2ichorski,4iak,3egien 2,3g,4niew 2,3lski,3nden 2,3rka,2l,3c,2o,3llah 2,3row,6ski,3t,3zien,2s,2zl";
