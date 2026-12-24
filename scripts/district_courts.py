@@ -330,7 +330,7 @@ def judge_of(r):
 
 
 MISREAD = {'Hennedy': 'Kennedy', 'Oasberg': 'Boasberg', 'Rollar-Rotelly': 'Kollar-Kotelly', 'Sporrin': 'Sporkin', 'Lamberto': 'Lamberth', 'Ge-Sell': 'Gesell', 'Mc-Laughlin': 'McLaughlin',
-           'Chutean': 'Chutkan', 'Leoni': 'Leon', 'León': 'Leon', 'Earris': 'Harris', "Hogan'": 'Hogan', 'Tanya': '', 'James': '', 'Contents': '', 'Table': ''}
+           'Chutean': 'Chutkan', 'Leoni': 'Leon', 'León': 'Leon', 'Earris': 'Harris', "Hogan'": 'Hogan', 'Lamberte': 'Lamberth', 'Howelltablecontents': 'Howell', 'Rosemary': 'Rosemary M. Collyer', 'Richard': '', 'Tanya': '', 'James': '', 'Contents': '', 'Table': ''}
 GLUED = {'Goldsbor, Ough': 'Goldsborough', 'Leven, Thal': 'Leventhal', 'Kollar, Kotelly': 'Kollar-Kotelly', 'Holt-Zoff': 'Holtzoff'}
 
 
@@ -541,7 +541,7 @@ def do_build():
         r['name'] = nm.fix(r['name'])
     for L in ap.values():
         for x in L:
-            x[2] = nm.fix(x[2])
+            x[2] = nm.fix(re.sub(r'^(?:An opinion was released in case )?[\d, -]{7,}(?=[A-Z])', '', x[2]).replace('USA v.', 'United States v.'))
     lab = lambda k: [(meta[k].get('date') or '')[:4], S.short_name(meta[k]['name']), meta[k].get('cite') or '', 1 if k in info else 0]  # noqa: E731
     for i, r in meta.items():
         dec = S.decade(r['date'])

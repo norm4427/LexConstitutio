@@ -116,9 +116,6 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
   6-3 reversals and calls 9-0 in about 75% of test cases (45% actual). Next: fix the headline rule, then text features from
   the local model, last 25 years, held-out test set; adopt only if it predicts better.
 - circuit courts, older years (PLANS/circuit-courts.md; skipped for now, owner Dec 21).
-- federal district court opinions, pilot (L; GO Dec 23, next up, in its own thread): constitutional opinions from one district from
-  CourtListener bulk files, linked to their appeals and labelled for precedential weight. Check storage cost first;
-  no PACER. Not the parked trial filings.
 - lower-court litigation analytics, pilot (L, local model; Dec 21 audit): motion type, disposition, standard of review
   and remedy taken from opinions with the passage as evidence; show denominators and missing data. No judge win rates.
 
@@ -126,9 +123,11 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
 1. federal specialty courts: the Court of Federal Claims is live. Next, if the owner wants it: another court on Duet's list
    (PLANS/duet-specialty-courts.md).
-2. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions) and Tenth
+2. more federal district courts (M per court): the District of Columbia is live (PLANS/district-courts.md). Next, if the owner wants it:
+   another busy court, one at a time. Check the upload count first.
+3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions) and Tenth
    Circuit (rules) are live. Left: more circuits (Sixth: Duet), then the busiest districts, one at a time (PLANS/federal-local-rules.md).
-3. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
+4. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. The owner approved the drafted camps Dec 21; sorting more works into camps is paused for low precision.
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
 OLC, follow/alerts/RSS, scholar maps, research projects, SEO pages, the Connected panel, rulemaking chain, agency

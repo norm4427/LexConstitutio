@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["dcd-1800"]=[{"i":"7455474","n":"Contee v. Godfrey","c":"1 D.C. 479","d":"1808-06-15","no":"","j":"Cranch","k":[],"sc":[],"dk":"64456282"}];
