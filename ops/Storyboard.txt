@@ -61,6 +61,13 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
    AR, CO, CT, DC, KS, KY, NH, NJ, NM, SC, SD, VT.
 5. State court rules, builds from item 4 (kiro/rules-<st>): the best-ranked states whose access and terms are both clear, one
    state per PR. Status: started Dec 24, in this order: IN, UT, IL, NV, MT
+6. State session law links (kiro/session-law-links): step 1 of "official links on state session law pages" under PC STEPS.
+   Test the links, read what each gave, record it in links.json. No upload. Status: queued Dec 24
+7. Federal circuit and district local rules, source check (kiro/fed-rules-survey): the 1st, 2nd, 3rd, 5th, 7th, 8th, 9th, D.C.
+   and Federal Circuits and ten busy district courts. Record files, layout, robots.txt and terms, with a rank, in
+   PLANS/kiro-fed-rules-survey.md. Check only. Status: queued Dec 24
+8. Federal circuit local rules, builds from item 7 (kiro/fed-rules-ca<n>): the two best-ranked circuits, following the Tenth
+   Circuit's reader. One branch each. Status: queued Dec 24
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
