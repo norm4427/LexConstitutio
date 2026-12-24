@@ -50,4 +50,5 @@ for t, want in (('BY ECF Re: Roe v. City Your Honor: I am an attorney in the off
                 ('ECF No. 4. ' + 'x ' * 900 + 'Respectfully submitted, Mary Roe United States Magistrate Judge', False)):
     assert D.form_order(f, t) == want, t[:60]
 assert not D.form_order(f, 'BY ECF Your Honor: ' + 'x ' * 900, printed=True)      # nothing in a printed reporter is a lawyer's letter
+assert not D.private('Gary v. Smith, No. 96-C-7294, 1999 WL 281347') and D.private('inmate 94-B-2445 wrote')
 print('ok')

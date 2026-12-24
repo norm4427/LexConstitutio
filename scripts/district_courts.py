@@ -545,7 +545,7 @@ RX_PRIVATE = [
     ('account', re.compile(r"\b(?:accounts?|acct|passport|licen[sc]e|alien|card|polic(?:y|ies)|VIN|tag|plate|(?<!Fed\. )(?<!Fed\.)Reg(?:ister|\.)|inmate|PDID|DCDC|DIN|NYSID|[Bb]ook (?:and|&) [Cc]ase|USM|I\.?D\.?)[.,]? ?(?:registration )?(?:numbers?|nos?[.,]?|#)?(?: ?(?:is|was|ending in))?[ :(#)·\n]{0,8}((?=[A-Z\d –-]*\d{3})[A-Z]{0,4}-?\d[A-Z\d]*(?:[ –-][A-Z]?\d[A-Z\d]*)*)", re.I)),
     ('account', re.compile(r'\b((?=[A-Z\d]*[A-Z][A-Z\d]*[A-Z])(?=[A-Z\d]*\d{4,6}\b)[A-HJ-NPR-Z\d]{17})\b')),      # a car's number, whatever it is called
     ('account', re.compile(r"\b[Aa]ccounts?(?: (?:[Nn]umbers?|[Nn]os\.))? \d{5,12}(?:, \d{5,12})*,? and (\d{5,12})\b")),
-    ('account', re.compile(r'(?<!Case )(?<!Case No\. )(?<!Bankr\. )(?<![\d-])(\d\d-[A-HRT]-\d{4})(?![\d-])')),      # a New York prison's number for a person
+    ('account', re.compile(r'(?<!Case )(?<!Case No\. )(?<!Bankr\. )(?<![\d-])((?!(?<=No\. )\d\d-[CFH]-|(?<=C\.A\. )|(?<=Nos\. ))\d\d-[A-HRT]-\d{4})(?![\d-])')),      # a New York prison's number for a person; 'No. 94-C-5458' is a case in Chicago
     ('account', re.compile(r'\bVIN\b[ :#]{0,3}(?:[Nn]umbers? |[Nn]o\. )?([A-HJ-NPR-Z\d]{11,17})\b')),
     ('account', re.compile(r"(?<![\w$§.])#? ?(\d{3,4} \d{3,4} \d{4}(?: \d{4})?)(?= ?\((?:CD|checking|savings)|,? (?:held|in the name))")),
     ('account', re.compile(r'\b(\d{7,8}[A-Z])(?= NYSID)|\baccount (?:\[number\] |n\* ?)(\d{5,12})\b|\bPlates (?:license |a )((?:[A-Z]{2,3})?\d{4,6})\b')),
