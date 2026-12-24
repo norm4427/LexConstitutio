@@ -123,7 +123,7 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
-1. federal specialty courts: the Court of Federal Claims is live. Next, if the owner wants it: another court on Duet's list
+1. federal specialty courts: the Court of Federal Claims and the Court of Appeals for the Armed Forces are live. Next: another court on Duet's list
    (PLANS/duet-specialty-courts.md).
 2. more federal district courts (M per court): the District of Columbia is live (PLANS/district-courts.md). Next, if the owner wants it:
    another busy court, one at a time. Check the upload count first.

@@ -43,6 +43,9 @@
         <h2>Court of Federal Claims</h2>
         <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, and most of those published before then, back to the Court of Claims in 1863. Vaccine injury cases and one-line orders are left out. Before 2014, subjects are marked only for takings, tax and tribal cases.</p>
 
+        <h2>Military appeals</h2>
+        <p class="muted-line">Most <a href="#/military-appeals">opinions of the highest military court</a> since 1951. One-paragraph orders are left out, and so are the courts-martial themselves and the four courts of criminal appeals below. Children and people described as victims appear by their initials.</p>
+
         <h2>State courts</h2>
         <p class="muted-line">${D.st.length} courts. Every decision was read, and those on a constitutional question are here.${when('state-courts') ? ` Updated ${esc(when('state-courts'))}.` : ''}</p>
         <div class="table-wrap" tabindex="0"><table class="cv-t"><thead><tr><th scope="col">Court</th><th scope="col">Years</th><th scope="col" class="num">Read</th><th scope="col" class="num">Here</th></tr></thead><tbody>

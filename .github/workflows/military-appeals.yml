@@ -1,0 +1,46 @@
+# Opinions of the Court of Military Appeals and the Court of Appeals for the Armed Forces (#/military-appeals) to R2 (bucket
+# "opinions", military/). By hand: first run "State courts build" for armfor,cma with extract only, then this with that run's number.
+# This log is public: the script prints counts only, never a passage. Read cuts.tsv, names.tsv and scan.tsv of a local build before
+# uploading new opinions (scripts/military_appeals.py explains).
+name: Military appeals opinions
+on:
+  workflow_dispatch:
+    inputs:
+      extract_run:
+        description: 'Number of the "State courts build" run that extracted armfor,cma'
+        required: true
+      upload:
+        description: 'Send the opinions to R2'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: military-appeals
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/download-artifact@v4
+        with: {run-id: '${{ inputs.extract_run }}', github-token: '${{ github.token }}', pattern: 'cl-*', path: extract}
+      - name: Build
+        run: |
+          mkdir -p data/raw/statecourts/cl
+          for c in cma armfor; do mv extract/cl-$c data/raw/statecourts/cl/$c; done
+          python -u scripts/military_appeals.py
+      - name: Look for private details that are left
+        run: python -u scripts/military_appeals.py --scan
+      - run: pip install -q boto3
+        if: inputs.upload
+      - name: Upload
+        if: inputs.upload
+        run: python -u scripts/military_appeals.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

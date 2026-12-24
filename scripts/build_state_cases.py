@@ -72,6 +72,8 @@ STATES.update({k: {'short': v['court'], **v} for k, v in state_court_settings.CO
 FEDERAL = {
     'uscfc': {'court': 'United States Court of Federal Claims', 'cl_court': 'uscfc', 'anycourt': True, 'rep': ['Fed. Cl.', 'Cl. Ct.']},
     'cc': {'court': 'United States Court of Claims', 'cl_court': 'cc', 'anycourt': True, 'rep': ['Ct. Cl.', 'Cl. Ct.']},
+    'armfor': {'court': 'United States Court of Appeals for the Armed Forces', 'cl_court': 'armfor', 'anycourt': True, 'rep': ['M.J.', 'C.M.A.']},
+    'cma': {'court': 'United States Court of Military Appeals', 'cl_court': 'cma', 'anycourt': True, 'rep': ['C.M.A.', 'M.J.']},
     'dcd': {'court': 'United States District Court for the District of Columbia', 'cl_court': 'dcd', 'anycourt': True, 'unpub': True, 'rep': []},
     'cadc': {'court': 'United States Court of Appeals for the District of Columbia Circuit', 'cl_court': 'cadc', 'anycourt': True, 'unpub': True, 'rep': []},
 }
