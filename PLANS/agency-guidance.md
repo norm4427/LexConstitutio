@@ -12,5 +12,5 @@ Live at `#/code/guidance`; regulation parts and U.S. Code sections list the docu
 ## Next
 - Agencies' own lists, for guidance never announced in the Federal Register. Closed to scripts: SEC, FCC, DOL, HHS appeals,
   SSA, CFTC. Open: justice.gov (10 seconds a request), uspto.gov, epa.gov outside /search/.
-- Court decisions that set guidance aside.
+- More court decisions that set guidance aside: 34 are in, and what is left is listed in `PLANS/duet-guidance-court.md`.
 - Guidance in the header search and in the research assistant's sources.
