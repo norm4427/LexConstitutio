@@ -239,11 +239,11 @@ class Line:
 SUP = dict(zip('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹'))
 
 
-def edges(rows, scan):
+def edges(rows, scan, low=112):
     """Where the text of these lines begins, without the numbers down the side."""
     if scan:
-        return [i[1][1] for i in rows if len(i) > 6 and re.fullmatch(r'\W?\w{1,3}\W?', i[0][7]) and i[1][1] - i[0][3] > 6] + [i[0][1] for i in rows if len(i) > 6 and i[0][1] > 112 and not re.fullmatch(r'\W?\d{1,2}\W?', i[0][7])]
-    return [i[1] for x in rows for i in x if len(i[7]) > 40 and i[1] > 112]
+        return [i[1][1] for i in rows if len(i) > 6 and re.fullmatch(r'\W?\w{1,3}\W?', i[0][7]) and i[1][1] - i[0][3] > 6] + [i[0][1] for i in rows if len(i) > 6 and i[0][1] > low and not re.fullmatch(r'\W?\d{1,2}\W?', i[0][7])]
+    return [i[1] for x in rows for i in x if len(i[7]) > 40 and i[1] > low]
 
 
 def grouped(items, scan):
@@ -272,15 +272,15 @@ def grouped(items, scan):
     return [sorted(x[2], key=lambda i: i[1]) for x in sorted(rows, key=lambda r: r[0])]
 
 
-def begins(pages, scan):
+def begins(pages, scan, low=112):
     """The left edge of the text on each page: the usual one of the decision, moved a little where a page was scanned askew."""
-    bins = collections.Counter(round(g / 6) * 6 for rows in pages for g in edges(rows, scan))
+    bins = collections.Counter(round(g / 6) * 6 for rows in pages for g in edges(rows, scan, low))
     usual = min((k for k, v in bins.items() if v + bins[k + 6] >= max(2, .12 * sum(bins.values()))), default=132)
-    if usual > 160:      # an order of one page, all of it indented
+    if usual > 160 and low == 112:      # an order of one page, all of it indented
         usual = 132
     out = []
     for rows in pages:
-        near = sorted(g for g in edges(rows, scan) if abs(g - usual) < 20)
+        near = sorted(g for g in edges(rows, scan, low) if abs(g - usual) < 20)
         out.append(near[len(near) // 2] if len(near) > 1 else usual)
     return out
 
@@ -320,6 +320,7 @@ def lines(rows, scan, margin):
     return out
 
 
+SECTION = re.compile(r'\W*(?:Syn[ao]psis|Introduction|(?:Procedural |Factual )?Background|Findings? of Facts?|Conclusions? of Law|Discussion|Standard of Review|Analysis|Conclusion|Opinion|O P I N I O N|O R D E R|Order|A D J U D I C A T I O N)\W*', re.I)
 PAGE = re.compile(r'\W*Page\s*\w{1,4}\W*|\W*\d{1,3}\W*')
 TOP = re.compile(r'BEFORE THE LAND ?USE BOARD ?OF APPEALS', re.I)
 CAPS = lambda t: len(re.findall('[A-Z]', t)) > 3 and len(re.findall('[a-z]', t)) <= .12 * len(re.findall('[A-Za-z]', t))
@@ -332,12 +333,14 @@ plain = lambda s: re.sub('[⁰¹²³⁴⁵⁶⁷⁸⁹]', lambda m: str('⁰¹²
 WRITER = re.compile(r"(?:Opinion by ([A-Za-z]+)|([A-Z][A-Za-z]+)[.,]{1,2} ?(?:Chief )?(?:Hearings )?(?:Referee|Administrative Law Judge|Board (?:Member|Chair)))[.,]?$")
 
 
-def paragraphs(doc):
-    """-> ([[kind, runs, page]], notes) kind: p, q (quotation), h (heading)"""
+def paragraphs(doc, pages=None, numbered=True):
+    """-> ([[kind, runs, page]], notes) kind: p, q (quotation), h (heading). pages: the lines of each page, when read already;
+    numbered: the lines of a page have numbers at the side."""
     scan, out, notes, cur, ends, running = doc['scan'], [], [], None, False, False
     sizes = collections.Counter()
-    pages = [grouped(x, scan) for x in doc['pages']]
-    pages = [lines(x, scan, m) for x, m in zip(pages, begins(pages, scan))]
+    if pages is None:
+        pages = [grouped(x, scan) for x in doc['pages']]
+        pages = [lines(x, scan, m) for x, m in zip(pages, begins(pages, scan))]
     for pg in pages:
         for L in pg:
             sizes[L.size] += len(L.text)
@@ -396,7 +399,7 @@ def paragraphs(doc):
     for n, pg in enumerate(pages, 1):
         while pg and (PAGE.fullmatch(pg[-1].text) or scan and len(pg[-1].text) < 5):
             pg.pop()
-        if n > 1 and any(TOP.search(L.text) or 'INTEROFFICE MEMO' in L.text for L in pg[:9]):    # another paper bound in after the decision
+        if numbered and n > 1 and any(TOP.search(L.text) or 'INTEROFFICE MEMO' in L.text for L in pg[:9]):    # another paper bound in after the decision
             break
         if not pg:
             continue
@@ -416,6 +419,14 @@ def paragraphs(doc):
                 foot += 1
             if open_:
                 foot = n0
+        elif not numbered:
+            gaps = [b.top - a.top for a, b in zip(pg, pg[1:])]
+            usual, want = (sorted(gaps)[int(.6 * len(gaps))] if gaps else 36), (last_note() + 1 if notes else 1)
+            for i in range(1, len(pg)):
+                m = re.match(r"['‘“*]{0,2}([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}|\d{1,2})[/’'°]? ?(?=[A-Z“\"‘(§*\[])", pg[i].text)
+                if m and want <= int(plain(m.group(1))) < want + 3 and pg[i].top > 300 and (gaps[i - 1] > 1.2 * usual or usual > 27 and (i + 1 < len(pg) and gaps[i] < .8 * usual or i + 1 == len(pg))):
+                    foot = i
+                    break
         running = foot < len(pg)
         low = pg[foot:]
         steps = sorted(b.top - a.top for a, b in zip(pg[:foot], pg[1:foot]) if b.top > a.top)
@@ -425,7 +436,7 @@ def paragraphs(doc):
             t, gap = L.text, L.top - prev.top if prev else 0
             tight = prev is not None and gap < .74 * wide or wide < 27 and gap < 27
             middle = L.left > 90 and L.right < right - 90 and abs((L.left * 2 + L.right - (L.right - (L.right - L.left))) / 2) >= 0
-            head = CAPS(t) and len(t) < 160 and not re.match(r'["“*]', t) or L.style and len(t) < 160 or bool(re.fullmatch(r'(?:[A-Z]|[IVX]{1,4}|\d{1,2})\. +(?:[A-Z][\w’\'-]*[ ,/&]*(?:(?:of|the|and|to|in|for|on|a|or|with|by|from)[ ,]+)*){1,12}', t)) and L.right < right - 60
+            head = not numbered and SECTION.fullmatch(t) is not None or CAPS(t) and len(t) < 160 and not re.match(r'["“*]', t) or L.style and len(t) < 160 or bool(re.fullmatch(r'(?:[A-Z]|[IVX]{1,4}|\d{1,2})\. +(?:[A-Z][\w’\'-]*[ ,/&]*(?:(?:of|the|and|to|in|for|on|a|or|with|by|from)[ ,]+)*){1,12}', t)) and L.right < right - 60
             if head and not L.style and cur and not cur['head'] and prev is not None and prev.right > right - 110 and not re.search(r'[.:;?!”"\')\]⁰¹²³⁴⁵⁶⁷⁸⁹]$', prev.text):
                 head = False      # the end of a sentence that is all capitals and numbers
             if cur and head and cur['head']:
@@ -442,7 +453,7 @@ def paragraphs(doc):
                 else:
                     a, b = cur['lefts'][-1], L.left
                     if len(cur['lefts']) == 1:
-                        new = b < a - 80 or a <= 18 < b - 12 or b - a > 14 and not (tight or cur['tight']) or a > 18 and b > 18 and not tight and gap > 25 and (done or OPEN.match(t) is not None) or prev.right < right - 130 and done
+                        new = b < a - (80 if numbered else 130) or a <= 18 < b - 12 or b - a > 14 and not (tight or cur['tight']) or a > 18 and b > 18 and not tight and gap > 25 and (done or OPEN.match(t) is not None) or prev.right < right - 130 and done
                     else:
                         new = cur['gap'] and gap > 1.45 * cur['gap'] and (done or OPEN.match(t)) or b > cur['lefts'][-1] + 14 or b < cur['lefts'][-1] - 14 or min(cur['lefts']) > 18 and tight is False and cur['tight'] or prev.right < right - 200 and done
             if new:
@@ -524,17 +535,19 @@ ZIP = re.compile(r'(?<=Oregon )97\d{3}(?:-\d{4})?|(?<=Oregon, )97\d{3}(?:-\d{4})
 PHONE = re.compile(r'\(?\b(?:503|541|458|971|360|1-800|800)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b|(?<=[Tt]elephone )\d{3}-\d{4}\b')
 MAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]*\w')
 DWELL = re.compile(r"(?:\b(?:resid(?:es?|ed|ing|ence)|lives?|lived|living|home|house|dwelling|addresse?s?d?|located|property|situs|premises)\b[^.;\d]{0,40}?\b(?:at|is|of|as|to|:) )(\d{2,6}[A-Z]?)(?= (?:[NSEW]\.? ?[NSEW]?\.? )?[A-Z][a-z])")
-FALSE = re.compile(r"\S+,? (?:January|February|March|April|May|June|July|August|September|October|November|December|Or\b|Or\.|Oregon (?:Laws|LUBA|App)|LUBA|OLCC|P2d|P3d|US\b|U\.? ?S\.? (?:\d|Supreme|Court|C)|F\b|F\.|Wash|Cal|Friends|S\. ?Ct|L\. ?Ed|NW2d|SW2d|SE2d|NE2d|Supreme|Record|Petition|Ordinance|Goal|Board|Council|Metro|ORS|OAR|Act|Plan)\b")
+FALSE = re.compile(r"\S+,? (?:Pa\b|The\b|EHB|D\. ?& ?C|January|February|March|April|May|June|July|August|September|October|November|December|Or\b|Or\.|Oregon (?:Laws|LUBA|App)|LUBA|OLCC|P2d|P3d|US\b|U\.? ?S\.? (?:\d|Supreme|Court|C)|F\b|F\.|Wash|Cal|Friends|S\. ?Ct|L\. ?Ed|NW2d|SW2d|SE2d|NE2d|Supreme|Record|Petition|Ordinance|Goal|Board|Council|Metro|ORS|OAR|Act|Plan)\b")
 BEFORE = re.compile(r"(?:\b(?:Or|App|LUBA|P[23]d|US|F[23]d|Supp|ORS|OAR|Goals?|Policy|Policies|[Ss]ections?|[Cc]hapter|ch|[Pp]ages?|pp?|at|No|Nos|Lots?|Records?|Rec|[Ee]xhibits?|Ordinance|[Pp]arcels?|[Hh]ighways?|Hwy|Route|I|Interstate|SR|OR|[Ff]igures?|[Tt]able|[Ii]tems?|[Pp]hase|[Ss]tep|[Nn]umber|[Cc]onditions?|[Cc]riteri(?:on|a)|[Tt]rips|[Zz]ones?|Zoning|[Aa]ssignments?|[Pp]aragraphs?|[Nn]otes?|[Bb]rief|[Rr]eview|Response|Tr|Transcript|Ex|App)\.? ?(?:\d+[-–/]?\d*,? ?(?:and |to |, )?)*)$")
 YEARS = re.compile(r'(?:19|20)\d\d')
 DATE = re.compile(r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
 BLOCK = re.compile(r'\d{2,6} [Bb]lock')
 
 
-def private(t, extra=()):
+def private(t, zips=ZIP, phones=PHONE, more=None):
     """The places in a passage that give a house number, a box, a postcode, a telephone number or an e-mail address: [(start, end, what is said instead)]"""
     out = []
-    for rx, say in ((POST, '[box left out]'), (ZIP, ''), (PHONE, '[telephone number left out]'), (MAIL, '[e-mail address left out]')):
+    for rx, say in ((POST, '[box left out]'), (more, '[box left out]'), (zips, ''), (phones, '[telephone number left out]'), (MAIL, '[e-mail address left out]')):
+        if not rx:
+            continue
         out += [(m.start(), m.end(), say) for m in rx.finditer(t)]
     for rx in (HOUSE, DWELL):
         for m in rx.finditer(t):
@@ -543,7 +556,8 @@ def private(t, extra=()):
             if FALSE.match(rest) or BLOCK.match(rest) or DATE.search(near):
                 continue
             home = rx is DWELL
-            if not home and (BEFORE.search(near) and not re.search(r'\b(?:located|situated|lives?|resid\w+|address(?:ed|es)?|property|home|house|dwelling|residence|site|premises|restaurant|store|building|mailed|sent|delivered)\b[^.;]{0,20}\bat $', near) or
+            street = re.search(r'\bat $', near) and not re.search(r'(?:\d,?|\b(?:op|[Rr]ecord|[Ss]upra|[Ii]d|[Ii]bid|[Tt]r|[Bb]rief|[Pp]etition|[Rr]ev(?:iew)?|[Rr]esponse|EHB|LUBA)\b[.,]*) at $', near)
+            if not home and (BEFORE.search(near) and not street and not re.search(r'\b(?:located|situated|lives?|resid\w+|address(?:ed|es)?|property|home|house|dwelling|residence|site|premises|restaurant|store|building|mailed|sent|delivered)\b[^.;]{0,20}\bat $', near) or
                              YEARS.fullmatch(m.group(1)) and re.search(r'(?:\b(?:[Ii]n|[Ss]ince|[Bb]y|[Uu]ntil|the|of|and|or|from|to|[Dd]uring|[Aa]fter|[Bb]efore|its|a|county|city)|\d,|[a-z]’s) $', near)):
                 continue
             if YEARS.fullmatch(m.group(1)) and home and re.match(r'\S+ (?:[A-Z][a-z]+ )?(?:Plan|Code|Act|Comprehensive)', rest):
@@ -558,10 +572,10 @@ def private(t, extra=()):
     return keep_
 
 
-def quiet(runs, after=''):
+def quiet(runs, after='', *local):
     """The runs without private addresses. after: the start of the next paragraph, where an address may run on."""
     flat = ''.join(t for t, _ in runs)
-    spans = [x for x in private(flat + (' ' + after[:80] if after else '')) if x[0] < len(flat)]
+    spans = [x for x in private(flat + (' ' + after[:80] if after else ''), *local) if x[0] < len(flat)]
     for a, b, say in reversed(spans):
         pos, new = 0, []
         for t, i in runs:
@@ -579,9 +593,9 @@ def quiet(runs, after=''):
 SUSPECT = re.compile(AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? ?[NSEW]?\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:Oregon|OR)\b(?! (?:LUBA|App|Laws|Admin))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+|97\d{3}(?:-\d{4})?\b(?=\W*$)|(?<=Oregon )97\d{3}")
 
 
-def left(t):
+def left(t, *local):
     """What still looks like an address after quiet(): stops the weekly job until a person has read it."""
-    return [t[max(0, a - 30):b + 40] for a, b, _ in private(t)] + [m.group() for m in SUSPECT.finditer(t) if not FALSE.match(m.group())]
+    return [t[max(0, a - 30):b + 40] for a, b, _ in private(t, *local)] + [m.group() for m in SUSPECT.finditer(t) if not FALSE.match(m.group())]
 
 
 # ---------------------------------------------------------------- the courts
@@ -768,20 +782,20 @@ def main():
         write('index.json', {'got': f.read().strip(), 'total': len(rows), 'texts': len(texts), 'vols': [[y, len(rs), y, y] for y, rs in sorted(years.items())]})
 
 
-def scan():
+def scan(out=OUT, read=READ, left=left):
     """Reads what was written. The log of the job is public, so only the numbers of decisions are printed."""
     say = lambda p: p if isinstance(p, str) else p[1]
     ok, bad = set(), {}
-    if os.path.exists(READ):
-        with open(READ) as f:
+    if os.path.exists(read):
+        with open(read) as f:
             ok = set(f.read().split())
-    for f in sorted(os.listdir(os.path.join(OUT, 'tx'))):
-        with open(os.path.join(OUT, 'tx', f), encoding='utf-8') as g:
+    for f in sorted(os.listdir(os.path.join(out, 'tx'))):
+        with open(os.path.join(out, 'tx', f), encoding='utf-8') as g:
             t = json.load(g)
         ps = [''.join(say(p) for p in x[1]) for x in t['p']] + [''.join(say(p) for p in x) for x in t['f']]
         bad[f[:-5]] = [y for x in ps for y in left(x)] + [y for a, b in zip(ps, ps[1:]) for y in left(a[-60:] + ' ' + b[:60])]
-    for f in os.listdir(os.path.join(OUT, 'v')):
-        with open(os.path.join(OUT, 'v', f), encoding='utf-8') as g:
+    for f in os.listdir(os.path.join(out, 'v')):
+        with open(os.path.join(out, 'v', f), encoding='utf-8') as g:
             for r in json.load(g):
                 bad[r[0]] = bad.get(r[0], []) + left(r[1]) + left(r[6][1])
     bad = {k: v for k, v in bad.items() if v and k not in ok}
