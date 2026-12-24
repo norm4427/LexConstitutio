@@ -154,8 +154,8 @@ def extract(prefix, raw):
         if not body:
             if not re.search(r"(?i)reserved|repealed|abrogated|rescinded", row["title"]):
                 raise RuntimeError(f"Empty rule {row['number']}")
-            body = row["title"].title() if row["title"].isupper() else row["title"]
-            body = (body.rstrip(".") + ".")
+            # A reserved or repealed rule has only its label; keep it verbatim.
+            body = row["title"].rstrip(".") + "."
         row["text"] = body
         row["date"] = eff_date(notes)
         out.append(row)
