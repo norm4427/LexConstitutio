@@ -141,7 +141,7 @@ def build_evidence():
 # ---------------------------------------------------------------------------
 INDEX = SITE + "/rules/supreme-court-rules"
 DATE = "2026-12-24"    # review snapshot / edition date for rules with no stated effective date
-PIN = None             # set after the first clean run
+PIN = "f6508adf86016595a4a75223eb6bf9caafb5a067d43bae4483f9e8fb2b49218a"  # index pages + rule PDFs (civil, criminal, appellate)
 
 # Rules whose index label differs from the promulgated PDF heading (printed as a
 # note so a reviewer can confirm each one; the PDF heading is used).
@@ -160,11 +160,13 @@ HREF = re.compile(r"/resources/[\da-f-]{36}/file")
 NUMRE = re.compile(
     r"Rules?\s+(\d+(?:\.\d+)?[A-Za-z]?)(?:\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?[A-Za-z]?))?$")
 # The Reporter of Decisions digital-signature overlay, wherever it lands.
-SIGNATURE = re.compile(r"Digitally signed\s+by\s+Reporter.*?\d{2}'00'", re.S)
+SIGNATURE = re.compile(
+    r"Digitally signed\s+by\s+.{0,60}?Reporter of\s+Decisions.*?\d{2}'00'", re.S)
 # The committee comments / commentary block; everything from it on is dropped.
 COMMENTS = re.compile(
     r"\n[ \t]*(?:Committee Comment|Comments? of the|Administrative Office Comment"
-    r"|Historical and Practice Notes|Commentary\b)", re.I)
+    r"|Historical and Practice Notes|Commentary\b"
+    r"|Comments?[ \t]*(?:\r?\n|\())", re.I)
 # A trailing adoption/amendment history paragraph.
 HISTORY = re.compile(
     r"^(?:Adopted|Amended|Added|Repealed|Rescinded|Formerly|Renumbered|Deleted"
@@ -211,7 +213,9 @@ def repair_hyphens(text):
             return left + right
         return m.group(0)
     text = re.sub(r"\b([A-Za-z]{2,})-\n([a-z]{2,})\b", rep, text)
-    text = re.sub(r"(\d)-\n(\d)", r"\1-\2", text)
+    # A statute/section token split at a line end ("5/124A-\n20", "6-\n10")
+    # keeps its hyphen and rejoins without a space.
+    text = re.sub(r"(\d[A-Za-z]?)-\n(\d)", r"\1-\2", text)
     return text
 
 
@@ -269,7 +273,7 @@ def extract(data, key, title):
     if sub_at is None and sp:
         pdf_title = sp.group(1).strip()
         body_lines = [sp.group(2).strip()] + body_lines
-    pdf_title = pdf_title.strip().rstrip(".")
+    pdf_title = pdf_title.strip().rstrip(".").strip()
     # The PDF heading opens with "Rule <key>." (checked above), so the right
     # rule loaded for this row. The index label and the PDF heading sometimes
     # differ (a retitling the index did not pick up, or quote/dash style); the
