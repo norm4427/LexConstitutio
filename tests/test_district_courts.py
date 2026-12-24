@@ -13,9 +13,14 @@ for a in ('1:17-cv-02770', 'Civil Action No. 2017-2770', '17cv2770', 'No. 17-cv-
 assert D.numbers('Civil Action Nos. 78-1234, 78-1250') == {'78cv1234', '78cv1250'}
 assert D.year_ok('78cv1234', '1981-01-01') and not D.year_ok('78cv1234', '1977-01-01')
 
+# decisions of the District of Massachusetts filed under D.C. by mistake
+for a, b in (('Civil Action No. 17–11842–PBS', True), ('C.A. No. 3:16–cv–30008–MAP', True), ('CIVIL ACTION NO. 4:17-CV-40118-TSH', True), ('C.A. No. 18–10225–MLW; C.A. No. 18–10307–MLW', True),
+             ('Misc. Case No. 11-00073 (BAH); Civil Action No. 09-10606-JGD', False), ('Civil Action No. 13-01963-NMG', False), ('Civil Action 2017-2770', False), ('1:17-cv-02770', False)):
+    assert D.massachusetts(a, '2018-01-01') == b, a
+
 # judges
 for a, b in (('Judge Colleen Kollar-Kotelly', 'Colleen Kollar-Kotelly'), ('Before McGOWAN', 'McGowan'), ('Leven, McGowan, Parker, Thal', 'Leventhal, McGowan and Parker'),
-             ('MacKinnon, Circuit Judge, and Gasch and Smith, District Judges', 'MacKinnon, Gasch and Smith'), ('Aubrey E. Robinson, Jr', 'Aubrey E. Robinson, Jr.'), ('', '')):
+             ('MacKinnon, Circuit Judge, and Gasch and Smith, District Judges', 'MacKinnon, Gasch and Smith'), ('Aubrey E. Robinson, Jr', 'Aubrey E. Robinson, Jr.'), ('', ''), ('Contents, Howell, Table', 'Howell'), ('Casperintroduction', 'Casper')):
     assert D.names(D.judges(a)) == b, a
 
 

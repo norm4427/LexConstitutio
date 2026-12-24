@@ -104,7 +104,7 @@
   function authority(e) {
     const by = e.w === '3' ? 'Decision of a three-judge district court. An appeal from one goes straight to the Supreme Court.'
       : e.w === 'm' ? 'Decision or recommendation of a magistrate judge, which a district judge can review.' : 'A trial court decision.';
-    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length ? '' : ' This site has not found a D.C. Circuit decision in the case. That is no guarantee, so check for later history before relying on it.'}`;
+    return `${by} It is persuasive only, and not binding on other judges, even in the same district.${printed(e) ? '' : ' It has no printed reporter citation on this site’s record; cite it by its number and date.'}${(e.ap || []).length ? '' : e.w === '3' ? ' Check whether the Supreme Court reviewed it before relying on it.' : ' This site has not found a D.C. Circuit decision in the case. That is no guarantee, so check for later history before relying on it.'}`;
   }
   function appeals(e) {
     const L = e.ap || [];

@@ -40,6 +40,16 @@ def raw(name):
 RX_TRIAL = re.compile(r'\d F\. Supp\.|\d F\.R\.D\.')
 
 
+# the numbers of the District of Massachusetts ("Civil Action No. 17-11842-PBS"): five digits that start with the division, where D.C.'s never pass 04999.
+# CourtListener files some 130 of its decisions of 2017-2019 under the District of Columbia, since the two share volumes of the Federal Supplement
+RX_MASS = re.compile(r'(?<![\d:–-])(?:\d:)?\d\d ?[–-] ?(?:(?:cv|cr|mc|mj|md|pt) ?[–-] ?)?[134]\d{4}(?!\d)', re.I)
+
+
+def massachusetts(docket, date):
+    rest = RX_MASS.sub(' ', docket or '')
+    return rest != (docket or '') and date > '1990' and not re.search(r'\d\d ?[–-] ?(?:(?:cv|cr|mc|mj) ?[–-] ?)?0*\d{1,4}\b', rest)
+
+
 def files(court=KEY):
     """Both courts' files: CourtListener keeps some 1,450 of the district court's decisions, mostly of 2017-2019, under the D.C. Circuit"""
     return S.case_files(KEY) + S.case_files(UP) if court == KEY else S.case_files(UP)
@@ -54,7 +64,9 @@ def read(path, court=KEY):
             trial = any(RX_TRIAL.search(c) for c in r['cites']) and not any(re.search(r"\d F\.(?:2d|3d|4th)? \d|App'x|App\. D\.C\.", c) for c in r['cites'])
             if trial != (court == KEY):
                 continue
-        elif court == KEY and any(re.search(r'\d F\.(?:3d|4th) \d', c) for c in r['cites']):       # five appeals decisions filed under the district court
+        if court == KEY and massachusetts(r.get('docket'), r['date']):
+            continue
+        if not under_up and court == KEY and any(re.search(r'\d F\.(?:3d|4th) \d', c) for c in r['cites']):       # five appeals decisions filed under the district court
             continue
         r['name'] = tidy_name(r['name'])
         yield r
@@ -62,6 +74,7 @@ def read(path, court=KEY):
 
 def tidy_name(n):
     n = re.sub(r"^\[['\"](.*)['\"]\]$", r'\1', (n or '').strip())
+    n = re.sub(r'(?:, (?:et al\.)?)?,? (?:Plaintiffs?|Defendants?),?(?= v\.|$)', '', re.sub(r'^([A-Z][a-z]+ )([A-Z])([A-Z]{4,})(?= et al)', lambda m: m[1] + m[2] + m[3].lower(), n))
     return re.sub(r'\bU\.?s\.?a?\.? (?=v\. )', 'United States ', re.sub(r'\bUSA\b|\bUsa\b', 'United States', n))
 
 
@@ -316,13 +329,15 @@ def judge_of(r):
     return n.title() if n.isupper() else n
 
 
+MISREAD = {'Hennedy': 'Kennedy', 'Oasberg': 'Boasberg', 'Rollar-Rotelly': 'Kollar-Kotelly', 'Sporrin': 'Sporkin', 'Lamberto': 'Lamberth', 'Ge-Sell': 'Gesell', 'Mc-Laughlin': 'McLaughlin',
+           'Chutean': 'Chutkan', 'Leoni': 'Leon', 'León': 'Leon', 'Earris': 'Harris', "Hogan'": 'Hogan', 'Tanya': '', 'James': '', 'Contents': '', 'Table': ''}
 GLUED = {'Goldsbor, Ough': 'Goldsborough', 'Leven, Thal': 'Leventhal', 'Kollar, Kotelly': 'Kollar-Kotelly', 'Holt-Zoff': 'Holtzoff'}
 
 
 def judges(n):
     """"Judge Colleen Kollar-Kotelly" -> ["Colleen Kollar-Kotelly"]; "Leven, McGowan, Parker, Thal" -> ["Leventhal", "McGowan", "Parker"]: names
     CourtListener split at a line's end are joined, titles and capitals dropped."""
-    n = re.sub(r'\b(?:Before|Contra|Chief|Senior|United States|U\.S\.|The Honorable|Honorable|Hon\.|Magistrate|Circuit|District|Judges?|JJ?)\b[:.]?|\bBackground\b|background$', ' ', n or '')
+    n = re.sub(r'\b(?:Before|Contra|Chief|Senior|United States|U\.S\.|The Honorable|Honorable|Hon\.|Magistrate|Circuit|District|Judges?|JJ?)\b[:.]?|\bBackground\b|(?<=[a-z])(?:background|introduction|state)$|^Proceedings(?=[a-z])', ' ', n or '')
     n = re.sub(r'(?<=[a-z])iii\b', ' III', re.sub(r'\bParkerbarrington\b', 'Barrington D. Parker', n))
     n = re.sub(r', (?:II|III|IV)(?=,)', '', n)
     parts = [re.sub(r'\s+', ' ', x).strip(' .,') for x in re.split(r',(?! ?(?:Jr|Sr|II|III|IV)\b)| and |;|&', n)]
@@ -333,6 +348,7 @@ def judges(n):
             parts = [whole if x == a[0] else x for x in parts if x == a[0] or x not in a]
     up = lambda m: m[1] + m[2][0] + m[2][1:].lower()  # noqa: E731
     parts = [re.sub(r"\b(Mc|Mac|O['’]|)([A-Z]{3,})\b", lambda m: m[0] if m[2] == 'III' else up(m), x) for x in parts]
+    parts = [y for y in (MISREAD.get(x, x) for x in (x[:1].upper() + x[1:] for x in parts)) if y]
     out = []
     for x in parts:
         if x not in out and not any(y.endswith(x) for y in parts if y != x):

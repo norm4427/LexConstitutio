@@ -7,6 +7,9 @@ Pilot: one court, the U.S. District Court for the District of Columbia. Built De
 It hears most constitutional challenges to the federal government, and about 1,450 of its decisions were already on the site, filed by
 CourtListener under the D.C. Circuit. Those keep working: an old `#/circuit/cadc/...` address of a constitutional decision opens its page here.
 
+CourtListener also files some 130 decisions of the District of Massachusetts (2017-2019) under this court. `massachusetts()` tells them by their
+case numbers and leaves them out.
+
 ## What a reader gets
 
 - A list by decade: search by name, judge, number or citation; filter by clause, by "With an appeal" and by "In a printed reporter".
