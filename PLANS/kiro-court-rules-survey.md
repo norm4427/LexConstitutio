@@ -223,3 +223,32 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Verdict:** candidate. All four sets as per-rule HTML on the court's own host; robots allows
   `/rules/`; the only footer policy link (Privacy Policy) imposes no reuse limit; and the footer
   carries "© 2017-2026 Utah Courts" with no rights-reserved claim.
+
+
+## VT — Vermont · verdict: vendor-hosted (full text on LexisNexis); restricted footer · read Dec 24, 2026
+
+- **Rules page:** https://www.vtcourts.gov/attorneys/rules — "Proposed and Promulgated Rules,"
+  Vermont Judiciary's own host (vtcourts.gov; same site as vermontjudiciary.org).
+- **Sets with full current text / format:** The page states plainly: "All Vermont court rules
+  are available through **LexisNexis**" and links advance.lexis.com (a commercial publisher).
+  The court's own host posts only **Proposed Amendments** and **"Promulgated Rules Over the Last
+  Two Years"** (amendment orders), not the consolidated current text of the civil, criminal,
+  appellate or evidence rule sets. So the full current text is vendor-hosted; no set is a clean
+  court-hosted full text.
+- **Host:** the current consolidated rule text is on LexisNexis (advance.lexis.com), a
+  commercial publisher. The court host (vtcourts.gov) carries only proposals and recent
+  amendments.
+- **robots.txt (vtcourts.gov):** HTTP 200, standard Drupal file; `/attorneys/rules` is allowed
+  (disallows only `/core/`, `/profiles/`, admin/search/user/media-oembed paths and READMEs).
+  Access to the court host is fine; it just does not hold the consolidated text.
+- **Terms page:** footer links "Terms of Use" → https://www.vtcourts.gov/about-vermont-judiciary/terms-use
+  ("Website Policies"). Deciding words: it disclaims accuracy and liability and governs linking
+  ("The Judicial Branch shall not be held liable for any losses caused by reliance on the
+  accuracy or reliability of this website."); its body states no copyright/reuse restriction.
+- **Footer copyright wording (rules page and terms page):** "© 2026 Vermont Judiciary. All
+  rights reserved." — the "All rights reserved" footer marks it **restricted** (per the run's
+  added terms rule, used as in PLANS/kiro-ag-terms.md).
+- **Verdict:** vendor-hosted (and restricted footer). The consolidated current rules are only
+  on LexisNexis; the court host offers proposals and two years of promulgated amendments; and
+  every page's footer reserves all rights, so even the amendment text is the owner's call. Not
+  a candidate.
