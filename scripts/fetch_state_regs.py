@@ -42,11 +42,13 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
 
   ar  codeofarrules.arkansas.gov, the official version: the tree its menu loads, then a page for each section. robots.txt closes
       only ChatGPT; no terms on reuse (Dec 24, 2026).
+  ut  adminrules.utah.gov: the JSON its own pages load, a list of the rules in force and then the Word file of each. No robots.txt;
+      utah.gov lets anyone copy and distribute its pages unchanged for informational use (Dec 24, 2026).
 
 One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five; New Hampshire: one in eleven; Rhode Island: one in ten). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
-import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
@@ -670,6 +672,36 @@ def ar():
     save('ar', rows)
 
 
+def ut():
+    """The JSON the site's own page loads: every current rule, its details title by title, then its Word file (as base64).
+    A file is asked for again only when the rule has a new version. rows: ["R51-3", name, date in force, title]."""
+    api = 'https://adminrules.utah.gov/api/'
+    only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    UA['Content-Type'] = 'application/json'
+    d, rows, gone = os.path.join(RAW, 'ut'), [], []
+    os.makedirs(os.path.join(d, 'ch'), exist_ok=True)
+    found = json.loads(get(api + 'search', os.path.join(d, 'index.json'), REFRESH, b'{"searchTerm":"","ruleTypeId":51}'))   # 51: rules in force
+    titles = sorted((t for a in found for t in a['titleResults']), key=lambda t: t['titleNumber'])
+    if len(titles) < 150:
+        sys.exit(f'STOP: only {len(titles)} titles on the list')
+    for t in titles:
+        if only and str(t['titleNumber']) not in only:
+            continue
+        ask = json.dumps({'ruleTypeId': 51, 'versionIds': [r['ruleVersionId'] for r in t['ruleResults']]}).encode()
+        for r in json.loads(get(api + 'ruleVersion', os.path.join(d, 'ls', f"{t['titleNumber']}.json"), REFRESH, ask)):
+            c, v = r['ruleReference'].strip().upper(), r['ruleVersionId']
+            data = r['docxName'] and get(f"{api}ruleVersionFile/{v}/file/{r['docxName']}", os.path.join(d, 'files', f'{v}.json'))
+            if not data:
+                gone.append(c)
+                continue
+            with open(os.path.join(d, 'ch', c + '.docx'), 'wb') as f:
+                f.write(base64.b64decode(json.loads(data)['fileContent']))
+            rows.append([c, squash(r['ruleName']), (r['effectiveDate'] or '')[:7], f"R{t['titleNumber']}: {squash(r['agencyName'])}, {squash(r['titleName'])}"])
+        print('ut', t['titleNumber'], len(rows), flush=True)
+    print('ut without a file:', len(gone), gone[:20], flush=True)
+    save('ut', rows)
+
+
 def de():
     """The JSON the site's own page loads: the titles, each title's tree, then each regulation. These take a POST with the page's path."""
     api = 'https://regulations.delaware.gov/api/AdminCode/'
@@ -712,4 +744,4 @@ def de():
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh, 'ri': ri, 'ar': ar}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh, 'ri': ri, 'ar': ar, 'ut': ut}[st]()
