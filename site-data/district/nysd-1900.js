@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["nysd-1900"]=[{"i":"8778296","n":"In re Kopel","c":"148 F. 505","d":"1906-10-10","no":"","j":"Hough","k":[],"sc":["scdb/1885-066","scdb/1902-087"],"dk":"66044411"},{"i":"8772273","n":"Way v. New Jersey Steamboat Co.","c":"133 F. 188","d":"1904-11-04","no":"","j":"Adams","k":[],"sc":["scdb/1876-133"],"dk":"66038388"}];
