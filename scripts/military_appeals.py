@@ -78,7 +78,8 @@ Miranda Tempia Dna Hiv Aids Lsd Cid Nis Ncis Osi Afosi Usc Uscma Ucmj Cmr Mre Rc
 Exhibit Defense Prosecution Panel Members Member Witness Witnesses Victim Victims Question Answer Yes No Sir Honor Mister Expert Report Statement Testimony Exception Doe Roe Bundy Playboy Polaroid Internet Facebook Google Yahoo Skype Tinder Snapchat Instagram Lance Mend Mends Cpl Col Maj Gen Amn Sgt Pfc Capt Fed Volkswagen Fourth Fifth Sixth Seventh Eighth Ninth Tenth Oftentimes Soviets Soviet Russian Russia Nazi Koreans Maori Montagnard Greek Latino Australian Africa Panamanian Philipino Phillipine Benchbook Basic Journalist Yeoman Corpsman
 Machinists Machinist Sierra Understandably Concededly Commercially Meanwhile Lastly Miraculously Overview Rights Scout Scouts Geographic Emptying Enrollment Fantasizing Delinquency Forward Council Committees Commandant Monitors Printers Parliament Symposium Guardsmen Deoxyribonucleic Aug Feb Jan Sept Oct Nov Dec Santa San Viet Cong Awol Blockburger Jencks Roviaro
 Coolidge Wigmore Frankfurter Stuart Liljeberg Reagan Tailhook Samaritan Springs Aberdeen Belvoir Hood Bliss Devens Ansbach Nuernberg Louisville London Arlington Alexandria Schofield Covid Ever Page Link Prior Boy Americans Seagate Egroup Bond Press-Enterprise Ordinarily Presumably Undoubtedly Clearly Obviously Certainly Generally Specifically Significantly Importantly Interestingly Unfortunately Apparently
-Appointed Cross Direct Redirect Asked Answering Stipulation Navy's Wac Wave Waves Wacs Waf Wm Women Woman Man Men Lady Girl Girls Boys Baby Mom Mommy Dad Daddy Grandma Uncle Aunt Sister Brother Husband Wife'''.split())
+Appointed Cross Direct Redirect Asked Answering Stipulation Navy's Wac Wave Waves Wacs Waf Wm Women Woman Man Men Lady Girl Girls Boys Baby Mom Mommy Dad Daddy Grandma Uncle Aunt Sister Brother Husband Wife
+AETCI CPPA GMMSN ITSN NJROTC TSGT USDB VCAA SARB OSTC Orange Palm Underwager Mghest Rts Adulteiy'''.split())
 NOT |= {w.upper() for w in NOT}
 FIRST = set('''Abby Abigail Ada Adele Adrienne Agnes Aiko Aileen Alana Alexa Alexis Alice Alicia Alisha Alison Allison Alma Alyssa Amanda Amber Amelia Amy Ana Anastasia Andrea Angel Angela Angelica Angie Anita Ann Anna Anne Annette Annie Antoinette April Arlene Ashley Audrey Barbara Beatrice Becky Belinda Bernadette Bernice Bertha Beth Bethany Betsy Betty Beverly
 Billie Blanche Bobbie Bonnie Brandi Brandy Brenda Bridget Brigitte Brittany Britney Caitlin Caitlyn Camille Candace Candice Candy Carla Carmen Carol Carole Caroline Carolyn Carrie Casey Cassandra Cassie Catherine Cathy Cecilia Celeste Charlene Charlotte Chelsea Cherie Cheryl Chieko Christa Christie Christina Christine Christy Cindy Claire Clara Clarene Claudia Colleen Connie Constance Courtney Cristina Crystal Cynthia
@@ -168,6 +169,9 @@ WORD = re.compile(r"[A-Za-zÀ-ÿ'’-]+")
 CASE = re.compile(r"\b(?:United States|U\. ?S\.|People|State|Commonwealth|Ex parte|In re|[A-Z][\w.'’&-]+(?: [A-Z][\w.'’&-]+)?) ?v\.? ?(?:the )?(?:[A-Z][\w.'’&-]+,? ?){1,3}|\bIn re [A-Z]\w+|\b[A-Z][\w'’-]+, supra\b|\b[A-Z][\w'’-]+, \d{1,3} (?:M|U|C|F|S)\.")
 
 
+CITED = {'Craig', 'Ferber', 'Pond', 'Massey', 'Cage'}        # cases on children and rape that opinions then call by one name
+
+
 def common(paras):
     """Words that also stand in small letters in the court's opinions are words, not names ("Will", "Grace" stay names only when introduced)"""
     return collections.Counter(w for t in paras for w in re.findall(r'\b[a-z]{3,}\b', t))
@@ -202,6 +206,8 @@ def protect(i, paras, accused, officials, small):
             if w in NOT or w.lower() in accused or w.lower() in officials or w.lower() in ('van', 'von', 'del', 'the', 'and'):
                 continue
             if small[w.lower()] > 60 and not re.search(rf"\b(?:Miss|Mrs\.?|Ms\.?|{RANK[3:-10]}) (?:[A-Z]\w+ )?{re.escape(w)}\b", t):
+                continue
+            if w in CITED and re.search(rf'v\. {w}\b', t):
                 continue
             out.add(w)
     return out
