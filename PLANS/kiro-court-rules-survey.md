@@ -531,3 +531,21 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Verdict:** blocked. The official rule text host (nmonesource.com) returned 403 to a generic
   agent though robots allowed the path; the block was not worked around, and the court site does
   not carry the rule text. Revisit if nmonesource.com stops returning 403.
+
+## DC — District of Columbia · verdict: blocked · read Dec 24, 2026
+
+- **Rules page (directory link, not opened):** https://www.dccourts.gov/superior-court/superior-court-resources/rules-of-the-superior-court/
+  (DC Courts host, dccourts.gov). Not requested — see robots/403 below.
+- **robots.txt (www.dccourts.gov):** my first request, to robots.txt itself, returned **HTTP
+  403 Forbidden**. Under the project's rules a 403 means stop for that host: I sent dccourts.gov
+  no further requests of any kind (no rules page, no other page, no subdomain).
+- **Sets with full current text / format:** not opened (403). (DC's rule sets include the
+  Superior Court Rules of Civil Procedure and of Criminal Procedure and the DC Court of Appeals
+  Rules; DC does not have a separate adopted evidence code — DC follows common-law/federal
+  evidence principles.)
+- **Host:** dccourts.gov is the courts' own host; I found no official off-site host for DC court
+  rules and did not probe further after the 403.
+- **Terms page:** not opened.
+- **Footer copyright wording:** not opened.
+- **Verdict:** blocked. The court host returned 403 to a generic agent on robots.txt; the block
+  was not worked around. Revisit if dccourts.gov stops returning 403.
