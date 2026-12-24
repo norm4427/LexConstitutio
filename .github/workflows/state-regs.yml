@@ -15,6 +15,10 @@ on:
         description: 'Download every page again instead of using the last copies'
         type: boolean
         default: false
+      hold:
+        description: 'Build only, for a look first: keep the files with the run and publish nothing'
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read   # scripts/wait_publish.sh
@@ -69,19 +73,28 @@ jobs:
           key: regs-${{ matrix.st }}-${{ github.run_id }}
       - name: Build
         run: python -u scripts/build_state_regs.py "$ST"
-      - name: Note what changed since the copy on the site
+      - if: inputs.hold
+        uses: actions/upload-artifact@v4
+        with:
+          name: regs-${{ matrix.st }}
+          path: data/raw/regs/out/${{ matrix.st }}
+          retention-days: 3
+      - if: ${{ !inputs.hold }}
+        name: Note what changed since the copy on the site
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
         run: python -u scripts/track_state_regs.py "$ST"
-      - name: Upload
+      - if: ${{ !inputs.hold }}
+        name: Upload
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
         run: python -u scripts/r2_state_regs.py "$ST"
-      - name: Commit the index
+      - if: ${{ !inputs.hold }}
+        name: Commit the index
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

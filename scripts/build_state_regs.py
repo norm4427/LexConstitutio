@@ -18,7 +18,7 @@ state codes on the site ("nv18/233B.010") or this code's own sections ("@284.010
 Items: ["p", pieces, depth], ["h", text], ["fig"] for a picture the page shows and the reader doesn't, and
 ["row", [cells]]; a cell is its text, or [text, columns, rows] when it spans several.
 """
-import html, json, os, re, shutil, sys, urllib.request
+import copy, html, json, os, re, shutil, sys, urllib.request
 from collections import Counter
 
 import lxml.html
@@ -71,6 +71,15 @@ INFO = {
     'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
            'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
            'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
+    'ks': {'state': 'Kansas', 'name': 'Kansas Administrative Regulations', 'cite': 'Kan. Admin. Regs.', 'sec': '§ ', 'ch': 'Article',
+           'by': 'Kansas Secretary of State', 'home': 'https://rules.ks.gov/browse/collections/0ae1e448-f5a1-4e09-9d6d-a488ac7c284a',
+           'url': 'https://rules.ks.gov/browse/collections/0ae1e448-f5a1-4e09-9d6d-a488ac7c284a', 'short': 'K.A.R.', 'min': [300, 3000]},
+    'mt': {'state': 'Montana', 'name': 'Administrative Rules of Montana', 'cite': 'Mont. Admin. R.', 'sec': '', 'ch': 'Chapter',
+           'by': 'Montana Secretary of State', 'home': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74',
+           'url': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74', 'short': 'ARM', 'min': [250, 6000]},
+    'de': {'state': 'Delaware', 'name': 'Delaware Administrative Code', 'cite': '', 'sec': '', 'ch': '',
+           'by': 'Delaware Registrar of Regulations', 'home': 'https://regulations.delaware.gov/AdminCode',
+           'url': 'https://regulations.delaware.gov/AdminCode/{de}', 'short': 'DE Admin. Code', 'min': [1000, 5000]},
 }
 
 
@@ -82,7 +91,7 @@ def squash(s):
 class Statutes:
     """Which sections each state code on the site has: key(section) -> "nv18/233B.010" or None."""
 
-    def __init__(self, st):
+    def __init__(self, st, only=None):      # only: one title, where section numbers repeat from code to code
         self.st, self.keys = st, {}
         d = os.path.join(RAW, 'codes')
         os.makedirs(d, exist_ok=True)
@@ -104,7 +113,7 @@ class Statutes:
         s = load('states')
         self.J = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))[st]
         for x in self.J['titles']:
-            if x['t'].endswith('cons'):
+            if x['t'].endswith('cons') or only and x['t'] != only:
                 continue
             s = load('t' + x['t'])
             m = re.search(r'\["%s"\]\s*=\s*' % re.escape(x['t']), s)
@@ -1973,8 +1982,311 @@ def mountain(c, codes):
     return '', [], secs
 
 
+# ---------------------------------------------------------------- Kansas and Montana: one page of HTML for each rule, its citations marked by the site
+def leaves(root):
+    """The page's own paragraphs, tables and pictures in order; words that stand outside a paragraph count as one."""
+    BLOCK = ('p', 'div', 'table', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'center', 'blockquote')
+    loose = []
+
+    def flush():
+        if any(x.strip() if isinstance(x, str) else squash(x.text_content()) for x in loose):
+            p = lxml.html.Element('p')
+            for x in loose:
+                if not isinstance(x, str):
+                    x = copy.deepcopy(x)
+                    x.tail = None
+                    p.append(x)
+                elif len(p):
+                    p[-1].tail = (p[-1].tail or '') + x
+                else:
+                    p.text = (p.text or '') + x
+            loose.clear()
+            yield p
+        loose.clear()
+
+    def walk(e):
+        loose.append(e.text or '')
+        for k in e:
+            if isinstance(k.tag, str) and k.tag not in ('script', 'style', 'hr'):
+                if k.tag == 'table':
+                    yield from flush()
+                    yield k
+                elif k.tag in BLOCK or any(True for _ in k.iter('p', 'table')):
+                    yield from flush()
+                    if k.tag != 'table' and any(True for x in k.iter(*BLOCK) if x is not k):
+                        yield from walk(k)
+                    else:
+                        yield k
+                    if k.find('.//img') is not None and not any(True for x in k.iter(*BLOCK) if x is not k):
+                        yield k.find('.//img')
+                elif k.tag == 'img':
+                    yield from flush()
+                    yield k
+                else:
+                    loose.append(k)
+            loose.append(k.tail or '')
+        yield from flush()
+
+    return walk(root)
+
+
+def esper(c, codes):
+    """Kansas ("1-1-1") and Montana ("20.13.102"). The site wraps each citation it knows in a span with its full form."""
+    st = codes.st
+    with open(os.path.join(RAW, st, 'ch', c + '.json'), encoding='utf-8') as f:
+        rules = json.loads(re.sub('‚Ä([ìÌîÎôÔ])', lambda m: {'Ì': '–', 'Î': '—', 'Ô': '’'}[m.group(1).upper()], f.read()))   # dashes the state's own list has garbled
+    own = re.compile(r'\d+-\d+-\d+[a-z]*' if st == 'ks' else r'\d+\.\d+\.\d+[A-Z]*')
+
+    def link(href, words):
+        x = href[5:] if href.startswith('cite:') else ''
+        if own.fullmatch(x):
+            return '@' + x
+        m = re.fullmatch(r'K\.S\.A\. (\S+)' if st == 'ks' else r'(\S+), MCA', x)
+        return codes.key(m.group(1).replace(',', '')) or codes.key(m.group(1)) if m else None
+
+    secs, group = [], None
+    for r in rules:
+        off = r['st'] != 'EFFECTIVE'
+        if off and not set(r['sub']) & {'REVOKED', 'REPEALED', 'TRANSFERRED', 'EXPIRED', 'RESERVED', 'RENUMBERED'}:   # not in force yet, or an older text
+            continue
+        s = section(r['n'], re.sub(r'\s*\((?:REPEALED|TRANSFERRED)\)$', lambda m: ' (' + m.group(0).strip(' ()').capitalize() + ')', uncap(r['h'])))
+        g = re.sub(r'^\w+ \S+: ', '', r['g'])
+        s['g'], group = g if g != group else '', g
+        secs.append(s)
+        if off:
+            s['st'] = 'gone'
+            kind = next((k for k in ('TRANSFERRED', 'REVOKED', 'REPEALED', 'EXPIRED', 'RESERVED', 'RENUMBERED') if k in r['sub']))
+            if not re.search('repealed|revoked|transferred|reserved|expired', s['h'], re.I):
+                s['h'] += f' ({"Repealed" if kind == "REVOKED" and st == "mt" else kind.capitalize()})'
+            for k in ('history', 'editors_notes'):
+                if r['f'].get(k):
+                    s['x'].append([squash(r['f'][k])])
+            continue
+        if not r.get('html'):
+            s['b'] += [['p', ['The state publishes this rule only as a scanned copy.'], 0], ['fig']]
+            continue
+        root = lxml.html.fromstring(r['html']).find('.//body')
+        for e in root.iter('span'):
+            if e.get('citation-id'):
+                e.tag = 'a'
+                e.set('href', 'cite:' + re.sub(r'\s+', ' ', e.get('citation-id')).strip())
+        raise_sup(root)
+        last, seen, head = '', [], False
+        for e in leaves(root):
+            if e.tag == 'img':
+                s['b'].append(['fig'])
+                continue
+            if e.tag == 'table':
+                s['b'] += rows(e)
+                continue
+            t, cls = squash(e.text_content()), e.get('class') or ''
+            if not t or cls in ('Title', 'Agency', 'Article') or t.startswith('***** Authenticated'):
+                continue
+            if not head and (cls == 'Regulation' or st == 'mt') and t.startswith(r['n']):
+                head = True
+                continue
+            ps = pieces(e, link)
+            if st == 'ks':
+                m = re.match(r'\(\s*(?=(?:Authorized|Implementing|This regulation)\b[^()]*(?:K\.\s?S\.|L\. ))', t)
+                if m or re.match(r'\(\s*(?:Authorized (?:by|and)|Effective\b)', t, re.I):
+                    k = re.search(r'[;,]?\s*(?:and\s+)?(?=\beffective\b)', plain(ps), re.I)
+                    a, h = (head_of(ps, k.start()), cut(ps, k.end())) if k else (ps, [])
+                    s['a'] = strip_ends(a)
+                    if h:
+                        h = strip_ends(h)
+                        s['x'].append(tidy([h[0][:1].upper() + h[0][1:]] + h[1:]) if isinstance(h[0], str) else h)
+                    if re.search(r'\brevoked\b[^;]*$', t):
+                        s['st'] = 'gone'
+                    continue
+                s['b'].append(['p', ps, ks_depth(t, seen)])
+            else:
+                m = re.match(r'(Authorizing|Implementing) statute\(s\)\s*:\s*|History\s*:\s*', t)
+                if m:
+                    ps = cut(ps, len(re.match(r'[^:]*:\s*', plain(ps)).group(0)))
+                    if m.group(1) == 'Authorizing':
+                        s['a'] = ps
+                    elif ps:
+                        s['x'].append(tidy([('Implementing: ' if m.group(1) else 'History: ')] + ps))
+                    continue
+                w = re.search(r'margin-left:\s*([\d.]+)pt', e.get('style') or '')
+                s['b'].append(['p', ps, max(0, min(5, round((float(w.group(1)) - 57.6) / 28.8))) if w else 0])
+        s['b'] = [x for x in s['b'] if x[0] != 'p' or squash(plain(x[1]))]
+        if r['f'].get('editors_notes'):
+            s['x'].append(["Editor's note: " + squash(r['f']['editors_notes'])])
+    return '', [], secs
+
+
+def head_of(ps, n):
+    """The first n characters of ps."""
+    res = []
+    for p in ps:
+        w = p if isinstance(p, str) else p[1]
+        if n <= 0:
+            break
+        res.append(p if len(w) <= n else w[:n])
+        n -= len(w)
+    return tidy(res)
+
+
+def strip_ends(ps):
+    """Without the brackets around an authority note and the stop at its end."""
+    ps = list(ps)
+    if ps and isinstance(ps[0], str):
+        ps[0] = re.sub(r'^\(\s*(?:Authorized\s+by\s+)?(?:and\s+)?', '', ps[0])
+    if ps and isinstance(ps[-1], str):
+        ps[-1] = re.sub(r'[;,.\s]*\)?[.\s]*$', '', ps[-1]) if ps[-1].count(')') > ps[-1].count('(') or not re.search(r'\)', ps[-1]) else ps[-1]
+    return tidy(ps)
+
+
+def ks_depth(t, seen):
+    """(a), (1), (A), (i): one level each. seen: the marks above this one, so that (i) after (h) stays a letter."""
+    m = re.match(r'\((\w{1,5})\)', t)
+    if not m:
+        return 0
+    k = m.group(1)
+    if k.isdigit():
+        d = 1
+    elif k.isupper():
+        d = 2
+    elif re.fullmatch('[ivx]+', k) and not (len(k) == 1 and seen[:1] == [chr(ord(k) - 1)] and len(seen) < 3):
+        d = 3
+    else:
+        d = 0
+    if d > len(seen):   # "(1)" straight under the heading
+        d = len(seen)
+    seen[d:] = [k]
+    return d
+
+
+# ---------------------------------------------------------------- Delaware: the site's own HTML for each regulation, sections "1.0 Scope"
+_D = r'\d+[A-Z]*(?:-\d+[A-Z]*)?'
+_DL = r'(?:\([\w.]+\))*'
+DE_LINK = re.compile(r'\b(\d{1,2}) DE Admin\. Code (?:§+ ?)?(\d{3,4}[A-Z]?)(?!\d)'
+                     r'|\b(\d{1,2})\s+Del\.\s?C(?:ode)?\.?,?\s*((?:§+|[Ss]ections?|[Ss]ec\.)\s*)(%s%s(?:(?:,? (?:and|or|to|through|&) |, ?|[–-])§*\s?%s%s)*)'
+                     r'|(\b[Ss]ections?\s+|§+\s*)(%s)%s,? (?:of|and) (?:Chapter \w+,? (?:of )?)?Title (\d{1,2}),?(?: of)?(?: the)? Delaware Code' % (_D, _DL, _D, _DL, _D, _DL))
+
+
+class Titles:
+    """Delaware's section numbers start again in every title: (title, section) -> its key."""
+
+    def __init__(self, codes):
+        self.J, self.all = codes.J, {}
+        for x in self.J['titles']:
+            m = re.fullmatch(r'de(\d+)', x['t'])
+            if m:
+                self.all[m.group(1)] = Statutes('de', x['t']).keys
+
+    def key(self, title, sec):
+        t = self.all.get(title, {}).get(sec)
+        return f'{t}/{sec}' if t else None
+
+
+_DE = []
+
+
+def de_links(t, codes):
+    if not _DE:
+        _DE.append(Titles(codes))
+    res, at = [], 0
+    for m in DE_LINK.finditer(t):
+        if m.group(1):
+            hits = [('@' + m.group(1) + ' DE Admin. Code ' + m.group(2), m.start(), m.end())]
+        elif m.group(3):
+            hits = [(_DE[0].key(m.group(3), n.group(1)), m.start(5) + n.start(1), m.start(5) + n.end()) for n in re.finditer(r'(?<![\w(])(%s)(%s)' % (_D, _DL), m.group(5))]
+            if hits:   # the first one with its title, "5 Del.C. §141"
+                hits[0] = (hits[0][0], m.start(), hits[0][2])
+        else:
+            hits = [(_DE[0].key(m.group(8), m.group(7)), m.start(), m.end())]
+        for to, a, b in hits:
+            if to:
+                res += [t[at:a], [to, t[a:b]]]
+                at = b
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def diamond(c, codes):
+    with open(os.path.join(RAW, 'de', 'ch', c + '.json'), encoding='utf-8') as f:
+        doc = json.load(f)
+    body = re.sub(r'(?:ï¿½|\ufffd)+(?=\s?\d)', '§', (doc or {}).get('htmlBody') or '')   # the site lost its older pages' section signs
+    if not squash(re.sub(r'<[^>]+>', '', body)):
+        return '', [], []
+    root = lxml.html.fromstring('<div>' + re.sub(r'(?s)<!--.*?-->|<script.*?</script>', '', body) + '</div>')
+    raise_sup(root)
+    name, num = squash(doc['regulationName']), c.split(' Code ')[1]
+    secs, pre, cur, n, body_on = [], [], None, 0, False
+    for e in leaves(root):
+        cls, t = (e.get('class') or '').lower(), squash(e.text_content())
+        into = cur['b'] if cur else pre
+        if e.tag in ('img', 'table'):
+            into += [['fig']] if e.tag == 'img' else rows(e)
+            body_on = True
+            continue
+        if not t:
+            continue
+        if not body_on and (e.tag == 'h3' or cls in ('chapter', 'title') or t in (name, squash(doc['titleName'])) or len(t) < 90 and t.upper() == t and not re.match(r'\d', t)):
+            body_on = body_on or cls == 'title' or t == name
+            continue
+        m = re.match(r'(?:Section )?(\d{1,3})\.0?(?!\d|\.\d)\s*[-–:]?\s*(.*)', t)
+        if m and ('section' in cls or len(t) < 250 and e.find('.//b') is not None or re.match(r'\d+\.0\s', t) and len(t) < 250) and (int(m.group(1)) == n + 1 or 'section' in cls and int(m.group(1)) > n):
+            n = int(m.group(1))
+            cur = section(f'{c}-{n}.0', m.group(2))
+            if re.match(r'\W*(Repealed|Reserved|Deleted)\b', cur['h'], re.I) or re.search(r'[\[(](Repealed|Reserved)\b[^)\]]*[\])]$', cur['h'], re.I):
+                cur['st'] = 'gone'
+            secs.append(cur)
+            body_on = True
+            continue
+        body_on = True
+        ps = tidy([y for x in pieces(e, lambda *_: None) for y in de_links(x, codes)])
+        if 'citation' in cls or re.fullmatch(r'(?:\(?\d+ DE Reg\. \d+ ?\(\d\d/\d\d/\d\d\)\)?[;,. ]*)+', t):
+            (cur['x'] if cur else pre).append(ps if cur else ['p', ps, 0])
+            continue
+        if 'section' in cls:
+            into.append(['h', t])
+            continue
+        d = re.search(r'-l(\d)', cls)
+        k = re.match(r'\d+((?:\.\d+)+)\s', t)
+        into.append(['p', ps, max(0, int(d.group(1)) - 1) if d else max(0, k.group(1).count('.') - 1) if k else 0])
+    pre = [x for x in pre if x[0] != 'p' or plain(x[1]) not in (name, name[len(num) + 1:]) and not re.match(r'\d{3,4}[A-Z]? [A-Z].{,110}$', plain(x[1]))] if secs else pre
+    heads, top = {}, 0
+    if not secs:   # numbered some other way ("100 General Statement")
+        for i, x in enumerate(pre):
+            m = re.match(r'(?:Rule |Section |§ ?)?(\d{1,4})([A-Za-z]?)[.:]?\s+([A-Z“"].{2,130})$', x[1] if x[0] == 'h' else plain(x[1])) if x[0] in 'hp' else None
+            if m and int(m.group(1)) > top and not m.group(3).endswith((';', ',', ':')) and (x[0] == 'h' or not m.group(3).endswith('.')):
+                top = int(m.group(1))
+                heads[i] = m
+    if len(heads) > 3:
+        flat, pre = pre, []
+        for i, x in enumerate(flat):
+            m = heads.get(i)
+            if m:
+                secs.append(section(f'{c}-{m.group(1)}{m.group(2)}', m.group(3)))
+            elif x[0] == 'p' and secs and re.fullmatch(r'\d+ DE Reg\. \d+ ?\([\d/]+\)', plain(x[1])):
+                secs[-1]['x'].append(x[1])
+            else:
+                (secs[-1]['b'] if secs else pre).append(x)
+    if not secs and pre:   # a regulation printed without numbered sections stands as one
+        flat, pre = pre, []
+        secs = [section(c, name[len(num) + 1:] if name.startswith(num) else name)]
+        for x in flat:
+            note = x[0] == 'p' and re.fullmatch(r'\d+ DE Reg\. \d+ ?\([\d/]+\)', plain(x[1]))
+            secs[0]['x' if note else 'b'].append(x[1] if note else x)
+        if re.search(r'[\[(]Repealed\b[^)\]]*[\])]$', secs[0]['h'], re.I):
+            secs[0]['st'] = 'gone'
+    law = [p for x in pre or secs[:1] and secs[0]['b'] if x[0] == 'p' and len(plain(x[1])) < 160 and re.match(r'\W*(?:Authority:?\W*)?\d+\s+Del\.\s?C', plain(x[1])) for p in x[1]]
+    for s in secs:
+        got = [p for x in s['b'] if x[0] == 'p' for p in x[1] if not isinstance(p, str) and p[0][0] != '@'] if re.search(r'\bauthority\b', s['h'], re.I) else []
+        s['law'] = got
+    if secs:
+        seen = {}
+        for p in [p for p in law if not isinstance(p, str) and p[0][0] != '@'] + [p for s in secs for p in s.pop('law')]:
+            seen.setdefault(p[0], p)
+        for p in seen.values():
+            secs[0]['a'] += ['; ', p] if secs[0]['a'] else [p]
+    return re.sub(r'^%s\s+' % re.escape(num), '', name), pre, secs
+
+
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'ks': esper, 'mt': esper, 'de': diamond}
 
 
 # ---------------------------------------------------------------- shared output
@@ -2049,7 +2361,7 @@ def build(st):
                 if p[0][1:] not in known:
                     lost[p[0]] += 1
                     p = p[1]
-                elif st in WHOLE:   # the reader can't tell the chapter from the number
+                elif st in WHOLE or st == 'de':   # the reader can't tell the chapter from the number
                     p = [p[0] + '@' + known[p[0][1:]], p[1]]
             good += not isinstance(p, str)
             res.append(p)
