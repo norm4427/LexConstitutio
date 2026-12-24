@@ -340,13 +340,13 @@ def one(r):
 ZIP = re.compile(r'(?:(?<=C[Tt] )|(?<=C[Tt], )|(?<=C[Tt]\. )|(?<=Conn\. )|(?<=Connecticut )|(?<=Connecticut, ))0\s?6\d{3}(?:-\d{4})?')
 PHONE = re.compile(r'\(?\b(?:203|860|475|959|800|866)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b')
 INMATE = re.compile(r'\b[Ii]nmate (?:#|[Nn]o\.? ?|[Nn]umber ?)\d{4,7}')
-quiet = lambda runs, after='': luba.quiet(runs, after, ZIP, PHONE)
+quiet = lambda runs, after='': luba.quiet(runs, after, ZIP, PHONE, None, SUSPECT)
 SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{1,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:Connecticut|CT|Conn)\b(?!\.? ?(?:App|Supp|L|Gen|Agencies))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+|\bC[Tt]\b\W*0\s?6\d{3}|(?<=Connecticut )0\s?6\d{3}|MAILING ADDRESS")
 
 
 def left(t):
     """What still looks like an address after quiet(): stops the job until a person has read it."""
-    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group())]
+    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE, None, SUSPECT)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group())]
 
 
 # ---------------------------------------------------------------- build
