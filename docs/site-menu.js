@@ -61,7 +61,8 @@
         ['military', '#/military-appeals', 'Military appeals', 'The highest court for courts-martial', { tab: 'Military', words: 'caaf court of appeals for the armed forces court of military appeals court-martial ucmj' }]] },
       { label: 'Trial courts', pages: [
         ['district', '#/district-courts', 'District court decisions', 'Federal trial courts in Washington and New York, and the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. sdny s.d.n.y. southern district new york federal trial court f. supp. injunction' }],
-        ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
+        ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }],
+        ['fisa', '#/fisa-court', 'Foreign intelligence court', 'Rulings on national security surveillance', { tab: 'FISA court', words: 'fisc fiscr foreign intelligence surveillance court nsa section 702 section 215 wiretap' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 
