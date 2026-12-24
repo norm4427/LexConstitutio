@@ -37,7 +37,11 @@ West Virginia (Dec 22): one search lists the active rules; each rule's page list
 
 Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.
 
-Kansas and Montana (Dec 24): the same system on both sites. Lists of divisions, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. Kansas's reader chapter is the article (1-2), Montana's the chapter (20.13) with subchapters as headings. Revoked, repealed and transferred rules are listed without text.
+Montana (Dec 24): lists of titles, chapters and subchapters, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. The reader's chapter is the state's (20.13), with subchapters as headings. Repealed and transferred rules are listed without text. Not to be published until someone has read the site's Disclaimer PDF, which answers 403.
+
+Kansas (Dec 24): not used. Same system as Montana, but the site shows a captcha to GitHub's machines.
+
+Wisconsin (Dec 24): not used. The Legislature says it restricts automated traffic for now and will post guidance (docs.legis.wisconsin.gov/document/help/machine-readable-data).
 
 Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is the regulation (5 DE Admin. Code 101) and its sections are the "1.0" headings; one printed without numbered sections stands as a single section. Older pages have lost their section signs in the state's own copy, which are put back only where a number follows. Statute links use the title named in the citation, since Delaware's section numbers start again in every title.
 
