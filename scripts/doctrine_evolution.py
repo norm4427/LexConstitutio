@@ -2158,3 +2158,344 @@ E['campaign-finance'] = dict(
              [Q(CITIZENS, 'The Court’s ruling threatens to undermine the integrity of elected institutions across the Nation.',
                 'part:Stevens')])]),
     ])
+
+
+# ---- Added Dec 24, 2026 (fourth round, batch 4): equal protection, free speech, separation of powers, presidential
+# immunity, and war powers and foreign affairs. Picks and summaries by Claude; the page labels every summary AI.
+
+PLESSY, BROWN1, KOREMATSU, TRUMP_HAWAII = '1850-1900/163us537', '1940-1955/347us483', '1940-1955/323us214', '2017/17-965'
+BEACH, MORENO, CLEBURNE, ROMER = '1992/92-603', '1972/72-534', '1984/84-468', '1995/94-1039'
+WASH_DAVIS, ARLINGTON, FEENEY, RODRIGUEZ = '1975/74-1492', '1976/75-616', '1978/78-233', '1972/71-1332'
+
+E['equal-protection'] = dict(
+    arc='Plessy v. Ferguson (1896) upheld laws requiring "equal but separate" railway cars, and Brown v. Board of Education '
+        '(1954) held that separate public schools are inherently unequal. Korematsu v. United States (1944) said that '
+        'racial restrictions are "immediately suspect" yet upheld the wartime exclusion of Japanese Americans; the Court '
+        'repudiated Korematsu in Trump v. Hawaii (2018). Over the twentieth century the Court sorted classifications into '
+        'tiers: strict scrutiny for race and national origin, intermediate scrutiny for sex, and rational-basis review for '
+        'everything else, a test that is sometimes applied with more force where a law rests on animus (Moreno, Cleburne, '
+        'Romer). Washington v. Davis (1976) held that a law neutral on its face violates the Clause only if adopted with a '
+        'discriminatory purpose, and San Antonio v. Rodriguez (1973) declined to make wealth a suspect class or education a '
+        'fundamental right.',
+    now='Classifications by race or national origin get strict scrutiny; classifications by sex get intermediate scrutiny; '
+        'others are upheld if there is any reasonably conceivable rational basis for them (Beach Communications). A law that '
+        'is neutral on its face is reviewed as a racial or sex classification only if it was adopted because of, not merely '
+        'in spite of, its effect on a group (Davis, Feeney). A law born of a bare desire to harm a politically unpopular '
+        'group fails even rational-basis review (Moreno, Romer).',
+    steps=[
+        S('separate', '1896 to 1954', 'Separate but equal (Plessy)', 'replaced',
+          'Plessy upheld Louisiana\'s law requiring railways to provide "equal but separate" cars for white and Black '
+          'passengers, by a vote of seven to one. Justice Harlan dissented alone.',
+          cases=[PLESSY],
+          quotes=[Q(PLESSY, 'Our Constitution is color-blind, and neither knows nor tolerates classes among citizens.',
+                    'dissent:Harlan')],
+          by='brown'),
+        S('brown', '1954 to today', 'Separate is inherently unequal (Brown)', 'foundation',
+          'Brown held unanimously that state laws segregating public schools by race violate the Equal Protection Clause, '
+          'and set the question of relief for further argument, decided the next year in Brown II.',
+          cases=[BROWN1],
+          quotes=[Q(BROWN1, 'We conclude that in the field of public education the doctrine of “separate but equal” has no '
+                            'place. Separate educational facilities are inherently unequal.')]),
+        S('suspect', '1944 to 2018', 'Suspect, yet upheld (Korematsu)', 'abandoned',
+          'Korematsu, decided six to three, upheld the conviction of Fred Korematsu for staying in a military zone in '
+          'California from which people of Japanese ancestry had been excluded. Justices Roberts, Murphy and Jackson '
+          'dissented. In Trump v. Hawaii (2018) the Court said that Korematsu was gravely wrong the day it was decided and '
+          'has been overruled in the court of history.',
+          cases=[KOREMATSU],
+          quotes=[Q(KOREMATSU, 'all legal restrictions which curtail the civil rights of a single racial group are immediately '
+                               'suspect.'),
+                  Q(TRUMP_HAWAII, 'Korematsu was gravely wrong the day it was decided')]),
+        S('tiers', '1970s to today', 'Tiers of review, with rational basis for most laws (Beach Communications)', 'current',
+          'Beach Communications (1993) upheld a cable television rule, holding that a classification that neither burdens a '
+          'fundamental right nor targets a suspect class is valid if any reasonably conceivable state of facts could justify '
+          'it. San Antonio v. Rodriguez (1973), decided five to four, upheld Texas\'s school-funding system, holding that '
+          'wealth is not a suspect class and education is not a fundamental right under the Constitution.',
+          cases=[BEACH, RODRIGUEZ],
+          quotes=[Q(BEACH, 'equal protection is not a license for courts to judge the wisdom, fairness, or logic of '
+                           'legislative choices.')]),
+        S('animus', '1973 to today', 'Rational basis with bite where a law rests on animus (Moreno, Cleburne, Romer)',
+          'current',
+          'Moreno struck down a food stamp rule aimed at "hippie communes." Cleburne struck down a city\'s refusal of a '
+          'permit for a group home for people with intellectual disabilities, while declining to make disability a '
+          'quasi-suspect class. Romer struck down a Colorado constitutional amendment barring protections for gay, lesbian '
+          'and bisexual people, over Justice Scalia\'s dissent for three Justices.',
+          cases=[MORENO, CLEBURNE, ROMER],
+          quotes=[Q(MORENO, 'a bare congressional desire to harm a politically unpopular group cannot constitute a legitimate '
+                            'governmental interest.')]),
+        S('purpose', '1976 to today', 'Discriminatory purpose, not impact alone (Davis, Arlington Heights, Feeney)', 'current',
+          'Washington v. Davis upheld a police recruiting test that more Black applicants failed, holding that disparate '
+          'impact alone does not violate the Clause. Arlington Heights (1977) listed the evidence courts may use to find a '
+          'purpose, and Feeney (1979) upheld a veterans\' preference that favored men, because the state did not adopt it '
+          'because of its effect on women.',
+          cases=[WASH_DAVIS, ARLINGTON, FEENEY],
+          quotes=[Q(WASH_DAVIS, 'our cases have not embraced the proposition that a law or other official act, without regard to '
+                                'whether it reflects a racially discriminatory purpose, is unconstitutional solely because it has '
+                                'a racially disproportionate impact.')]),
+    ],
+    open=[
+        O('Fixed tiers or a sliding scale?',
+          'Rodriguez kept the tiers and refused to add wealth or education to them. Justice Marshall argued that the Court '
+          'already applied a spectrum of standards.',
+          [P('Keep the tiers',
+             'The majority said that it is not for the Court to create substantive constitutional rights in the name of '
+             'guaranteeing equal protection.',
+             [Q(RODRIGUEZ, 'It is not the province of this Court to create substantive constitutional rights in the name of '
+                           'guaranteeing equal protection of the laws.')]),
+           P('A spectrum of standards',
+             'Justice Marshall, dissenting, said the degree of care should depend on the importance of the interest and the '
+             'invidiousness of the classification.',
+             [Q(RODRIGUEZ, 'this Court’s decisions in the field of equal protection defy such easy categorization.', 'dissent:Marshall')])]),
+    ])
+
+CHAPLINSKY, OBRIEN, MOSLEY, WARD, RAV, STEVENS_US, BROWN_EMA, REED_G, AUSTIN_REAGAN = (
+    '1940-1955/315us568', '1967/232', '1971/70-87', '1988/88-226', '1991/90-7675', '2009/08-769', '2010/08-1448',
+    '2014/13-502', '2021/20-1029')
+
+E['free-speech'] = dict(
+    arc='Chaplinsky v. New Hampshire (1942) described "certain well-defined and narrowly limited classes of speech," such '
+        'as obscenity and fighting words, whose punishment raises no constitutional problem. Outside those classes the Court '
+        'came to sort laws by whether they target what is said. Police Department of Chicago v. Mosley (1972) said the '
+        'government may not restrict expression because of its message or content, and Ward v. Rock Against Racism (1989) '
+        'let content-neutral rules of time, place and manner stand if narrowly tailored. United States v. Stevens (2010) '
+        'refused to add new unprotected categories. Reed v. Town of Gilbert (2015) held that a law is content based if it '
+        'draws distinctions by subject or message on its face, and City of Austin v. Reagan National Advertising (2022) '
+        'narrowed that reading for rules based on a sign\'s location.',
+    now='Content-based laws are presumptively unconstitutional and must survive strict scrutiny (Reed). Content-neutral '
+        'rules of time, place and manner are valid if narrowly tailored to a significant interest and leave ample other '
+        'channels (Ward). A small set of historically recognized categories, such as incitement, true threats, obscenity and '
+        'defamation, is outside the protection, and the Court will not create new ones by weighing value against harm '
+        '(Stevens).',
+    steps=[
+        S('categories', '1942 to today', 'Narrow unprotected categories (Chaplinsky)', 'foundation',
+          'Chaplinsky upheld the conviction of a Jehovah\'s Witness who called a city marshal a "damned Fascist," holding '
+          'that fighting words are not protected.',
+          cases=[CHAPLINSKY],
+          quotes=[Q(CHAPLINSKY, 'There are certain well-defined and narrowly limited classes of speech, the prevention and '
+                                'punishment of which have never been thought to raise any Constitutional problem.')]),
+        S('conduct', '1968 to today', 'Conduct with a speech element (O\'Brien)', 'current',
+          'O\'Brien upheld a conviction for burning a draft card, holding that a regulation of conduct that incidentally '
+          'limits expression is valid if it furthers an important interest unrelated to suppressing speech and is no greater '
+          'than essential.',
+          cases=[OBRIEN],
+          quotes=[Q(OBRIEN, 'when “speech” and “nonspeech” elements are combined in the same course of conduct, a sufficiently '
+                            'important governmental interest in regulating the nonspeech element can justify incidental '
+                            'limitations on First Amendment freedoms.')]),
+        S('content', '1972 to today', 'No restriction because of content (Mosley, Ward)', 'current',
+          'Mosley struck down a Chicago ordinance that barred picketing near schools except for labor picketing. Ward upheld '
+          'New York City\'s requirement that concerts in Central Park use the city\'s sound system and technician, as a '
+          'content-neutral rule of time, place and manner.',
+          cases=[MOSLEY, WARD],
+          quotes=[Q(MOSLEY, 'above all else, the First Amendment means that government has no power to restrict expression '
+                            'because of its message, its ideas, its subject matter, or its content.'),
+                  Q(WARD, 'a regulation of the time, place, or manner of protected speech must be narrowly tailored to serve '
+                          'the government’s legitimate, content-neutral interests but that it need not be the least restrictive '
+                          'or least intrusive means of doing so.')]),
+        S('no-new', '2010 to today', 'No new categories (Stevens, Brown v. EMA)', 'current',
+          'Stevens struck down a federal ban on depictions of animal cruelty as overbroad, refusing to treat such depictions as '
+          'a new unprotected category; Justice Alito dissented alone. Brown v. Entertainment Merchants Association (2011) '
+          'struck down California\'s ban on selling violent video games to minors. R.A.V. v. St. Paul (1992) had already '
+          'held that even within an unprotected category the government may not single out disfavored viewpoints.',
+          cases=[STEVENS_US, BROWN_EMA, RAV],
+          quotes=[Q(STEVENS_US, 'The First Amendment’s guarantee of free speech does not extend only to categories of speech that '
+                                'survive an ad hoc balancing of relative social costs and benefits.')]),
+        S('reed', '2015 to today', 'Content based on its face (Reed v. Town of Gilbert)', 'narrowed',
+          'Reed struck down a town sign code that treated directional signs for church services more strictly than '
+          'political or ideological signs. The Court held that a law that draws distinctions based on the message a speaker '
+          'conveys is content based, whatever the government\'s motive.',
+          cases=[REED_G],
+          quotes=[Q(REED_G, 'Government regulation of speech is content based if a law applies to particular speech because of '
+                            'the topic discussed or the idea or message expressed.')],
+          by='austin'),
+        S('austin', '2022 to today', 'Location is not content (City of Austin)', 'current',
+          'City of Austin held, six to three, that a sign code distinguishing signs on the premises of a business from '
+          'off-premises signs is not content based just because one must read the sign to apply it, and sent the case back '
+          'for intermediate scrutiny. Justice Thomas dissented for three Justices, and Justice Alito concurred in part '
+          'and dissented in part.',
+          cases=[AUSTIN_REAGAN],
+          quotes=[Q(AUSTIN_REAGAN, 'This Court’s First Amendment precedents and doctrines have consistently recognized that '
+                                   'restrictions on speech may require some evaluation of the speech and nonetheless remain '
+                                   'content neutral.')]),
+    ],
+    open=[
+        O('How broad is the content-based rule?',
+          'Reed read "content based" broadly; Justice Kagan, concurring in the judgment, warned that it would doom ordinary '
+          'sign laws. City of Austin narrowed Reed, over a dissent that said it departed from it.',
+          [P('Any distinction by subject or message',
+             'Justice Thomas, dissenting in City of Austin, would have held to Reed\'s reading.',
+             [Q(AUSTIN_REAGAN, 'This misinterprets Reed’s clear rule for content-based restrictions and replaces it with an '
+                               'incoherent and malleable standard.', 'dissent:Thomas')]),
+           P('Strict scrutiny where censorship is a real risk',
+             'Justice Kagan, concurring in the judgment in Reed, would reserve strict scrutiny for laws that threaten to '
+             'suppress ideas.',
+             [Q(REED_G, 'We can administer our content-regulation doctrine with a dose of common sense', 'concurrence:Kagan')])]),
+    ])
+
+YOUNGSTOWN, CHADHA, CLINTON_NY, ZIVOTOFSKY = '1940-1955/343us579', '1981/80-1832', '1997/97-1374', '2014/13-628'
+
+E['separation-of-powers'] = dict(
+    arc='Youngstown Sheet & Tube Co. v. Sawyer (1952) held that President Truman could not seize the steel mills without '
+        'authority from Congress, and Justice Jackson\'s concurrence set out three categories of presidential power that '
+        'courts still use. Since then the Court has moved between two approaches. INS v. Chadha (1983) and Clinton v. City of '
+        'New York (1998) applied the text strictly, striking down the legislative veto and the line item veto as departures '
+        'from bicameralism and presentment. Morrison v. Olson (1988) and Mistretta v. United States (1989) asked instead '
+        'whether an arrangement disrupted the balance among the branches. Zivotofsky v. Kerry (2015) applied Jackson\'s '
+        'third category and upheld the President\'s exclusive power to recognize foreign governments.',
+    now='The President\'s power is at its height when he acts with Congress\'s authorization, uncertain when Congress is '
+        'silent, and at its lowest when he acts against Congress\'s will, where he may rely only on powers Congress cannot '
+        'touch (Youngstown, Zivotofsky). Congress may act with legal effect only through bicameral passage and presentment '
+        'to the President (Chadha, Clinton). Removal and appointment questions have their own map.',
+    steps=[
+        S('youngstown', '1952 to today', 'Three categories of presidential power (Youngstown)', 'foundation',
+          'Youngstown, decided six to three, held that President Truman\'s order to seize the steel mills during the Korean '
+          'War was not authorized by statute or the Constitution. Justice Black wrote for the Court; the other five '
+          'Justices in the majority each wrote separately, and Chief Justice Vinson dissented for three.',
+          cases=[YOUNGSTOWN],
+          quotes=[Q(YOUNGSTOWN, 'When the President acts pursuant to an express or implied authorization of Congress, his '
+                                'authority is at its maximum, for it includes all that he possesses in his own right plus all '
+                                'that Congress can delegate.', 'concurrence:Jackson')]),
+        S('formal', '1983 to today', 'Bicameralism and presentment (Chadha, Clinton v. City of New York)', 'current',
+          'Chadha struck down a provision that let one house of Congress overturn the Attorney General\'s decision to let a '
+          'deportable alien stay; Justices White and Rehnquist dissented, and White warned that it doomed nearly 200 such provisions. Clinton struck '
+          'down the Line Item Veto Act, which let the President cancel spending items after signing a bill.',
+          cases=[CHADHA, CLINTON_NY],
+          quotes=[Q(CHADHA, 'the legislative power of the Federal Government be exercised in accord with a single, finely '
+                            'wrought and exhaustively considered, procedure.')]),
+        S('functional', '1988 to today', 'Balance among the branches (Morrison, Mistretta)', 'narrowed',
+          'Morrison upheld the independent counsel and Mistretta (1989) the Sentencing Commission, asking whether the '
+          'arrangement threatened the institutional integrity of a branch. Later removal cases have confined Morrison.',
+          cases=['1987/87-1279', '1988/87-7028'],
+          quotes=[Q('1988/87-7028', 'our constitutional system imposes upon the Branches a degree of overlapping responsibility, '
+                                    'a duty of interdependence as well as independence')]),
+        S('zivotofsky', '2015 to today', 'Power at its lowest ebb, and still enough (Zivotofsky)', 'current',
+          'Zivotofsky held that a statute letting Americans born in Jerusalem list "Israel" on their passports intruded on the '
+          'President\'s exclusive power to recognize foreign states. Chief Justice Roberts and Justice Scalia dissented, and '
+          'Justice Thomas concurred in part.',
+          cases=[ZIVOTOFSKY],
+          quotes=[Q(ZIVOTOFSKY, 'The text and structure of the Constitution grant the President the power to recognize foreign '
+                                'nations and governments.')]),
+    ],
+    open=[
+        O('Text or function?',
+          'Chadha read the Constitution\'s procedures strictly. Justice White, dissenting, argued that the legislative veto '
+          'was a practical response to the growth of delegated power.',
+          [P('Follow the procedures the text sets out',
+             'The majority said that convenience and efficiency are not the primary objectives of democratic government.',
+             [Q(CHADHA, 'Convenience and efficiency are not the primary objectives—or the hallmarks—of democratic government')]),
+           P('Allow practical arrangements',
+             'Justice White said the legislative veto let Congress keep control over lawmaking it had delegated.',
+             [Q(CHADHA, 'Today the Court not only invalidates § 244(c)(2) of the Immigration and Nationality Act, but also sounds '
+                        'the death knell for nearly 200 other statutory provisions', 'dissent:White')])]),
+    ])
+
+US_NIXON, FITZGERALD, CLINTON_JONES, VANCE, MAZARS, TRUMP_US = '1973/73-1766', '1981/79-1738', '1996/95-1853', '2019/19-635', '2019/19-715', '2023/23-939'
+
+E['presidential-immunity'] = dict(
+    arc='United States v. Nixon (1974) held, eight to zero, that executive privilege is presumptive but must yield to a '
+        'demonstrated need for evidence in a criminal trial. Nixon v. Fitzgerald (1982), decided five to four, gave a former '
+        'President absolute immunity from damages suits for acts within the outer perimeter of his official '
+        'responsibility. Clinton v. Jones (1997) refused to extend that immunity to suits over conduct before taking '
+        'office. Trump v. Vance and Trump v. Mazars (2020) rejected absolute immunity from a state grand jury subpoena and '
+        'set a test for congressional subpoenas of presidential records. Trump v. United States (2024) held that a former '
+        'President has absolute immunity from prosecution for acts within his conclusive and preclusive authority, at least '
+        'presumptive immunity for other official acts, and none for unofficial acts.',
+    now='A President has absolute immunity from civil damages for official acts (Fitzgerald), but not for unofficial '
+        'conduct (Clinton v. Jones). In criminal cases, a former President has absolute immunity for acts within his '
+        'conclusive and preclusive constitutional authority and at least presumptive immunity for his other official acts; '
+        'there is no immunity for unofficial acts (Trump v. United States). Executive privilege is presumptive and can yield '
+        'to the needs of a criminal proceeding (United States v. Nixon).',
+    steps=[
+        S('privilege', '1974 to today', 'A presumptive privilege that yields in a criminal trial (United States v. Nixon)',
+          'foundation',
+          'United States v. Nixon ordered President Nixon to comply with a trial subpoena for the White House tapes. Justice '
+          'Rehnquist did not take part.',
+          cases=[US_NIXON],
+          quotes=[Q(US_NIXON, 'neither the doctrine of separation of powers, nor the need for confidentiality of high-level '
+                              'communications, without more, can sustain an absolute, unqualified Presidential privilege of '
+                              'immunity from judicial process under all circumstances.')]),
+        S('civil', '1982 to today', 'Absolute civil immunity for official acts (Fitzgerald)', 'current',
+          'Fitzgerald barred a damages suit by an Air Force analyst who said he was fired for testifying to Congress about '
+          'cost overruns. Justice White dissented for four Justices.',
+          cases=[FITZGERALD],
+          quotes=[Q(FITZGERALD, 'we hold that petitioner, as a former President of the United States, is entitled to absolute '
+                                'immunity from damages liability predicated on his official acts.')]),
+        S('unofficial', '1997 to today', 'No immunity for unofficial conduct (Clinton v. Jones, Vance, Mazars)', 'current',
+          'Clinton v. Jones held, without dissent, that a sitting President has no immunity from a civil suit over events before '
+          'he took office. Trump v. Vance (2020), decided seven to two, held that a sitting President is not absolutely immune '
+          'from a state criminal subpoena for his personal records. Trump v. Mazars (2020) sent back congressional subpoenas '
+          'for those records under a new four-part test.',
+          cases=[CLINTON_JONES, VANCE, MAZARS],
+          quotes=[Q(CLINTON_JONES, 'we have never suggested that the President, or any other official, has an immunity that '
+                                   'extends beyond the scope of any action taken in an official capacity.')]),
+        S('criminal', '2024 to today', 'Immunity from prosecution for official acts (Trump v. United States)', 'current',
+          'Trump v. United States, decided six to three, sent back the federal election-interference indictment of the '
+          'former President for courts to sort his alleged acts into official and unofficial ones. Justice Barrett joined '
+          'most of the opinion but not its rule barring evidence of official acts; Justices Sotomayor and Jackson dissented.',
+          cases=[TRUMP_US],
+          quotes=[Q(TRUMP_US, 'As for a President’s unofficial acts, there is no immunity.')]),
+    ],
+    open=[
+        O('Should a former President be immune from criminal prosecution?',
+          'Trump v. United States divided the Court six to three.',
+          [P('Immunity protects an energetic executive',
+             'The majority said the President must be able to act without fear of later prosecution for his official '
+             'decisions.',
+             [Q(TRUMP_US, 'The President is not above the law.')]),
+           P('No one is above the law',
+             'Justice Sotomayor, for three Justices, argued that the decision makes the President a king above the law in '
+             'every use of official power.',
+             [Q(TRUMP_US, 'In every use of official power, the President is now a king above the law.', 'dissent:Sotomayor')])]),
+    ])
+
+PRIZE, CURTISS, QUIRIN, DAMES, HAMDAN, BOUMEDIENE = '1850-1900/67us635', '1900-1940/299us304', '1940-1955/317us1', '1980/80-2078', '2005/05-184', '2007/06-1195'
+
+E['war-foreign-affairs'] = dict(
+    arc='The Prize Cases (1863) upheld President Lincoln\'s blockade of Southern ports without a declaration of war. United '
+        'States v. Curtiss-Wright Export Corp. (1936) spoke of the President as the "sole organ" of the nation in foreign '
+        'relations, language the Court later declined to follow in full (Zivotofsky, 2015). Youngstown (1952) set limits on '
+        'the President at home, and Dames & Moore v. Regan (1981) upheld the agreement that ended the Iran hostage crisis on '
+        'the strength of congressional acquiescence. After 2001 the Court held that detainees have rights the courts will '
+        'enforce: Hamdi (2004), Hamdan v. Rumsfeld (2006) and Boumediene v. Bush (2008).',
+    now='The President has broad but not unlimited power in foreign affairs and war. Courts look to what Congress has '
+        'authorized or acquiesced in (Youngstown, Dames & Moore), and the President\'s exclusive powers, such as '
+        'recognition, are read narrowly (Zivotofsky). Military commissions must comply with statutes and the laws of war '
+        '(Hamdan), and detainees at Guantanamo Bay may seek habeas corpus (Boumediene).',
+    steps=[
+        S('prize', '1863 to today', 'Meeting an attack without waiting for Congress (Prize Cases)', 'foundation',
+          'The Prize Cases upheld the capture of ships running Lincoln\'s blockade before Congress acted, five to four.',
+          cases=[PRIZE],
+          quotes=[Q(PRIZE, 'is bound to accept the challenge without waiting for any special legislative authority.')]),
+        S('sole-organ', '1936 to 2015', 'The "sole organ" of foreign relations (Curtiss-Wright)', 'narrowed',
+          'Curtiss-Wright upheld a joint resolution letting the President ban arms sales to countries at war in the Chaco, '
+          'describing broad presidential power in foreign affairs. Zivotofsky (2015) said the Court has not accepted the '
+          'idea that the President has an exclusive power over foreign affairs.',
+          cases=[CURTISS, ZIVOTOFSKY],
+          quotes=[Q(CURTISS, 'the very delicate, plenary and exclusive power of the President as the sole organ of the federal '
+                             'government in the field of international relations'),
+                  Q(ZIVOTOFSKY, 'This Court declines to acknowledge that unbounded power.')]),
+        S('acquiescence', '1981 to today', 'Congressional acquiescence (Dames & Moore)', 'current',
+          'Dames & Moore upheld President Carter\'s orders nullifying attachments of Iranian assets and suspending claims in '
+          'American courts, relying on statutes and on Congress\'s long acceptance of claims settlements.',
+          cases=[DAMES],
+          quotes=[Q(DAMES, 'Past practice does not, by itself, create power, but “long-continued practice, known to and '
+                           'acquiesced in by Congress, would raise a presumption that the [action] had been [taken] in pursuance '
+                           'of its consent')]),
+        S('detention', '1942 to today', 'Military trials and detention (Quirin, Hamdan, Boumediene)', 'current',
+          'Ex parte Quirin (1942) upheld military commissions for German saboteurs. Hamdan (2006) held that the commissions '
+          'set up for Guantanamo detainees violated the Uniform Code of Military Justice and the Geneva Conventions. '
+          'Boumediene (2008), decided five to four, held that the Suspension Clause gives Guantanamo detainees the right to '
+          'habeas corpus and that the Military Commissions Act\'s substitute was inadequate.',
+          cases=[QUIRIN, HAMDAN, BOUMEDIENE],
+          quotes=[Q(BOUMEDIENE, 'The laws and Constitution are designed to survive, and remain in force, in extraordinary times.')]),
+    ],
+    open=[
+        O('How far do the courts reach in wartime?',
+          'Boumediene drew two dissents, by Chief Justice Roberts and Justice Scalia, each for four Justices.',
+          [P('Habeas reaches Guantanamo',
+             'The majority held that the political branches cannot switch the Constitution on or off at will.',
+             [Q(BOUMEDIENE, 'The Constitution grants Congress and the President the power to acquire, dispose of, and govern '
+                            'territory, not the power to decide when and where its terms apply.')]),
+           P('Leave it to the political branches',
+             'Justice Scalia, dissenting, warned that the decision would make the war harder to prosecute and cost American '
+             'lives.',
+             [Q(BOUMEDIENE, 'The Nation will live to regret what the Court has done today.', 'dissent:Scalia')])]),
+    ])
