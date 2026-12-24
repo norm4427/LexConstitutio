@@ -308,3 +308,31 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   HTML) are on the court host and a generic agent is allowed by robots, but the Terms &
   Conditions claim the site's "original content ... exclusive property of Kansas Judicial
   Branch" and the footer reserves all rights, so reuse is the owner's call.
+
+## KY — Kentucky · verdict: vendor-hosted (statewide rules on Westlaw); restricted footer · read Dec 24, 2026
+
+- **Rules page:** https://www.kycourts.gov/Courts/Pages/Rules-of-Practice.aspx (Kentucky Court
+  of Justice host, kycourts.gov). This is the `ky` directory address.
+- **Sets with full current text / format:** The directory page is **"Local Rules of Practice"**
+  — county-by-county and by court level (Circuit, Family, District, Business, Court of Appeals,
+  Supreme Court) **local** rules, not the statewide rule sets. For the statewide rule sets the
+  page links out to "**West's Rules & Procedures**" at govt.westlaw.com/kyrules, a commercial
+  publisher. So the statewide Rules of Civil Procedure (CR), Criminal Procedure (RCr),
+  Appellate Procedure (RAP) and Evidence (KRE) are vendor-hosted; only local rules sit on the
+  court host.
+- **Host:** the statewide consolidated rule text is on Westlaw (govt.westlaw.com), a commercial
+  publisher. The court host (kycourts.gov) carries only local rules of practice.
+- **robots.txt (kycourts.gov):** HTTP 200. `User-Agent: *` disallows only SharePoint internal
+  paths (`/_Layouts/`, `/SiteAssets/`, `/Lists/`, `/_catalogs/`, `/WorkflowTasks/`); the
+  `/Courts/Pages/` rules path is allowed. Access to the court host is fine; it just does not
+  hold the statewide rule sets.
+- **Terms page:** footer links "Policies", "Security" and "Disclaimer" to the state portal
+  (kentucky.gov/policies). I did not open the kentucky.gov disclaimer, because the statewide
+  rule text is not on this host (it is on Westlaw) and the footer already reserves all rights;
+  no further terms reading would change the vendor-hosted finding.
+- **Footer copyright wording (rules page):** "© Kentucky Court of Justice. All rights
+  reserved." — restricted.
+- **Verdict:** vendor-hosted (and restricted footer). The statewide rule sets live only on
+  Westlaw; the court host carries local rules under an "All rights reserved" footer. Not a
+  candidate. (Matches the standing rules-a.md note that Kentucky still lacks a verified public
+  statewide rules source.)
