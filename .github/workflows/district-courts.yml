@@ -8,7 +8,12 @@ on:
     inputs:
       extract_run:
         description: 'The "State courts build" run that extracted dcd,cadc'
-        required: true
+        required: false
+        default: ''
+      withdraw:
+        description: 'Instead of building: opinions to take off R2 (1984/1760187,1994/2008421), until a corrected copy is uploaded'
+        required: false
+        default: ''
       upload:
         description: Upload the reader files to R2
         type: boolean
@@ -20,7 +25,24 @@ concurrency:
   group: district-courts
   cancel-in-progress: false
 jobs:
+  withdraw:
+    if: inputs.withdraw != ''
+    runs-on: ubuntu-latest
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      IDS: ${{ inputs.withdraw }}
+    steps:
+      - run: |
+          echo "$IDS" | tr ',' '\n' | grep -E '^[0-9]{4}/[0-9]+$' | sed 's/$/.js/' > list.txt
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          wc -l < list.txt
+          rclone delete r2:opinions/district/op/dcd --files-from list.txt --s3-no-check-bucket
   build:
+    if: inputs.withdraw == ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
