@@ -398,3 +398,36 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   (The earlier rules-a.md note recorded a certificate error for Arkansas; on this read the
   cert was fine and the stop was a 403 on the database host.) Revisit if opinions.arcourts.gov
   stops returning 403.
+
+## IN — Indiana · verdict: candidate · read Dec 24, 2026
+
+- **Rules page:** https://rules.incourts.gov/Content/index.htm ("Indiana Rules of Court"),
+  linked from the Indiana Judicial Branch site (www.in.gov/courts) under "Court Rules." The `in`
+  directory address (https://rules.incourts.gov/) is a JS app shell, but the actual rule content
+  lives at static `/Content/...` pages. (On this read the host loaded cleanly; the earlier
+  rules-a.md certificate error did not recur.)
+- **Sets with full current text / format:** All four standard sets, each a set index listing
+  **one HTML page per rule** (`/Content/<set>/rule<n>/current.htm`), organized into Parts with
+  Roman-numeral headings, with a "current as of August 1, 2026" note, plus whole-set **Word and
+  PDF downloads** per set (e.g. `/pdf/PDF - Trial/trial.pdf`):
+  - Trial Procedure = civil (/Content/trial/)
+  - Criminal Procedure (/Content/criminal/)
+  - Appellate Procedure (/Content/appellate/)
+  - Evidence (/Content/evidence/)
+  Many more sets listed (ADR, Small Claims, Jury, Admin, Admission & Discipline, etc.).
+- **Host:** court's own (rules.incourts.gov / Indiana Office of Judicial Administration), not a
+  commercial publisher.
+- **robots.txt (rules.incourts.gov):** HTTP 404 — no robots file, no stated restriction on the
+  `/Content/` path where the rule pages and the PDF/Word downloads sit. (The parent portal
+  www.in.gov robots.txt has no Disallow for a generic agent either.)
+- **Terms page:** the rule-content pages (rules.incourts.gov) link no terms/copyright page of
+  their own; their footer is the OJA mailing address and "courts.in.gov." The parent courts
+  site (in.gov/courts) footer links "Privacy" → http://www.in.gov/core/privacy.html (the state
+  portal privacy policy). I did not find a terms page that restricts copying the rule text
+  linked on the rule host.
+- **Footer copyright wording (rule pages):** none — the footer carries only "Indiana Office of
+  Judicial Administration / 251 N. Illinois Street ... Indianapolis, IN 46204" with no "© ...
+  All Rights Reserved" line.
+- **Verdict:** candidate. All four sets as per-rule HTML (plus whole-set PDF/Word) on the
+  court's own host; no robots file restricts the `/Content/` path; the rule host links no terms
+  page limiting reuse and carries no rights-reserved footer.
