@@ -47,4 +47,6 @@ Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is t
 
 New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 11 seconds between requests as robots.txt asks. The state's chapter (Env-Wq 1000) is the reader's. Statutes come from the table in each chapter's appendix. Revision notes list rules by number too: a number without a "Source." note is put back among the notes. Built with `hold` only: the pages are silent on reuse and the site's policy page answers 403, so someone has to read it before publishing.
 
+Rhode Island (Dec 24): a subchapter's page lists its parts, and a part's page holds the whole regulation with its Word styles as classes, which give the sections and depths. The reader's chapter is the part (100-RICR-40-00-1). Every section carries the authority named on the page's Overview tab. Parts marked inactive are left out.
+
 To look at a new state before it goes live, run the workflow with `hold` ticked: it builds, keeps the files with the run and publishes nothing.
