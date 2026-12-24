@@ -1604,7 +1604,7 @@
   }
   /* ---- current docket */
   /* The tabs on the Cases pages; the circuit pages live in app-circuits.js, the state ones in app-state-courts.js */
-  function courtSwitch(active) {   // circuits | splits | compare | watchlist | states
+  function courtSwitch(active) {   // circuits | splits | compare | watchlist | states | district
     return menuTabs('scotus', active);
   }
   function scotusTabs(active) {
@@ -5691,7 +5691,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', rulings: 'scotus', ruling: 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', appeals: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'district-courts': 'scotus', 'district-court': 'scotus', rulings: 'scotus', ruling: 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', appeals: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5776,6 +5776,7 @@
         return;
       }
       case 'state-courts': case 'state-court': { const tk = routeToken; loadScriptOnce('app-state-courts.js').then(() => { if (tk === routeToken) window.LexStateCourts.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'district-courts': case 'district-court': { const tk = routeToken; loadScriptOnce('app-district.js').then(() => { if (tk === routeToken) window.LexDistrict.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'federal-claims': { const tk = routeToken; loadScriptOnce('app-agency-text.js').then(() => { if (tk === routeToken) window.LexFederalClaims(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -6170,7 +6171,7 @@
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
     const ASOF_ROUTE = { scotus: 'scotus', rulings: 'rulings', ruling: 'rulings', appeals: 'older-meta', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
-      circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
+      circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', 'district-courts': 'district-courts', 'district-court': 'district-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
       issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines', asof: 'overruled', authority: 'points-meta', defined: 'scotus' };
     const asofKey = () => {

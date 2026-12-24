@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["dcd-1930"]={"_g":{"1903069":["1960","McGovern v. Martz","182 F. Supp. 343",0],"8788466":["1939","Carolene Products Co. v. Wallace","30 F. Supp. 266",0]},"6945932":{"n":1,"l":[["1903069",4]],"o":[],"on":0},"8775814":{"n":1,"l":[["8788466",1]],"o":[],"on":0}};

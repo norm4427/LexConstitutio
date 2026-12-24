@@ -32,6 +32,7 @@ FILES = {
     'circuits': 'circuit court data',
     'splits': 'circuit splits',
     'state-courts': 'state supreme court decisions',
+    'district-courts': 'district court decisions',
     'doctrines': 'doctrines',
     'articles': 'law review articles',
     'case_impact': 'article citations',

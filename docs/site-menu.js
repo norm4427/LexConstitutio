@@ -31,7 +31,7 @@
       { label: 'Books', pages: [
         ['books', '#/books', 'Books', 'Books on constitutional law, history and the Court', { on: /^#\/books?(\/|\?|$)/ }]] }] },
 
-    { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the federal courts of appeals and state courts',
+    { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the lower federal courts and state courts',
       menu: [['decided', 'Supreme Court decisions'], ['docket', 'Docket & petitions'], ['justices', 'Justices & statistics'], '-', ['circuits', 'Circuit courts'], 'splits', ['states', 'State courts']],
       groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
@@ -58,7 +58,9 @@
         ['compare', '#/circuits/compare', 'Compare circuits', 'Two circuits on the same question'],
         ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court'],
         ['casurvival', '#/survival?court=ca', 'Precedent survival', 'How long circuit precedents stand before being overruled', { tab: 'Survival', on: /^#\/survival\?(.*&)?court=ca(&|$)/, words: 'lifespan overruled abrogated en banc' }]] },
-      { label: 'Specialty courts', pages: [['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
+      { label: 'Trial courts', pages: [
+        ['district', '#/district-courts', 'District court decisions', 'Constitutional rulings of the federal trial court in Washington, D.C., and their appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. federal trial court f. supp. injunction' }],
+        ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 

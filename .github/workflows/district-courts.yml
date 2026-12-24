@@ -1,0 +1,74 @@
+# Federal district court decisions (#/district-courts; scripts/district_courts.py, PLANS/district-courts.md) on GitHub's runners.
+# First run "State courts build" for courts dcd,cadc with build off (its extract step reads CourtListener's bulk files, about an hour), then
+# this one with that run's id. It makes the reader files, the index (artifact "district", to be committed) and, with upload on, sends the
+# reader files to R2 (opinions/district/op/). It stops before the upload when a private detail is left in a reader file.
+name: District courts build
+on:
+  workflow_dispatch:
+    inputs:
+      extract_run:
+        description: 'The "State courts build" run that extracted dcd,cadc'
+        required: true
+      upload:
+        description: Upload the reader files to R2
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: district-courts
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs/data
+            data
+            site-data/articles
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-dcd
+          path: data/raw/statecourts/cl/dcd
+          run-id: ${{ inputs.extract_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-cadc
+          path: data/raw/statecourts/cl/cadc
+          run-id: ${{ inputs.extract_run }}
+          github-token: ${{ github.token }}
+      - run: python -u scripts/district_courts.py --flag
+      - run: python -u scripts/district_courts.py --appeals
+      - run: python -u scripts/district_courts.py --build
+      - run: python -u scripts/district_courts.py --scan
+      - name: Upload to R2
+        if: inputs.upload
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python -u scripts/district_courts.py --upload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: district
+          path: |
+            site-data/district
+            site-data/district-cite
+            docs/data/district-courts.js
+          retention-days: 30

@@ -207,8 +207,12 @@
       return loadScriptOnce(`data/ddc/${y}.js`).catch(() => {}).then(() => {
         const e = ((window.DDC_IX || {})[y] || []).find(x => String(x.i) === String(id));
         if (!e) return viewNF();
-        window.CIRCUIT_IX[`${court}-${y}`] = [...window.CIRCUIT_IX[`${court}-${y}`], { ...e, trial: 1 }];
-        viewCase(court, y, id, params);
+        // a constitutional decision has its own page, with its appeal, among the district court's (app-district.js)
+        return loadScriptOnce('app-district.js').then(() => window.LexDistrict.find('dcd', y, id)).catch(() => null).then(d => {
+          if (d) { location.replace(`#/district-court/dcd/${y}/${id}${params.get('tab') ? '?tab=' + params.get('tab') : ''}`); return; }
+          window.CIRCUIT_IX[`${court}-${y}`] = [...window.CIRCUIT_IX[`${court}-${y}`], { ...e, trial: 1 }];
+          viewCase(court, y, id, params);
+        });
       });
     });
   }
