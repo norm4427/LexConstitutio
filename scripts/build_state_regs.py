@@ -82,7 +82,7 @@ def squash(s):
 class Statutes:
     """Which sections each state code on the site has: key(section) -> "nv18/233B.010" or None."""
 
-    def __init__(self, st):
+    def __init__(self, st, only=None):      # only: one title, where section numbers repeat from code to code
         self.st, self.keys = st, {}
         d = os.path.join(RAW, 'codes')
         os.makedirs(d, exist_ok=True)
@@ -104,7 +104,7 @@ class Statutes:
         s = load('states')
         self.J = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))[st]
         for x in self.J['titles']:
-            if x['t'].endswith('cons'):
+            if x['t'].endswith('cons') or only and x['t'] != only:
                 continue
             s = load('t' + x['t'])
             m = re.search(r'\["%s"\]\s*=\s*' % re.escape(x['t']), s)
