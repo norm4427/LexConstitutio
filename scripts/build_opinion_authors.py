@@ -3,7 +3,7 @@
     python scripts/build_opinion_authors.py          # writes docs/data/op-who/<decade>.js
 
 window.OP_WHO[<case id>] = [[kind, author, first page or 0, justice's id], ...] (kind 'joint': an opinion several justices
-signed) in the order of the Opinion tab, so entry N opens ?tab=opinion&op=N.
+signed; 'label': an order or a note, with its name for the author) in the order of the Opinion tab, so entry N opens ?tab=opinion&op=N.
 Read from the opinion files (docs/data/op, data/raw/op_cache, and data/raw/op_r2 for decisions just added; public domain).
 """
 import collections, datetime, difflib, json, os, random, re, sys, unicodedata
@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 os.chdir(ROOT)
 import build_case_passages as P
+from court_text import LABELS
 
 OUT = 'docs/data/op-who'
 
@@ -83,12 +84,12 @@ def main():
             turns = [number(m[1]) for p in o['p'] for m in p[1]]
             sure = not rows or (page <= turns[0] <= page + 1 if turns else not (o['k'] == 'concurrence' and rows[-1][0] in ('dissent', 'part')))
             k = (o.get('a') or '', date[cid])
-            n, j = known.setdefault(k, None) or who(*k, bench)
+            n, j = known.setdefault(k, None) or ((k[0], '') if k[0] in LABELS else who(*k, bench))
             known[k] = n, j
             odd[n or '? ' + (o.get('a') or '')[:60]] += 1
             if n and plain(n).split()[-1] not in plain(o.get('a') or ''):
                 snap[(o.get('a') or '')[:40] + ' > ' + n] += 1
-            rows.append(['joint' if n.startswith('Justices ') and o['k'] == 'majority' else o['k'], n, page if sure else 0, j])
+            rows.append(['label' if k[0] in LABELS else 'joint' if n.startswith('Justices ') and o['k'] == 'majority' else o['k'], n, page if sure else 0, j])
             for p in o['p']:
                 for m in p[1]:
                     page = number(m[1]) or page
