@@ -82,6 +82,12 @@ explains the build. CourtListener files two strangers under `cma`: eight decisio
 about 135 of the courts of military review (M.J. pages from 500 on); both are left out. Not done: the four service
 courts of criminal appeals, and orders of under 600 letters.
 
+## Third court (Dec 24): the Foreign Intelligence Surveillance Court and its Court of Review
+
+Live at `#/fisa-court`, 63 decisions since 2002. `scripts/fisa_court.py` explains the build. The court's site allows slow
+automated reading; the sites of the intelligence agencies, with most Section 702 opinions, refuse it. Left out: motions,
+scheduling orders, second copies. By hand now and then: `--fetch` lists what the court has posted since.
+
 ## PC steps for this PR
 
 None. This PR adds this note and the storyboard item's status line; there is no data or code to upload.

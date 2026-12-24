@@ -8,6 +8,8 @@
      mspb  Federal jobs: precedential decisions of the Merit Systems Protection Board, by year; an id is <year>-<document number>
      military  the Court of Appeals for the Armed Forces and Court of Military Appeals, under Cases, #/military-appeals[/<year>-c<n>],
            data in military/, built by scripts/military_appeals.py
+     fisa    the Foreign Intelligence Surveillance Court and its Court of Review, under Cases, #/fisa-court[/<id>],
+           data in site/fisa/, built by scripts/fisa_court.py
      claims  the Court of Federal Claims, a court and not an agency: its own page under Cases, #/federal-claims[/<year>-<docket>-<n>],
            data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
@@ -68,7 +70,18 @@
       paren: r => (r[10] < '1994-10-05' ? 'C.M.A. ' : 'C.A.A.F. ') + (/ (M\.J\.|C\.M\.A\.) /.test(r[13]) ? r[3] : day(r[10])),
       no: r => [!r[4] || r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'CourtListener', file: 'CourtListener copy',
       other: { rx: /./, url: id => `https://www.courtlistener.com/opinion/${id.split('-c')[1]}/x/`, site: 'CourtListener', file: 'CourtListener copy' },
-      later: 'Names of children and of people described as victims of sexual offenses are replaced by initials here, as are some other personal details. Subjects are found by the words an opinion uses. Supreme Court review is shown for decisions the Court heard and decided; check later history before relying on an opinion.' }
+      later: 'Names of children and of people described as victims of sexual offenses are replaced by initials here, as are some other personal details. Subjects are found by the words an opinion uses. Supreme Court review is shown for decisions the Court heard and decided; check later history before relying on an opinion.' },
+    fisa: { tab: 'Foreign intelligence court', title: 'Foreign intelligence surveillance court', years: true, exact: true, whole: true, root: '#/fisa-court', r2: 'https://opinions.lexconstitutio.com/site/fisa/', from: 'The court',
+      crumbs: ['<a href="#/scotus">Cases</a>'], home: 'https://www.fisc.uscourts.gov/public-filings', by: 'U.S. Foreign Intelligence Surveillance Court and Court of Review',
+      intro: n => `Read ${n} public opinions and orders of the court that approves national security surveillance and of its Court of Review: telephone records, internet collection, the Fourth Amendment and the public’s right to see secret rulings.`,
+      hint: 'A name, Misc. 13-02, 310 F.3d 717, or a judge', rx: /(\d{1,3})\s*(F\.?\s*3d|F\.?\s*Supp\.?\s*2d)\s*(?:at\s*)?(\d{1,4})/i, series: m => /supp/i.test(m[2]) ? 'F. Supp. 2d' : 'F.3d',
+      name: n => n, who: b => /^Per /.test(b) ? b : 'Judge ' + b,
+      paren: r => (r[14].includes('Court of Review') ? 'FISA Ct. Rev. ' : 'FISA Ct. ') + (/^\d/.test(r[13]) ? r[3] : day(r[10])),
+      no: r => !r[4] || r[13] === r[4] || r[13] === 'No. ' + r[4] ? '' : /^N/.test(r[4]) ? r[4] : 'No. ' + r[4], site: 'fisc.uscourts.gov', file: 'Official PDF',
+      scan: 'Blocks (█████) mark words the government blacked out before release. This text was read by software from pictures of the pages and can have misread letters, so check a quotation against the PDF.',
+      other: { rx: /-c\d+$/, url: id => `https://www.courtlistener.com/opinion/${id.split('-c')[1]}/x/`, site: 'CourtListener', file: 'CourtListener copy' },
+      also: ' Opinions printed in the reports: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener ↗</a>, Free Law Project. October 2011 opinion: <a href="https://www.eff.org/document/october-3-2011-fisc-opinion-holding-nsa-surveillance-unconstitutional" target="_blank" rel="noopener">Electronic Frontier Foundation ↗</a>.',
+      later: 'Most of this court’s work is secret. Scheduling orders are left out, and so are most Section 702 opinions, which the intelligence agencies publish on their own sites. Subjects are found by the words an opinion uses. Check later history before relying on an opinion.' }
   };
   // boards of the states, at #/code/state-agency/<set>
   Object.assign(SETS, {
@@ -129,7 +142,7 @@
   const away = id => K.other && K.other.rx.test(id) ? K.other : null;   // a decision whose source is not the collection's usual one
   const crumbs = (...x) => [...(K.crumbs || ['<a href="#/code">Statutes</a>', K.state ? '<a href="#/code/state-agency">State agency decisions</a>' : '<a href="#/code/agency">Agency decisions</a>']), ...x].join('<span>/</span>');
   const credit = I => `<p class="attrib">Decisions: <a href="${HOME}" target="_blank" rel="noopener">${esc(K.by)} ↗</a> ${K.state ? '(official state decisions)' : '(public domain)'}, as listed on ${esc(day(I.got))}.${K.also || ''} ${esc(K.later)}</p>`;
-  const fail = (head, tabs) => { app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title, '')}<section class="section">${tabs(K.id)}<p>That page couldn't be loaded. ${K.root ? 'GovInfo' : 'The agency'} has <a href="${HOME}" target="_blank" rel="noopener">its own copies ↗</a>.</p></section></div>`; };
+  const fail = (head, tabs) => { app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title, '')}<section class="section">${tabs(K.id)}<p>That page couldn't be loaded. ${K.from || (K.root ? 'GovInfo' : 'The agency')} has <a href="${HOME}" target="_blank" rel="noopener">its own copies ↗</a>.</p></section></div>`; };
 
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const later = (t, N) => t.map(([what, id]) => { const n = N[id] || [id, '', '']; return `<li>${esc(cap(what))} by <a href="${href(id)}"><i>${esc(name(n[0]))}</i>, ${esc(cite(id, n[3]))}</a> (${esc(n[1])} ${esc(n[2])})</li>`; }).join('');
@@ -151,7 +164,7 @@
     index().then(I => {
       const vols = I.vols.slice().sort((a, b) => b[0] - a[0]), q = (params.get('q') || '').trim();
       const sub = I.subjects ? params.get('s') || '' : '';
-      const v = +params.get('v') || (q || sub || K.one ? 0 : (vols.find(x => x[1] >= (K.state ? 10 : 20)) || vols[0])[0]);
+      const v = +params.get('v') || (q || sub || K.one || K.whole ? 0 : (vols.find(x => x[1] >= (K.state ? 10 : 20)) || vols[0])[0]);
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title,
           K.intro(fmt(I.total)))}
         <section class="section fr-wrap">${tabs(K.id, I, sub)}
@@ -277,4 +290,5 @@
     (id, I, sub) => I ? `<div class="seg fr-tabs"><a href="${ROOT}" class="${sub.startsWith(only) ? '' : 'on'}">All cases</a><a href="${ROOT}?s=${only}" class="${sub.startsWith(only) ? 'on' : ''}">${label} (${fmt(I[count])})</a></div>` : '');
   window.LexFederalClaims = courtPage('claims', 'Takings', 'Takings', 'takings');
   window.LexMilitary = courtPage('military', 'Constitution', 'Constitutional questions', 'constitution');
+  window.LexFisa = courtPage('fisa', 'Constitution', 'Constitutional questions', 'constitution');
 })();
