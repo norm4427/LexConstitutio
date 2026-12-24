@@ -549,3 +549,44 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Footer copyright wording:** not opened.
 - **Verdict:** blocked. The court host returned 403 to a generic agent on robots.txt; the block
   was not worked around. Revisit if dccourts.gov stops returning 403.
+
+## IL — Illinois Supreme Court Rules (civil, criminal, appellate) · verdict: candidate · read Dec 24, 2026
+
+- **Rules page:** https://www.illinoiscourts.gov/rules/supreme-court-rules/ (Illinois Courts'
+  own host, illinoiscourts.gov). The `il` directory address. (Illinois **evidence** rules are
+  already on the site, imported Dec 22, 2026 via `fetch_rules_a_il.py`; this row covers the
+  civil, criminal and appellate Supreme Court Rules.)
+- **Sets with full current text / format:** The Supreme Court Rules index lists every rule by
+  Article, each rule linking to a court **resource** (`/resources/<uuid>/file`) that redirects
+  to the signed PDF of that rule (one PDF per rule), with the amendment/effective-date note
+  beside it. The relevant Articles:
+  - **Civil:** Article II "Rules on Civil Proceedings in the Trial Court" and Article III
+    "Civil Appeals Rules."
+  - **Criminal:** Article IV "Rules on Criminal Proceedings in the Trial Court," Article V
+    (traffic/misdemeanor/ordinance) and Article VI "Appeals in Criminal Cases, Post-Conviction
+    Cases, & Juvenile Court Proceedings."
+  - **Appellate:** Article III (civil appeals) and Article VI (criminal appeals), plus the
+    general Article I rules on documents/service that apply in reviewing courts.
+  (Illinois has no separate "Rules of Civil Procedure" set — trial practice is in the Supreme
+  Court Rules plus the Code of Civil Procedure statute; the Supreme Court Rules are the
+  court-adopted set.) Format is the same per-rule signed-PDF mechanism already used for the IL
+  evidence import on the site.
+- **Host:** court's own (illinoiscourts.gov); the rule PDFs are served from the court's own
+  Azure storage (`ilcourtsaudio.blob.core.windows.net`) via the court's `/resources/<uuid>/file`
+  redirect. (Per the site's Dec 22 IL-evidence note, that storage root returns 401 to robots.txt
+  but the court-linked rule PDFs are publicly accessible without credentials; I did not
+  re-request the storage root here.)
+- **robots.txt (illinoiscourts.gov):** HTTP 200. `User-agent: *` is `Allow: /` with only
+  `/antilles/`, `/App_Code/`, `/Bin/` disallowed; the `/rules/` index and `/resources/` paths
+  are allowed.
+- **Terms page:** the rules page links no terms/copyright/privacy page in its footer (only
+  Public / Judges / Lawyers / Media / Translate / Feedback / Email Updates / Accessibility). I
+  searched the page and found no "copyright," "terms of use," "privacy policy" or "all rights
+  reserved" text. (Matches the site's own Dec 22 note: "No restriction on reuse of judicial
+  rules appeared on the index.") So no terms page was found linked.
+- **Footer copyright wording:** none — no "© ... All Rights Reserved" line appears on the page.
+- **Verdict:** candidate. The civil, criminal and appellate Supreme Court Rules are on the
+  court's own host as per-rule PDFs reached through the court's resource redirect; robots allows
+  the `/rules/` and `/resources/` paths; and the page carries no copyright claim, no terms page
+  and no rights-reserved footer. (Evidence is already imported, so this completes the four sets
+  for Illinois.)
