@@ -431,3 +431,37 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Verdict:** candidate. All four sets as per-rule HTML (plus whole-set PDF/Word) on the
   court's own host; no robots file restricts the `/Content/` path; the rule host links no terms
   page limiting reuse and carries no rights-reserved footer.
+
+## CT — Connecticut · verdict: terms question (restricted) · read Dec 24, 2026
+
+- **Rules page:** https://www.jud.ct.gov/pb.htm ("Court Rules — Connecticut Practice Book, Code
+  of Evidence and Probate Court Rules of Procedure"), CT Judicial Branch host (jud.ct.gov). The
+  `ct` directory address. (On this read jud.ct.gov loaded cleanly; the earlier rules-a.md TLS
+  handshake failure did not recur; certificate checks were not disabled.)
+- **Sets with full current text / format:** Full current text on the court host as whole-set
+  PDFs:
+  - **2026 Connecticut Practice Book** — one PDF (`/Publications/PracticeBook/PB.pdf`). This
+    single compilation holds the Superior Court rules (civil/criminal), the Rules of Appellate
+    Procedure and the Rules of Professional Conduct — i.e. civil + criminal + appellate.
+  - **Connecticut Code of Evidence, 2023 Edition** — one PDF (`/Publications/Code2023.pdf`) =
+    evidence.
+  So all four standard sets are present, but as two consolidated PDFs (one Practice Book PDF +
+  one Code of Evidence PDF), not per-rule files.
+- **Host:** court's own (jud.ct.gov), not a commercial publisher.
+- **robots.txt (jud.ct.gov):** HTTP 200. `User-agent: *` disallows only a short list of
+  specific pages/PDFs (none of them the Practice Book or Code of Evidence); AI-training/scraper
+  bots (GPTBot, ClaudeBot, CCBot, etc.) are fully blocked, but a generic nameless agent is
+  allowed, and `/Publications/PracticeBook/PB.pdf` and `/Publications/Code2023.pdf` are allowed.
+- **Terms page:** no separate terms page — the rules page itself carries a "Copyright Statement
+  and Disclaimer." Deciding words: "The Official Connecticut Practice Book is copyrighted by the
+  Secretary of the State." (and: "The explanatory notes, commentaries ... histories and tables
+  may not be reproduced in any form or distributed without the express written permission of the
+  State of Connecticut Judicial Branch."). Discrepancies defer to the print version.
+- **Footer copyright wording:** the operative copyright claim is the on-page statement above
+  (no separate "All Rights Reserved" footer line was shown).
+- **Verdict:** terms question (restricted). The full current rules (Practice Book PDF + Code of
+  Evidence PDF) are on the court host and a generic agent is allowed by robots, but the court
+  expressly states the Practice Book "is copyrighted by the Secretary of the State" and that the
+  notes/commentaries/histories/tables "may not be reproduced ... without ... express written
+  permission." Reuse is the owner's call (the promulgated rule text vs the copyrighted
+  apparatus).
