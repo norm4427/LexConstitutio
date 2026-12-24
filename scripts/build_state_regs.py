@@ -2661,6 +2661,19 @@ PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa
 
 
 # ---------------------------------------------------------------- shared output
+def borrowed(ps):
+    """Takes out a private group's code that a rule reprints by permission (New Hampshire's Int 501.04): the words aren't the state's.
+    It runs from the last appendix heading, table row or note before the first notice of permission to the last notice."""
+    said = lambda x: plain(x[1]) if x[0] in ('p', 'h') else ''
+    at = [i for i, x in enumerate(ps) if re.match(r'\W*(?:Reprinted|Used|Reproduced) (?:with|by) (?:the )?permission\b', said(x))]
+    if not at:
+        return 0
+    i = max((i for i in range(at[0]) if ps[i][0] == 'row' or re.match(r'\W*APPENDIX\b', said(ps[i]), re.I)), default=max(at[0] - 1, 0)) + 1
+    n = at[-1] + 1 - i
+    ps[i:at[-1] + 1] = [['p', ['[A private organization owns the text printed here in the official rule, so it is left out. Read it in the official text.]'], 0]]
+    return n
+
+
 def write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -2718,6 +2731,10 @@ def build(st):
                 problems.append(f"{s['n']}: empty")
         chapters.append([c, (title if st == 'de' else '') or h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
     for c in chapters:
+        for s in c[5]:
+            k = borrowed(s['b'])
+            if k:
+                problems.append(f"{s['n']}: {k} paragraphs reprinted from a private publisher left out")
         words = {w for s in c[5] for b in s['b'] if b[0] == 'p' for w in re.findall(r"[A-Za-z0-9'’]+", plain(b[1]))}
         c[1], c[3] = uncap(c[1], words), uncap(c[3], words)
         for s in c[5]:

@@ -4,7 +4,7 @@
   /* Rules taken from PDFs keep the PDF's line breaks ("... these rules require the\ndefendant ..."). Join a line to the
      next when it runs (nearly) the full measure and the next line doesn't start a new rule, subdivision or note; texts
      whose lines are already paragraphs (West Virginia's HTML) only lose mid-sentence breaks and lone "(a)" labels. */
-  const MARK = /^(\(?[a-z0-9]{1,4}\)\s|\d+(\.\d+)+[A-Za-z]?\b|Subd(ivision|\.)\s|Rule \d|RULE\s|Comment|Advisory|Committee|Note\b|NOTE|\((Amended|Added|Adopted|Renumbered|Repealed|Effective)\b|Section \d|§|[A-Z][A-Z ,.'’-]{6,}$)/;
+  const MARK = /^(•\s|\(?[a-z0-9]{1,4}\)\s|\d+(\.\d+)+[A-Za-z]?\b|Subd(ivision|\.)\s|Rule \d|RULE\s|Comment|Advisory|Committee|Note\b|NOTE|\((Amended|Added|Adopted|Renumbered|Repealed|Effective)\b|Section \d|§|[A-Z][A-Z ,.'’-]{6,}$)/;
   function reflow(text) {
     const L = String(text || '').split('\n');
     const lens = L.map(l => l.trim().length).filter(n => n).sort((x, y) => x - y);
@@ -78,7 +78,7 @@
         app.querySelector('ul').innerHTML = ids.map(id => {
           const d = docs[id];
           if (![d.number, d.title, d.date].join(' ').toLowerCase().includes(query)) return '';
-          return `<li><a href="${base}/${id}"><b>${esc(d.number)}</b> <span>${esc(d.title)}</span></a><em>${d.date}</em></li>`;
+          return `<li><a href="${base}/${id}"><b>${esc(d.number)}</b> <span>${esc(d.title)}</span></a><em>${d.date === d.reviewed ? 'read ' : ''}${d.date}</em></li>`;
         }).join('') || '<li>No matches.</li>';
       };
       input.addEventListener('input', render);
@@ -93,7 +93,7 @@
     app.innerHTML = `<div class="article code-sec"><div>
       <div class="crumbs">${crumb} / <a href="${base}">${title}</a></div>
       <h1><span class="code-cite">${esc(d.number)}</span> ${esc(d.title)}</h1>
-      <p class="publine">${kind === 'ag' ? 'Issued' : /snapshot/i.test(d.credit) ? 'Snapshot' : 'Edition'} ${d.date} · <a href="${esc(d.url)}" rel="noopener" target="_blank">${esc(d.credit)} ↗</a></p>
+      <p class="publine">${kind === 'ag' ? 'Issued' : /snapshot/i.test(d.credit) ? 'Snapshot' : d.date === d.reviewed ? 'Text read' : 'Edition'} ${d.date} · <a href="${esc(d.url)}" rel="noopener" target="_blank">${esc(d.credit)} ↗</a></p>
       <div id="code-pane"><div class="usc-text" style="white-space:pre-wrap">${esc(reflow(d.text))}</div></div>
       ${links ? '<h2>Linked citations</h2><div class="code-case">' + links + '</div>' : ''}
       <p class="attrib">Check the official source for updates. <a href="${esc(d.terms)}">Source or reuse guidance</a> reviewed ${d.reviewed}.</p>
