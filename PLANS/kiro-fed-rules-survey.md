@@ -387,3 +387,86 @@ circuit's own text kept and the federal rules dropped.
   main file adds an index and a statutes table a reader would skip.
 - Coming change: none dated beyond "amendments through May 4, 2026".
 - Date read: 2026-12-24.
+
+### njd — District of New Jersey
+- Rules page: https://www.njd.uscourts.gov/court-info/local-rules-and-orders →
+  https://www.njd.uscourts.gov/local-rules-and-appendices
+- Current file: "Local Rules" → https://www.njd.uscourts.gov/sites/njd/files/CompleteLocalRules.pdf,
+  labelled "Updated 10/21/2026" — PDF with a text layer, ~124 printed pages, title "LOCAL CIVIL AND
+  CRIMINAL RULES ... With Revisions as of October 21, 2026". One file for the civil and criminal rules;
+  it also carries the Local Admiralty Rules and Local Patent Rules inside Civ. Rule 9.2/9.3. About 22
+  appendices (forms, plans, guidelines) are separate PDFs.
+- Mixed in: Local Criminal Rules, Local Admiralty and Patent Rules (all in the same file); an
+  Introduction and Foreword. No FRCP text reproduced; the appendices (forms, fee schedule, guidelines)
+  are separate files, not in the main PDF. No commercial publisher name seen.
+- robots.txt (www.njd.uscourts.gov/robots.txt, read): standard Drupal file, `User-agent: *`,
+  `Crawl-delay: 10`; nothing under /sites/ disallowed. No AI or Claude agent named.
+- Terms: footer "Privacy Policy" plus a links disclaimer on the rules page. The words permission,
+  consent, reproduce, republish, redistribute, copyright, license and automated do not appear on the
+  pages read.
+- Marking: headings "Civ. RULE 1.1 RULES OF PROCEDURE; SCOPE OF THESE RULES", criminal rules keyed
+  "L.Cr.R."; a table of contents with page numbers; rules keyed to the FRCP/FRCrP number with a decimal
+  part.
+- Difference from the ca10 layout: a district civil/criminal rules file, not appellate, so no FRAP to
+  match. Like ca10 it is one PDF with a text layer and a page-numbered contents; rule numbers are
+  decimal ("Civ. RULE 7.1"). The civil and criminal (and embedded admiralty/patent) rules are
+  interleaved, and the forms/appendices are kept out of the main file.
+- Coming change: none dated beyond the October 21, 2026 revision.
+- Date read: 2026-12-24.
+
+### dcd — District of Columbia (district court)
+- Rules page: https://www.dcd.uscourts.gov/court-info/local-rules-and-orders/local-rules
+- Current file: "Local Rules of the U.S. District Court for the District of Columbia (September 2026)",
+  https://www.dcd.uscourts.gov/sites/dcd/files/local_rules/Local%20Rules%20SEP_2026.pdf — PDF with a
+  text layer, ~212 printed pages, "EFFECTIVE AS OF SEPTEMBER 2015, Updated: September 2026". One file.
+  It holds the Local Civil Rules (LCvR), Local Criminal Rules (LCrR) and Local Bankruptcy Rules
+  (DCt.LBR). Separate order PDFs on the page add later amendments (e.g. new LCrR 6.2, 9/14/2026).
+- Mixed in: Local Criminal and Local Bankruptcy Rules (in the same file); "COMMENT TO ..." drafting
+  notes; a front matter block of court personnel and phone numbers. No FRCP text reproduced; no forms
+  table and no commercial publisher name seen.
+- robots.txt (www.dcd.uscourts.gov/robots.txt, read): standard Drupal file, `User-agent: *`,
+  `Crawl-delay: 10`; nothing under /sites/ disallowed. No AI or Claude agent named.
+- Terms: footer "Privacy Policy" → Website Privacy Policy (read): only the data it collects on a visit.
+  The words permission, consent, reproduce, republish, redistribute, copyright, license and automated do
+  not appear.
+- Marking: headings "LCvR 1.1 SCOPE, CONSTRUCTION AND AMENDMENTS." (upper case), subparts lettered
+  (a), (b); a detailed table of contents with page numbers; criminal rules "LCrR", bankruptcy
+  "DCt.LBR".
+- Difference from the ca10 layout: a district rules file, not appellate. Like ca10 it is one PDF with a
+  text layer and a page-numbered contents; rule numbers are decimal ("LCvR 7.1"). It interleaves civil,
+  criminal and bankruptcy rules with comment notes a reader would mark or separate, and opens with
+  several pages of personnel/phone listings to skip.
+- Coming change: the base file is "September 2026"; a new LCrR 6.2 (9/14/2026) and other amendment
+  orders are posted as separate PDFs rather than folded in yet.
+- Date read: 2026-12-24.
+
+### paed — Eastern District of Pennsylvania
+- Rules page: https://www.paed.uscourts.gov/local-rules (rules split by category:
+  Local Civil Rules, Local Criminal Rules, Local Admiralty Rules, Local Bankruptcy Rules, etc.)
+- Current file: "Local Rules of Civil Procedure",
+  https://www.paed.uscourts.gov/sites/paed/files/documents/locrules/civil/cvrules.pdf (listed under
+  "Local Civil Rules", dated 05/08/2023) — PDF with a text layer, ~74 printed pages, "Effective July 1,
+  1995, Including Amendments Effective Through May 8, 2023". One file for the civil rules. The Local
+  Criminal, Admiralty and Bankruptcy Rules each have their own PDF on separate subpages; a later
+  amendment to Local Civil Rule 40.1 (10/08/2024) is a separate PDF.
+- Mixed in: the court's own rules only, including Rule 83.6 Rules of Attorney Conduct; a table of
+  contents and a back-of-book index with a U.S. Code table. No FRCP text reproduced; no committee notes
+  seen; no commercial publisher name.
+- robots.txt (www.paed.uscourts.gov/robots.txt, read): standard Drupal file, `User-agent: *`,
+  `Crawl-delay: 10`; nothing under /sites/ disallowed. No AI or Claude agent named.
+- Terms: footer "Privacy Policy"; the rules page itself carries no reuse terms. The words permission,
+  consent, reproduce, republish, redistribute, copyright, license and automated do not appear on the
+  pages read.
+- Marking: headings "Rule 1.1 Effective Date", "Rule 7.1 Motion Practice"; a running head set in
+  letter-spaced capitals ("L O C A L   R U L E S   O F   C I V I L   P R O C E D U R E"); a table of
+  contents with page numbers and an index.
+- Difference from the ca10 layout: a district civil-rules file, not appellate, and the rules are split
+  across several per-category PDFs (civil, criminal, admiralty, bankruptcy) rather than one combined
+  file, so a reader would take one per category. Like ca10 the civil file is one PDF with a text layer,
+  decimal rule numbers ("Rule 7.1") and a page-numbered contents; its letter-spaced running heads would
+  need the same kind of spacing fix the ca10 reader's tidy step applies elsewhere.
+- Coming change: the civil file is "through May 8, 2023"; a Local Civil Rule 40.1 amendment (10/08/2024)
+  is posted separately.
+- Date read: 2026-12-24.
+
+**Unfinished (Dec 24):** Kiro reached its monthly usage limit here. Not yet checked: cand, flsd, mad, ded. No ranking written.
