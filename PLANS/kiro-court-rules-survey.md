@@ -75,3 +75,35 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   candidate-quality: court host, robots allows the path, full HTML text, and neither the linked
   state-portal Privacy Policy nor the "© 2026 Nebraska Judicial Branch" footer limits copying
   rule text.
+
+## NV — Nevada · verdict: candidate · read Dec 24, 2026
+
+- **Note on the directory link:** the `nv` directory address
+  (https://selfhelp.nvcourts.gov/.../court-rules) 403'd on its robots.txt (first request), so
+  per the rules I stopped for the nvcourts.gov host/subdomains and sent it no further requests.
+  The official text is instead on a separate official publisher below.
+- **Rules page:** https://www.leg.state.nv.us/CourtRules/ — "Court Rules of Nevada," published
+  by the Legislative Counsel Bureau (the Legislature's nonpartisan legal/research office). This
+  is the official host (leg.state.nv.us), not a commercial publisher.
+- **Sets with full current text / format:** Nevada Rules of Civil Procedure
+  (NRCP.html), Nevada Rules of Criminal Practice (NRCrP.html) and Nevada Rules of Appellate
+  Procedure (NRAP.html) each as **one HTML page per set**, with the full current text (e.g.
+  NRCP header: "[Rev. 4/15/2026] ... Amendments Through October 31, 2025"). Rules are marked
+  "Rule N." with bracketed history notes ("[Added; effective March 1, 2019.]"); forms are
+  appended. The index also lists many other sets (ADR, electronic filing, district/justice
+  court local rules, professional conduct, Supreme Court Rules Parts I–XI). **Evidence** is not
+  a court-rule set in Nevada: it is statutory (NRS Title 4), so no evidence rules here.
+- **Host:** the Legislature's own (leg.state.nv.us), not a commercial publisher.
+- **robots.txt (leg.state.nv.us):** HTTP 200. `User-agent: *` disallows only `/*.axd`, two
+  FiscalNote paths, `*/Reports/*`, `/App/Lobbyist/Paytest`, `/App/Opinions/*` and
+  `*/ExhibitDocument/*`; the `/CourtRules/` path where the rule files sit is allowed.
+- **Terms page:** the site footer links only "Privacy Policy" →
+  https://www.leg.state.nv.us/general/feedback.html, which is a contact/feedback page with no
+  reuse terms; no terms-of-use or copyright policy page is linked. Deciding words: none on
+  reuse (the page carries only contact numbers and addresses).
+- **Footer copyright wording (home/footer):** "© Legislative Counsel Bureau." — no "All Rights
+  Reserved."
+- **Verdict:** candidate. 3 of the 4 standard sets (civil, criminal, appellate) as one HTML
+  file each on the official Legislature host; evidence is statutory. robots.txt allows
+  `/CourtRules/`, the only footer policy link (a contact page) states no reuse limit, and the
+  footer carries a bare "© Legislative Counsel Bureau" with no rights-reserved claim.
