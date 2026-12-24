@@ -88,6 +88,23 @@ Live at `#/fisa-court`, 63 decisions since 2002. `scripts/fisa_court.py` explain
 automated reading; the sites of the intelligence agencies, with most Section 702 opinions, refuse it. Left out: motions,
 scheduling orders, second copies. By hand now and then: `--fetch` lists what the court has posted since.
 
+## Fourth court (Dec 24): the Court of International Trade, 2007 on
+
+Live at `#/trade-court`, about 2,700 opinions from GovInfo, refreshed every week by `.github/workflows/trade-court.yml`.
+`scripts/trade_court.py` explains the build. Left for whoever picks it up: **the years before 2007**, meaning this court from 1980 and
+the Customs Court from 1926.
+
+- Source: CourtListener's bulk data, read by the "State courts build" workflow. Run 51642041820 extracts `cit,cusc,ccpa`; its
+  artifacts `cl-cit` and `cl-cusc` last until about Jan 7, 2027. After that run the workflow again with extract on and build off.
+- The code is written but has never been run on real data: `trade_court.py --make DIR`, then the plain build picks the result up.
+- Then: read samples of each decade against CourtListener's copy; look for misfiled courts and wrong dates, misread judges' names,
+  thousands of one-paragraph protest decisions (900 letters is the present limit); read `cuts.tsv` and `scan.tsv` in full before any upload.
+- Then: `--send` keeps the result on R2, and the workflow needs a `--get` step before "Build". Change "since 2007" in the page's intro
+  and note (`SETS.trade` in `docs/app-agency-text.js`, with a CourtListener credit and `other`, as `SETS.claims` has) and in `docs/app-coverage.js`.
+- Supreme Court review goes in `REVIEWED` by hand, checked against both texts. Candidates: United States Shoe (1998), Mead (2001),
+  Haggar (1999), Eurodif (2009), Zenith (1978).
+- The Court of Customs and Patent Appeals (`ccpa`) heard the appeals until 1982 and could become its own set.
+
 ## PC steps for this PR
 
 None. This PR adds this note and the storyboard item's status line; there is no data or code to upload.

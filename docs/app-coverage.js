@@ -46,6 +46,9 @@
         <h2>Military appeals</h2>
         <p class="muted-line">Most <a href="#/military-appeals">opinions of the highest military court</a> since 1951. One-paragraph orders are left out, and so are the courts-martial themselves and the four courts of criminal appeals below. Children and people described as victims appear by their initials.</p>
 
+        <h2>Court of International Trade</h2>
+        <p class="muted-line">Nearly every <a href="#/trade-court">opinion on tariffs, dumping, subsidies and customs duties</a> since 2007. Judgments without an opinion are left out. Earlier years, and the Customs Court that came before it, have not been added yet.</p>
+
         <h2>Foreign intelligence surveillance court</h2>
         <p class="muted-line">The substantive <a href="#/fisa-court">public opinions and orders</a> on the court’s own site, and the older ones printed in the reports, back to 2002. Scheduling orders are left out, and so are most opinions on Section 702, which the intelligence agencies publish on their own sites.</p>
 
