@@ -369,3 +369,32 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   — so whether the posted PDFs carry West's editorial copyright, and whether to rely on them, is
   the owner's call. (Matches the rules-a.md note that Alabama is pending permission/extraction
   review and that some court pages point to external publishers.)
+
+## AR — Arkansas · verdict: blocked (403 on the rules database host) · read Dec 24, 2026
+
+- **Rules page:** https://arcourts.gov/administration/professional-programs/bar-exam/arkansas-court-rules
+  (Arkansas Judiciary host, arcourts.gov; the `ar` directory address). This page is a landing
+  page whose "Court Rules" link points off to the court's opinions/rules **database** at
+  https://opinions.arcourts.gov/ark/cr/en/nav_date.do.
+- **Sets with full current text / format:** The actual rule text is on the database host
+  opinions.arcourts.gov (a Lexum/CanLII-style "nav_date" collection), not on arcourts.gov
+  itself. I could not read it — see robots/403 below — so I did not confirm which sets or the
+  format. The main arcourts.gov page carries only links.
+- **Host:** the rule text is on opinions.arcourts.gov (court-operated database). arcourts.gov
+  (reachable) holds only the landing/links.
+- **robots.txt:** arcourts.gov — HTTP 200, standard Drupal, rules landing path allowed.
+  opinions.arcourts.gov — HTTP 200, `User-agent: *` disallows only two specific `/icm/` item
+  pages; the `/ark/cr/` rules path is **allowed** by robots. **But** my first request to the
+  rules database page (https://opinions.arcourts.gov/ark/cr/en/nav_date.do) returned **HTTP 403
+  Forbidden**. Under the project's rules a 403 means stop for that host: I sent opinions.arcourts.gov
+  no further requests. (Arkansas is not one of the two states where one 403 stops the whole
+  state, so the main arcourts.gov host was still read.)
+- **Terms page:** the main arcourts.gov footer links "Policies" → https://arcourts.gov/policies
+  (not opened — the rule-text host is blocked, so its terms would not change the verdict).
+- **Footer copyright wording (main rules landing page):** none visible — the footer is a menu
+  (Careers / Contact / Directions / Policies / Login) with no "© ... All Rights Reserved" line.
+- **Verdict:** blocked. The rule text sits on opinions.arcourts.gov, which returned 403 to a
+  generic agent even though its robots.txt allows the path; the block was not worked around.
+  (The earlier rules-a.md note recorded a certificate error for Arkansas; on this read the
+  cert was fine and the stop was a 403 on the database host.) Revisit if opinions.arcourts.gov
+  stops returning 403.
