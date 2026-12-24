@@ -74,6 +74,8 @@ FEDERAL = {
     'cc': {'court': 'United States Court of Claims', 'cl_court': 'cc', 'anycourt': True, 'rep': ['Ct. Cl.', 'Cl. Ct.']},
     'armfor': {'court': 'United States Court of Appeals for the Armed Forces', 'cl_court': 'armfor', 'anycourt': True, 'rep': ['M.J.', 'C.M.A.']},
     'cma': {'court': 'United States Court of Military Appeals', 'cl_court': 'cma', 'anycourt': True, 'rep': ['C.M.A.', 'M.J.']},
+    'fisc': {'court': 'United States Foreign Intelligence Surveillance Court', 'cl_court': 'fisc', 'anycourt': True, 'unpub': True, 'rep': ['F. Supp. 2d']},
+    'fiscr': {'court': 'United States Foreign Intelligence Surveillance Court of Review', 'cl_court': 'fiscr', 'anycourt': True, 'unpub': True, 'rep': ['F.3d', 'F.4th']},
     'dcd': {'court': 'United States District Court for the District of Columbia', 'cl_court': 'dcd', 'anycourt': True, 'unpub': True, 'rep': []},
     'cadc': {'court': 'United States Court of Appeals for the District of Columbia Circuit', 'cl_court': 'cadc', 'anycourt': True, 'unpub': True, 'rep': []},
 }
