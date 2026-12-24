@@ -34,7 +34,7 @@ assert.equal(review({}), '');
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 const read = f => { const w = {}; new Function('window', fs.readFileSync(path.join(root, f), 'utf8'))(w); return w; };
 const T = read('docs/data/sc-district.js').SC_DISTRICT, back = new Set();
-for (const f of fs.readdirSync(path.join(root, 'site-data/district')).filter(f => /^dcd-\d+\.js$/.test(f))) {
+for (const f of fs.readdirSync(path.join(root, 'site-data/district')).filter(f => /^[a-z]+-\d+\.js$/.test(f))) {
   const s = fs.readFileSync(path.join(root, 'site-data/district', f), 'utf8');
   for (const id of Object.keys(T)) if (s.includes(`"su":[["${id}"`) || s.includes(`["${id}",`)) back.add(id);
 }
