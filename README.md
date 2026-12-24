@@ -202,6 +202,7 @@ python scripts/ocr_repair.py --compare       # older Supreme Court opinions: mis
 python scripts/ocr_repair.py --apply         # put those repairs into the local opinion files (Actions does R2: "Opinion text repair")
 python scripts/ocr_repair.py --compare-notes   # the same for case headnotes, syllabi and summaries (--apply-notes puts the repairs in)
 python scripts/split_opinions.py DIR --write   # a dissent or concurrence that runs on inside another opinion gets its own place (Actions does R2: "Opinion text repair", split)
+python scripts/court_text.py DIR --write       # the reverse: the Court's opinion, orders and rulings on rehearing filed under a dissent (same Action); --find lists new suspects
 python scripts/line_hyphens.py DIR --write     # words cut at a line end in the opinions read from the Court's PDFs ("Hum-phrey's")
 python scripts/word_spacing.py FILE.js [--write]   # close gaps inside words ("o f th e") left by some PDFs
 python scripts/word_spacing.py --abstracts [--write]   # the other way round for article abstracts: "ofthe" -> "of the"; run after merging new articles

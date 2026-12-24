@@ -14,7 +14,7 @@
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 12244250
+   "bytes": 12244552
   },
   {
    "name": "cited",
@@ -36,7 +36,7 @@
    "files": 763,
    "records": 763,
    "address": "https://opinions.lexconstitutio.com/site/data/op/",
-   "bytes": 55103566
+   "bytes": 55103661
   },
   {
    "name": "op-r2",
@@ -143,9 +143,9 @@
    "name": "assistant",
    "what": "Research assistant passages",
    "files": 2116,
-   "records": 118983,
+   "records": 119007,
    "address": "https://opinions.lexconstitutio.com/site/data/rs/",
-   "bytes": 52751775
+   "bytes": 52758959
   },
   {
    "name": "opinion-words",

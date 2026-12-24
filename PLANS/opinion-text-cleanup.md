@@ -125,3 +125,13 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
   hand from the Library of Congress scan). Haymond's text was whole but credited to the wrong Justice.
 - Publishing: the "Opinion text repair" Action with `split`. New opinions from a scan should go through `split_opinions.py` too.
 - Not fixed: separate opinions that are not in the files at all (Justice McLean's dissent in Prigg v. Pennsylvania, for one).
+
+## Fifth pass (Dec 24): the Court's words filed under a dissent
+
+- The reverse of the fourth pass. The scans open an opinion at a line that begins with a Justice's name, so a sentence of the Court's such as "Mr. Justice
+  Marshall dissented in Rosenbloom ..." (Gertz v. Robert Welch) opened a dissent holding the rest of the Court's opinion. All 28,734 opinion files were
+  scanned for it: 18 cases, among them Vieth, Ewing, Santos, Kansas v. Marsh, Payton and Arizona v. Hicks. Each join was checked against the Court's print.
+- `court_text.py` also moves nine headings to the dissents they belong to, gives the orders, notes and rulings on rehearing printed after the last dissent
+  their own entries (about 160 cases, most before 1865; Marshall's opinion in Ex parte Bollman was under Johnson's dissent), and corrects 53 dissents
+  labelled as concurrences. Entries no Justice signed carry a label (LABELS), which docs/app-opinion.js shows in place of "Opinion".
+- It is part of the "Opinion text repair" Action's `split`. `--find` lists new suspects; the ones it lists now were read and are right.
