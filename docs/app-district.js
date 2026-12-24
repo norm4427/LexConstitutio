@@ -75,7 +75,7 @@
       const here = over => hashFor('district-courts', Object.assign({ c: k === first ? undefined : k, d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, ap: ap ? '1' : undefined, pr: pr ? '1' : undefined }, over));
       app.innerHTML = `<div class="fade-in">${head('<span>District courts</span>', 'District court decisions',
         `Read what federal trial courts have decided on constitutional questions, and what became of each case on appeal. ${esc(o.short)}: ${fmt(o.nc)} decisions, ${esc(o.from)} to ${esc(o.to)}. ${SRC}`)}
-        <div class="wrap cc-body"><p class="muted-line" style="margin:0 0 12px">A district court's decision settles its own case. It is not binding on other judges, even in the same district.</p>
+        <div class="wrap cc-body"><p class="muted-line" style="margin:0 0 12px">A district court's decision settles its own case. It is not binding on other judges, even in the same district.${o.gap ? ' ' + esc(o.gap) : ''}</p>
         ${all.length > 1 ? `<div class="seg" role="group" aria-label="Court" data-keep-scroll style="margin:0 0 12px">${all.map(([i, x]) => `<a href="${hashFor('district-courts', { c: i === first ? undefined : i })}" class="${i === k ? 'on' : ''}">${esc(x.short)}</a>`).join('')}</div>` : ''}
         <div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${here({ d: v === ds[0] ? undefined : v, k: undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="dc-form" class="cc-search"><input class="input" id="dc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, number, citation…" aria-label="Search this decade"></form>

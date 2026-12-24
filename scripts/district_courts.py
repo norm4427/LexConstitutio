@@ -26,7 +26,7 @@ import build_state_cases as S  # noqa: E402
 # inup: CourtListener keeps part of the court's decisions under the appeals court
 COURTS = {
     'dcd': {'up': 'cadc', 'name': 'U.S. District Court for the District of Columbia', 'short': 'District of Columbia', 'bb': 'D.D.C.', 'upn': 'D.C. Circuit', 'upbb': 'D.C. Cir.', 'own': True, 'inup': True},
-    'nysd': {'up': 'ca2', 'name': 'U.S. District Court for the Southern District of New York', 'short': 'Southern District of New York', 'bb': 'S.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.'},
+    'nysd': {'up': 'ca2', 'name': 'U.S. District Court for the Southern District of New York', 'short': 'Southern District of New York', 'bb': 'S.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.', 'gap': 'Most of its decisions from 2017 and 2018 are missing.'},
 }
 KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
 CFG = COURTS[KEY]
@@ -799,7 +799,7 @@ def do_build():
     page = 'docs/data/district-courts.js'
     was = json.loads(open(page, encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))['courts'] if os.path.exists(page) else {}
     now = {KEY: {
-        **{k: CFG[k] for k in ('name', 'short', 'bb', 'up', 'upn', 'upbb')}, 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)), 'nsu': sum(1 for i in info if su.get(i)),
+        **{k: CFG[k] for k in ('name', 'short', 'bb', 'up', 'upn', 'upbb', 'gap') if k in CFG}, 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)), 'nsu': sum(1 for i in info if su.get(i)),
         'from': min(meta[i]['date'] for i in info)[:4], 'to': max(meta[i]['date'] for i in info)[:4], 'last': max(meta[i]['date'] for i in info),
         'dec': {k: v for k, v in sorted(years.items())}}}
     out = {'updated': time.strftime('%Y-%m-%d'), 'courts': {k: {**was, **now}[k] for k in COURTS if k in now or k in was}}

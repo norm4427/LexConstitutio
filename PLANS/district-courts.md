@@ -41,7 +41,7 @@ case numbers and leaves them out.
 - Extract: "State courts build" run 51587328418 (courts `nysd,ca2`), artifacts kept until about Jan 7, 2027. Every step takes `--court nysd`.
 - Left out as not decisions: scheduling and form orders, service orders, and lawyers' letters and motions the judge merely signed (`form_order()`).
 - A hole in the source: CourtListener's bulk file has 398 of this court's decisions for 2017, 16 for 2018 and 3,074 for 2019, against 9,000 or more
-  a year since. Department of Commerce v. New York (351 F. Supp. 3d 502), Trump v. Vance (395 F. Supp. 3d 283) and Kelly v. Wyman (294 F. Supp. 893)
+  a year since. Department of Commerce v. New York (351 F. Supp. 3d 502) and Trump v. Vance (395 F. Supp. 3d 283)
   are among the missing.
 - Appeals: a case number alone links only within five years, and the outcome is shown only for the case's last decision before the appeal, because big
   dockets (Teamsters, Gambino) run for decades. These stricter rules are not yet applied to the District of Columbia.
