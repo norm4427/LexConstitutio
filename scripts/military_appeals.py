@@ -211,7 +211,7 @@ SERVICE = [('service', re.compile(r'\b(?:RA|US|AF|ER|NG|FR|WA|UR|BR|O)[ -]?\d{1,
            ('service', re.compile(r'\b(?:[Ss]ervice|[Ss]erial) (?:[Nn]umber|[Nn]o\.)s?[ :]*([A-Z]{0,2}[ -]?\d[\d ,-]{4,12}\d)')),
            ('service', re.compile(r'(?<![\d.,§-])(\d{3} \d{2} \d{2}|\d{3}(?:-| | — ?)\d{2}(?:-| |—)\d{4})(?![\d-])')),
            ('service', re.compile(r'\baccount, numbered (\d{6,})')),
-           ('home', re.compile(r'\b\d+[A-Z-]* (?:[A-Z]\w+ ){1,3}(?:Apt\. ?#?\d+|(?:Terrace )?Apartments\b)|(?<=Apartment )\d+(?= on \d+\w\w Court)|\bDorm \d+,? Unit \d+|\bHousing Unit \w+, \w+ Manor|\b67B Stafford|(?<=rear of )1612 Tyler Street'))]
+           ('home', re.compile(r'\b\d+[A-Z-]* (?:[A-Z]\w+ ){1,3}(?:Apt\. ?#?\d+|(?:Terrace )?Apartments\b)|(?<=Apartment )\d+(?= on \d+\w\w Court)|\bDorm \d+,? Unit \d+|\bHousing Unit \w+, \w+ Manor|\b\d\d[A-Z] [A-Z]\w+(?=, Las Vegas)|(?<=garage at the rear of )\d+ \w+ Street'))]
 LEFT = '[number left out]'
 THING = re.compile(r'watch|revolver|carbine|rifle|pistol|weapon|recorder|money order|radio|camera|\bCard\b')      # "a carbine, serial number 7479073"
 REPORTER = re.compile(r'\d+ (?:Ohio|Am|S|How|Pa|Penn) St\b')                                                     # "106 Ohio St 151" is no address
