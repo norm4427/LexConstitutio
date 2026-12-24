@@ -85,7 +85,12 @@
       intro: n => `Find and read ${n} decisions of the Oregon Land Use Board of Appeals, which reviews what cities and counties decide on zoning, permits, subdivisions and growth plans.`,
       hint: 'A name, 28 Or LUBA 561, or words such as home occupation', rx: /(\d{1,3})\s*(Or\.?\s*LUBA)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'Or LUBA', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? r[3] : `Or. LUBA ${r[3]}`,
       no: r => r[4], site: 'oregon.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's PDF.",
-      later: "Court review comes from the Board's own list, which may be incomplete. House numbers and private telephone numbers are left out." }
+      later: "Court review comes from the Board's own list, which may be incomplete. House numbers and private telephone numbers are left out." },
+    paehb: { tab: 'Pennsylvania environment', state: true, wait: true, exact: true, title: 'Pennsylvania environmental hearings', years: true, home: 'https://ehb.pa.gov/opinion-and-adjudication-volumes', by: 'Pennsylvania Environmental Hearing Board', sum: "The Board's synopsis",
+      intro: n => `Find and read ${n} decisions of the Pennsylvania Environmental Hearing Board, which hears appeals from the state's environmental agency on permits, mining, water, waste and penalties.`,
+      hint: 'A name, 1992 EHB 90, or words such as mining permit', rx: /((?:19|20)\d\d)\s*(E\.?H\.?B\.?)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'EHB', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? "Pa. Env't Hearing Bd." : `Pa. Env't Hearing Bd. ${r[3]}`,
+      no: r => r[4], site: 'ehb.pa.gov', file: "Board's volume", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's volume.",
+      later: "This page doesn't show what a court did next. House numbers, private telephone numbers and lists of lawyers are left out." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
