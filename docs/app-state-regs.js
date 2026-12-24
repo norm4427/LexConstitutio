@@ -21,7 +21,7 @@
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const month = d => { const m = /^(\d{4})-(\d{2})$/.exec(d || ''); return m ? `${MON[+m[2] - 1]} ${m[1]}` : ''; };
   const href = (st, c, s) => `${ROOT}/${st}/${encodeURIComponent(c)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
-  const cite = (I, s) => `${I.cite} ${I.sec}${s}`;
+  const cite = (I, s) => `${I.cite} ${I.sec}${s}`.trim();
   // {c} the chapter, {c3} the chapter with its number padded to three digits (Nevada's file names)
   const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/')).replace('{iac}', c.replace(' IAC ', '/')).replace('{de}', 'title' + c.replace(/1138-(\d+)\.0$/, '$10').replace(/1302 (?=Part )/, '').split(' DE Admin. Code ').map(encodeURIComponent).join('/'))
     .replace('{wv}', c.replace(/-(\d+)/, (m, n) => '-' + n.padStart(/^126-/.test(c) ? 3 : 2, '0')));   // the state pads its series numbers
@@ -84,6 +84,7 @@
           if (sec) {
             const f = F.find(x => x[0] === sec);
             if (f) { location.hash = href(st, f[2], sec); return; }
+            if (T.some(g => g[1].some(r => r[0] === sec))) { location.hash = href(st, sec); return; }
           }
           const words = v.toLowerCase().split(/[^a-z0-9.:]+/).filter(Boolean);
           const has = s => { const l = s.toLowerCase(); return words.every(w => l.includes(w)); };
