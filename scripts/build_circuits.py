@@ -1061,6 +1061,7 @@ def do_index(root, docs, limit=None):
             c, m = cl[cid], meta[cid]
             cites = c.get('cites') or better.get(cid) or []
             cites = [x.replace('602 F. Supp. 3d', '602 F.3d') for x in cites]     # volume 602 of F.3d, April 2010
+            cites = sorted(cites, key=lambda x: not re.match(r'\d+ F\.', x))              # the Federal Reporter before a court's own reports
             if cid in CITE:
                 cites = [CITE[cid]] if CITE[cid] else []
             if cid in DROP or cid in SAME and SAME[cid][1] != key:
