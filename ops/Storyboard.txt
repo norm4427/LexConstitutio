@@ -125,7 +125,7 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
-1. federal specialty courts: the Court of Federal Claims, the Court of Appeals for the Armed Forces and the Foreign Intelligence Surveillance Court are live. Next: another court on Duet's list
+1. federal specialty courts: the Court of Federal Claims, the Court of Appeals for the Armed Forces, the Foreign Intelligence Surveillance Court and the Court of International Trade (2007 on) are live. Next: the trade court before 2007, then another court on the list
    (PLANS/duet-specialty-courts.md).
 2. more federal district courts (M per court): the District of Columbia, the Southern District of New York and the Northern District of
    California are live (PLANS/district-courts.md). Paused Dec 24 on usage; the next court is not chosen. One at a time; check the upload count first.
@@ -157,7 +157,7 @@ PARKED / LATER
 
 
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value)
-What is live is listed at #/coverage and in the Statutes menu (state regulations: 15 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
+What is live is listed at #/coverage and in the Statutes menu (state regulations: 16 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
 
 In order of value:
 1. More state administrative codes. ops/state-admin-codes.csv says which state sites allow it; PLANS/state-regs.md has

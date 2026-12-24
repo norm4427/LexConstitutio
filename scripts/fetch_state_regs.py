@@ -55,6 +55,7 @@ RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
 UA = {'User-Agent': 'legal-research-index/1.0 (non-commercial legal-text index; 1 request/second)'}
 REFRESH = '--refresh' in sys.argv
 _last = [0.0]
+_odd = [0]
 PACE = [1.0]   # seconds between requests
 
 
@@ -76,6 +77,7 @@ def get(url, path, force=False, form=None, opener=None, broken=False):
             with open(path + '.part', 'wb') as f:
                 f.write(data)
             os.replace(path + '.part', path)
+            _odd[0] = 0
             return data
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -85,6 +87,12 @@ def get(url, path, force=False, form=None, opener=None, broken=False):
             if e.code in (401, 403, 429):
                 sys.exit(f'STOP: HTTP {e.code} from {url}')
             if broken and e.code == 500 and attempt == 2:
+                return None
+            if e.code == 405:      # Montana's answer for one section: no second try, and three in a row are a refusal
+                _odd[0] += 1
+                if _odd[0] > 2:
+                    sys.exit(f'STOP: HTTP 405 three times in a row, last from {url}')
+                print('  left out, HTTP 405', url, flush=True)
                 return None
             print('  retry', e, url, flush=True)
         except OSError as e:
@@ -504,13 +512,14 @@ def esper(st):
     ls, rows, odd, none = os.path.join(RAW, st, 'ls'), [], [], []
 
     def listing(u=''):
-        return json.loads(get(api + 'sections' + (u and '/' + u), os.path.join(ls, (u or 'top') + '.json'), REFRESH))
+        got = get(api + 'sections' + (u and '/' + u), os.path.join(ls, (u or 'top') + '.json'), REFRESH)
+        return json.loads(got) if got else {'childPolicies': [], 'childSections': []}
 
     def rules(d, sub):
         for p in d['childPolicies']:
             r = {'n': p['sectionId'], 'h': p['name'], 'st': p['effectiveStatus'], 'sub': p['substatuses'], 'g': sub, 'f': {x['key']: x['value'] for x in p['policyFields'] if x.get('value')}}
             if p['effectiveStatus'] == 'EFFECTIVE':
-                q = json.loads(get(f"{api}policies/{p['uuid']}", os.path.join(RAW, st, 'rule', p['uuid'] + '.json'), REFRESH))['policy']
+                q = json.loads(get(f"{api}policies/{p['uuid']}", os.path.join(RAW, st, 'rule', p['uuid'] + '.json'), REFRESH) or b'{"policy": {"policyVersions": [], "currentVersionUuid": ""}}')['policy']
                 v = next((x for x in q['policyVersions'] if x['uuid'] == q['currentVersionUuid']), {})
                 r['f'].update({x['key']: x['value'] for x in v.get('fields', []) if x.get('value')})
                 sha = (v.get('accessibleHtmlDocument') or {}).get('contentHashSha256')
@@ -592,7 +601,7 @@ def ri():
     only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
     d = os.path.join(RAW, 'ri')
     index = get(base + 'Organizations', os.path.join(d, 'index.html'), REFRESH).decode('utf-8', 'replace')
-    subs = list(dict.fromkeys(re.findall(r'/Organizations/SubChapter/(\d{3}-\d\d-\d\d)"', index)))
+    subs = list(dict.fromkeys(re.findall(r'/Organizations/SubChapter/(\d{3}-\d{2,3}-\d\d)"', index)))
     if len(subs) < 200:
         sys.exit(f'STOP: only {len(subs)} subchapters on the list')
     rows = []
