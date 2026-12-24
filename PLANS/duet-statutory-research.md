@@ -337,6 +337,31 @@ Round 4 PC steps:
    gap-fillers need no step 1; the candidates that passed are added too).
 3. `sh scripts/stamp.sh code` for `docs/app-state-laws.js`, and push.
 
+Link check, Dec 24, 2026 (Kiro, on a machine that can reach the state sites; `check_state_law_links.py` on 8 laws per
+state spread over the years covered, with the robots.txt and footer terms of each host read first). The verdicts and
+`from` years were written into `data/state_laws/links.json` by hand (running `--write` would have repeated every
+request). Still needs step 2 (`state_session_laws.py --check` then `--upload`) before readers see the links.
+- **Passed (status ok), from the year given:** Hawaii 1999, Iowa 1990, North Carolina 1995, Ohio 1997 (enrolled-bill
+  pages), Pennsylvania 1972 (the oldest sampled; the pattern likely reaches further back), Rhode Island 1994, Wisconsin
+  1995 (all 8 of 8); Michigan 2008 (the 1997–2005 acts return a non-PDF; 5 of 8); New Jersey 2004 (older PDFs 404; 6 of
+  8); Oregon 2013 (older laws 404; 4 of 8). One sample per state was opened and matched by number and year (e.g. Hawaii
+  Act 10 of 1999, Iowa 1990 ch. 1001, Michigan 2008 PA 476, N.C. S.L. 1995-507, N.J. P.L. 2004 c.154, Ohio 122nd G.A. HB
+  117, Oregon Laws 2013 ch. 307, Pa. Act 331 of 1972, R.I. P.L. 1994 ch. 10, Wis. Act 10 of 1995).
+- **Failed:** Maine. 1975–2017 open as the law (confirmed 1983 c293), but 1965 is not in the Law and Legislative Digital
+  Library and 2025 failed because recent years zero-pad the chapter to 3 digits (the directory lists `2025_PL_c099.pdf`,
+  not `c99`) while the pattern uses `{n}` unpadded. Fix before use: `{n:3}` and a later `from`.
+- **Refused or not usable, left as candidates (no requests sent for the law pages):** Florida — the laws.flrules.org
+  Terms of Use reserve all rights and bar copying, reproducing, republishing, transmitting or distributing the material
+  except a personal single-computer download, and bar its use on any other website; left out under the owner's
+  reserve-all-rights / bar-republishing rule. Illinois — www.ilga.gov gave an SSL certificate error
+  (CERTIFICATE_VERIFY_FAILED); not worked around. D.C. — code.dccouncil.gov (Open Law Library) states the codes are
+  public domain but asks "Please do not scrape" and offers bulk HTML/XML on GitHub, and its Cloudflare robots.txt bars
+  the named AI crawlers; honored the no-scrape request, so the pattern is unconfirmed (a later step can check it against
+  the bulk data).
+- `tests/test_state_session_laws.py` was updated to match the new ok/candidate split (Wisconsin, Michigan and New Jersey
+  are now used by default; D.C. is the untested-candidate example). `tests/test_check_state_law_links.py` and
+  `tests/test_state_session_laws.py` both pass.
+
 ## What is left, ranked by value
 
 Done in round 2: the 29 U.S.C. 701–718 outline gap, the act name under each Code section heading, defined terms,

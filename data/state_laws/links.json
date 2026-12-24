@@ -16,46 +16,46 @@
        "checked": "Dec 23, 2026: 12 of 14 Special Session II items print this link"}
     ],
     "dc": [
-      {"id": "^law-(?<p>\\d+)-(?<n>\\d+)$", "url": "https://code.dccouncil.gov/us/dc/council/laws/{p}-{n}", "from": 1975, "status": "candidate"}
+      {"id": "^law-(?<p>\\d+)-(?<n>\\d+)$", "url": "https://code.dccouncil.gov/us/dc/council/laws/{p}-{n}", "from": 1975, "status": "candidate", "checked": "Dec 24, 2026, from the PC: not tested. code.dccouncil.gov (Open Law Library) says the codes and laws are in the public domain but asks \"Please do not scrape\" and offers bulk HTML/XML downloads on GitHub instead; its robots.txt is Cloudflare-managed (search=yes, ai-train=no) and bars the named AI crawlers. Honored the no-scrape request and sent no law-page requests; the pattern can be confirmed from the bulk HTML/XML"}
     ],
     "fl": [
-      {"id": "^ch-(?<yr>\\d{2}|\\d{4})-(?<n>\\d+)$", "url": "https://laws.flrules.org/{year}/{n}", "from": 1997, "status": "candidate"}
+      {"id": "^ch-(?<yr>\\d{2}|\\d{4})-(?<n>\\d+)$", "url": "https://laws.flrules.org/{year}/{n}", "from": 1997, "status": "candidate", "checked": "Dec 24, 2026, from the PC: not tested. The laws.flrules.org footer reads \"© 2026 State of Florida, Department of State. All rights reserved\" and its Terms of Use (dos.fl.gov/copyright.aspx) bar copying, reproducing, republishing, transmitting or distributing any material except a personal, non-commercial single-computer download, and prohibit use of the material on any other website. Left out under the reserve-all-rights / bar-republishing rule; sent no law-page requests"}
     ],
     "hi": [
-      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.capitol.hawaii.gov/slh/Years/SLH{y}/SLH{y}_Act{n}.pdf", "from": 1999, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.capitol.hawaii.gov/slh/Years/SLH{y}/SLH{y}_Act{n}.pdf", "from": 1999, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1999 to 2025 open as the law"}
     ],
     "ia": [
-      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://www.legis.iowa.gov/docs/acts/{y}/CH{n:4}.pdf", "from": 1990, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://www.legis.iowa.gov/docs/acts/{y}/CH{n:4}.pdf", "from": 1990, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1990 to 2025 open as the law"}
     ],
     "il": [
-      {"id": "^pa-(?<ga>\\d{2,3})-(?<n>\\d+)$", "url": "https://www.ilga.gov/legislation/publicacts/fulltext.asp?Name={ga:3}-{n:4}", "from": 1995, "status": "candidate"}
+      {"id": "^pa-(?<ga>\\d{2,3})-(?<n>\\d+)$", "url": "https://www.ilga.gov/legislation/publicacts/fulltext.asp?Name={ga:3}-{n:4}", "from": 1995, "status": "candidate", "checked": "Dec 24, 2026, from the PC: not tested, www.ilga.gov gave an SSL certificate error (CERTIFICATE_VERIFY_FAILED, unable to get local issuer certificate). Not worked around; stays a candidate"}
     ],
     "me": [
-      {"id": "^pl-(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://lldc.mainelegislature.org/Open/Laws/{y}/{y}_PL_c{n}.pdf", "from": 1820, "status": "candidate"}
+      {"id": "^pl-(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://lldc.mainelegislature.org/Open/Laws/{y}/{y}_PL_c{n}.pdf", "from": 1820, "status": "failed", "checked": "Dec 24, 2026, from the PC: 6 of 8 laws from 1965 to 2025 open as the law. 1975-2017 open as the law (confirmed 1983 c293); 1965 is not in the digital library and 2025 failed because recent years zero-pad the chapter to 3 digits (the directory lists 2025_PL_c099.pdf, not c99) while the pattern uses {n} unpadded. Fix before use: {n:3} and a later 'from' (the library's first year)"}
     ],
     "mi": [
-      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.legislature.mi.gov/documents/{y:odd}-{y:odd1}/publicact/pdf/{y}-PA-{n:4}.pdf", "from": 1997, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.legislature.mi.gov/documents/{y:odd}-{y:odd1}/publicact/pdf/{y}-PA-{n:4}.pdf", "from": 2008, "status": "ok", "checked": "Dec 24, 2026, from the PC: 5 of 8 laws from 1997 to 2026 open as the law (the 1997-2005 acts return a 200 that is not a PDF; from 2008 on all open). www.legislature.mi.gov permits automated collection at one request per second (checked at one every two); confirmed 2008 PA 476"}
     ],
     "nc": [
-      {"id": "^sl-(?<y>\\d{4})-(?<n>\\d+)$", "url": "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/{y:odd}-{y:odd1}/SL{y}-{n}.html", "from": 1995, "status": "candidate"}
+      {"id": "^sl-(?<y>\\d{4})-(?<n>\\d+)$", "url": "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/{y:odd}-{y:odd1}/SL{y}-{n}.html", "from": 1995, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1995 to 2026 open as the law (confirmed S.L. 1995-507); robots.txt Crawl-delay 2, honored"}
     ],
     "nj": [
-      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://pub.njleg.gov/bills/{y:even}/PL{y:yy}/{n}_.PDF", "from": 1996, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://pub.njleg.gov/bills/{y:even}/PL{y:yy}/{n}_.PDF", "from": 2004, "status": "ok", "checked": "Dec 24, 2026, from the PC: 6 of 8 laws from 1996 to 2026 open as the law (1996 and 1999 404; from 2004 on all open). Confirmed P.L. 2004 c.154; robots.txt Allow all"}
     ],
     "oh": [
-      {"id": "^ga(?<ga>\\d+)-(?<kb>hb|sb)(?<n>\\d+)$", "url": "https://www.legislature.ohio.gov/legislation/{ga}/{kb}{n}", "from": 1997, "status": "candidate"}
+      {"id": "^ga(?<ga>\\d+)-(?<kb>hb|sb)(?<n>\\d+)$", "url": "https://www.legislature.ohio.gov/legislation/{ga}/{kb}{n}", "from": 1997, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1997 to 2025 open as the law (confirmed 122nd G.A. HB 117); robots.txt allows all. These are enrolled-bill pages"}
     ],
     "or": [
-      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/{y}orLaw{n:4}.pdf", "from": 1999, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-c(?<n>\\d+)$", "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/{y}orLaw{n:4}.pdf", "from": 2013, "status": "ok", "checked": "Dec 24, 2026, from the PC: 4 of 8 laws from 1999 to 2025 open as the law (1999-2009 404; from 2013 on all open). Confirmed Oregon Laws 2013 ch. 307; robots.txt only bars SharePoint internals"}
     ],
     "pa": [
-      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.palegis.us/statutes/unconsolidated/law-information?sessYr={y}&sessInd=0&actNum={n}", "from": 1909, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-act(?<n>\\d+)$", "url": "https://www.palegis.us/statutes/unconsolidated/law-information?sessYr={y}&sessInd=0&actNum={n}", "from": 1972, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1972 to 2026 open as the law (confirmed Act No. 331 of 1972; the unpadded actNum works). robots.txt has no rule for a generic agent; 'from' raised to the earliest sampled year, so coverage below 1972 is not confirmed"}
     ],
     "ri": [
-      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://webserver.rilegislature.gov/PublicLaws/law{y:yy}/law{y:yy}{n:3}.htm", "from": 1994, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-ch(?<n>\\d+)$", "url": "https://webserver.rilegislature.gov/PublicLaws/law{y:yy}/law{y:yy}{n:3}.htm", "from": 1994, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1994 to 2026 open as the law (confirmed P.L. 1994 ch. 10); webserver.rilegislature.gov has no robots.txt (404)"}
     ],
     "wi": [
-      {"id": "^(?<y>\\d{4})-a(?<n>\\d+)$", "url": "https://docs.legis.wisconsin.gov/{y}/related/acts/{n}", "from": 1995, "status": "candidate"}
+      {"id": "^(?<y>\\d{4})-a(?<n>\\d+)$", "url": "https://docs.legis.wisconsin.gov/{y}/related/acts/{n}", "from": 1995, "status": "ok", "checked": "Dec 24, 2026, from the PC: 8 of 8 laws from 1995 to 2025 open as the law (confirmed 1995 Wisconsin Act 10); robots.txt bars only internal/search paths"}
     ]
   }
 }
