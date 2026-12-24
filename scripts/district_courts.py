@@ -22,12 +22,18 @@ import argparse, collections, glob, gzip, html, json, os, random, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
 
-KEY = 'dcd'
-UP = 'cadc'
+# short: in the breadcrumb; bb, upbb: Bluebook; own: every bare "due process" is the Fifth Amendment's (the District is no state);
+# inup: CourtListener keeps part of the court's decisions under the appeals court
+COURTS = {
+    'dcd': {'up': 'cadc', 'name': 'U.S. District Court for the District of Columbia', 'short': 'District of Columbia', 'bb': 'D.D.C.', 'upn': 'D.C. Circuit', 'upbb': 'D.C. Cir.', 'own': True, 'inup': True},
+    'nysd': {'up': 'ca2', 'name': 'U.S. District Court for the Southern District of New York', 'short': 'Southern District of New York', 'bb': 'S.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.'},
+}
+KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
+CFG = COURTS[KEY]
+UP = CFG['up']
 ROOT = 'data/raw/district'
 SHARDS = os.path.join(ROOT, 'shards')
 INDEX, CITE = 'site-data/district', 'site-data/district-cite'
-NAME = 'U.S. District Court for the District of Columbia'
 S.STATES.update(S.FEDERAL)
 log, atomic_write = S.log, S.atomic_write
 dumps = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))  # noqa: E731
@@ -51,8 +57,8 @@ def massachusetts(docket, date):
 
 
 def files(court=KEY):
-    """Both courts' files: CourtListener keeps some 1,450 of the district court's decisions, mostly of 2017-2019, under the D.C. Circuit"""
-    return S.case_files(KEY) + S.case_files(UP) if court == KEY else S.case_files(UP)
+    """CourtListener keeps some 1,450 of the D.C. district court's decisions, mostly of 2017-2019, under the D.C. Circuit: there, both courts' files"""
+    return S.case_files(KEY) + (S.case_files(UP) if CFG.get('inup') else []) if court == KEY else S.case_files(UP)
 
 
 def read(path, court=KEY):
@@ -64,7 +70,7 @@ def read(path, court=KEY):
             trial = any(RX_TRIAL.search(c) for c in r['cites']) and not any(re.search(r"\d F\.(?:2d|3d|4th)? \d|App'x|App\. D\.C\.", c) for c in r['cites'])
             if trial != (court == KEY):
                 continue
-        if court == KEY and massachusetts(r.get('docket'), r['date']):
+        if court == KEY == 'dcd' and massachusetts(r.get('docket'), r['date']):
             continue
         if not under_up and court == KEY and any(re.search(r'\d F\.(?:3d|4th) \d', c) for c in r['cites']):       # five appeals decisions filed under the district court
             continue
@@ -103,7 +109,7 @@ def analyze(t, snip=False):
     if re.search(r'Individuals with Disabilities|\bIDEA\b|[Hh]andicapped|1415', t):
         t = RX_SCHOOL.sub('…', t)
     a = S.bc().analyze(t, snip)
-    if a['dp']:
+    if a['dp'] and CFG.get('own'):
         a['k']['am5'] += a['dp']
         a['dp'] = 0
     return a
@@ -246,9 +252,9 @@ def outcome(r):
 
 
 def site_circuit():
-    """{CourtListener id: [court, year, name, cite]} of the D.C. Circuit decisions this site has"""
+    """{CourtListener id: [court, year, name, cite]} of the appeals court's decisions this site has"""
     out = {}
-    for f in glob.glob('docs/data/circuit-index/cadc-*.js'):
+    for f in glob.glob(f'docs/data/circuit-index/{UP}-*.js'):
         s = open(f, encoding='utf-8').read()
         for e in json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';')):
             out[str(e['i'])] = e
@@ -271,7 +277,7 @@ def slim_up(path):
 
 
 def do_appeals():
-    """D.C. Circuit decision <- the case below. By the case number the appeals opinion prints ("No. 1:17-cv-02770"), with a party in common;
+    """Appeals decision <- the case below. By the case number the appeals opinion prints ("No. 1:17-cv-02770"), with a party in common;
     or because the opinion cites the district court's decision (CourtListener's link), followed within four years, and shares a party whose
     name is not in many cases ("Obama", "Holder"), unless both print case numbers and none agrees.
     appeals.json: {district decision: [[appeal id, date, name, cite, outcome, how 'n' number / 'c' cites it, on this site 0/1, year, status], ...]}"""
@@ -502,7 +508,7 @@ def cut(p, tally, also=()):
 
 def fifth(paras):
     """The linker sends a bare "Due Process Clause" to the Fourteenth Amendment; here it is the Fifth's unless the passage names the Fourteenth"""
-    for p in paras:
+    for p in paras if CFG.get('own') else ():
         for c in p[4]:
             if c[2] == 'k' and c[3] == 'am14s1' and re.search(r'due process', p[0][c[0]:c[1]], re.I) and not re.search(r'Fourteenth|XIV', p[0]):
                 c[3] = 'am5'
@@ -553,6 +559,12 @@ def write_file(job):
     return info, tally, short, hits
 
 
+def supreme(key=KEY):
+    """district_supreme.py --find's file for a court; one that has not been matched yet has none"""
+    p = 'data/district-supreme.json' if key == 'dcd' else f'data/district-supreme-{key}.json'
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
 def do_build():
     import shutil
     shutil.rmtree(os.path.join(SHARDS, KEY), ignore_errors=True)
@@ -561,7 +573,7 @@ def do_build():
     S.bc().get_linker()                             # loaded once, shared by the workers
     flags = json.load(open(raw('flags.json'), encoding='utf-8'))
     ap = json.load(open(raw('appeals.json'), encoding='utf-8'))
-    su = json.load(open('data/district-supreme.json', encoding='utf-8'))
+    su = supreme()
     S.ROOT = 'data/raw/statecourts'
     recs = [dict(r, ops=[{k: v for k, v in o.items() if k != 'text'} for o in r['ops']]) for r in cases()]
     n0 = len(recs)
@@ -631,12 +643,15 @@ def do_build():
             atomic_write(f'{folder}/{KEY}-{dec}.js', f'window.{glb}=window.{glb}||{{}};window.{glb}["{KEY}-{dec}"]={dumps(v)};')
     moved = {i: f"{meta[k]['date'][:4]}/{k}" for i, k in twins.items() if k in info}
     atomic_write(f'{INDEX}/moved-{KEY}.js', f'window.DISTRICT_MOVED=window.DISTRICT_MOVED||{{}};window.DISTRICT_MOVED["{KEY}"]={dumps(moved)};')
-    out = {'updated': time.strftime('%Y-%m-%d'), 'courts': {KEY: {
-        'name': NAME, 'short': 'District of Columbia', 'bb': 'D.D.C.', 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)), 'nsu': sum(1 for i in info if su.get(i)),
+    page = 'docs/data/district-courts.js'
+    was = json.loads(open(page, encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))['courts'] if os.path.exists(page) else {}
+    now = {KEY: {
+        **{k: CFG[k] for k in ('name', 'short', 'bb', 'up', 'upn', 'upbb')}, 'n': len(meta), 'nc': len(info), 'nap': sum(1 for i in info if ap.get(i)), 'nsu': sum(1 for i in info if su.get(i)),
         'from': min(meta[i]['date'] for i in info)[:4], 'to': max(meta[i]['date'] for i in info)[:4], 'last': max(meta[i]['date'] for i in info),
-        'dec': {k: v for k, v in sorted(years.items())}}}}
-    atomic_write('docs/data/district-courts.js', 'window.DISTRICT_COURTS=' + dumps(out) + ';')
-    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(SHARDS) for f in fs)
+        'dec': {k: v for k, v in sorted(years.items())}}}
+    out = {'updated': time.strftime('%Y-%m-%d'), 'courts': {k: {**was, **now}[k] for k in COURTS if k in now or k in was}}
+    atomic_write(page, 'window.DISTRICT_COURTS=' + dumps(out) + ';')
+    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(os.path.join(SHARDS, KEY)) for f in fs)
     log(f'index: {len(info)} constitutional decisions of {len(meta)} ({n0 - len(meta)} second copies joined), {out["courts"][KEY]["nap"]} with an appeal; reader files {size / 1e6:.0f} MB before compression')
 
 
@@ -679,6 +694,7 @@ def main():
     for x in ('flag', 'appeals', 'build', 'scan', 'show', 'upload'):
         ap.add_argument('--' + x, action='store_true')
     ap.add_argument('--sample', type=int)
+    ap.add_argument('--court', choices=list(COURTS), default='dcd')
     a = ap.parse_args()
     if a.flag:
         do_flag()

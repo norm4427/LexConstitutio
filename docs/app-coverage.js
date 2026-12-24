@@ -38,7 +38,7 @@
           ${Object.keys(CIR).filter(k => D.ca[k]).map(k => { const m = D.ca[k]; return `<tr><th scope="row"><a href="#/circuits/${k}">${CIR[k]}</a></th>${early.length ? cell(early.reduce((a, d) => a + (m[d] || 0), 0)) : ''}${late.map(d => cell(m[d] || 0)).join('')}<td class="num"><b>${fmt(tot(m))}</b></td></tr>`; }).join('')}</tbody></table></div>
 
         <h2>Federal district courts</h2>
-        <p class="muted-line">${D.dc.map(([, n, all, nc, a, z, ap]) => `${esc(n)}: ${fmt(all)} decisions from ${a} to ${z} were read, and the <a href="#/district-courts">${fmt(nc)} on a constitutional question</a> are here. ${fmt(ap)} are linked to an appeal.`).join(' ')} Orders that were never posted as opinions are missing, and years before the 1990s hold mostly decisions printed in the Federal Supplement. No other district court has been added yet.</p>
+        <p class="muted-line">${D.dc.map(([k, n, all, nc, a, z, ap], i) => `${esc(n)}: ${fmt(all)} decisions from ${a} to ${z} were read, and the <a href="#/district-courts${i ? `?c=${k}` : ''}">${fmt(nc)} on a constitutional question</a> are here. ${fmt(ap)} are linked to an appeal.`).join(' ')} Orders that were never posted as opinions are missing, and years before the 1990s hold mostly decisions printed in the Federal Supplement. No other district court has been added yet.</p>
 
         <h2>Court of Federal Claims</h2>
         <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, and most of those published before then, back to the Court of Claims in 1863. Vaccine injury cases and one-line orders are left out. Before 2014, subjects are marked only for takings, tax and tribal cases.</p>

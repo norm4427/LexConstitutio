@@ -59,7 +59,7 @@
         ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court'],
         ['casurvival', '#/survival?court=ca', 'Precedent survival', 'How long circuit precedents stand before being overruled', { tab: 'Survival', on: /^#\/survival\?(.*&)?court=ca(&|$)/, words: 'lifespan overruled abrogated en banc' }]] },
       { label: 'Trial courts', pages: [
-        ['district', '#/district-courts', 'District court decisions', 'Washington, D.C.’s federal trial court, with the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. federal trial court f. supp. injunction' }],
+        ['district', '#/district-courts', 'District court decisions', 'Federal trial courts in Washington, D.C. and New York, with the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. sdny s.d.n.y. southern district new york federal trial court f. supp. injunction' }],
         ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },

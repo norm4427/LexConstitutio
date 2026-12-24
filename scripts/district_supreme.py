@@ -1,6 +1,6 @@
 """Which Supreme Court cases reviewed a federal district court's decision, for the links both ways (#/district-court <-> #/case, #/ruling).
 
-python scripts/district_supreme.py --find      # needs site-data/district (a build of district_courts.py); reads opinions from the site's own store
+python scripts/district_supreme.py --find [--court nysd]     # needs site-data/district (a build of district_courts.py); reads opinions from the site's own store
 python scripts/district_supreme.py --publish   # docs/data/sc-district.js from data/district-supreme.json, only the decisions the site has
 
 A link needs a printed citation, not a name alone:
@@ -9,14 +9,16 @@ A link needs a printed citation, not a name alone:
   o  the opinion cites it with the court and year ("530 F. Supp. 2d 274 (DC 2008)"), not under another case's name, and the two share a party
   u  the case came through the appeals court, whose judgment the Court reviewed: the site already links the appeals court's decision in the case to the Supreme Court's review of it (docs/data/sc-lower.js), or the opinion says so
   m  read by hand (READ below)
-data/district-supreme.json: {district decision: [[Supreme Court case or "ruling/<id>", name, cite, date, what it did, how], ...]}
+data/district-supreme.json (D.C.), data/district-supreme-<court>.json: {district decision: [[Supreme Court case or "ruling/<id>", name, cite, date, what it did, how], ...]}
 """
 import argparse, collections, concurrent.futures, glob, json, os, re, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import district_courts as D  # noqa: E402
 
-COURT = 'dcd'
-OUT, CACHE = 'data/district-supreme.json', 'data/raw/district/sc'
+COURT = D.KEY
+OUT, CACHE = 'data/district-supreme.json' if COURT == 'dcd' else f'data/district-supreme-{COURT}.json', 'data/raw/district/sc'
+BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.'}[COURT]          # as the Court's order lists name it
+IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?'}[COURT]
 SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
 # Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
 NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458')}
@@ -47,9 +49,9 @@ def cite_key(m):
     return f"{m[1]} F. Supp. {m[2] + ' ' if m[2] else ''}{m[3]}"
 
 
-def district():
+def district(court=COURT):
     out = {}
-    for f in sorted(glob.glob(f'site-data/district/{COURT}-*.js')):
+    for f in sorted(glob.glob(f'site-data/district/{court}-*.js')):
         out.update({e['i']: e for e in js(f, ']=')})
     return out
 
@@ -128,14 +130,14 @@ def find():
             t = ' '.join(q[0] for o in v['ops'] for q in o['p'])
             r = rows.get(rid)
             for m in SUPP.finditer(t) if r else ():
-                if re.search(r'(?:Reported below|below, see|D\. ?C\. D\. ?C\.)[^A-Z]{0,8}(?:[^.]{0,60}[;,] )?(?:No\. [\w-]+, )?$', t[:m.start()]) or party_in(D, dd, by_cite, m, r[2]):
+                if re.search(r'(?:Reported below|below, see|' + BELOW + r')[^A-Z]{0,8}(?:[^.]{0,60}[;,] )?(?:No\. [\w-]+, )?$', t[:m.start()]) or party_in(D, dd, by_cite, m, r[2]):
                     for i in by_cite.get(cite_key(m), []):
                         add(i, 'ruling/' + rid, r[2], r[3], r[4], (r[7] or '').lower(), 'r')
     # through the appeals court
     lower = js('docs/data/sc-lower.js')
     up = collections.defaultdict(list)
     for sid, v in lower['c'].items():
-        if v[0].startswith('cadc-'):
+        if v[0].startswith(D.UP + '-'):
             up[str(v[1])].append((sid, lower['disp'].get(str(v[3]), '')))
     for i, e in dd.items():
         for a in e.get('ap') or []:
@@ -162,7 +164,7 @@ def find():
         for m in SUPP.finditer(t):
             for i in set(by_cite.get(cite_key(m), [])) & cand[sid]:
                 before, after = t[max(0, m.start() - 90):m.start()], t[m.end():m.end() + 60]
-                year = re.match(r",? ?(?:(?:at )?\d+(?:[-–]\d+)?(?:, n\. ?\d+)?,? ?)?(?:and n\. \d+ )?\((?:(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?)?(\d{4})", after)
+                year = re.match(r",? ?(?:(?:at )?\d+(?:[-–]\d+)?(?:, n\. ?\d+)?,? ?)?(?:and n\. \d+ )?\((?:" + IN_CITE + r")?(\d{4})", after)
                 if ' v. ' not in before and 'In re' not in before and (year and year[1] in (dd[i]['d'][:4], str(int(dd[i]['d'][:4]) + 1)) or re.match(r'\.? ?(?:[;,.\n]|$)', after)):
                     add(i, sid, c['n'], c.get('cit') or '', date(c), did(last), 'o')
     for (i, sid), disp in READ.items():
@@ -173,7 +175,7 @@ def find():
     for i, m in out.items():
         for sid, x in m.items():
             low = lower['c'].get(sid)
-            if low and x[5] != 'm' and low[0].startswith('cadc-'):      # the judgment before the Court was the appeals court's
+            if low and x[5] != 'm' and low[0].startswith(D.UP + '-'):      # the judgment before the Court was the appeals court's
                 x[4], x[5] = lower['disp'].get(str(low[3]), '') or x[4], 'u'
             x[4] = DID.get(sid, x[4])
     for (i, sid) in (('2314354', '2007/07-290'), ('2453223', '2007/06-1195'), ('2453368', '2007/06-1195'), ('1668378', '1987/87-1279'), ('1531559', '1983/81-757'), ('1797191', '1992/91-740'), ('2002244', 'ruling/o105614'), ('1604159', '1975/75-436'),
@@ -190,11 +192,12 @@ def party_in(D, dd, by_cite, m, name):
 
 
 def publish():
-    dd, out = district(), {}
-    for i, v in json.load(open(OUT, encoding='utf-8')).items():
-        e = dd.get(i)
+    out = {}
+    index = {k: district(k) for k in D.COURTS}
+    for k, i, v in ((k, i, v) for k in D.COURTS for i, v in D.supreme(k).items()):
+        e = index[k].get(i)
         for sid, name, cite, when, disp, how in v if e else ():
-            out.setdefault(sid, []).append([COURT, e['d'][:4], i, e['n'], e.get('c') or e.get('no') or '', disp, how])
+            out.setdefault(sid, []).append([k, e['d'][:4], i, e['n'], e.get('c') or e.get('no') or '', disp, how])
     for v in out.values():
         v.sort(key=lambda x: (x[1], x[2]), reverse=True)
     open('docs/data/sc-district.js', 'w', encoding='utf-8', newline='').write('window.SC_DISTRICT=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
@@ -205,6 +208,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--find', action='store_true')
     ap.add_argument('--publish', action='store_true')
+    ap.add_argument('--court', choices=list(D.COURTS), default='dcd')
     a = ap.parse_args()
     if a.find:
         find()
