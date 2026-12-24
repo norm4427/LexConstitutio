@@ -21,7 +21,11 @@ BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.'}[CO
 IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?'}[COURT]
 SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
 # Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
-NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458')}
+NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458'),
+       # New York: an earlier round of the case, a later grand jury, another court's order, or a petition denied
+       ('1968195', '1957/9'), ('1895773', '1967/416'), ('2248600', '1968/238'), ('2095986', '1971/71-32'), ('8806617', '1972/71-1222'), ('1425632', '1977/76-635'), ('1503096', '1976/75-812'),
+       ('8803229', '1977/77-25'), ('2155515', '1977/75-1914'), ('2185002', '1982/81-431'), ('1571975', '1981/81-770'), ('2351844', '1980/80-608'), ('1888869', '1987/87-416'), ('1758624', '1988/88-226'),
+       ('2401395', '1964/1218'), ('1606605', 'ruling/o108750'), ('1430157', 'ruling/o109990'), ('2520614', 'ruling/o145932'), ('2339837', 'ruling/o108945')}
 # Found by reading what the rules leave out: cited under its own name ("see Parker v. District of Columbia, 311 F. Supp. 2d 103"), consolidated
 # under another name, or affirmed in one line that prints no citation ("Affirmed on appeal from D. C. D. C."). What the Court did to this judgment.
 READ = {
@@ -34,10 +38,19 @@ READ = {
     ('1421743', 'ruling/o9000269'): 'affirmed', ('2339637', 'ruling/o8990541'): 'affirmed', ('1606801', 'ruling/o8987427'): 'affirmed', ('2126265', 'ruling/o8986115'): 'affirmed',
     ('2594228', 'ruling/o8984802'): 'affirmed', ('1886114', 'ruling/o9063697'): 'affirmed', ('1677640', 'ruling/o9064610'): 'affirmed', ('1791783', 'ruling/o9043255'): 'affirmed',
     ('1867561', 'ruling/o9045114'): 'affirmed', ('2478923', 'ruling/o9262325'): 'affirmed', ('2450111', 'ruling/o9259358'): 'affirmed',
+    # New York
+    ('8753012', '1963/62'): 'reversed and remanded', ('1603064', '1976/76-180'): 'reversed', ('1428158', '1970/1873'): 'reversed and remanded', ('2339320', '1964/50'): 'affirmed', ('1414646', '1974/74-453'): 'reversed', ('8873158', '1979/78-1369'): 'affirmed',
+    ('2427150', '2008/08-453'): 'affirmed in part, reversed in part', ('2567151', '2008/08-453'): 'affirmed in part, reversed in part', ('1623344', '1970/69'): 'reversed and remanded',
+    ('1575304', 'ruling/o8972449'): 'affirmed', ('1606605', 'ruling/o8987083'): 'affirmed', ('1795668', 'ruling/o8988013'): 'affirmed', ('8806728', 'ruling/o8988403'): 'affirmed', ('1743347', 'ruling/o8987429'): 'affirmed',
+    ('1964126', 'ruling/o9167321'): 'affirmed', ('1472541', 'ruling/o8980497'): 'affirmed', ('2133809', 'ruling/o9000384'): 'affirmed', ('2491210', 'ruling/o140276'): 'affirmed', ('2353076', 'ruling/o8999338'): 'affirmed',
+    ('8806683', 'ruling/o8986200'): 'affirmed', ('1595264', 'ruling/o9013187'): 'affirmed', ('2254592', 'ruling/o8997029'): 'affirmed', ('2290214', 'ruling/o8998277'): 'affirmed', ('2093709', 'ruling/o9022250'): 'affirmed',
+    ('2125911', 'ruling/o9025869'): 'affirmed', ('2127089', 'ruling/o8979413'): 'affirmed',
 }
 # the outcome where the closing words don't give it plainly
 DID = {'1961/648': 'vacated and remanded', '1975/75-436': 'affirmed in part, reversed in part', '1972/72-634': 'reversed', '2003/02-1674': 'affirmed in part, reversed in part', '2007/07-320': 'reversed and remanded',
-       '1981/81-395': 'reversed and remanded', 'ruling/o110906': 'affirmed'}
+       '1981/81-395': 'reversed and remanded', 'ruling/o110906': 'affirmed',
+       '1961/836': 'vacated and remanded', '1940-1955/347us439': 'affirmed', '1973/72-5704': 'vacated and remanded', '1972/72-694': 'affirmed in part, reversed in part', '1970/49': 'affirmed', '1964/491': 'reversed',
+       '1983/82-729': 'affirmed in part, reversed in part', '1900-1940/299us304': 'reversed and remanded', '1969/66': 'dismissed'}
 
 
 def js(path, mark='='):
@@ -179,7 +192,9 @@ def find():
                 x[4], x[5] = lower['disp'].get(str(low[3]), '') or x[4], 'u'
             x[4] = DID.get(sid, x[4])
     for (i, sid) in (('2314354', '2007/07-290'), ('2453223', '2007/06-1195'), ('2453368', '2007/06-1195'), ('1668378', '1987/87-1279'), ('1531559', '1983/81-757'), ('1797191', '1992/91-740'), ('2002244', 'ruling/o105614'), ('1604159', '1975/75-436'),
-                     ('1599785', '1994/93-1170'), ('2662368', '2014/13-1080')):
+                     ('1599785', '1994/93-1170'), ('2662368', '2014/13-1080'),
+                     ('1428158', '1970/1873'), ('2339320', '1964/50'), ('1414646', '1974/74-453'), ('2427150', '2008/08-453'), ('2567151', '2008/08-453'), ('1468212', '1991/90-1059'), ('8768753', '1966/456'),
+                     ('2347562', '1979/78-1654'), ('1416904', '1978/77-961')):
         if sid in out.get(i, {}):
             out[i][sid][5] = 'u'
     res = {i: sorted(m.values(), key=lambda x: x[3]) for i, m in sorted(out.items()) if m}

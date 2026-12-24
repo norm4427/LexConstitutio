@@ -1,10 +1,11 @@
 # Federal district courts (#/district-courts)
 
-Pilot: one court, the U.S. District Court for the District of Columbia. Built Dec 24, 2026.
+Two courts: the District of Columbia (the pilot, Dec 24, 2026) and the Southern District of New York (`nysd`).
 
-## Why this court
+## Why these courts
 
-It hears most constitutional challenges to the federal government, and about 1,450 of its decisions were already on the site, filed by
+New York came second because the opinions already here cite it most (1,133 times; the next, the Northern District of California, 428).
+The District of Columbia hears most constitutional challenges to the federal government, and about 1,450 of its decisions were already on the site, filed by
 CourtListener under the D.C. Circuit. Those keep working: an old `#/circuit/cadc/...` address of a constitutional decision opens its page here.
 
 CourtListener also files some 130 decisions of the District of Massachusetts (2017-2019) under this court. `massachusetts()` tells them by their
@@ -35,6 +36,18 @@ case numbers and leaves them out.
 `.github/workflows/district-courts.yml` runs steps 2, 3, 5 and 6 from an extract's run id and, with `upload` on, sends the opinions to R2
 (`opinions/district/op/`). Commit its artifact, then run `build_coverage.py`, `build_asof.py` and the stamp.
 
+## New York
+
+- Extract: "State courts build" run 51587328418 (courts `nysd,ca2`), artifacts kept until about Jan 7, 2027. Every step takes `--court nysd`.
+- Left out as not decisions: scheduling and form orders, service orders, and lawyers' letters and motions the judge merely signed (`form_order()`).
+- A hole in the source: CourtListener's bulk file has 398 of this court's decisions for 2017, 16 for 2018 and 3,074 for 2019, against 9,000 or more
+  a year since. Department of Commerce v. New York (351 F. Supp. 3d 502), Trump v. Vance (395 F. Supp. 3d 283) and Kelly v. Wyman (294 F. Supp. 893)
+  are among the missing.
+- Appeals: a case number alone links only within five years, and the outcome is shown only for the case's last decision before the appeal, because big
+  dockets (Teamsters, Gambino) run for decades. These stricter rules are not yet applied to the District of Columbia.
+- Details the Washington rules missed: "West 116 Street", apartments, addresses split over two paragraphs, 7-digit phones, state prisoner numbers,
+  "DATE Date of Birth". "DOB" is also the city's Department of Buildings.
+
 ## Personal details
 
 Taken out of the text and marked "[address left out]" and so on: home addresses, Social Security, account and telephone numbers, birth dates, private
@@ -54,6 +67,6 @@ check the upload count before adding one, and add one court at a time.
 
 ## Left
 
-- Other districts. `KEY`, `UP` and the page's court list are the places to change; the appeals step reads the circuit's own records.
+- Other districts; next, the Northern District of California. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
 - `docs/data/sc-lower.js` gives Halperin v. Kissinger as the decision below Nixon v. Fitzgerald: an error carried over from the Supreme Court Database.
 - Later history is found only in the D.C. Circuit, and many unpublished judgments give no reasons and no case number.
