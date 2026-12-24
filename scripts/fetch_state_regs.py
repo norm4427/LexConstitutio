@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de nh [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -34,8 +34,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       its text as HTML. robots.txt allows everything (Dec 24, 2026). Kansas runs the same system but shows a captcha: left out.
   de  regulations.delaware.gov: the JSON its own pages load, the tree of each title and then each regulation. The host has no
       robots.txt (its address returns the site's page). Neither state says anything on reuse (Dec 24, 2026).
+  nh  gc.nh.gov/rules/about_rules/listagencies.aspx, each agency's table of contents, then its chapters, Word pages saved as
+      HTML. robots.txt asks for 11 seconds between requests. It answers GitHub's machines but not every other one.
 
-One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
+One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five; New Hampshire: one in eleven). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -533,6 +535,44 @@ def mt():
     esper('mt')
 
 
+def nh():
+    """The list of agencies, each one's table of contents, then the pages it links to, most with one chapter each. The links
+    still name the site's former hosts; the same file names are on this one. A short set of rules has no separate contents."""
+    base = 'https://gc.nh.gov/rules/'
+    PACE[0] = 11.0   # robots.txt asks for a pause of 11 seconds
+    d = os.path.join(RAW, 'nh')
+    page = get(base + 'about_rules/listagencies.aspx', os.path.join(d, 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, seen, gone, agencies = [], set(), [], []
+    for m in re.finditer(r'(?is)<a\b[^>]*href="[^"]*state_agencies/([^"/]+?)\.html?(?:#[^"]*)?"[^>]*>(.*?)</a>', page):
+        if m.group(1).lower() not in [a for a, _ in agencies]:
+            agencies.append((m.group(1).lower(), text(m.group(2))))
+    if len(agencies) < 100:
+        sys.exit(f'STOP: only {len(agencies)} agencies on the list')
+    for i, (a, name) in enumerate(agencies, 1):
+        data = get(f'{base}state_agencies/{a}.html', os.path.join(d, 'ls', a + '.html'), REFRESH)
+        if data is None:
+            gone.append(a)
+            continue
+        s = data.decode('cp1252', 'replace')
+        files = []
+        for f in re.findall(r'(?i)href="(?:[^"]*/)?([a-z][\w.-]*?\d[\w.-]*)\.html?(?:#[^"]*)?"', s):
+            if f.lower() not in files and not f.lower().startswith('source'):
+                files.append(f.lower())
+        if not files:   # the page is the rules themselves
+            files = [a]
+            os.makedirs(os.path.join(d, 'ch'), exist_ok=True)
+            with open(os.path.join(d, 'ch', a + '.html'), 'wb') as f:
+                f.write(data)
+        rows += [[f, '', '', name] for f in files if f not in seen and not seen.add(f)]
+        if i % 20 == 0:
+            print('nh', i, 'of', len(agencies), 'agencies;', len(rows), 'files', flush=True)
+    print('nh', len(agencies), 'agencies; not found', gone, flush=True)
+    for a in agencies[:12]:
+        print('  ', a, flush=True)
+    save('nh', rows)
+    pages('nh', [r[0] for r in rows], lambda f: f'{base}state_agencies/{f}.html')
+
+
 def de():
     """The JSON the site's own page loads: the titles, each title's tree, then each regulation. These take a POST with the page's path."""
     api = 'https://regulations.delaware.gov/api/AdminCode/'
@@ -575,4 +615,4 @@ def de():
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh}[st]()

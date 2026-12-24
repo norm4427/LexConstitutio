@@ -41,6 +41,7 @@
     if (st === 'wv') { const m = /^\D*(\d{1,3})\s*(?:C\.?\s*S\.?\s*R\.?|[-\u2013])\s*0*(\d+[A-Z]*)[-\u2013](\d+[A-Z]?)/i.exec(q); return m ? `${+m[1]}-${m[2].toUpperCase()}-${m[3]}` : null; }
     if (st === 'mo') { const m = /^\D*(\d{1,2})\s*(?:C\.?S\.?R\.?|,?\s*§)\s*(\d+)[-\u2013](\d+[A-Z]?\.\d+)/i.exec(q); return m ? `${m[1]} CSR ${m[2]}-${m[3].toUpperCase()}` : null; }
     if (st === 'de') { const m = /^\D*(\d{1,2})\s*(?:DE|Del\.?)\s*(?:Admin\.?\s*Code|Admin\.?|A\.?C\.?)\s*(?:§+\s*)?(?:Rule )?(\d+[A-Z]?)(?:[-\u2013](\d+)(\.\d+)?[.\d]*)?/i.exec(q); return m ? `${m[1]} DE Admin. Code ${m[1] === '4' && /^(705|90\d|910|1[0-6]\d\d)$/.test(m[2]) && m[2] !== '1005' ? 'Rule ' : ''}${m[2].toUpperCase()}${m[3] ? `-${m[3]}${/^1138|^1302/.test(m[2]) && m[4] || '.0'}` : ''}` : null; }
+    if (st === 'nh') { const m = /(?:^|[\s.])(?!Rules?\b)([A-Z]{2,5}(?:-[A-Z]{1,4})?)\s*(\d{3,5}\.\d{2,3})/i.exec(q); return m ? `${m[1].toLowerCase().replace(/^\w|-\w/g, x => x.toUpperCase())} ${m[2]}` : null; }
     if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;

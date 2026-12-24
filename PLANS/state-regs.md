@@ -45,4 +45,6 @@ Wisconsin (Dec 24): not used. The Legislature says it restricts automated traffi
 
 Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is the regulation (5 DE Admin. Code 101) and its sections are the "1.0" headings; one printed without numbered sections stands as a single section. Older pages have lost their section signs in the state's own copy, which are put back only where a number follows. Statute links use the title named in the citation, since Delaware's section numbers start again in every title.
 
+New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 11 seconds between requests as robots.txt asks. The state's chapter (Env-Wq 1000) is the reader's. Statutes come from the table in each chapter's appendix. Revision notes list rules by number too: a number without a "Source." note is put back among the notes. Built with `hold` only: the pages are silent on reuse and the site's policy page answers 403, so someone has to read it before publishing.
+
 To look at a new state before it goes live, run the workflow with `hold` ticked: it builds, keeps the files with the run and publishes nothing.
