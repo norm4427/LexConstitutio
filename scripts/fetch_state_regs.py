@@ -543,17 +543,17 @@ def de():
     def ask(kind, url, path):
         return json.loads(get(api + kind, os.path.join(RAW, 'de', path + '.json'), REFRESH, json.dumps({'regulationUrl': url}).encode()) or 'null')
 
-    def leaves(u, over):
+    def leaves(u):
         for k in u.get('regulatoryUnits') or u.get('units') or []:
             if k['treeComponentTypeId'] == 3:
-                yield k, over, u.get('regulationNumber')
-            yield from leaves(k, over + [squash(k['regulationName'])] if k['treeComponentTypeId'] == 2 else over)
+                yield k, u.get('regulationNumber')
+            yield from leaves(k)
 
     for t in json.loads(get(api + 'titles', os.path.join(RAW, 'de', 'titles.json'), REFRESH)):
         if only and t['titleNumber'] not in only:
             continue
         seen = set()
-        for k, over, up in leaves(ask('title', t['publicSiteRegulationUniqueUrl'], 'ls/' + t['titleNumber']), []):
+        for k, up in leaves(ask('title', t['publicSiteRegulationUniqueUrl'], 'ls/' + t['titleNumber'])):
             url = k['publicSiteRegulationUniqueUrl']
             if k['isLinkUnit'] or not url or (k['regulationNumber'], k['regulationName']) in seen:   # listed a second time under another agency
                 continue
@@ -566,7 +566,7 @@ def de():
             d = ask('regulation', url, 'ch/' + c)
             if not d or not d.get('htmlBody'):
                 empty.append(c)
-            rows.append([c, squash(k['regulationName']), '', ' · '.join([re.sub(r'^(Title \d+) ', r'\1: ', squash(t['regulationName']))] + over[:1])])
+            rows.append([c, squash(k['regulationName']), '', re.sub(r'^(Title \d+) ', r'\1: ', squash(t['regulationName']))])
         print('de', t['titleNumber'], len(rows), flush=True)
     print('de', len(rows), 'regulations; no text', empty, flush=True)
     save('de', rows)
