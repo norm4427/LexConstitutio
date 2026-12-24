@@ -637,14 +637,25 @@ def private(t, also=(), named=()):
 CUTS = []          # what was taken out, for a person to read (kept on this computer, never printed)
 
 
+# "McKay turned eighteen on May 4, 2010 ... conduct before May 4, 2010": the birthday again, without the words that give it away
+RX_TURNED = next(rx for k, rx in RX_PRIVATE if k == 'dob' and 'turn(?:ed' in rx.pattern)
+
+
+def birthdays(paras):
+    days = {m[1] for p in paras for m in RX_TURNED.finditer(p[0])}
+    return re.compile('|'.join(re.escape(d) + r'(?!\d)' for d in sorted(days))) if days else None
+
+
 # read by hand: the words beside an address look like a business or a building, but it is somebody's home. By decision, so the address isn't written here
 HOMES = {'1873433', '7315889', '9881598', '2371012'}
 
 
-def cut(p, tally, also=(), named=()):
+def cut(p, tally, also=(), named=(), days=None):
     """Takes private details out of one reader paragraph [text, stars, notes, italics, links, flag], keeping every offset right"""
     for _ in range(4):                  # what stands beside a cut can show the next address to be a home
         found = private(p[0], also, named)
+        if days:
+            found = sorted(found + [(m.start(), m.end(), 'dob') for m in days.finditer(p[0]) if not any(a < m.end() and m.start() < b for a, b, _ in found)])
         if not found:
             return
         for s, e, k in reversed(found):
@@ -700,13 +711,14 @@ def write_file(job):
         before = sum(tally.values())
         named = {core(m[0]) for m in RX_STREET.finditer(r['name'])}
         also = {core(p[0][s:e]) for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k == 'home'}
+        days = birthdays([p for x in d['ops'] for p in x['p'] + [q for f in x.get('fn') or [] for q in f[1]]])
         if cid in HOMES:
             also |= {core(m[0]) for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0])}
         for x in d['ops']:
             for ps in [x['p']] + [f[1] for f in x.get('fn') or []]:
                 fifth(ps)
                 for q in ps:
-                    cut(q, tally, also, named)
+                    cut(q, tally, also, named, days)
         hits += sum(tally.values()) > before
         atomic_write(os.path.join(SHARDS, KEY, year, cid + '.js'),
                      'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(f'd/{KEY}/{cid}') + ']=' + dumps(d) + ';')
