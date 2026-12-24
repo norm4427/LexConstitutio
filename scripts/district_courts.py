@@ -407,10 +407,12 @@ RX_PRIVATE = [
     ('ssn', re.compile(r'(?<![\d-])\d{3}[-–‑]\d{2}[-–‑]\d{4}(?![\d-])')),
     ('ssn', re.compile(r'\b(?:[Ss]ocial [Ss]ecurity (?:[Nn]umber|[Nn]o\.?|#)|SSN|S\.S\. ?#)[^.;\d]{0,25}(\d{3}[ -]?\d{2}[ -]?\d{4}|\d{4})\b(?! (?:tax|U\.S))')),
     ('dob', re.compile(r"\b(?:birth ?dates?|birthdays?|dates? of birth|D\.?O\.?B\.?|born)\b(?! (?:(?:abroad|in [^.;]{3,40}) )?(?:on or |prior|before|after|between))[^;]{0,90}?\b((?:\d{1,2}[/-]\d{1,2}[/-](?:19|20)?\d\d)|(?:" + MONTH + r" \d{1,2}(?:st|nd|rd|th)?(?:, ?\d{4})?)|(?:\d{1,2} " + MONTH + r",? \d{4}))(?!\d|[/-]\d)")),
-    ('phone', re.compile(r'(?<![\d-])(?:\(? ?\d{3} ?\) ?|\d{3}[-.–])\d{3}[-.–]\d{4}(?![\d-])')),
+    ('phone', re.compile(r'(?<![\d.-])(?:\(? ?\d{3} ?\) ?|\d{3}[-.–])\d{3}[-.–]\d{4}(?![\d-])')),
     ('phone', re.compile(r"\b(?:tele|cell(?:ular)? )?(?:phone|pager|beeper|fax|[Cc]all(?: \w+)?(?: at)?|that['’]s|Day|Evening)\b(?: (?:numbers?|[Nn]os?\b\.?))?[^.;\d]{0,20}((?:1-)?(?:\d{3}[-–])?\d{3}[-–]\d{4})(?![\d-])")),
     ('mail', re.compile(r'(?<![\w@/])[\w.+-]+ ?@ ?(?:[\w-]+(?:\. ?[\w-]+)*\. ?(?:com|net|org|edu|gov|mil|us|info|biz|co\.\w\w)\b|[\w-]+(?:\.[\w-]+)+|(?=…|\.\.\.))')),
     ('account', re.compile(r"\b(?:accounts?|acct|passport|licen[sc]e|alien|card|polic(?:y|ies)|VIN|tag|plate|(?<!Fed\. )(?<!Fed\.)Reg(?:ister|\.)|inmate|PDID|DCDC|I\.?D\.?)[.,]? ?(?:registration )?(?:numbers?|nos?[.,]?|#)?(?: ?(?:is|was|ending in))?[ :(#)·\n]{0,8}((?=[A-Z\d –-]*\d{3})[A-Z]{0,4}-?\d[A-Z\d]*(?:[ –-][A-Z]?\d[A-Z\d]*)*)", re.I)),
+    ('account', re.compile(r'\b((?=[A-Z\d]*[A-Z][A-Z\d]*[A-Z])(?=[A-Z\d]*\d{4,6}\b)[A-HJ-NPR-Z\d]{17})\b')),      # a car's number, whatever it is called
+    ('account', re.compile(r"\b[Aa]ccounts?(?: (?:[Nn]umbers?|[Nn]os\.))? \d{5,12}(?:, \d{5,12})*,? and (\d{5,12})\b")),
     ('account', re.compile(r'\bVIN\b[ :#]{0,3}(?:[Nn]umbers? |[Nn]o\. )?([A-HJ-NPR-Z\d]{11,17})\b')),
     ('account', re.compile(r"(?<![\w$§.])#? ?(\d{3,4} \d{3,4} \d{4}(?: \d{4})?)(?= ?\((?:CD|checking|savings)|,? (?:held|in the name))")),
     ('account', re.compile(r'\b(A ?#? ?\d{2,3}[- ]\d{3}[- ]\d{3})\b')),
@@ -432,7 +434,12 @@ def private(t, also=()):
             g = 1 if rx.groups else 0
             if k == 'mail' and re.search(r'\. ?(?:gov|mil)$|uscourts?\.', m[0]):
                 continue
-            if k == 'dob' and re.search(r'left out\]|\bbetween\b', t[m.start():m.start(1)]):
+            if k == 'dob' and re.search(r'left out\]|\bbetween\b|\bduring\b|\bEx\. |[a-z\d)\]](?<!\b[SMDJ][trs])\. (?!Born|He was born|She was born)[A-Z(]', t[m.start():m.start(1)]):
+                continue                                      # the date belongs to another sentence or to an exhibit
+            if k == 'phone' and re.search(r'224-3121$|^(?:1-)?800-', m[g]):
+                continue                                      # the Capitol switchboard, a business
+            # "Id. 1111 9-12" and "issuing a license. (AR-000153)" cite the record; a Treasury account; an exhibit's number
+            if k == 'account' and (re.match(r'(?:Id|id|iD)\b|(?:accounts?|licen[sc]e|card|polic\w+|alien|tag|plate)\. ', m[0]) or re.match(r'20X|TI\d{8}', m[g]) or re.search(r'(?:Doc\.|Remedy|EDIS)[ #]*$', t[:m.start()]) or re.search(r'pdf/$', t[:m.start()])):
                 continue
             if k == 'dob' and (re.search(r'1[78]\d\d$|190\d$', m[g]) or re.search(r'(?:President|Obama)\b[^.]{0,30}$', t[:m.start()]) or re.match(r' (?:birthday )?(?:part(?:y|ies)|celebration|holiday)', t[m.start() + 8:m.end()])):      # history
                 continue

@@ -42,12 +42,14 @@ for t, want in (
         ('a warrant from the court to search 1101 Sample Terrace, N.W.', ['1101 Sample Terrace, N.W.']), ('at 625-B Example Street, S.E., that day', ['625-B Example Street, S.E.']), ('the search of her home at 1016 17 Place N. E., Apt. #4.', ['1016 17 Place N. E., Apt. #4']),
         ('The Metropolitan Police Department responded to a call at 3107 Sample Road, S.E., Washington', ['3107 Sample Road, S.E.']), ('told the Department that the occupants of 1655 34th Street, N. W. had plants', ['1655 34th Street, N. W.']),
         ('VIN: SALTR19434A829815, registered', ['SALTR19434A829815']), ('account number 41610 in', ['41610']), ('Telephone Nos. Day ( 202 ) 555-0757 Evening 555-0757', ['( 202 ) 555-0757', '555-0757']),
-        ('phone number 555-0100 was', ['555-0100']), ('his passport (# 012345678) was', ['012345678']), ('Account Number 5078 7717 3717', ['5078 7717 3717']), ('D.C. tag 889-429', ['889-429']), ('VIN 1G8CS18R5H8100000', ['1G8CS18R5H8100000'])):
+        ('phone number 555-0100 was', ['555-0100']), ('his passport (# 012345678) was', ['012345678']), ('Account Number 5078 7717 3717', ['5078 7717 3717']), ('D.C. tag 889-429', ['889-429']), ('VIN 1G8CS18R5H8100000', ['1G8CS18R5H8100000']),
+        ('vehicle identification number 1G8CS18R5H8100000 and', ['1G8CS18R5H8100000']), ('account numbers 41610 and 41950', ['41610', '41950']), ('Ms. Roe was born in St. Louis on June 20, 1970.', ['June 20, 1970'])):
     assert gone(t) == want, (t, gone(t))
 for t in ('born on or after January 1, 1950', 'Jack was born on March 22, 1876', 'email=RW@dc.uscourt.gov, c=US', 'the restaurant located at 10 Example Street, NE',
           '2910 Georgia Avenue LLC filed suit', 'Search Warrants of Property at 104 East Tenth St., Kansas City, Mo., 367 U.S. 717, 81', 'the Department of Justice at 950 Pennsylvania Avenue, NW',
           '3900 Watson Place, Inc. says that 3900 Watson Place must show', 'Search, 21 Ohio St. L.J. 467', 'In 2009, Z Street filed', 'their birthdays all falling on dates between March 1, 2006 and December 11, 2007', 'on the 1700 block of U Street, N.W.', 'who are born on or before May 4, 1950', 'a license. Section 2-3305.6(e)',
-          'id. at 7. The Court finds', '3 Decision on the Motion'):
+          'id. at 7. The Court finds', 'see id. 1111 9-12, 14', 'Id. 501-502, 109 S.Ct.', 'EDIS Doc. ID 699436 at 2', 'issuing a license. (AR-000153-54) Such',
+          'he was born in Hawaii. See Pl. Pet., Ex. F (Jan. 31, 2012)', 'a birthdate, and an address. Id. ¶ 50. On about November 9, 2019, he', '42 U.S.C. §§ 405.900–405.1140', 'from Account 20X6133', 'call 202-224-3121', '3 Decision on the Motion'):
     assert not gone(t), (t, gone(t))
 # what follows a cut keeps its place: a link after the address still covers the same words
 t = 'Roe lives at 10 Example Street, N.W., and cites Baker v. Carr here.'
