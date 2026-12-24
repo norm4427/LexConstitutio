@@ -165,12 +165,12 @@ def keep(pdf, out):
     os.replace(out + '.part', out)
 
 
-def lift(pdf, pages_=()):
-    """pages_: the first and last to read, of a volume; else all.
+def lift(pdf, pages_=(), typed=False):
+    """pages_: the first and last to read, of a volume; else all. typed: use the text a picture of a page carries.
     -> (1 if read from pictures, [[[line, left, top, right, height, size, style, words]]]) style: 1 italic, 2 bold"""
     span = ['-f', str(pages_[0]), '-l', str(pages_[1])] if pages_ else []
     pics = subprocess.run(['pdfimages', '-list', *(span or ['-l', '2']), pdf], capture_output=True).stdout.decode('utf-8', 'replace').splitlines()[2:]
-    if any(int(c[3]) > 1000 and int(c[4]) > 1000 for c in (x.split() for x in pics) if len(c) > 5 and c[3].isdigit() and c[4].isdigit()):
+    if not typed and any(int(c[3]) > 1000 and int(c[4]) > 1000 for c in (x.split() for x in pics) if len(c) > 5 and c[3].isdigit() and c[4].isdigit()):
         return 1, ocr(pdf, span)
     x = subprocess.run(['pdftohtml', '-xml', '-i', '-hidden', '-stdout', *span, pdf], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
     if len(re.sub(r'<[^>]+>|\s', '', x)) < 200:
@@ -349,7 +349,7 @@ def paragraphs(doc, pages=None, numbered=True):
     def add(target, L):
         if target:
             last = target[-1][0].rstrip()
-            target[-1][0] = last[:-1] if scan and re.search(r'[a-z]-$', last) and re.match('[a-z]', L.text) and not re.search(r'\w-\w+-$', last) else last if last.endswith(('-', '—', '–')) else last + ' '
+            target[-1][0] = last[:-1] if (scan or doc.get('join')) and re.search(r'[a-z]-$', last) and re.match('[a-z]', L.text) and not re.search(r'\w-\w+-$', last) else last if last.endswith(('-', '—', '–')) else last + ' '
         for t, i in L.runs:
             if target and target[-1][1] == i:
                 target[-1][0] += t
@@ -423,6 +423,8 @@ def paragraphs(doc, pages=None, numbered=True):
             gaps = [b.top - a.top for a, b in zip(pg, pg[1:])]
             usual, want = (sorted(gaps)[int(.6 * len(gaps))] if gaps else 36), (last_note() + 1 if notes else 1)
             for i in range(1, len(pg)):
+                if doc.get('marks') and not (re.match(r'\W*\d{1,2} ?/', pg[i].text) or pg[i].size < body or re.search(r'(?<=[\w.,;)”"’])\s?(?:%d ?/|%s)' % (want, ''.join(SUP[x] for x in str(want))), ' '.join(x.text for x in pg[:i]))):
+                    continue
                 m = re.match(r"['‘“*]{0,2}([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}|\d{1,2})[/’'°]? ?(?=[A-Z“\"‘(§*\[])", pg[i].text)
                 if m and want <= int(plain(m.group(1))) < want + 3 and pg[i].top > 300 and (gaps[i - 1] > 1.2 * usual or usual > 27 and (i + 1 < len(pg) and gaps[i] < .8 * usual or i + 1 == len(pg))):
                     foot = i
@@ -439,6 +441,8 @@ def paragraphs(doc, pages=None, numbered=True):
             head = not numbered and SECTION.fullmatch(t) is not None or CAPS(t) and len(t) < 160 and not re.match(r'["“*]', t) or L.style and len(t) < 160 or bool(re.fullmatch(r'(?:[A-Z]|[IVX]{1,4}|\d{1,2})\. +(?:[A-Z][\w’\'-]*[ ,/&]*(?:(?:of|the|and|to|in|for|on|a|or|with|by|from)[ ,]+)*){1,12}', t)) and L.right < right - 60
             if head and not L.style and cur and not cur['head'] and prev is not None and prev.right > right - 110 and not re.search(r'[.:;?!”"\')\]⁰¹²³⁴⁵⁶⁷⁸⁹]$', prev.text):
                 head = False      # the end of a sentence that is all capitals and numbers
+            if head and not numbered and t.startswith('IT IS '):
+                head = False
             if cur and head and cur['head']:
                 add(cur['runs'], L)
                 prev = L
@@ -449,13 +453,17 @@ def paragraphs(doc, pages=None, numbered=True):
                 last = squash(''.join(x for x, _ in cur['runs'][-2:]))[-2:]
                 done = re.search(r'[.:;?!”"\')\]⁰¹²³⁴⁵⁶⁷⁸⁹]$', last) is not None
                 if prev is None:      # over the page
-                    new = L.left > 25 and done and not (min(cur['lefts']) > 18 and not OPEN.match(t))
+                    new = L.left > 25 and done and not (min(cur['lefts']) > 18 and not OPEN.match(t)) or not numbered and done and re.match(r'\d{1,2}[.)] +[A-Z“"]', t) is not None
                 else:
                     a, b = cur['lefts'][-1], L.left
                     if len(cur['lefts']) == 1:
                         new = b < a - (80 if numbered else 130) or a <= 18 < b - 12 or b - a > 14 and not (tight or cur['tight']) or a > 18 and b > 18 and not tight and gap > 25 and (done or OPEN.match(t) is not None) or prev.right < right - 130 and done
                     else:
                         new = cur['gap'] and gap > 1.45 * cur['gap'] and (done or OPEN.match(t)) or b > cur['lefts'][-1] + 14 or b < cur['lefts'][-1] - 14 or min(cur['lefts']) > 18 and tight is False and cur['tight'] or prev.right < right - 200 and done
+            if new and not numbered and not head and prev is not None and not cur['head'] and prev.right > right - 130 and re.search(r'[A-Za-z,;]$', prev.text) and not OPEN.match(t.lstrip('(')):
+                new = False     # the sentence goes on, whatever the indent
+            if not new and not numbered and prev is not None and re.match(r'(?:\d{1,2}|[a-z])[.)] +[A-Z“"]', t) and re.search(r'[.;:?]$|\b(?:and|or)$', prev.text):
+                new = True      # the next of a numbered list
             if new:
                 close()
                 cur = {'runs': [], 'lefts': [], 'page': n, 'head': head, 'first': t, 'tight': False, 'mine': mine, 'gap': 0}
@@ -535,7 +543,7 @@ ZIP = re.compile(r'(?<=Oregon )97\d{3}(?:-\d{4})?|(?<=Oregon, )97\d{3}(?:-\d{4})
 PHONE = re.compile(r'\(?\b(?:503|541|458|971|360|1-800|800)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b|(?<=[Tt]elephone )\d{3}-\d{4}\b')
 MAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]*\w')
 DWELL = re.compile(r"(?:\b(?:resid(?:es?|ed|ing|ence)|lives?|lived|living|home|house|dwelling|addresse?s?d?|located|property|situs|premises)\b[^.;\d]{0,40}?\b(?:at|is|of|as|to|:) )(\d{2,6}[A-Z]?)(?= (?:[NSEW]\.? ?[NSEW]?\.? )?[A-Z][a-z])")
-FALSE = re.compile(r"\S+,? (?:Pa\b|The\b|EHB|D\. ?& ?C|January|February|March|April|May|June|July|August|September|October|November|December|Or\b|Or\.|Oregon (?:Laws|LUBA|App)|LUBA|OLCC|P2d|P3d|US\b|U\.? ?S\.? (?:\d|Supreme|Court|C)|F\b|F\.|Wash|Cal|Friends|S\. ?Ct|L\. ?Ed|NW2d|SW2d|SE2d|NE2d|Supreme|Record|Petition|Ordinance|Goal|Board|Council|Metro|ORS|OAR|Act|Plan)\b")
+FALSE = re.compile(r"[1-6]?\d{1,2},? U\. ?S\.,? \d+|\S+,? (?:Pa\b|The\b|EHB|D\. ?& ?C|January|February|March|April|May|June|July|August|September|October|November|December|Or\b|Or\.|Oregon (?:Laws|LUBA|App)|LUBA|OLCC|P2d|P3d|US\b|U\.? ?S\.? (?:Supreme|Court|C)|F\b|F\.|Wash|Cal|Friends|S\. ?Ct|L\. ?Ed|NW2d|SW2d|SE2d|NE2d|Supreme|Record|Petition|Ordinance|Goal|Board|Council|Metro|ORS|OAR|Act|Plan)\b")
 BEFORE = re.compile(r"(?:\b(?:Or|App|LUBA|P[23]d|US|F[23]d|Supp|ORS|OAR|Goals?|Policy|Policies|[Ss]ections?|[Cc]hapter|ch|[Pp]ages?|pp?|at|No|Nos|Lots?|Records?|Rec|[Ee]xhibits?|Ordinance|[Pp]arcels?|[Hh]ighways?|Hwy|Route|I|Interstate|SR|OR|[Ff]igures?|[Tt]able|[Ii]tems?|[Pp]hase|[Ss]tep|[Nn]umber|[Cc]onditions?|[Cc]riteri(?:on|a)|[Tt]rips|[Zz]ones?|Zoning|[Aa]ssignments?|[Pp]aragraphs?|[Nn]otes?|[Bb]rief|[Rr]eview|Response|Tr|Transcript|Ex|App)\.? ?(?:\d+[-–/]?\d*,? ?(?:and |to |, )?)*)$")
 YEARS = re.compile(r'(?:19|20)\d\d')
 DATE = re.compile(r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
