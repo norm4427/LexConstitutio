@@ -36,3 +36,9 @@ Michigan (Dec 22): one PDF for each rule set, listed by department. The statutes
 West Virginia (Dec 22): one search lists the active rules; each rule's page lists its filings, newest first. The reader takes the Word file of the latest final filing or technical amendment. LibreOffice converts the older Word and WordPerfect files. Section signs and quotation marks set in WordPerfect's symbol fonts are put back, and Word's automatic numbers are worked out. Rules that exist only as scans are listed with a link to the official copy. The statutes in the "Authority" paragraph stand for every section of the rule. Pace: one request in two seconds.
 
 Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.
+
+Kansas and Montana (Dec 24): the same system on both sites. Lists of divisions, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. Kansas's reader chapter is the article (1-2), Montana's the chapter (20.13) with subchapters as headings. Revoked, repealed and transferred rules are listed without text.
+
+Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is the regulation (5 DE Admin. Code 101) and its sections are the "1.0" headings; one printed without numbered sections stands as a single section. Older pages have lost their section signs in the state's own copy, which are put back only where a number follows. Statute links use the title named in the citation, since Delaware's section numbers start again in every title.
+
+To look at a new state before it goes live, run the workflow with `hold` ticked: it builds, keeps the files with the run and publishes nothing.
