@@ -156,3 +156,34 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Footer copyright wording:** not opened.
 - **Verdict:** blocked. The only robots.txt line for a generic agent is `Disallow: /`.
   Revisit if sccourts.org changes its robots policy.
+
+## SD — South Dakota · verdict: partial (adoption orders only on the court host) · read Dec 24, 2026
+
+- **Rules page:** https://ujs.sd.gov/supreme-court/rules-hearings/ (directory link) and
+  https://ujs.sd.gov/supreme-court/published-rules/ (South Dakota Unified Judicial System host,
+  ujs.sd.gov).
+- **Sets with full current text / format:** On the court host, the "Published Rules" page lists
+  only individual **rule-adoption orders / amendments** as PDFs (e.g. "Rule #26-09 ... to be
+  added to SDCL Chapter 25-4A"), each tied to an SDCL chapter; the "Rules Hearings" page lists
+  hearing notices and audio. Neither hosts the **consolidated current text** of the civil,
+  criminal, appellate or evidence rule sets. South Dakota's rules of procedure and evidence are
+  **codified into the South Dakota Codified Laws (SDCL)** and published by the Legislature at
+  sdlegislature.gov (civil = SDCL Title 15, appellate = ch. 15-26A, criminal = Title 23A,
+  evidence = Title 19), where they are in statute form.
+- **Host:** court's own (ujs.sd.gov) for the orders, not a commercial publisher. The
+  consolidated text is on the Legislature's host (sdlegislature.gov).
+- **robots.txt (ujs.sd.gov):** HTTP 200, `User-agent: * / Allow: /` — everything allowed.
+  robots.txt (sdlegislature.gov): HTTP 200, `User-agent: *` disallows only browser-logo SVGs,
+  `/Unsupported.js` and `/pdfviewer`; statute paths allowed. But sdlegislature.gov is a
+  JavaScript single-page app ("Loading...") that serves statute text through an `/api/`
+  endpoint, and its "Rules" sitemap is the Administrative Rules (agency regs), not court rules.
+- **Terms page:** the ujs.sd.gov footer links "Privacy Policy" and "Disclaimer" to the state
+  portal (www.sd.gov ServiceNow knowledge-base articles). I did not open them: their URLs
+  contain `&` (a shell chaining character disallowed in this run) and the pages are
+  JS-rendered. So I did not read their deciding words.
+- **Footer copyright wording (published-rules page):** "© South Dakota UJS 2026" — no "All
+  Rights Reserved."
+- **Verdict:** partial. The court host publishes only adoption orders/amendments, not the
+  consolidated rule sets; the full text is statute-form in the SDCL on a JS-SPA Legislature
+  host. I did not read the state-portal Privacy/Disclaimer pages (URLs use `&`), so the terms
+  are not fully checked. Not a clean four-set candidate on the court host.
