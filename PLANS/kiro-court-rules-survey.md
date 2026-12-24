@@ -395,6 +395,9 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   cert was fine and the stop was a 403 on the database host.) Revisit if opinions.arcourts.gov
   stops returning 403.
 
+**Correction, Dec 24:** Indiana is not a candidate. The courts' Online Services Terms of Use cover incourts.gov and bar automated
+collection and copying; see [rules-in.md](rules-in.md). The row below was written before that page was found.
+
 ## IN — Indiana · verdict: candidate · read Dec 24, 2026
 
 - **Rules page:** https://rules.incourts.gov/Content/index.htm ("Indiana Rules of Court"),
