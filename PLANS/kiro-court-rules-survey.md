@@ -43,7 +43,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   robots.txt absent (404), the one linked governance page (Privacy & Security) limits nothing
   about copying rule text, and the rules page footer carries no copyright claim.
 
-## NE — Nebraska · verdict: partial (appellate only) · read Dec 24, 2026
+## NE — Nebraska · verdict: terms question (appellate only) · read Dec 24, 2026
 
 - **Rules page:** https://nebraskajudicial.gov/supreme-court-rules (court's own host,
   nebraskajudicial.gov). "These rules are all the codified Nebraska Supreme Court Rules."
@@ -64,18 +64,16 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 - **Terms page:** the rules page links no terms/copyright page; its footer links only "Privacy
   Policy" → http://www.nebraska.gov/privacypol.html, which meta-refreshes to
   http://www.nebraska.gov/policies/ (the Nebraska.gov state-portal policies, operated by
-  Nebraska Interactive, LLC / Tyler Technologies). Deciding words: that page governs the eGov
-  portal's privacy, security, user submissions and DMCA process only; on reuse of rule text it
-  says nothing. Its one use restriction is on user conduct: "You may not use contact information
-  provided on the Site for unauthorized purposes, including marketing." (not about copying rule
-  text). No Judicial Branch terms/copyright page was found linked.
+  Nebraska Interactive, LLC / Tyler Technologies). Deciding words (corrected in review): "You may
+  access, copy, download, and print the material contained on the Site for your personal and
+  non-commercial use" and "You may not republish the content from this Site on another website ...
+  without our permission." The page is the state portal's; whether "this Site" takes in the
+  court's own site is not stated. No Judicial Branch terms/copyright page was found linked.
 - **Footer copyright wording (rules page):** "© 2026 Nebraska Judicial Branch" — no "All Rights
   Reserved."
-- **Verdict:** partial. Only the appellate set (Ch. 2 Art. 1) is a court-adopted rule set; the
-  rest of the four are statutory in Nebraska. For that appellate set the source is
-  candidate-quality: court host, robots allows the path, full HTML text, and neither the linked
-  state-portal Privacy Policy nor the "© 2026 Nebraska Judicial Branch" footer limits copying
-  rule text.
+- **Verdict:** terms question. Only the appellate set (Ch. 2 Art. 1) is a court-adopted rule set; the
+  rest of the four are statutory in Nebraska. Access and format are clean, but the one policy page
+  the site links bars republishing, so the owner decides.
 
 ## NV — Nevada · verdict: candidate · read Dec 24, 2026
 
@@ -109,7 +107,7 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   `/CourtRules/`, the only footer policy link (a contact page) states no reuse limit, and the
   footer carries a bare "© Legislative Counsel Bureau" with no rights-reserved claim.
 
-## OR — Oregon · verdict: partial (appellate + UTCR; civil/criminal/evidence statutory) · read Dec 24, 2026
+## OR — Oregon · verdict: terms question (appellate + UTCR; civil/criminal/evidence statutory) · read Dec 24, 2026
 
 - **Rules page:** https://www.courts.oregon.gov/rules/Pages/default.aspx (Oregon Judicial
   Department's own host, courts.oregon.gov).
@@ -128,18 +126,15 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   `/Style%20Library`, `/_vti_bin`, `/Pages/Search*.aspx`, `/Pages/404.aspx` and a few test
   payment/billing pages; `/rules/` and `/courts/appellate/rules/` are allowed.
 - **Terms page:** footer links "Policies" → https://www.courts.oregon.gov/Pages/policies.aspx
-  and "Privacy" → /Pages/privacy.aspx. Deciding words (Policies page): "The information here is
-  not an official court record ... We provide it as is." and "you are subject to the external
-  site's policies and copyrights" (that last is about external links, not its own content). The
-  page disclaims accuracy and liability only; it states no limit on copying the rule text and
-  claims no copyright over its own content.
+  and "Privacy" → /Pages/privacy.aspx. Deciding words (Policies page, corrected in review): "You may not use
+  or copy information on this site for commercial purposes without our written consent." The rest
+  disclaims accuracy and liability.
 - **Footer copyright wording (rules page):** none — the footer is Site Information / Policies /
   Privacy / Site Map / ADA, with no "© ... All Rights Reserved" line.
-- **Verdict:** partial. Only the appellate set (ORAP) is a court-adopted rule set (plus the
-  statewide UTCR, not one of the four); the other three are statutory. For ORAP the source is
-  candidate-quality: court host, robots allows `/rules/`, no restrictive terms, no
-  rights-reserved footer. Note the ORAP list is JS-rendered (SharePoint), so an importer would
-  read the document-library view, not static HTML.
+- **Verdict:** terms question. Only the appellate set (ORAP) is a court-adopted rule set (plus the
+  statewide UTCR, not one of the four); the other three are statutory. Access is fine, but the
+  Policies page bars commercial copying, so the owner decides. Note the ORAP list is JS-rendered
+  (SharePoint), so an importer would read the document-library view, not static HTML.
 
 ## SC — South Carolina · verdict: blocked · read Dec 24, 2026
 
@@ -597,8 +592,8 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
 # Ranking of candidates (best first)
 
 Candidates (full current text on an official host, robots allows the path, terms + footer
-impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms question AL; restricted KS, CT;
-partials NE, OR, CO, SD; vendor-hosted VT, KY; blocked SC, NH, NJ, NM, DC, AR.)
+impose no limit): **IN, UT, IL, NV, MT**. (Not candidates: terms question AL, NE, OR; restricted KS, CT;
+partials CO, SD; vendor-hosted VT, KY; blocked SC, NH, NJ, NM, DC, AR.)
 
 Ranked by: number of sets, how cleanly the format splits into rules, then state size.
 
@@ -675,11 +670,11 @@ Ranked by: number of sets, how cleanly the format splits into rules, then state 
 
 **Counts by verdict (20 jurisdictions):**
 - candidate — 5: MT, NV, UT, IN, IL
-- terms question — 1: AL (West print named authoritative)
+- terms question — 3: AL (West print named authoritative), NE (linked policies bar republishing; appellate only), OR (no
+  commercial copying; ORAP + UTCR only)
 - restricted — 2: KS (terms claim ownership, "All Rights Reserved"), CT (Practice Book "copyrighted by the Secretary of
   the State")
-- partial — 4: NE (appellate only; rest statutory), OR (ORAP + UTCR; civil/criminal/evidence
-  statutory), CO (rule-change orders only), SD (adoption orders only)
+- partial — 2: CO (rule-change orders only), SD (adoption orders only)
 - vendor-hosted — 2: VT (LexisNexis; also "All rights reserved" footer), KY (Westlaw; also "All
   rights reserved" footer)
 - blocked — 6: SC (robots `Disallow: /`), AR (403 on opinions.arcourts.gov), NH (403), NJ (403,
@@ -701,6 +696,9 @@ Ranked by: number of sets, how cleanly the format splits into rules, then state 
 - **AL** — "the print version published by West© ... will be considered authoritative." (full:
   "In the event of discrepancies between the electronic version of the Alabama Rules of Court and
   the print version published by West© the print version will be considered authoritative.")
+- **NE** — "You may not republish the content from this Site on another website ... without our permission."
+  (state portal policies, linked from the court's footer)
+- **OR** — "You may not use or copy information on this site for commercial purposes without our written consent."
 - **KS** — "original content ... are and will remain the exclusive property of Kansas Judicial
   Branch." (+ footer "Copyright © 2026 Kansas Judicial Branch. All Rights Reserved.")
 - **CT** — "The Official Connecticut Practice Book is copyrighted by the Secretary of the State."
@@ -727,6 +725,8 @@ footers; their rule text is vendor-hosted (LexisNexis / Westlaw).
   mattered I used the `&`-free equivalent (UT `viewall.php?type=<set>`, IL
   `/resources/<uuid>/file`).
 
-**Claude's review (Dec 24):** reopened robots.txt for IN, UT, NV and IL and the rules index footers for IN, UT and NV; they
-match the rows above. The other rows were not rechecked. "Candidate" means no limit was found on the pages opened, not that a
-licence was given: the rule text itself is imported as government edicts, as for the states already built.
+**Claude's review (Dec 24):** opened robots.txt, the rules pages, their footers and the policy pages they link for IN, UT, IL,
+NV, MT, NE and OR. The first five match the rows above. NE and OR changed from partial to terms question: the first check had
+missed the deciding words on both policy pages. The other rows were not rechecked. KS and CT name Claude's crawler in the
+robots.txt bans quoted above, which is one more reason not to build them. "Candidate" means no limit was found on the pages
+opened, not that a licence was given: the rule text itself is imported as government edicts, as for the states already built.

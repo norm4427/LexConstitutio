@@ -57,10 +57,10 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 4. State court rules, source check for the states not yet settled (kiro/rules-survey): AL, AR, CO, CT, DC, IN, KS, KY, MT, NE,
    NH, NJ, NM, NV, OR, SC, SD, UT, VT, and the Illinois Supreme Court Rules beyond evidence. For each, the official rules page,
    format, robots.txt, terms and footer wording, and a rank for building, in PLANS/kiro-court-rules-survey.md. Check only.
-   Status: checked Dec 24. Can be built: IN, UT, IL, NV, MT. Appellate rules only: NE, OR. The owner decides: AL. Not usable now:
+   Status: checked Dec 24. Can be built: IN, UT, IL, NV, MT. The owner decides on terms: AL, and NE and OR (appellate rules only). Not usable now:
    AR, CO, CT, DC, KS, KY, NH, NJ, NM, SC, SD, VT.
 5. State court rules, builds from item 4 (kiro/rules-<st>): the best-ranked states whose access and terms are both clear, one
-   state per PR. Status: started Dec 24, in this order: IN, UT, IL, NV, MT, NE, OR
+   state per PR. Status: started Dec 24, in this order: IN, UT, IL, NV, MT
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
