@@ -58,4 +58,6 @@ i = t.index('Baker')
 p = [t, [], [], [[i, i + 14]], [[i, i + 14, 'c', 'x', '']], 0]
 D.cut(p, collections.Counter())
 assert 'Example' not in p[0] and p[0][p[3][0][0]:p[3][0][1]] == 'Baker v. Carr h'[:14] and p[0][p[4][0][0]:p[4][0][1]] == p[0][p[3][0][0]:p[3][0][1]]
+for t in ("King, Jr.'s Birthday, which occurred on Monday, January 16, 2006, is", 'the 75th Birthday Campaign before its launch in 1988. In an August 21, 1987 memorandum', '485 F.2d 986 999-1000 (1973)'):
+    assert not D.private(t), t
 print('ok')

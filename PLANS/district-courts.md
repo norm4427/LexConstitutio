@@ -60,6 +60,9 @@ To take opinions down fast, run `district-courts.yml` with `withdraw` set to the
 Cloudflare may go on serving a copy it already holds for up to two hours after that.
 For any new court, read `--scan --show` and a random sample of whole opinions BEFORE the first upload.
 
+A shared rule change reaches a court only when its files are built and uploaded again: Washington's were on Dec 24, for three birth dates ("turned sixty on ...").
+New York's still have a few case numbers cut by mistake, fixed at its next upload.
+
 ## Cost
 
 About 6,800 uploads and 75 MB compressed for this court, inside the month's free allowance. All 94 districts would be far bigger:

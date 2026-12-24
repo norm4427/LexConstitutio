@@ -578,7 +578,9 @@ def private(t, also=(), named=()):
                 continue                                      # New York City's Department of Buildings
             if k == 'ssn' and re.match(r'(?:19|20)\d\d$', m[g]):
                 continue
-            if k == 'phone' and re.search(r'224-3121$|^(?:1-)?800-', m[g]):
+            if k == 'dob' and re.search(r'\b(?:\d(?:st|nd|rd|th)|Jr\.[’\']s|King[’\']s) $', t[max(0, m.start() - 8):m.start()]):
+                continue                                      # "Martin Luther King, Jr.'s Birthday", a firm's "75th Birthday Campaign"
+            if k == 'phone' and re.search(r'224-3121$|^(?:1-)?800-|999-1000$', m[g]):
                 continue                                      # the Capitol switchboard, a business
             # "Id. 1111 9-12" and "issuing a license. (AR-000153)" cite the record; a Treasury account; an exhibit's number
             if k == 'account' and (re.match(r'(?:Id|id|iD)\b|(?:accounts?|licen[sc]e|card|polic\w+|alien|tag|plate)\. ', m[0]) or re.match(r'20X|TI\d{8}', m[g]) or re.search(r'(?:Doc\.|Remedy|EDIS)[ #]*$', t[:m.start()]) or re.search(r'pdf/$', t[:m.start()])):
