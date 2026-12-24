@@ -67,8 +67,9 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
 start these)
 - Sixth Circuit local rules (branch duet/federal-rules-ca6, source notes so far; no PR yet).
 - "How the test changed" for the last 12 doctrines, about five per PR (duet/doctrine-evolution-b4, -b5, -b6). Batch 4
-  (equal protection, free speech, separation of powers, presidential immunity, war powers) open for review; batches 5
-  and 6 next. Notes in PLANS/duet-doctrine-evolution-b4.md and on.
+  (equal protection, free speech, separation of powers, presidential immunity, war powers) and batch 5 (taxing and
+  spending, state action, incorporation, preemption, federal jurisdiction) open for review; batch 6 (judicial review,
+  interpretation) next. Notes in PLANS/duet-doctrine-evolution-b4.md and -b5.md.
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)

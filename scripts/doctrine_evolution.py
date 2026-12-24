@@ -2499,3 +2499,450 @@ E['war-foreign-affairs'] = dict(
              'lives.',
              [Q(BOUMEDIENE, 'The Nation will live to regret what the Court has done today.', 'dissent:Scalia')])]),
     ])
+
+
+BUTLER, STEWARD, DREXEL, DOLE, NFIB = '1900-1940/297us1', '1900-1940/301us548', '1900-1940/259us20', '1986/86-260', '2011/11-393'
+JOINT_NFIB = 'dissent:Scalia:Scalia, Kennedy, Thomas and Alito (joint dissent)'
+
+E['spending-taxing'] = dict(
+    arc='The Child Labor Tax Case (1922) held that a so-called tax on employers of child labor was a penalty that regulated '
+        'a matter left to the states. United States v. Butler (1936) read the power to spend for the general welfare broadly, '
+        'as Hamilton had, yet struck down the Agricultural Adjustment Act as a plan to regulate farming. A year later Steward '
+        'Machine Co. v. Davis upheld the unemployment tax in the Social Security Act, refusing to treat an inducement to the '
+        'states as coercion. South Dakota v. Dole (1987) listed the limits on conditions attached to federal grants, and '
+        'National Federation of Independent Business v. Sebelius (2012) was the first case to hold a condition coercive, while '
+        'upholding the individual mandate\'s payment as a tax.',
+    now='Congress may tax and spend for the general welfare and may attach conditions to grants to the states. A condition '
+        'must be unambiguous, related to the federal interest in the program, and not used to make the states do something '
+        'the Constitution forbids (Dole). It may not threaten money so large, from a separate program, that the states have no '
+        'real choice (NFIB). An exaction counts as a tax if, judged by how it works and not by its label, it raises revenue '
+        'and does not punish an unlawful act (NFIB, applying the Child Labor Tax Case).',
+    steps=[
+        S('tax-penalty', '1922 to today', 'When a tax is really a penalty (Child Labor Tax Case, NFIB)', 'current',
+          'The Child Labor Tax Case struck down a tax of 10 percent of net profits on employers who knowingly used child labor, '
+          'whatever the extent of the violation, enforced in part by the Labor Department; Chief Justice Taft held it a penalty '
+          'regulating a matter reserved to the states. In NFIB v. Sebelius, Chief Justice Roberts, for five Justices on this '
+          'point, held that the payment owed by people without health insurance could be upheld as a tax, reasoning from the '
+          'same features: it was far less than the price of insurance, required no knowledge of wrongdoing and was collected '
+          'by the IRS through ordinary means. Justices Scalia, Kennedy, Thomas and Alito, in a joint dissent, said it was a '
+          'penalty for breaking the law, not a tax.',
+          cases=[DREXEL, NFIB],
+          quotes=[Q(DREXEL, 'there comes a time in the extension of the penalizing features of the so-called tax when it loses '
+                            'its character as such and becomes a mere penalty with the characteristics of regulation and '
+                            'punishment.'),
+                  Q(NFIB, 'may reasonably be characterized as a tax.'),
+                  Q(NFIB, 'to say that the Individual Mandate merely imposes a tax is not to interpret the statute but to '
+                          'rewrite it.', JOINT_NFIB)]),
+        S('general-welfare', '1936 to today', 'Spending for the general welfare (Butler)', 'foundation',
+          'Butler adopted Hamilton\'s reading of the General Welfare Clause over Madison\'s: Congress may spend for public '
+          'purposes beyond the subjects of its other powers. Even so, the Court struck down the Agricultural Adjustment Act\'s '
+          'processing tax and payments to farmers who cut production, holding that the plan regulated agriculture, a matter '
+          'reserved to the states. Justice Stone dissented, saying the power to tax and spend includes the power to attach '
+          'conditions to the money.',
+          cases=[BUTLER],
+          quotes=[Q(BUTLER, 'the power of Congress to authorize expenditure of public moneys for public purposes is not limited '
+                            'by the direct grants of legislative power found in the Constitution.'),
+                  Q(BUTLER, 'Threat of loss, not hope of gain, is the essence of economic coercion.', 'dissent:Stone')]),
+        S('inducement', '1937 to today', 'Temptation is not coercion (Steward Machine)', 'foundation',
+          'Steward Machine upheld the Social Security Act\'s tax on employers, with a credit of up to 90 percent for payments '
+          'into state unemployment funds that met federal standards. Justice Cardozo rejected the claim that the credit '
+          'coerced the states, while leaving open where pressure turns into compulsion. Justices McReynolds, Sutherland and '
+          'Butler dissented; Justice Sutherland agreed the tax did not coerce the states but objected to the conditions on how '
+          'state funds were run.',
+          cases=[STEWARD],
+          quotes=[Q(STEWARD, 'to hold that motive or temptation is equivalent to coercion is to plunge the law in endless '
+                             'difficulties.')]),
+        S('dole', '1987 to today', 'Limits on conditional grants (South Dakota v. Dole)', 'current',
+          'Dole upheld a law withholding 5 percent of federal highway funds from states that let people under 21 buy alcohol. '
+          'Chief Justice Rehnquist set out the limits: spending must be for the general welfare, conditions must be '
+          'unambiguous and related to the federal interest in the program, and they may not require something another part '
+          'of the Constitution forbids. He added that an offer could be so coercive that pressure turns into compulsion, but '
+          'this one was not. Justice Brennan dissented on the ground that the Twenty-first Amendment leaves the drinking age to '
+          'the states; Justice O\'Connor dissented on the ground that the condition was not reasonably related to highway '
+          'spending and so was regulation, not spending.',
+          cases=[DOLE],
+          quotes=[Q(DOLE, 'Here Congress has offered relatively mild encouragement to the States to enact higher minimum '
+                          'drinking ages than they would otherwise choose.')]),
+        S('nfib-medicaid', '2012 to today', 'A threat to existing Medicaid funds held coercive (NFIB v. Sebelius)', 'current',
+          'NFIB was the first case to hold a spending condition unconstitutionally coercive. Seven Justices agreed that the '
+          'Medicaid expansion could not be enforced by withdrawing a state\'s existing Medicaid funds, which were over 10 '
+          'percent of the average state\'s budget. Chief Justice Roberts, joined on this point by Justices Breyer and Kagan, '
+          'treated the expansion as a new program and held that the Secretary could not withhold the old funds from a state '
+          'that declined it, leaving the expansion as an offer. The four joint dissenters would have struck down the expansion '
+          'and the whole Act. Justice Ginsburg, joined by Justice Sotomayor, would have upheld the expansion as Congress '
+          'enacted it.',
+          cases=[NFIB, DOLE],
+          quotes=[Q(NFIB, 'The threatened loss of over 10 percent of a State\'s overall budget, in contrast, is economic '
+                          'dragooning that leaves the States with no real option but to acquiesce in the Medicaid expansion.',
+                    'plurality:Roberts')]),
+    ],
+    open=[
+        O('When does a condition on federal money coerce a state?',
+          'NFIB held the Medicaid expansion beyond the line but, like Steward Machine, declined to say where the line is.',
+          [P('A real choice is required',
+             'Chief Justice Roberts said a state must be free to turn down a new program without losing a separate, existing '
+             'grant; the joint dissent agreed that the offer was one no state could refuse.',
+             [Q(NFIB, 'Congress may offer the States grants and require the States to comply with accompanying conditions, but '
+                      'the States must have a genuine choice whether to accept the offer.', 'plurality:Roberts')]),
+           P('Congress sets the terms of its own programs',
+             'Justice Ginsburg said Medicaid as amended is one program that Congress had reserved the right to change, and '
+             'that the coercion test cannot be applied by judges.',
+             [Q(NFIB, 'The coercion inquiry, therefore, appears to involve political judgments that defy judicial calculation.',
+                'part:Ginsburg')])]),
+    ])
+
+
+CIVIL_RIGHTS_CASES, SHELLEY, MARSH_AL, BURTON = '1850-1900/109us3', '1940-1955/334us1', '1940-1955/326us501', '1960/164'
+JACKSON_ME, HALLECK, LINDKE = '1974/73-5845', '2018/17-1702', '2023/22-611'
+
+E['state-action'] = dict(
+    arc='The Civil Rights Cases (1883) held that the Fourteenth Amendment reaches only action by the states, not private '
+        'wrongs, and struck down the public-accommodations sections of the Civil Rights Act of 1875. The Court then found '
+        'state action in several settings: a company town that ran like a city (Marsh v. Alabama, 1946), court enforcement '
+        'of racially restrictive covenants (Shelley v. Kraemer, 1948) and a restaurant leasing space in a public parking '
+        'building (Burton v. Wilmington Parking Authority, 1961). Jackson v. Metropolitan Edison Co. (1974) held that '
+        'regulation and a monopoly do not make a utility a state actor and confined the public-function test to powers '
+        'traditionally and exclusively reserved to the state. Manhattan Community Access Corp. v. Halleck (2019) applied that '
+        'test to a private operator of public-access cable channels, and Lindke v. Freed (2024) set a test for officials\' '
+        'social-media accounts.',
+    now='The Constitution\'s guarantees bind the government, not private parties. A private party\'s conduct counts as the '
+        'state\'s only in limited cases, such as when it performs a function traditionally and exclusively reserved to the '
+        'state, when the government compels the conduct, or when the government acts jointly with it (Halleck). Regulation, '
+        'licensing, funding or a monopoly is not enough by itself (Jackson, Halleck). A public official\'s social-media post '
+        'is state action only if the official had actual authority to speak for the state on that matter and purported to '
+        'use it (Lindke).',
+    steps=[
+        S('private-wrongs', '1883 to today', 'The Amendment reaches the states, not private wrongs (Civil Rights Cases)',
+          'foundation',
+          'The Civil Rights Cases struck down the sections of the Civil Rights Act of 1875 that barred race discrimination by '
+          'inns, public conveyances and places of amusement. Justice Bradley held that the Fourteenth Amendment forbids state '
+          'action and lets Congress correct state laws and acts, not write rules for private conduct, and that a private '
+          'refusal of service is not a badge of slavery the Thirteenth Amendment lets Congress reach. Justice Harlan dissented, '
+          'saying such businesses are agents of the state and that Congress could act under both Amendments.',
+          cases=[CIVIL_RIGHTS_CASES],
+          quotes=[Q(CIVIL_RIGHTS_CASES, 'Individual invasion of individual rights is not the subject-matter of the amendment.')]),
+        S('public-function', '1946 to today', 'Private parties doing the state\'s work (Marsh, Jackson, Halleck)', 'narrowed',
+          'Marsh v. Alabama reversed a trespass conviction for handing out religious literature on the sidewalk of a '
+          'company-owned town that had all the features of an ordinary town; Justice Reed, joined by the Chief Justice and '
+          'Justice Burton, dissented. Jackson (1974) limited the public-function cases to powers "traditionally exclusively '
+          'reserved to the State," and Halleck (2019), five to four, held that running public-access channels is not such a '
+          'function and that a private entity does not become a state actor by opening its property to speech. Justice '
+          'Sotomayor, for the four dissenters, said the city had a property interest in the channels and had handed their '
+          'administration to the operator.',
+          cases=[MARSH_AL, JACKSON_ME, HALLECK],
+          quotes=[Q(MARSH_AL, 'There is no more reason for depriving these people of the liberties guaranteed by the First and '
+                              'Fourteenth Amendments than there is for curtailing these freedoms with respect to any other '
+                              'citizen.'),
+                  Q(HALLECK, 'merely hosting speech by others is not a traditional, exclusive public function and does not '
+                             'alone transform private entities into state actors subject to First Amendment constraints.')]),
+        S('enforcement', '1948 to today', 'Courts enforcing private discrimination (Shelley v. Kraemer)', 'applied',
+          'Shelley held that the agreements themselves did not violate the Fourteenth Amendment, but that state courts denied '
+          'equal protection when they enforced racially restrictive covenants against Black buyers whose sellers were willing '
+          'to sell. Three Justices took no part, and no one dissented.',
+          cases=[SHELLEY],
+          quotes=[Q(SHELLEY, 'That Amendment erects no shield against merely private conduct, however discriminatory or '
+                             'wrongful.'),
+                  Q(SHELLEY, 'the States have made available to such individuals the full coercive power of government to '
+                             'deny to petitioners, on the grounds of race or color, the enjoyment of property rights')]),
+        S('entanglement', '1961 to today', 'Joint participation and regulation (Burton, Jackson)', 'narrowed',
+          'Burton held that a restaurant that refused to serve a Black customer acted for the state, because it leased space '
+          'in a building owned by a state parking agency and was an integral part of it; Justices Frankfurter and Harlan '
+          'dissented, preferring to send the case back to the state court to learn the basis of its decision. Jackson (1974), '
+          'six to three, held that a heavily regulated utility with a partial monopoly did not act for the state when it cut '
+          'off a customer\'s power, and read Burton as limited to lessees of public property. Justices Douglas and Marshall '
+          'would have found state action from all the ties taken together; Justice Brennan said the case presented no '
+          'controversy fit for decision.',
+          cases=[BURTON, JACKSON_ME],
+          quotes=[Q(BURTON, 'indicates that degree of state participation and involvement in discriminatory action which it '
+                            'was the design of the Fourteenth Amendment to condemn.'),
+                  Q(JACKSON_ME, 'The mere fact that a business is subject to state regulation does not by itself convert its '
+                                'action into that of the State for purposes of the Fourteenth Amendment.'),
+                  Q(JACKSON_ME, 'It is the aggregate that is controlling.', 'dissent:Douglas')]),
+        S('officials', '2024 to today', 'Officials on social media (Lindke v. Freed)', 'current',
+          'Lindke involved a city manager who deleted a critic\'s comments on his Facebook page and blocked him. Justice '
+          'Barrett\'s opinion for the Court held that an official\'s posts are state action only if the official had actual '
+          'authority, from written law or settled custom, to speak for the state on the matter, and purported to use it in '
+          'the posts at issue. The Court sent the case back for the lower courts to apply that test.',
+          cases=[LINDKE],
+          quotes=[Q(LINDKE, 'We hold that such speech is attributable to the State only if the official (1) possessed actual '
+                            'authority to speak on the State\'s behalf, and (2) purported to exercise that authority when he '
+                            'spoke on social media.')]),
+    ],
+    open=[
+        O('When does a private party that runs something for the government become the government?',
+          'Halleck was decided five to four. The majority said it decided only the case on its record, and the dissent said '
+          'those limits narrowed the decision\'s immediate effect.',
+          [P('Regulation and designation are not enough',
+             'Justice Kavanaugh, for the majority, said a license, contract, monopoly or detailed regulation does not make a '
+             'private entity a state actor unless it performs a traditional, exclusive public function.',
+             [Q(HALLECK, 'Put simply, being regulated by the State does not make one a state actor.')]),
+           P('An agent stands in the government\'s shoes',
+             'Justice Sotomayor, dissenting, said that when a government takes on a constitutional duty and hires a private '
+             'entity to carry it out, the entity is bound as the government would be.',
+             [Q(HALLECK, 'The First Amendment does not fall silent simply because a government hands off the administration of '
+                         'its constitutional duties to a private actor.', 'dissent:Sotomayor')])]),
+    ])
+
+
+BARRON, SLAUGHTERHOUSE, PALKO, ADAMSON = '1789-1850/32us243', '1850-1900/83us36', '1900-1940/302us319', '1940-1955/332us46'
+MALLOY, DUNCAN_LA, BENTON, TIMBS = '1963/110', '1967/410', '1968/201', '2018/17-1091'
+
+E['incorporation'] = dict(
+    arc='Barron v. Baltimore (1833) held that the Bill of Rights limits only the federal government. After the Fourteenth '
+        'Amendment, the Slaughter-House Cases (1873) read its Privileges or Immunities Clause narrowly, and the Court instead '
+        'asked case by case whether due process protected a right against the states. Gitlow v. New York (1925) assumed that '
+        'it protected freedom of speech, and Palko v. Connecticut (1937) asked whether a right was implicit in the concept '
+        'of ordered liberty. In the 1960s the Court moved to selective incorporation: a right fundamental to the American '
+        'scheme of justice applies to the states by the same standards as to the federal government (Malloy v. Hogan, 1964; '
+        'Duncan v. Louisiana, 1968), and Benton v. Maryland (1969) overruled Palko. McDonald v. City of Chicago (2010) '
+        'incorporated the Second Amendment, Timbs v. Indiana (2019) the Excessive Fines Clause, and Ramos v. Louisiana (2020) '
+        'held that the jury-unanimity rule binds the states.',
+    now='A guarantee of the Bill of Rights applies to the states through the Due Process Clause of the Fourteenth Amendment '
+        'if it is fundamental to the Nation\'s scheme of ordered liberty or deeply rooted in its history and tradition '
+        '(McDonald). An incorporated right has the same content against a state as against the federal government (Ramos). '
+        'Nearly every guarantee has been incorporated. Some Justices would rest incorporation on the Privileges or '
+        'Immunities Clause instead.',
+    steps=[
+        S('barron', '1833 to 1868', 'The Bill of Rights binds only the federal government (Barron v. Baltimore)', 'origin',
+          'Barron, a wharf owner, claimed that Baltimore had taken his property without just compensation. Chief Justice '
+          'Marshall held that the Fifth Amendment limits only the federal government and dismissed the case for want of '
+          'jurisdiction.',
+          cases=[BARRON],
+          quotes=[Q(BARRON, 'These amendments contain no expression indicating an intention to apply them to the state '
+                            'governments. This court cannot so apply them.')]),
+        S('privileges', '1873 to today', 'A narrow reading of privileges or immunities (Slaughter-House Cases)', 'current',
+          'The Slaughter-House Cases upheld a Louisiana law giving one company a monopoly on butchering in New Orleans and read '
+          'the Privileges or Immunities Clause to protect only a short list of rights of national citizenship. Justices '
+          'Field, Bradley and Swayne wrote dissents. In McDonald (2010) a plurality declined to reconsider that reading, so '
+          'incorporation has proceeded under the Due Process Clause.',
+          cases=[SLAUGHTERHOUSE, MCDONALD],
+          quotes=[Q(MCDONALD, 'We therefore decline to disturb the Slaughter-House holding.', 'plurality:Alito')]),
+        S('ordered-liberty', '1925 to 1969', 'Rights implicit in ordered liberty (Gitlow, Palko)', 'replaced',
+          'Gitlow assumed that freedom of speech and of the press is among the liberties the Due Process Clause protects '
+          'against the states, while upholding a conviction for criminal anarchy over a dissent by Justices Holmes and '
+          'Brandeis. Palko held that a state could retry a defendant after its own appeal: the Court asked whether a right was '
+          'implicit in the concept of ordered liberty, and found double jeopardy of that kind was not; Justice Butler '
+          'dissented without an opinion. In Adamson v. California (1947) Justice Black, dissenting, argued that the Amendment '
+          'made the whole Bill of Rights binding on the states, a view the Court never adopted. Benton v. Maryland (1969) '
+          'overruled Palko.',
+          cases=[GITLOW, PALKO, ADAMSON, BENTON],
+          quotes=[Q(PALKO, 'have been found to be implicit in the concept of ordered liberty, and thus, through the Fourteenth '
+                           'Amendment, become valid as against the states.'),
+                  Q(BENTON, 'Insofar as it is inconsistent with this holding, Palko v. Connecticut is overruled.')]),
+        S('selective', '1964 to today', 'Selective incorporation by the same standards (Malloy, Duncan)', 'current',
+          'Malloy v. Hogan (1964) applied the privilege against self-incrimination to the states and rejected a "watered-down" '
+          'version of the Bill of Rights for them. Duncan (1968) held that a state must give a jury trial for serious crimes '
+          'because jury trial is fundamental to the American scheme of justice. Justice Black, joined by Justice Douglas, '
+          'concurred, repeating his view that the whole Bill of Rights applies; Justice Harlan, joined by Justice Stewart, '
+          'dissented, saying due process requires only fundamental fairness and the State\'s bench trial for simple battery '
+          'was fair.',
+          cases=[MALLOY, DUNCAN_LA],
+          quotes=[Q(DUNCAN_LA, 'we believe that trial by jury in criminal cases is fundamental to the American scheme of '
+                               'justice')]),
+        S('same-content', '2010 to today', 'The same right against the states (McDonald, Timbs, Ramos)', 'current',
+          'McDonald held that the Second Amendment right recognized in Heller applies to the states; Justice Alito wrote for '
+          'the Court in most parts and for four Justices in others, and Justice Thomas supplied the fifth vote under the Privileges or '
+          'Immunities Clause. Justice Stevens and Justice Breyer, joined by Justices Ginsburg and Sotomayor, dissented. Timbs '
+          '(2019) incorporated the Excessive Fines Clause. Ramos (2020) held that the Sixth Amendment\'s unanimity rule '
+          'applies in state trials, rejecting the view, from Justice Powell\'s deciding vote in Apodaca v. Oregon (1972), that '
+          'a right can mean less against a state. Justice Alito, joined by the Chief Justice and in part by Justice Kagan, '
+          'dissented on the ground that Apodaca should stand as precedent.',
+          cases=[MCDONALD, TIMBS, RAMOS],
+          quotes=[Q(MCDONALD, 'In sum, it is clear that the Framers and ratifiers of the Fourteenth Amendment counted the right '
+                              'to keep and bear arms among those fundamental rights necessary to our system of ordered '
+                              'liberty.'),
+                  Q(RAMOS, 'There can be no question either that the Sixth Amendment\'s unanimity requirement applies to state '
+                           'and federal criminal trials equally.')]),
+    ],
+    open=[
+        O('Which clause of the Fourteenth Amendment carries the Bill of Rights to the states?',
+          'In McDonald, Timbs and Ramos, Justice Thomas wrote separately to rest incorporation on the Privileges or Immunities '
+          'Clause, and in Timbs Justice Gorsuch wrote that it may be the appropriate vehicle as an original matter.',
+          [P('The Due Process Clause',
+             'The McDonald plurality kept to the Court\'s long practice of incorporating rights through due process rather '
+             'than reopen the Slaughter-House Cases.',
+             [Q(MCDONALD, 'For many decades, the question of the rights protected by the Fourteenth Amendment against state '
+                          'infringement has been analyzed under the Due Process Clause of that Amendment and not under the '
+                          'Privileges or Immunities Clause.', 'plurality:Alito')]),
+           P('The Privileges or Immunities Clause',
+             'Justice Thomas said the right to keep and bear arms is a privilege of American citizenship, and that a clause '
+             'guaranteeing only process cannot define the substance of rights.',
+             [Q(MCDONALD, 'I do so because the right to keep and bear arms is guaranteed by the Fourteenth Amendment as a '
+                          'privilege of American citizenship.', 'concurrence:Thomas')])]),
+    ])
+
+RICE_SF, CROSBY, WYETH, ARIZONA_US = 'scdb/1946-098', '1999/99-474', '2008/06-1249', '2011/11-182'
+
+E['preemption'] = dict(
+    arc='Rice v. Santa Fe Elevator (1947) started from the assumption that federal law does not displace the historic '
+        'police powers of the States unless that was the clear and manifest purpose of Congress, and listed the ways a '
+        'federal law can occupy a field. Crosby v. National Foreign Trade Council (2000) struck down a Massachusetts law '
+        'against companies doing business with Burma because it stood as an obstacle to a federal sanctions statute. Wyeth '
+        'v. Levine (2009) held that federal approval of a drug label did not bar a state failure-to-warn claim, and gave no '
+        'weight to the agency\'s new view that such claims were preempted. Arizona v. United States (2012) used both field '
+        'and obstacle preemption to strike down three provisions of a state immigration law.',
+    now='State law gives way when Congress says so expressly, when Congress has occupied a field, or when state law '
+        'conflicts with federal law, either because obeying both is impossible or because the state law stands as an '
+        'obstacle to the full purposes and objectives of Congress (Crosby, Arizona). In Wyeth and Arizona the Court began '
+        'from the Rice presumption in favor of the States\' historic police powers. Justice Thomas would no longer apply the '
+        'obstacle branch.',
+    steps=[
+        S('rice', '1947 to today', 'A presumption for state police powers, and the ways to occupy a field (Rice)',
+          'foundation',
+          'Illinois regulated grain warehouses that also held federal licenses under the United States Warehouse Act. Justice '
+          'Douglas, for the Court, started from the assumption that federal law leaves the States\' historic police powers in '
+          'place unless Congress clearly means otherwise, and listed ways that purpose can appear: a pervasive federal scheme, '
+          'a dominant federal interest, the object of the federal law, or a state policy at odds with it. Because a 1931 '
+          'amendment made the Secretary of Agriculture\'s authority exclusive, every matter the federal Act regulated was '
+          'closed to Illinois, but matters it did not reach stayed open. Justice Frankfurter, joined by Justice Rutledge, '
+          'dissented: he would have displaced only state rules that conflicted with the Secretary\'s powers.',
+          cases=[RICE_SF],
+          quotes=[Q(RICE_SF, 'So we start with the assumption that the historic police powers of the States were not to be '
+                             'superseded by the Federal Act unless that was the clear and manifest purpose of Congress.'),
+                  Q(RICE_SF, 'Into these fields it has not moved.')]),
+        S('obstacle', '2000', 'A state law that stands as an obstacle to a federal statute (Crosby)', 'applied',
+          'Massachusetts barred its agencies from buying from companies doing business with Burma. Three months later '
+          'Congress passed its own Burma sanctions, which gave the President power to add, lift or waive them. Justice Souter, '
+          'for the Court, held the state law preempted because it undercut the President\'s discretion, reached companies and '
+          'contracts the federal Act left alone, and complicated the President\'s effort to build a multilateral strategy. '
+          'The Court rejected the argument that shared goals, or Congress\'s silence, saved the state law. Justice Scalia, '
+          'joined by Justice Thomas, concurred only in the judgment, objecting to the Court\'s use of legislative history when '
+          'the statute was clear on its face.',
+          cases=[CROSBY],
+          quotes=[Q(CROSBY, 'What is a sufficient obstacle is a matter of judgment, to be informed by examining the federal '
+                            'statute as a whole and identifying its purpose and intended effects'),
+                  Q(CROSBY, 'Sanctions are drawn not only to bar what they prohibit but to allow what they permit, and the '
+                            'inconsistency of sanctions here undermines the congressional calibration of force.')]),
+        S('agency-views', '2009', 'Federal approval of a drug label does not bar a state warning claim (Wyeth)', 'applied',
+          'A Vermont jury found that the label on Wyeth\'s drug Phenergan, used to treat nausea, failed to warn adequately against '
+          'injecting it directly into a vein. Justice Stevens, for the Court, held the claim not preempted. It was not '
+          'impossible to obey both laws, because an FDA rule let Wyeth strengthen the warning before the agency approved the '
+          'change, and Wyeth offered no clear evidence the FDA would have rejected it. Nor was the claim an obstacle: Congress '
+          'had never preempted drug claims, and the FDA\'s 2006 preamble saying otherwise was adopted without notice and '
+          'reversed its earlier view, so the Court gave it no weight. Justice Breyer concurred, and Justice Thomas concurred '
+          'only in the judgment. Justice Alito, joined by the Chief Justice and Justice Scalia, dissented, saying the FDA had '
+          'weighed the risks of injecting it that way and that Geier v. American Honda (2000) required preemption.',
+          cases=[WYETH],
+          quotes=[Q(WYETH, 'Impossibility pre-emption is a demanding defense.'),
+                  Q(WYETH, 'The weight we accord the agency\'s explanation of state law\'s impact on the federal scheme '
+                           'depends on its thoroughness, consistency, and persuasiveness.'),
+                  Q(WYETH, 'The Court holds that a state tort jury, rather than the Food and Drug Administration (FDA), is '
+                           'ultimately responsible for regulating warning labels for prescription drugs.', 'dissent:Alito')]),
+        S('arizona', '2012', 'Field and obstacle preemption of a state immigration law (Arizona)', 'applied',
+          'The United States sued to stop four provisions of Arizona\'s S.B. 1070 before they took effect. Justice Kennedy, '
+          'for the Court, held that federal law occupies the field of alien registration, so Arizona could not add its own '
+          'crime for failing to carry registration papers. Making it a state crime for an unauthorized alien to seek work, and '
+          'letting officers arrest without a warrant anyone they had probable cause to believe had committed an offense making them removable, were obstacles to the system Congress '
+          'chose. The requirement that officers check immigration status could not be blocked before state courts had read '
+          'it. Justices Scalia, Thomas and Alito each concurred in part and dissented in part: Justice Scalia and Justice '
+          'Thomas would have upheld all four provisions, and Justice Alito would have upheld all but the registration crime. '
+          'Justice Kagan took no part.',
+          cases=[ARIZONA_US],
+          quotes=[Q(ARIZONA_US, 'Where Congress occupies an entire field, as it has in the field of alien registration, '
+                                'even complementary state regulation is impermissible.'),
+                  Q(ARIZONA_US, 'It follows that a state law to the contrary is an obstacle to the regulatory system '
+                                'Congress chose.'),
+                  Q(ARIZONA_US, 'Neither the Constitution itself nor even any law passed by Congress supports this result.',
+                    'part:Scalia')]),
+    ],
+    open=[
+        O('Should state law give way because it obstructs the purposes of a federal law?',
+          'Justice Thomas, concurring only in the judgment in Wyeth, said he could no longer join "purposes and objectives" '
+          'preemption, and in Arizona he would have upheld all four provisions because none conflicted with the ordinary '
+          'meaning of a federal statute. The Court applied obstacle preemption in Crosby and Arizona.',
+          [P('Obstacles count',
+             'The Court asks whether the state law frustrates what Congress set out to do, judged from the federal statute as '
+             'a whole.',
+             [Q(CROSBY, 'What is a sufficient obstacle is a matter of judgment, to be informed by examining the federal '
+                        'statute as a whole and identifying its purpose and intended effects')]),
+           P('Only the text preempts',
+             'Justice Thomas would give preemptive effect only to what the enacted text says or necessarily implies.',
+             [Q(WYETH, 'Because implied pre-emption doctrines that wander far from the statutory text are inconsistent '
+                       'with the Constitution, I concur only in the judgment.', 'concurrence:Thomas'),
+              Q(ARIZONA_US, 'Under the Supremacy Clause, pre-emptive effect is to be given to congressionally enacted laws, '
+                            'not to judicially divined legislative purposes.', 'part:Thomas')])]),
+    ])
+
+MCCARDLE, KLEIN, MARKAZI, PATCHAK = '1850-1900/74us506', 'scdb/1871-072', '2015/14-770', '2017/16-498'
+
+E['federal-jurisdiction'] = dict(
+    arc='Ex parte McCardle (1869) held that Congress may take away the Supreme Court\'s appellate jurisdiction, even over '
+        'a case already argued, because the Constitution gives that jurisdiction with such exceptions as Congress makes. '
+        'United States v. Klein (1872) held that Congress may not use a withdrawal of jurisdiction to prescribe how the '
+        'courts decide pending cases or to undo the effect of a presidential pardon. Boumediene v. Bush (2008) held that '
+        'removing habeas jurisdiction over Guantanamo detainees, without an adequate substitute, violated the Suspension '
+        'Clause. Bank Markazi v. Peterson (2016) read Klein narrowly, upholding a statute written for one consolidated '
+        'enforcement proceeding, and Patchak v. Zinke (2018) upheld, without a majority opinion, a law ending suits over one '
+        'parcel of land.',
+    now='Congress may make exceptions to the Supreme Court\'s appellate jurisdiction and limit the jurisdiction of the lower '
+        'federal courts, and it may change the law that governs pending cases even when the change decides them (McCardle, '
+        'Bank Markazi). It may not tell a court how to decide a case under the old law, impair a pardon, or take away habeas '
+        'corpus without an adequate substitute (Klein, Boumediene). Whether a law aimed at a single pending case crosses '
+        'that line divided the Court in Bank Markazi and Patchak.',
+    steps=[
+        S('mccardle', '1869 to today', 'Congress may make exceptions to the Court\'s appellate jurisdiction (McCardle)',
+          'foundation',
+          'William McCardle, a military prisoner, appealed the denial of habeas corpus under an 1867 Act. While his appeal '
+          'was pending, Congress repealed the part of that Act giving the Supreme Court appellate jurisdiction in such cases. Chief Justice '
+          'Chase, for the Court, held that the Constitution gives appellate jurisdiction subject to the exceptions Congress '
+          'makes, that the Court could not inquire into Congress\'s motives, and that without jurisdiction it could only '
+          'dismiss the appeal. The opinion added that the repeal left untouched the appellate power in habeas cases that the '
+          'Court had exercised before 1867.',
+          cases=[MCCARDLE],
+          quotes=[Q(MCCARDLE, 'The act of 1868 does not except from that jurisdiction any cases but appeals from Circuit '
+                              'Courts under the act of 1867.')]),
+        S('klein', '1872 to today', 'No rule of decision for pending cases dressed as a jurisdiction rule (Klein)',
+          'narrowed',
+          'The Court had held that a pardon proved loyalty for a claim to the proceeds of property seized in the Civil War. '
+          'While the government\'s appeal in Klein\'s case was pending, Congress provided that a pardon would instead prove '
+          'disloyalty and that the courts would lose jurisdiction over claims resting on pardons. Chief Justice Chase, for the '
+          'Court, held that this was not an exception to appellate jurisdiction but a rule for deciding pending cases in the '
+          'government\'s favor, and that it impaired the President\'s pardon power. Justice Miller, joined by Justice Bradley, '
+          'agreed that Congress could not limit the effect of a pardon but dissented on the ground that a disloyal owner kept '
+          'no right to the proceeds. In Bank Markazi (2016) the Court said Klein does not stop Congress from amending the law '
+          'that governs pending cases.',
+          cases=[KLEIN, MARKAZI],
+          quotes=[Q(KLEIN, 'We must think that Congress has inadvertently passed the limit which separates the legislative '
+                           'from the judicial power.'),
+                  Q(KLEIN, 'Now it is clear that the legislature cannot change the effect of such a pardon any more than '
+                           'the executive can change a law.'),
+                  Q(MARKAZI, 'Congress, our decisions make clear, may amend the law and make the change applicable to '
+                             'pending cases, even when the amendment is outcome determinative.')]),
+        S('suspension', '2008', 'Removing habeas jurisdiction requires an adequate substitute (Boumediene)', 'applied',
+          'The Military Commissions Act of 2006 took away the federal courts\' jurisdiction over habeas petitions from '
+          'detainees at Guantanamo Bay. Justice Kennedy, for five Justices, held that the Suspension Clause applies there and '
+          'that the review the Detainee Treatment Act provided was not an adequate substitute for habeas corpus, so the '
+          'Act operated as an unconstitutional suspension of the writ. Chief Justice Roberts and Justice Scalia each wrote a '
+          'dissent for four Justices.',
+          cases=[BOUMEDIENE],
+          quotes=[Q(BOUMEDIENE, 'We hold that those procedures are not an adequate and effective substitute for habeas '
+                                'corpus.')]),
+        S('one-case', '2016 to 2018', 'Laws aimed at particular pending litigation (Bank Markazi, Patchak)', 'applied',
+          'Bank Markazi upheld a statute that made assets named in one consolidated enforcement proceeding, brought by more '
+          'than 1,000 victims of terrorism sponsored by Iran, available to pay their judgments. Justice Ginsburg, for the '
+          'Court, said the statute changed the law and left the District Court to apply it; Chief Justice Roberts, joined by '
+          'Justice Sotomayor, dissented, saying Congress had decided the case. Patchak v. Zinke (2018) upheld a law directing '
+          'courts to dismiss suits relating to one parcel of land held in trust for a tribe. Justice Thomas wrote for four '
+          'Justices that the law validly stripped jurisdiction; Justice Ginsburg, joined by Justice Sotomayor, and Justice '
+          'Sotomayor separately concurred in the judgment, reading the law as restoring the government\'s immunity from suit; '
+          'Chief Justice Roberts, joined by Justices Kennedy and Gorsuch, dissented.',
+          cases=[MARKAZI, PATCHAK],
+          quotes=[Q(MARKAZI, 'In short, § 8772 changed the law by establishing new substantive standards, entrusting to the '
+                             'District Court application of those standards to the facts (contested or uncontested) found '
+                             'by the court.')]),
+    ],
+    open=[
+        O('When does a law aimed at one pending case decide it for the courts?',
+          'Bank Markazi was decided over a dissent by Chief Justice Roberts and Justice Sotomayor. In Patchak no opinion '
+          'drew a majority, and three Justices dissented on the ground that Congress had decided a single pending case.',
+          [P('Congress changed the law',
+             'The Bank Markazi majority said a statute that sets a new legal standard and leaves its application to the '
+             'court is valid even when it governs a small number of cases.',
+             [Q(MARKAZI, 'Congress, our decisions make clear, may amend the law and make the change applicable to pending '
+                         'cases, even when the amendment is outcome determinative.')]),
+           P('Congress decided the case',
+             'Chief Justice Roberts said a statute tailored to one proceeding, removing every defense in it, is no '
+             'different from a law saying which side wins.',
+             [Q(MARKAZI, 'Section 8772 decides this case no less certainly than if Congress had directed entry of judgment '
+                         'for respondents.', 'dissent:Roberts')])]),
+    ])
