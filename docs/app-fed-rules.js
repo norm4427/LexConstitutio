@@ -17,8 +17,10 @@
     ca11: { short: '11th', name: 'Eleventh Circuit', cite: '11th Cir. R.', who: 'U.S. Court of Appeals for the Eleventh Circuit', rev: (R, r) => `Last revised ${month(r[2])}` },
     ca10: { short: '10th', name: 'Tenth Circuit', cite: '10th Cir. R.', who: 'U.S. Court of Appeals for the Tenth Circuit',
       rev: (R, r) => r[2] ? `Changed from the ${R.previous.effective.slice(0, 4)} rules: ${esc(r[2])}` : `No change of substance from the ${R.previous.effective.slice(0, 4)} rules` },
-    ca6: { short: '6th', name: 'Sixth Circuit', cite: '6 Cir. R.', who: 'U.S. Court of Appeals for the Sixth Circuit', head: /^(6 Cir\. (?:R\.|I\.O\.P\.) \S+) (.*)/, what: r => esc(r[2]), count: n => `${fmt(n)} rules and procedures`,
-      rev: R => `Rules last amended ${day(R.effective)}; internal operating procedures last amended ${day(R.iop)}` },
+    ca6: { short: '6th', name: 'Sixth Circuit', cite: '6 Cir. R.', who: 'U.S. Court of Appeals for the Sixth Circuit', head: /^(6 Cir\. (?:R\.|I\.O\.P\.) \S+) (.*)/, count: n => `${fmt(n)} rules and procedures`,
+      what: r => esc(r[2]) + (r.am ? ' · amended' : '') + (r.pr ? ' · changes proposed' : ''),
+      rev: (R, r) => [r[0] && R.amended.groups.includes(r[0]) ? `Amended ${day(R.amended.date)} (${out(R.amended.notice, 'court’s notice')})` : `Rules last amended ${day(R.effective)}`,
+        `internal operating procedures last amended ${day(R.iop)}`].join('; ') + (r[0] && R.proposed.groups.includes(r[0]) ? `. Changes proposed ${day(R.proposed.date)}, comments due ${day(R.proposed.comments_due)}: ${out(R.proposed.notice, 'court’s notice')}` : '') },
   };
   const partOf = (kind, id) => kind === 'civil' ? 'civil' : id[0] === 'O' ? `criminal-o${Math.floor(parseInt(id.slice(1), 10) / 25)}` : 'criminal-general';
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -93,14 +95,16 @@
   function viewRules(X, c, params, head) {
     const K = CIRCUITS[c], R = rulesOf(X, c), n = R.rows.reduce((a, r) => a + r[4], 0), moved = R.transferred || {};
     title(`${K.name} Rules`);
+    if (R.amended) R.rows.forEach(r => { r.am = R.amended.groups.includes(r[0]); r.pr = R.proposed.groups.includes(r[0]); });
     const what = r => K.what ? K.what(r) : moved[r[0]] ? esc(moved[r[0]]) : r[4] ? plural(r[4], 'rule') : c === 'ca11' ? 'procedures' : 'one rule';
     const rows = R.rows.map(r => `<li data-t="${esc(('rule ' + r[0] + ' ' + r[1]).toLowerCase())}"><a href="${LR}/${c}/${r[0]}"><b>${r[0]}</b> <span>${esc(r[1])}</span></a><em>${what(r)}${R.previous && r[2] ? ' · changed' : ''}</em></li>`).join('');
-    const intro = c === 'ca11' || c === 'ca6' ? `Read the ${K.name}’s rules and internal operating procedures, numbered to match the Federal Rules of Appellate Procedure.`
+    const intro = c === 'ca6' ? `Read the ${K.name}’s rules and internal operating procedures, numbered to match the Federal Rules of Appellate Procedure. The court amended ${esc(R.amended.rules)} on ${day(R.amended.date)}, and on ${day(R.proposed.date)} it proposed changes to ${esc(R.proposed.rules)}, with comments due ${day(R.proposed.comments_due)}; the text here is the rules in force.`
+      : c === 'ca11' ? `Read the ${K.name}’s rules and internal operating procedures, numbered to match the Federal Rules of Appellate Procedure.`
       : `Read the ${K.name}’s rules, numbered to match the Federal Rules of Appellate Procedure. The ones marked changed differ from the ${R.previous.effective.slice(0, 4)} rules.`;
     app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${LR}">Local rules</a>`, `<span>${K.name}</span>`), `${K.name} Rules`, intro, `<p class="asof">${inForce(R).replace(/^./, x => x.toUpperCase())}</p>`)}
       <section class="section code-body">${search('fr-q', params.get('q'), 'A rule number or subject, such as 28 or briefs', 'Find a rule')}
         ${group('Rules by subject', plural(R.rows.length, 'subject'), rows, true)}
-        <p class="muted-line"><span>${out(R.url, c === 'ca11' ? 'The court’s PDF, with its addenda and forms' : c === 'ca6' ? 'The court’s PDF, with the federal rules and its guide to electronic filing' : 'The court’s PDF, with its forms, appendices and plans')}${R.memo ? ` · ${out(R.memo, 'Clerk’s memo on the changes')}` : ''}${R.previous ? ` · ${out(R.previous.rules, `${R.previous.effective.slice(0, 4)} rules${live(R) ? '' : ', in force now'}`)}` : ''}</span></p>${rulesCredit(c, R)}</section></div>`;
+        <p class="muted-line"><span>${out(R.url, c === 'ca11' ? 'The court’s PDF, with its addenda and forms' : c === 'ca6' ? 'The court’s PDF, with the federal rules and its guide to electronic filing' : 'The court’s PDF, with its forms, appendices and plans')}${R.memo ? ` · ${out(R.memo, 'Clerk’s memo on the changes')}` : ''}${R.amended ? ` · ${out(R.amended.notice, `Notice of the ${day(R.amended.date)} amendments`)} · ${out(R.proposed.notice, `Proposed changes, ${day(R.proposed.date)}`)}` : ''}${R.previous ? ` · ${out(R.previous.rules, `${R.previous.effective.slice(0, 4)} rules${live(R) ? '' : ', in force now'}`)}` : ''}</span></p>${rulesCredit(c, R)}</section></div>`;
     mountFilter('fr-q', 'subject');
   }
   function viewRule(X, c, n, head) {

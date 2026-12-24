@@ -635,12 +635,18 @@ def build_ca6(L, argv):
             g = own.get((m[1], m[2]))
             if g:
                 r['l'][m[0]] = f'#/code/local-rules/ca6/{g}'
+    A, P = T['amended'], T['proposed']
+    for k, phrase in A['new_text'].items():   # the file must hold the text the court's last notice adopted
+        if k not in R or ' '.join(words(phrase)) not in ' '.join(words(' '.join(R[k]['x']))):
+            raise SystemExit(f'ca6: rule {k} lacks the text adopted on {A["date"]}: "{phrase}"')
     if '--check' in argv:
         ca6_check(pages, G, R)
     write('ca6-rules', 'FED_RULES_TEXT', dict(R), 'ca6-rules')
     print('ca6:', len(R), 'groups with text,', sum(r[4] for r in rows), 'rules and procedures; all reserved:', empty)
     return {'effective': T['rules_amended'], 'iop': T['iop_amended'], 'url': T['sources']['rules'], 'home': T['sources']['rules_home'],
-            'sets': CA6_SETS, 'rows': rows}
+            'sets': CA6_SETS, 'rows': rows,
+            'amended': {k: A[k] for k in ('date', 'notice', 'rules', 'groups')},
+            'proposed': {k: P[k] for k in ('date', 'comments_due', 'notice', 'rules', 'groups')}}
 
 
 def ca6_check(pages, G, R):

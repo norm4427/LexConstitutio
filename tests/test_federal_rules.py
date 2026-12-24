@@ -88,6 +88,11 @@ class Data(unittest.TestCase):
         self.assertIn('# 6 Cir. I.O.P. 105 Complaints of Judicial Misconduct', heads)
         self.assertNotIn('# 6 Cir. R. 7 [Reserved]', heads)
         self.assertEqual(set(R['sets']), {'100', '200'})
+        self.assertEqual(R['effective'], '2026-07-13')
+        self.assertEqual(R['amended']['groups'], ['10', '25', '32', '46'])   # the court's notice of July 13, 2026
+        self.assertEqual(R['proposed']['comments_due'], '2027-02-22')   # proposed November 23, 2026
+        self.assertIn('Fed. R. App. P. 32(g) must immediately follow', ' '.join(T['32']['x']))
+        self.assertNotIn('The NDA does not replace the proof of service', ' '.join(T['25']['x']))   # struck on July 13
         for k, t in T.items():
             for cite, href in t['l'].items():
                 self.assertNotRegex(href, r'^#/code/local-rules/ca6/(?!(' + '|'.join(map(re.escape, T)) + r')$)', cite)
