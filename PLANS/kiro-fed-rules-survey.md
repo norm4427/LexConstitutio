@@ -300,3 +300,90 @@ circuit's own text kept and the federal rules dropped.
 - Coming change: dated December 1, 2026, incorporating the final Rule 32 amendment; no later dated
   change read.
 - Date read: 2026-12-24.
+
+## District courts
+
+### nysd — Southern District of New York
+- Rules page: https://www.nysd.uscourts.gov/rules
+- Current file: "Local Rules of United States District Courts for the Southern and Eastern Districts of
+  New York" (the joint EDNY/SDNY rules),
+  https://www.nysd.uscourts.gov/sites/default/files/local_rules/2027-01-04%20-%20EDNY%20and%20SDNY%20Joint%20Local%20Rules%20As%20Amended.pdf
+  — PDF with a text layer, ~147 printed pages, "Effective January 4, 2027" (the January 2, 2026 version
+  is still linked and is the one in force until January 4, 2027). One file. It holds the Local Civil
+  Rules and Local Criminal Rules only. A separate "Rules for the Division of Business Among District
+  Judges" PDF (effective Feb 12, 2026) holds case-assignment rules.
+- Mixed in: Local Criminal Rules (in the same file); "COMMITTEE NOTE" and "PRE-2024 COMMITTEE NOTE"
+  blocks after rules (the courts' own drafting notes). No FRCP text reproduced; no forms table and no
+  commercial publisher name seen.
+- robots.txt (www.nysd.uscourts.gov/robots.txt, read): Drupal-9 style, `User-agent: *`, no crawl-delay,
+  disallows /core/, /profiles/, /admin/, /search/, /media/oembed; the rules at /sites/default/files/ are
+  allowed. No AI or Claude agent named. (The site has a filer-facing "Artificial Intelligence Guidance"
+  page about using AI in a case; it is not a robots or reuse term.)
+- Terms: footer "Privacy Policy" (read) covers only PACER/electronic-case-file access and the Judicial
+  Conference e-government policy. The words permission, consent, reproduce, republish, redistribute,
+  copyright, license and automated do not appear.
+- Marking: headings "Local Civil Rule 1.1. Application of Rules"; rules keyed to the FRCP/FRCrP number
+  with a decimal part; withdrawn rules marked "[Withdrawn]"; a table of contents lists every rule with a
+  page.
+- Difference from the ca10 layout: this is a district trial-court file (civil and criminal rules keyed
+  to FRCP/FRCrP numbers), not an appellate rules file, so it has no FRAP structure to match. But like
+  ca10 it is one PDF with a text layer, a page-numbered table of contents and decimal rule numbers
+  ("Local Civil Rule 7.1"); the FRCP text is not reproduced, so less stripping than the appellate files.
+  It does interleave civil and criminal rules and carries committee notes a reader would mark separately.
+- Coming change: a new edition takes effect January 4, 2027 (a redline notice is posted); it is dated
+  and known.
+- Date read: 2026-12-24.
+
+### nyed — Eastern District of New York
+- Rules page: https://www.nyed.uscourts.gov/federal-court-rules
+- Current file: the same joint "Local Rules of United States District Courts for the Southern and
+  Eastern Districts of New York" as nysd (see above), effective January 4, 2027. The nyed rules page
+  itself links its judges' individual practices and the FRCP (out to uscourts.gov) rather than the joint
+  PDF directly; the joint PDF is hosted on the nysd site. So the two districts share one rules file;
+  format, page count, mixing and date are as for nysd.
+- Mixed in: as nysd (Local Civil + Local Criminal Rules, committee notes).
+- robots.txt (www.nyed.uscourts.gov/robots.txt, read): same Drupal-9 pattern as nysd, `User-agent: *`,
+  disallows /core/, /profiles/, /admin/, /search/, /media/oembed; nothing on the rules. No AI or Claude
+  agent named.
+- Terms — caution: the nyed site footer reads "Copyright © 1997-2026 U.S. District Court - Eastern New
+  York. All rights reserved." on every page (the rules page and the policy page). Its "Security &
+  Privacy Policy" (read) has Security, Privacy, a Links Policy and an OTCnet note, and says "The public
+  is authorized to read all pages that are not protected by password or other access controls." The
+  words permission, reproduce, republish, redistribute, license and automated do not otherwise appear;
+  "consent" appears only re system-monitoring. The "All rights reserved" footer is a reuse flag on the
+  nyed website, though the rules themselves are government works / edicts of government and the joint
+  rules file is served from the nysd host, which carries no such notice.
+- Marking: as nysd (the same file).
+- Difference from the ca10 layout: as nysd (district civil/criminal rules file, one PDF, text layer,
+  page-numbered contents, decimal rule numbers).
+- Coming change: January 4, 2027 edition, as nysd.
+- Date read: 2026-12-24.
+
+### ilnd — Northern District of Illinois
+- Rules page: https://www.ilnd.uscourts.gov/LandingPage.php?page=local_rules
+- Current file: "Local Rules (PDF Version)",
+  https://www.ilnd.uscourts.gov/_assets/_documents/_rules/LRRULES.pdf — PDF with a text layer, ~160
+  printed pages, "effective September 1, 1999 with amendments through May 4, 2026". One file for the
+  Local (civil) Rules, with a table of contents, an index and a statutes table. The Local Criminal,
+  Admiralty and Patent Rules and the Internal Operating Procedures (intops03.pdf) are separate; the
+  rules are also rendered as HTML on the site.
+- Mixed in: the court's own "(Comment)" notes after some rules; an index and a table of cited statutes;
+  one section heading "IV. Federal Rule of Civil Procedure 56 and Local Rule 56.1" suggests FRCP 56 text
+  may be quoted beside Local Rule 56.1 (not fully verified). No forms table reproduced in the main body
+  and no commercial publisher name seen.
+- robots.txt: www.ilnd.uscourts.gov/robots.txt returns 404 (no file); nothing disallowed. No AI or
+  Claude agent named (no robots.txt). The site has a filer-facing "Using Generative Artificial
+  Intelligence (GenAI) in Your Court Case" page; it is not a robots or reuse term.
+- Terms: the page footer reads "©2025" and "Notice: This is a restricted website for official U.S. Court
+  business only. Unauthorized entry is prohibited and subject to prosecution under Title 18 of the U.S.
+  Code. All activities and access attempts are logged." No separate privacy/terms page was linked from
+  the footer read. The words permission, consent, reproduce, republish, redistribute, license and
+  automated do not appear; "copyright" appears only as the "©2025" site-footer mark.
+- Marking: headings "LR 3.1. Designation Sheet", "LR 7.1. Briefs: Page Limit"; rules keyed to the FRCP
+  number with a decimal part; a table of contents with page numbers and a back-of-book index.
+- Difference from the ca10 layout: a district civil-rules file, not an appellate file, so no FRAP to
+  match. Like ca10 it is one PDF with a text layer and a page-numbered contents; rule numbers are
+  decimal ("LR 7.1"). The criminal, admiralty and patent rules and the IOPs are separate files, and the
+  main file adds an index and a statutes table a reader would skip.
+- Coming change: none dated beyond "amendments through May 4, 2026".
+- Date read: 2026-12-24.
