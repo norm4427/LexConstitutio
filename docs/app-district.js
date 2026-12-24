@@ -1,5 +1,5 @@
 /* Cases > District courts (PLANS/district-courts.md): constitutional decisions of federal trial courts, linked to their appeals: the District of
-   Columbia's and the Southern District of New York's. Loaded on first visit to #/district-courts or #/district-court/... by app.js.
+   Columbia's, the Southern District of New York's and the Northern District of California's. Loaded on first visit to #/district-courts or #/district-court/... by app.js.
    Data (scripts/district_courts.py): data/district-courts.js (counts); on the R2 mirror site/district/<court>-<decade>.js (one entry per decision),
    site/district-cite/<court>-<decade>.js (the court's own citing and cited decisions) and district/op/<court>/<year>/<id>.js (the opinion,
    shown with app-opinion.js). */
