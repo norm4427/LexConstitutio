@@ -37,7 +37,7 @@ West Virginia (Dec 22): one search lists the active rules; each rule's page list
 
 Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.
 
-Montana (Dec 24): lists of titles, chapters and subchapters, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. The reader's chapter is the state's (20.13), with subchapters as headings. Repealed and transferred rules are listed without text. Not to be published until someone has read the site's Disclaimer PDF, which answers 403.
+Montana (Dec 24): lists of titles, chapters and subchapters, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. The reader's chapter is the state's (20.13), with subchapters as headings. Repealed and transferred rules are listed without text. Its Disclaimer PDF answers 403; Jack cleared publishing on Dec 24, the state's own rule text only.
 
 Kansas (Dec 24): not used. Same system as Montana, but the site shows a captcha to GitHub's machines.
 
@@ -45,7 +45,7 @@ Wisconsin (Dec 24): not used. The Legislature says it restricts automated traffi
 
 Delaware (Dec 24): the JSON the site's own page loads. The reader's chapter is the regulation (5 DE Admin. Code 101) and its sections are the "1.0" headings; one printed without numbered sections stands as a single section. Older pages have lost their section signs in the state's own copy, which are put back only where a number follows. Statute links use the title named in the citation, since Delaware's section numbers start again in every title.
 
-New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 11 seconds between requests as robots.txt asks. The state's chapter (Env-Wq 1000) is the reader's. Statutes come from the table in each chapter's appendix. Revision notes list rules by number too: a number without a "Source." note is put back among the notes. Built with `hold` only: the pages are silent on reuse and the site's policy page answers 403, so someone has to read it before publishing.
+New Hampshire (Dec 24): Word pages saved as HTML, one or more chapters in each, 11 seconds between requests as robots.txt asks. The state's chapter (Env-Wq 1000) is the reader's. Statutes come from the table in each chapter's appendix. Revision notes list rules by number too: a number without a "Source." note is put back among the notes. The site's policy page answers 403; Jack cleared publishing on Dec 24, the state's own rule text only: `borrowed()` takes out a private group's text that a rule reprints by permission.
 
 Rhode Island (Dec 24): a subchapter's page lists its parts, and a part's page holds the whole regulation with its Word styles as classes, which give the sections and depths. The reader's chapter is the part (100-RICR-40-00-1). Every section carries the authority named on the page's Overview tab. Parts marked inactive are left out.
 

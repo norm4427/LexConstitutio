@@ -129,7 +129,7 @@ def fetch():
         first = get(home + ('index.html' if kind == 'd' else '')).decode('utf-8', 'replace')
         pages = list(dict.fromkeys(re.findall(rf'(?i)href="?({rx})', first)))
         if len(pages) < {'d': 30, 'wr': 50, 'wq': 50, 'dw': 3}[kind]:
-            raise SystemExit('the list of years is shorter than expected: stopping')
+            raise SystemExit(f'{kind}: {len(pages)} years listed, fewer than expected ({len(first)} characters, title {re.findall("<title>(.*?)</title>", first, re.S)[:1]}): stopping')
         for n, u in enumerate(pages):
             p = os.path.join(RAW, 'ls', f'{kind}={u}')
             if not os.path.exists(p) or re.search(rf'{this}|{this - 1}|{str(this)[2:]}\.|{str(this - 1)[2:]}\.', u) or kind == 'd' and n == len(pages) - 1:
