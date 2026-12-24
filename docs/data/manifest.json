@@ -239,13 +239,13 @@
   {
    "name": "site/district",
    "what": "Files served from storage: district",
-   "files": 14,
+   "files": 28,
    "address": "https://opinions.lexconstitutio.com/site/district/"
   },
   {
    "name": "site/district-cite",
    "what": "Files served from storage: district-cite",
-   "files": 12,
+   "files": 24,
    "address": "https://opinions.lexconstitutio.com/site/district-cite/"
   },
   {
