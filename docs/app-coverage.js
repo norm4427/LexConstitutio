@@ -66,7 +66,7 @@
           <li><a href="#/code/local-rules">Court rules</a><span>The national rules, links to every federal court’s local rules, and the Tenth and Eleventh Circuits’ rules, and the Eleventh’s <a href="#/code/jury">jury instructions</a>.</span></li>
           <li><a href="#/code/cfr">Code of Federal Regulations</a><span>All titles, current text.</span></li>
           <li><a href="#/code/regs">State regulations</a><span>${D.n.regs.map(r => esc(r[1])).join(', ')}. ${fmt(D.n.regs.reduce((a, r) => a + r[2], 0))} rules.</span></li>
-          <li><a href="#/code/guidance">Agency guidance</a><span>${fmt(D.n.guidance)} documents announced in the Federal Register since 1994.</span></li>
+          <li><a href="#/code/guidance">Agency guidance</a><span>${fmt(D.n.guidance)} documents announced in the Federal Register since 1994, and a hand-read list of <a href="#/code/guidance/court">court rulings that set guidance aside</a>.</span></li>
           <li><a href="#/code/agency/all">Agency decisions</a><span>Which agencies are here, and which are not.</span></li>
         </ul>
         <p class="muted-line"><a href="data/manifest.json" download="lex-constitutio-coverage.json">Download the list of collections</a>, with the number of files and records in each (JSON).</p>
