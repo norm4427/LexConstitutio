@@ -62,6 +62,7 @@
       { label: 'Trial courts', pages: [
         ['district', '#/district-courts', 'District court decisions', 'Federal trial courts in Washington and New York, and the appeals', { tab: 'District courts', on: /^#\/district-courts?(\/|\?|$)/, words: 'ddc d.d.c. sdny s.d.n.y. southern district new york federal trial court f. supp. injunction' }],
         ['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }],
+        ['trade', '#/trade-court', 'Court of International Trade', 'Tariffs, dumping cases and customs duties', { tab: 'Trade court', words: 'cit tariff ieepa section 232 section 301 antidumping countervailing customs court' }],
         ['fisa', '#/fisa-court', 'Foreign intelligence court', 'Rulings on national security surveillance', { tab: 'FISA court', words: 'fisc fiscr foreign intelligence surveillance court nsa section 702 section 215 wiretap' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },

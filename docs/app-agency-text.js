@@ -10,6 +10,8 @@
            data in military/, built by scripts/military_appeals.py
      fisa    the Foreign Intelligence Surveillance Court and its Court of Review, under Cases, #/fisa-court[/<id>],
            data in site/fisa/, built by scripts/fisa_court.py
+     trade   the Court of International Trade, under Cases, #/trade-court[/<year>-<slip opinion number>],
+           data in trade/, built by scripts/trade_court.py
      claims  the Court of Federal Claims, a court and not an agency: its own page under Cases, #/federal-claims[/<year>-<docket>-<n>],
            data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
@@ -71,6 +73,15 @@
       no: r => [!r[4] || r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'CourtListener', file: 'CourtListener copy',
       other: { rx: /./, url: id => `https://www.courtlistener.com/opinion/${id.split('-c')[1]}/x/`, site: 'CourtListener', file: 'CourtListener copy' },
       later: 'Names of children and of people described as victims of sexual offenses are replaced by initials here, as are some other personal details. Subjects are found by the words an opinion uses. Supreme Court review is shown for decisions the Court heard and decided; check later history before relying on an opinion.' },
+    trade: { tab: 'Trade court', title: 'Court of International Trade', years: true, exact: true, root: '#/trade-court', r2: 'https://opinions.lexconstitutio.com/trade/',
+      crumbs: ['<a href="#/scotus">Cases</a>'], home: 'https://www.govinfo.gov/app/collection/uscourts/national/cit', by: 'U.S. Government Publishing Office (GovInfo), from the court',
+      intro: n => `Find and read ${n} opinions since 2007 of the court that hears challenges to tariffs and other trade rulings: the President’s power over tariffs, dumping and subsidy cases, and customs duties.`,
+      hint: 'A name, Slip Op. 25-66, or a judge', rx: /(\d{1,4})\s*(C\.?\s?I\.?\s?T\.?|Cust\.?\s*Ct\.?|F\.?\s*Supp\.?(?:\s*[23]d)?)\s*(?:at\s*)?(\d{1,4})/i,
+      series: m => /^cu/i.test(m[2]) ? 'Cust. Ct.' : /^c/i.test(m[2]) ? 'C.I.T.' : 'F. Supp.' + (/[23]d/i.exec(m[2]) || []).map(x => ' ' + x.toLowerCase()).join(''),
+      name: n => n, who: b => /^Three/.test(b) ? b : 'Judge ' + b,
+      paren: r => 'Ct. Int’l Trade ' + (/^\d/.test(r[13]) ? r[3] : day(r[10])),
+      no: r => [!r[4] || r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'govinfo.gov', file: 'Official PDF',
+      later: 'Opinions before 2007, including the earlier Customs Court’s, are not here yet. Short orders and judgments without an opinion are left out. The line under a name is the court’s own summary. Constitutional subjects are found by the words an opinion uses. Appeals are shown only when the higher court’s decision is on this site, so check later history before relying on an opinion.' },
     fisa: { tab: 'Foreign intelligence court', title: 'Foreign intelligence surveillance court', years: true, exact: true, whole: true, root: '#/fisa-court', r2: 'https://opinions.lexconstitutio.com/site/fisa/', from: 'The court',
       crumbs: ['<a href="#/scotus">Cases</a>'], home: 'https://www.fisc.uscourts.gov/public-filings', by: 'U.S. Foreign Intelligence Surveillance Court and Court of Review',
       intro: n => `Read ${n} public opinions and orders of the court that approves national security surveillance and of its Court of Review: telephone records, internet collection, the Fourth Amendment and the public’s right to see secret rulings.`,
@@ -263,7 +274,7 @@
           <section class="section" style="padding-top:20px">
             <p class="muted-line"><span>${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${no ? ` · ${esc(no)}` : ''} · <a href="${esc(url)}" target="_blank" rel="noopener">${o ? o.file : K.file} ↗</a>${r[12] ? ` · <a href="${esc(r[12])}" target="_blank" rel="noopener">Digest ↗</a>` : ''}</span></p>
             ${treat.some(t => t[1]) ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
-            ${T.ap && T.ap.length ? `<div class="agd-later"><b>${K.up || 'Appeals in this case'}</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (${K.up ? '' : 'Fed. Cir. '}${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
+            ${T.ap && T.ap.length ? `<div class="agd-later"><b>${K.up || 'Appeals in this case'}</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (${K.up || x[0].startsWith('#/case/') ? '' : 'Fed. Cir. '}${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
             ${T.later && T.later.length ? `<div class="agd-later"><b>${K.past || 'Court review'}</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
             ${r[14] || K.rep !== 'E.A.D.' && !K.state ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>${K.state && notes[1] ? `<p class="ag-dig agd-note" style="margin-bottom:14px"><b>${K.sum || "Board's summary"}:</b> ${esc(notes[1])}</p>` : ''}`}
             ${T.scan === 4 ? '<p class="muted-line"><span>This text comes from a scan of the printed reports and can have misread letters. Check a quotation against the printed volume.</span></p>' : T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
@@ -295,5 +306,6 @@
     (id, I, sub) => I ? `<div class="seg fr-tabs"><a href="${ROOT}" class="${sub.startsWith(only) ? '' : 'on'}">All cases</a><a href="${ROOT}?s=${only}" class="${sub.startsWith(only) ? 'on' : ''}">${label} (${fmt(I[count])})</a></div>` : '');
   window.LexFederalClaims = courtPage('claims', 'Takings', 'Takings', 'takings');
   window.LexMilitary = courtPage('military', 'Constitution', 'Constitutional questions', 'constitution');
+  window.LexTrade = courtPage('trade', 'Constitution', 'Constitutional questions', 'constitution');
   window.LexFisa = courtPage('fisa', 'Constitution', 'Constitutional questions', 'constitution');
 })();
