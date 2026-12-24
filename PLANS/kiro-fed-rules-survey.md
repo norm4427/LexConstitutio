@@ -203,3 +203,100 @@ circuit's own text kept and the federal rules dropped.
   part-numbering differs; the IOPs are a separate file on another host rather than in the same PDF.
 - Coming change: none announced; dated June 17, 2024.
 - Date read: 2026-12-24.
+
+### ca9 — Ninth Circuit
+- Rules page: https://www.ca9.uscourts.gov/rules/ (page "Last updated December 17, 2026")
+- Current file: the "Rules Handbook",
+  https://cdn.ca9.uscourts.gov/datastore/uploads/frap-June%201%202026.pdf (on the cdn host) — PDF with a
+  text layer, ~200 printed pages, "1 June 2026" on the title page, "effective June 1, 2026" per the
+  page. One file. By the page's own description it contains the Federal Rules of Appellate Procedure,
+  the Ninth Circuit Rules, and "Circuit Advisory Committee Notes, which follow certain rules." The
+  General Orders (the court's internal operating procedures) are a separate PDF
+  (General%20Orders%20Effective%2010.27.2026.pdf).
+- Mixed in: the full FRAP text; Circuit Advisory Committee Notes after certain rules (the court's own
+  committee notes). A Preamble, Foreword, Court Structure and Procedures and a judges list at the front.
+  No forms table or commercial publisher name seen in the parts read. (PLANS records the Ninth Circuit
+  *jury-instruction* site as answering scripts with empty pages; that is the separate ce9.uscourts.gov
+  manuals site, not this rules handbook, which the generic agent fetched in full.)
+- robots.txt: www.ca9.uscourts.gov/robots.txt is `User-agent: *` / `Allow: /` (fully open). The handbook
+  is on cdn.ca9.uscourts.gov, whose robots.txt (read) is `User-agent: *` / `Allow: /` and disallows only
+  /datastore/newsletters/ and /newsletters/; the handbook at /datastore/uploads/ is allowed. No AI or
+  Claude agent named on either host.
+- Terms: footer "Privacy Policy" (www.ca9.uscourts.gov/privacy-policy, read): standard federal-judiciary
+  privacy and security notice; "we do not collect information for commercial marketing"; a Third-Party
+  Privacy Policies section links out to YouTube. The words permission, consent, reproduce, republish,
+  redistribute, copyright, license and automated do not appear.
+- Marking: FRAP rules headed "FRAP 3. Appeal as of Right—How Taken"; the circuit's rules "Circuit Rule
+  1-1. Title", "Circuit Rule 3-2. ..." (hyphenated numbering); committee notes headed "Circuit Advisory
+  Committee Note to Rule 3-2"; a table of contents lists every FRAP rule, circuit rule and note with a
+  page.
+- Difference from the ca10 layout: like ca10 it is one PDF interleaving FRAP and the circuit's own rules
+  (headed "Circuit Rule n-n" rather than "10th Cir. R. n"), so FRAP would be stripped similarly. The
+  extra element is the "Circuit Advisory Committee Note" blocks after some rules, which a reader would
+  have to mark or keep separate (ca10 has no such notes in its rules file). The IOPs (General Orders) are
+  a separate file, as with ca8.
+- Coming change: a proposed change to Circuit Rule 29 is out for public comment by December 31, 2026 (a
+  proposal, not yet effective).
+- Date read: 2026-12-24.
+
+### cadc — D.C. Circuit
+- Rules page: https://www.cadc.uscourts.gov/rules-procedures → subpage
+  https://www.cadc.uscourts.gov/circuit-rules-procedures
+- Current file: "Circuit Rules",
+  https://www.cadc.uscourts.gov/sites/cadc/files/rules-RulesFRAP20261201.pdf — PDF with a text layer,
+  ~190 printed pages, title "CIRCUIT RULES ... (Together with the corresponding Federal Rules of
+  Appellate Procedure)"; Circuit Rules effective January 1, 1994, as amended through December 4, 2025;
+  Federal Rules through December 1, 2026. One file. A separate "Handbook of Practice and Internal
+  Procedures" PDF (rules-Handbook20260917.pdf) holds the internal procedures.
+- Mixed in: the full FRAP text (each FRAP rule with its corresponding D.C. Circuit rule under it); an
+  "Appendix of Forms for the Federal Rules of Appellate Procedure"; and an Appendix to the Circuit Rules
+  with the fee schedules, the Rules of Disciplinary Enforcement and the Appellate Mediation Program. No
+  committee drafting notes and no commercial publisher name seen.
+- robots.txt (www.cadc.uscourts.gov/robots.txt, read): standard Drupal file, `User-agent: *`,
+  `Crawl-delay: 10`; nothing under /sites/ disallowed. No AI or Claude agent named.
+- Terms: footer "Privacy Policy" (read; the page even carries a "This is a sample privacy policy" note):
+  standard federal-judiciary privacy and security notice. The words permission, consent, reproduce,
+  republish, redistribute, copyright, license and automated do not appear.
+- Marking: title/running head "Table of Contents"; rules numbered to match FRAP with subparts (a), (b),
+  (c); the circuit's own rules are cited "D.C. Cir. Rule n" in the text (e.g. "D.C. Cir. Rule 5(b)"); a
+  table of contents lists each rule and subpart.
+- Difference from the ca10 layout: one PDF that interleaves FRAP and the D.C. Circuit's own rules, so
+  FRAP would be stripped like ca10's. But the D.C. Circuit's rules carry the FRAP number itself (e.g.
+  "D.C. Cir. Rule 28") with lettered subparts rather than ca10's decimal parts (28.1, 28.2); there is
+  also a forms appendix and a rules appendix (fee schedules, discipline, mediation) at the end that a
+  reader would skip or treat separately.
+- Coming change: Circuit Rules "as amended through December 4, 2025"; a "Proposed Amendments to Circuit
+  Rules" page exists but no future dated change was read.
+- Date read: 2026-12-24.
+
+### cafc — Federal Circuit
+- Rules page: https://www.cafc.uscourts.gov/home/rules-procedures-forms/federal-local-rules-of-appellate-procedure/
+- Current file: "Rules of Practice",
+  https://www.cafc.uscourts.gov/wp-content/uploads/RulesProceduresAndForms/FederalCircuitRules/FederalCircuitRulesofPractice.pdf
+  — PDF with a text layer, ~240 printed pages, title page "RULES OF PRACTICE ... December 1, 2026"
+  (page 2: "Incorporating final amendments to Federal Circuit Rule 32; Practice Note Rule 32"). One
+  file. It bundles the Federal Rules of Appellate Procedure, the Federal Circuit Rules, Practice Notes,
+  and the Federal Circuit Attorney Discipline Rules. The Internal Operating Procedures are a separate
+  page.
+- Mixed in: the full FRAP text; the court's own "Practice Notes to Rule n" after many rules; the Federal
+  Circuit Attorney Discipline Rules at the end. No forms table or commercial publisher name seen in the
+  parts read (the court lists an Advisory Council of named practitioners who advise on the rules, but the
+  rules and practice notes are the court's own; the discipline rules are the court's).
+- robots.txt (www.cafc.uscourts.gov/robots.txt, read): `User-agent: *` with an empty `Disallow:` (a Yoast
+  block) — nothing disallowed. No AI or Claude agent named. The PDF is under /wp-content/uploads/, not
+  disallowed.
+- Terms: footer "Website Policies" (read). It has Disclaimers ("should not be cited as legal
+  authority"), a Privacy Notice, a Security Notice and a Technical note. The words permission, consent,
+  reproduce, republish, redistribute, copyright, license and automated do not appear; commercial appears
+  only in "commercial entities" (outside links) and "commercial marketing" (visitor data).
+- Marking: TOC interleaves "Federal Rule of Appellate Procedure n", "Federal Circuit Rule n" and
+  "Practice Notes to Rule n", each with a page; headings "RULE 10. ACCESS TO INFORMATION" in the
+  discipline part; subparts lettered and numbered (a), (1).
+- Difference from the ca10 layout: one PDF interleaving FRAP and "Federal Circuit Rule n" rules, so FRAP
+  would be stripped as in ca10. The circuit's rules carry the FRAP number itself ("Federal Circuit Rule
+  10") rather than ca10's decimal parts; the extra "Practice Notes to Rule n" blocks and the
+  attorney-discipline rules would have to be marked or kept separate. (Note: the courts.json jury table
+  says the Federal Circuit posts no pattern jury instructions, as it hears patent and claims appeals.)
+- Coming change: dated December 1, 2026, incorporating the final Rule 32 amendment; no later dated
+  change read.
+- Date read: 2026-12-24.
