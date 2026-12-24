@@ -80,6 +80,9 @@ INFO = {
     'ri': {'state': 'Rhode Island', 'name': 'Rhode Island Code of Regulations', 'cite': '', 'sec': '', 'ch': '',
            'by': 'Rhode Island Department of State', 'home': 'https://rules.sos.ri.gov/Organizations',
            'url': 'https://rules.sos.ri.gov/regulations/Part/{ri}', 'short': 'RICR', 'min': [1000, 8000]},
+    'ar': {'state': 'Arkansas', 'name': 'Code of Arkansas Rules', 'cite': '', 'sec': '', 'ch': '',
+           'by': 'Arkansas Bureau of Legislative Research', 'home': 'https://codeofarrules.arkansas.gov/',
+           'url': 'https://codeofarrules.arkansas.gov/', 'short': 'CAR', 'min': [600, 9000]},
     'de': {'state': 'Delaware', 'name': 'Delaware Administrative Code', 'cite': '', 'sec': '', 'ch': '',
            'by': 'Delaware Registrar of Regulations', 'home': 'https://regulations.delaware.gov/AdminCode',
            'url': 'https://regulations.delaware.gov/AdminCode/{de}', 'short': 'DE Admin. Code', 'min': [1000, 5000]},
@@ -2487,8 +2490,64 @@ def ocean(c, codes):
     return '', pre, secs
 
 
+# ---------------------------------------------------------------- Arkansas: a page for each section, its depth in runs of seven hard spaces
+AR_LINK = re.compile(r'(?<![\w.-])(\d{1,2}) CAR (?:§+ ?(\d+[A-Z]?-\d+[A-Z]?(?:\.\d+)?)|[Pp](?:t\.|art) ?(\d+[A-Z]?))(?![\w-])|(?<![\w.-])(\d{1,2}-\d+[A-Z]?-\d+(?:\.\d+)?)(?![\w-])')
+
+
+def ar_links(t, codes):
+    res, at = [], 0
+    for m in AR_LINK.finditer(t):
+        to = f'@{m.group(1)} CAR § {m.group(2)}' if m.group(2) else f'@{m.group(1)} CAR pt. {m.group(3)}' if m.group(3) else codes.key(m.group(4))
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def natural(c, codes):
+    """"3 CAR pt. 1" and its sections, "3 CAR § 1-101"; an appendix stands after them under its own name."""
+    with open(os.path.join(RAW, 'ar', 'ch', c + '.json'), encoding='utf-8') as f:
+        listed = json.load(f)
+    secs, group = [], None
+    for r in listed:
+        n = re.sub(r'^\d+ CAR (?:pt\. \w+,? ?)?(?=App)', c + ', ', r['n']) if r['app'] else r['n']
+        s = section(n, re.sub(r'^%s\W*' % re.escape(r['n']), '', r['h']).rstrip('. '))
+        s['g'], group = r['g'] if r['g'] != group else '', r['g']
+        secs.append(s)
+        if r['off'] or r['reserved'] or re.fullmatch(r'\W*(\[?(Repealed|Reserved|Deleted|Expired)\W*)+', s['h'], re.I):
+            s['st'] = 'gone'
+        root = lxml.html.fromstring('<div>' + re.sub(r'(?s)<style.*?</style>|<script.*?</script>|<!--.*?-->', '', r['html']) + '</div>')
+        raise_sup(root)
+        for e in leaves(root):
+            if e.tag in ('img', 'table'):
+                s['b'] += [['fig']] if e.tag == 'img' else rows(e)
+                continue
+            raw = e.text_content()
+            t = squash(raw)
+            if not t or not s['b'] and t.startswith(r['n']) and len(t) < len(r['n']) + len(s['h']) + 40:
+                continue
+            d = len(re.match(r'[\s\xa0]*', raw).group(0).replace(' ', '')) // 7
+            s['b'].append(['p', tidy([y for x in pieces(e, lambda *_: None) for y in ar_links(x, codes)]), max(0, min(6, d - 1))])
+        notes = lxml.html.fromstring('<div>' + r['notes'] + '</div>') if r['notes'].strip() else []
+        for lab in notes.iter('label') if len(notes) else []:
+            val = lab.getnext()
+            if val is None or not squash(val.text_content()):
+                continue
+            kind = squash(lab.text_content()).rstrip(':')
+            for b in val.iter('br', 'p', 'div'):
+                b.tail = '\n' + (b.tail or '')
+            for line in val.text_content().split('\n'):
+                if squash(line):
+                    ps = ar_links(squash(line), codes)
+                    if kind == 'Authority':
+                        s['a'] += (['; '] if s['a'] else []) + ps
+                    else:
+                        s['x'].append(ps)
+    return '', [], secs
+
+
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes, 'nh': granite}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond, 'ri': ocean}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond, 'ri': ocean, 'ar': natural}
 
 
 # ---------------------------------------------------------------- shared output
@@ -2554,7 +2613,7 @@ def build(st):
     dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
     lost, good = Counter(), 0
 
-    first = {c[0]: c[5][0]['n'] for c in chapters if c[5]} if st in ('de', 'ri') else {}   # a whole regulation: its first section
+    first = {c[0]: c[5][0]['n'] for c in chapters if c[5]} if st in ('de', 'ri', 'ar') else {}   # a whole regulation: its first section
 
     def settle(ps):
         """Keep links to this code's sections only where the section is here."""
@@ -2567,7 +2626,7 @@ def build(st):
                 if p[0][1:] not in known:
                     lost[p[0]] += 1
                     p = p[1]
-                elif st in WHOLE or st == 'de':   # the reader can't tell the chapter from the number
+                elif st in WHOLE or st in ('de', 'ar'):   # the reader can't tell the chapter from the number
                     p = [p[0] + '@' + known[p[0][1:]], p[1]]
             good += not isinstance(p, str)
             res.append(p)
