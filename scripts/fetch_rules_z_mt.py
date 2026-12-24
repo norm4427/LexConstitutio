@@ -191,7 +191,7 @@ def extract(kind, pdf_data):
     last = SETS[kind][1]
     with pymupdf.open(stream=pdf_data, filetype="pdf") as doc:
         lines = dict_lines(doc)
-    rules, cur, done = [], None, False
+    rules, cur, done, skip_head = [], None, False, False
     for spans in lines:
         text = "".join(s["text"] for s in spans)
         s = text.strip()
@@ -200,6 +200,7 @@ def extract(kind, pdf_data):
         first = spans[0]
         is_head = "Bold" in first["font"] and RULE_HEAD.match(first["text"].lstrip())
         if is_head:
+            skip_head = False
             if cur is not None:
                 rules.append(cur)
             cur = []
@@ -207,6 +208,18 @@ def extract(kind, pdf_data):
             if RULE_HEAD.match(first["text"].lstrip()).group(1) == last:
                 done = True
             continue
+        # A TITLE/Article group heading and its bold subtitle/continuation lines
+        # (e.g. "TITLE II. Commencing ... Motions, and" wrapping to "Orders")
+        # are dropped so they never attach to the preceding rule.
+        if GROUP_HEAD.match(s):
+            skip_head = True
+            continue
+        if skip_head:
+            # keep skipping bold continuation lines of the heading; a regular
+            # line or a subsection marker ends the heading.
+            if "Bold" in first["font"] and not s.startswith("("):
+                continue
+            skip_head = False
         if cur is not None:
             cur.append(spans)
     if cur is not None:
