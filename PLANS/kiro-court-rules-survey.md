@@ -139,3 +139,20 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   candidate-quality: court host, robots allows `/rules/`, no restrictive terms, no
   rights-reserved footer. Note the ORAP list is JS-rendered (SharePoint), so an importer would
   read the document-library view, not static HTML.
+
+## SC — South Carolina · verdict: blocked · read Dec 24, 2026
+
+- **Rules page (directory link, not opened):** https://www.sccourts.org/resources/judicial-community/court-rules/
+  (South Carolina Judicial Branch host, sccourts.org). Not requested — see robots below.
+- **robots.txt (sccourts.org):** HTTP 200. `User-agent: *` is set to `Disallow: /`
+  (`Crawl-delay: 120000`), with the comment "# No one else"; GPTBot is also fully disallowed.
+  A generic nameless agent falls under `User-agent: *` and is barred from the whole site,
+  including the rules path. Under the project's rules a robots ban means stop for the host: no
+  rules page or other sccourts.org page was requested.
+- **Sets with full current text / format:** not opened (robots ban).
+- **Host:** sccourts.org is the court's own host; the SC court rules are adopted by the SC
+  Supreme Court and I found no official off-site host. I did not look further after the ban.
+- **Terms page:** not opened.
+- **Footer copyright wording:** not opened.
+- **Verdict:** blocked. The only robots.txt line for a generic agent is `Disallow: /`.
+  Revisit if sccourts.org changes its robots policy.
