@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["b7"]="0b7 m,20,37,222 2,23,32,24b,25b 2,27,3y474y5y4y84y7758874y4y4y7y,29d,2a8 2,2f,3b,3e,2ta,2wq 4";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["b7"]="0b7 m,20,37,222 2,23,32,24b,25b 2,27,3y474y5y4y84y7758874y4y4y7y,29d,2a8 2,2f,3b,3e,2ta,2wq 2";

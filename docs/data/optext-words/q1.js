@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["q1"]="0q1 w,20 4,321,21,32,22 3,23 2,326,37,24,25";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["q1"]="0q1 w,20 3,321,21,32,22 3,23 2,326,37,24,25";
