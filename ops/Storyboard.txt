@@ -90,8 +90,9 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 
 OWNER STEPS
 - DC attorney general opinions: seven are ready but on hold until the owner has written permission (oag@dc.gov).
-- state administrative codes: say whether to use any of the 22 states whose terms are unclear or the 9 that restrict reuse
-  (PLANS/kiro-state-admin-terms.md). Minnesota and North Carolina stay (decided Dec 23; look again if the site ever has ads or charges).
+- state administrative codes: decided Dec 24. Official codes whose terms are silent on reuse, or only bar commercial use, may be
+  used while the site is free and has no ads (look again if that changes; this covers MN and NC too). Sites that block
+  automated tools, reserve all rights or bar republishing stay out (PLANS/kiro-state-admin-terms.md).
 - attorney general opinions: no state checked clearly allows reuse (PLANS/kiro-ag-terms.md); TX, FL and NY were left to the owner.
 - check, if not already settled: the hand-picked pairs in PR #82 (historical laws on doctrine and case pages).
 - doctrine pages: say whether the phrase rules may cover decisions before 2025. It would add about 196 cases, such as

@@ -23,7 +23,7 @@
   const href = (st, c, s) => `${ROOT}/${st}/${encodeURIComponent(c)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
   const cite = (I, s) => `${I.cite} ${I.sec}${s}`;
   // {c} the chapter, {c3} the chapter with its number padded to three digits (Nevada's file names)
-  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/')).replace('{iac}', c.replace(' IAC ', '/'))
+  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/')).replace('{iac}', c.replace(' IAC ', '/')).replace('{de}', 'title' + c.split(' DE Admin. Code ').map(encodeURIComponent).join('/'))
     .replace('{wv}', c.replace(/-(\d+)/, (m, n) => '-' + n.padStart(/^126-/.test(c) ? 3 : 2, '0')));   // the state pads its series numbers
   const credit = I => `<p class="attrib">Text: <a href="${esc(I.home)}" target="_blank" rel="noopener">${esc(I.by)} ↗</a>, as published on ${esc(day(I.got))}. This is not the official edition: check the official source before relying on a rule. Pictures and some forms appear only there.</p>`;
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message === 'missing' ? 'That chapter is not here.' : e.message)}</p><p><a href="${ROOT}">All states</a></p></div>`; };
@@ -31,7 +31,7 @@
 
   // which chapter a section number belongs to, for "go to a citation"
   const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
-    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, ''), in: s => s.split('-')[0], wv: s => s.replace(/-[^-]*$/, '') };
+    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, ''), in: s => s.split('-')[0], wv: s => s.replace(/-[^-]*$/, ''), ks: s => s.replace(/-[^-]*$/, ''), mt: s => s.replace(/\.[^.]*$/, '') };
   const own = (st, [s, c]) => href(st, c || CHAPTER[st](s), s);
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
@@ -40,10 +40,13 @@
     if (st === 'mi') { const m = /^(?:Mich\.?\s*Admin\.?\s*Code,?\s*)?(?:R\.?|Rule)?\s*(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)/i.exec(q); return m ? `R ${m[1].toLowerCase()}` : null; }
     if (st === 'wv') { const m = /^\D*(\d{1,3})\s*(?:C\.?\s*S\.?\s*R\.?|[-\u2013])\s*0*(\d+[A-Z]*)[-\u2013](\d+[A-Z]?)/i.exec(q); return m ? `${+m[1]}-${m[2].toUpperCase()}-${m[3]}` : null; }
     if (st === 'mo') { const m = /^\D*(\d{1,2})\s*(?:C\.?S\.?R\.?|,?\s*§)\s*(\d+)[-\u2013](\d+[A-Z]?\.\d+)/i.exec(q); return m ? `${m[1]} CSR ${m[2]}-${m[3].toUpperCase()}` : null; }
+    if (st === 'de') { const m = /^\D*(\d{1,2})\s*(?:DE|Del\.?)\s*(?:Admin\.?\s*Code|Admin\.?|A\.?C\.?)\s*(?:§+\s*)?((?:Rule |Part )?\d+[A-Z]?(?:-1)?)(?:[-\u2013](\d+)(?:\.\d+)*)?/i.exec(q); return m ? `${m[1]} DE Admin. Code ${m[2].toUpperCase().replace(/^(R|P)(ule|art)/i, (x, a, b) => a + b.toLowerCase())}${m[3] ? `-${m[3]}.0` : ''}` : null; }
     if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
     if (st === 'ia') { const t = s.replace(/[\u2013\u2014]/, '-'); return /^\d+-\d+[A-Z]?\.\d+[A-Z]*$/.test(t) ? t : null; }
+    if (st === 'mt') return /^\d+\.\d+\.\d+[A-Z]?$/.test(s) ? s : null;
+    if (st === 'ks') { const t = s.replace(/[\u2013\u2014]/g, '-').toLowerCase(); return /^\d+-\d+-\d+[a-z]*$/.test(t) ? t : null; }
     if (st === 'nd') { const t = s.replace(/[\u2013\u2014]/g, '-').replace(/\.$/, ''); return /^\d+(\.\d+)?(-\d+(\.\d+)?){3}$/.test(t) ? t : null; }
     if (st === 'sc') return /^\d+-\d+[0-9A-Z.-]*$/.test(s) ? s : null;
     return /^\d+[A-Z]*\.\d+[A-Z]?$/.test(s) ? s : null;
