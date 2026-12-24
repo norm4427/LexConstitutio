@@ -592,7 +592,7 @@ def ri():
     only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
     d = os.path.join(RAW, 'ri')
     index = get(base + 'Organizations', os.path.join(d, 'index.html'), REFRESH).decode('utf-8', 'replace')
-    subs = list(dict.fromkeys(re.findall(r'/Organizations/SubChapter/(\d{3}-\d\d-\d\d)"', index)))
+    subs = list(dict.fromkeys(re.findall(r'/Organizations/SubChapter/(\d{3}-\d{2,3}-\d\d)"', index)))
     if len(subs) < 200:
         sys.exit(f'STOP: only {len(subs)} subchapters on the list')
     rows = []
