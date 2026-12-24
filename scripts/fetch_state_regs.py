@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de nh ri [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de nh ri ar [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -40,7 +40,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
   ri  rules.sos.ri.gov/Organizations, each subchapter's list, then the page of each part, which holds the whole regulation. No
       robots.txt, no terms on reuse (Dec 24, 2026).
 
-One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five; New Hampshire: one in eleven). Pages are cached as served; --refresh downloads the lists again and any chapter whose
+  ar  codeofarrules.arkansas.gov, the official version: the tree its menu loads, then a page for each section. robots.txt closes
+      only ChatGPT; no terms on reuse (Dec 24, 2026).
+
+One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five; New Hampshire: one in eleven; Rhode Island: one in ten). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -580,6 +583,7 @@ def ri():
     """One page lists the titles, chapters and subchapters; each subchapter's page lists its parts; a part's page has the whole
     regulation. rows: ["100-RICR-40-00-1", name, date in force, title]."""
     base = 'https://rules.sos.ri.gov/'
+    PACE[0] = 10.0   # at one a second it answered 429 (too many requests) after a minute; if it does again, leave Rhode Island out
     only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
     d = os.path.join(RAW, 'ri')
     index = get(base + 'Organizations', os.path.join(d, 'index.html'), REFRESH).decode('utf-8', 'replace')
@@ -606,6 +610,64 @@ def ri():
             rows.append([n.replace('-', '-RICR-', 1), '' if re.fullmatch(r'Part \w+', name) else name, f'{m.group(2)}-{m.group(1)}' if m else '', f'Title {t.group(1)}: {text(t.group(2))}' if t else 'Title ' + n[:3]])
         print('ri', sub, len(rows), flush=True)
     save('ri', rows)
+
+
+def ar():
+    """The tree the site's own menu loads, level by level, then a page for each section and appendix.
+    rows: ["3 CAR pt. 1", name, '', title]; ch/<part>.json: [{n, h, g: subpart, html, notes, off}]."""
+    base = 'https://codeofarrules.arkansas.gov/'
+    only = next((a[7:].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    d = os.path.join(RAW, 'ar')
+    below = {'TITLE': 'CHAPTER', 'CHAPTER': 'SUBCHAPTER', 'SUBCHAPTER': 'PART', 'PART': 'SUBPART', 'SUBPART': 'SECTION'}
+    ids = ('titleID', 'chapterID', 'subchapterID', 'partID', 'subpartID')
+
+    def tree(kind, node=None):
+        q = [str(node.get(k) or '') if node else '' for k in ids]
+        url = base + 'Home/GetRulesTreeViewData?levelType=' + kind + ('&' + '&'.join(f'{k}={v}' for k, v in zip(ids, q)) if node else '')
+        got = json.loads(get(url, os.path.join(d, 'ls', '-'.join([kind] + [x for x in q if x]) + '.json'), REFRESH))
+        if any(not x.get('nodeType') for x in got):
+            sys.exit(f'STOP: the tree answered with an error at {url}')
+        return got
+
+    def walk(node):
+        """The sections and appendixes under a node, each with the subpart it stands in."""
+        for k in tree(below[node['nodeType']], node) if node['hasChildren'] else []:
+            if k['nodeType'] in ('SECTION', 'APPENDIX'):
+                yield k, node['nodeTextFull'] if node['nodeType'] == 'SUBPART' else ''
+            else:
+                yield from walk(k)
+
+    def parts(node):
+        for k in tree(below[node['nodeType']], node) if node['hasChildren'] else []:
+            if k['nodeType'] == 'PART':
+                yield k
+            elif k['nodeType'] in below:
+                yield from parts(k)
+
+    rows, n = [], 0
+    for t in tree('TITLE'):
+        if only and str(t['titleID']) not in only:
+            continue
+        for p in parts(t):
+            c, secs = squash(p['nodeCitation']), []
+            for k, sub in walk(p):
+                a = k['nodeType'] == 'APPENDIX'
+                url = (f"{base}Rules/Rule?levelType={k['nodeType'].lower()}&titleID={k['titleID']}&chapterID={k.get('chapterID') or ''}&subChapterID={k.get('subchapterID') or ''}"
+                       f"&partID={k.get('partID') or ''}&subPartID={'A%s' % k['nodeID'] if a else k.get('subpartID') or ''}&sectionID={'' if a else k['sectionID']}")
+                page = (get(url, os.path.join(d, 'sec', f"{'A' if a else ''}{k['nodeID']}.html"), REFRESH) or b'').decode('utf-8', 'replace')
+                m = re.search(r'(?s)<div id="docxContent">(.*?)</div>\s*<pre', page)
+                x = re.search(r'(?s)<!--Section Notes-->(.*?)</main>', page)
+                secs.append({'n': squash(k['nodeCitation']), 'h': squash(k['nodeTextFull']), 'g': squash(sub), 'html': m.group(1) if m else '', 'notes': x.group(1) if x else '',
+                             'off': k.get('repealedDateTime') or '', 'reserved': bool(k.get('isReserved')), 'app': a})
+                n += 1
+                if n % 500 == 0:
+                    print('ar', c, n, 'sections', flush=True)
+            os.makedirs(os.path.join(d, 'ch'), exist_ok=True)
+            with open(os.path.join(d, 'ch', c + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(secs, f, ensure_ascii=False)
+            rows.append([c, re.sub(r'^Part \w+\.\s*', '', squash(p['nodeTextFull'])), '', re.sub(r'^(Title \d+)\.', r'\1:', squash(t['nodeTextFull']))])
+    print('ar', len(rows), 'parts,', n, 'sections and appendixes', flush=True)
+    save('ar', rows)
 
 
 def de():
@@ -650,4 +712,4 @@ def de():
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh, 'ri': ri}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de, 'nh': nh, 'ri': ri, 'ar': ar}[st]()
