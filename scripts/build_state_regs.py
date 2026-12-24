@@ -71,9 +71,6 @@ INFO = {
     'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
            'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
            'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
-    'ks': {'state': 'Kansas', 'name': 'Kansas Administrative Regulations', 'cite': 'Kan. Admin. Regs.', 'sec': '§ ', 'ch': 'Article',
-           'by': 'Kansas Secretary of State', 'home': 'https://rules.ks.gov/browse/collections/0ae1e448-f5a1-4e09-9d6d-a488ac7c284a',
-           'url': 'https://rules.ks.gov/browse/collections/0ae1e448-f5a1-4e09-9d6d-a488ac7c284a', 'short': 'K.A.R.', 'min': [300, 3000]},
     'mt': {'state': 'Montana', 'name': 'Administrative Rules of Montana', 'cite': 'Mont. Admin. R.', 'sec': '', 'ch': 'Chapter',
            'by': 'Montana Secretary of State', 'home': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74',
            'url': 'https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74', 'short': 'ARM', 'min': [250, 6000]},
@@ -1982,7 +1979,7 @@ def mountain(c, codes):
     return '', [], secs
 
 
-# ---------------------------------------------------------------- Kansas and Montana: one page of HTML for each rule, its citations marked by the site
+# ---------------------------------------------------------------- Montana: one page of HTML for each rule, its citations marked by the site
 def leaves(root):
     """The page's own paragraphs, tables and pictures in order; words that stand outside a paragraph count as one."""
     BLOCK = ('p', 'div', 'table', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'center', 'blockquote')
@@ -2031,17 +2028,16 @@ def leaves(root):
 
 
 def esper(c, codes):
-    """Kansas ("1-1-1") and Montana ("20.13.102"). The site wraps each citation it knows in a span with its full form."""
-    st = codes.st
-    with open(os.path.join(RAW, st, 'ch', c + '.json'), encoding='utf-8') as f:
+    """Rules like "20.13.102". The site wraps each citation it knows in a span with its full form."""
+    with open(os.path.join(RAW, 'mt', 'ch', c + '.json'), encoding='utf-8') as f:
         rules = json.loads(re.sub('‚Ä([ìÌîÎôÔ])', lambda m: {'Ì': '–', 'Î': '—', 'Ô': '’'}[m.group(1).upper()], f.read()))   # dashes the state's own list has garbled
-    own = re.compile(r'\d+-\d+-\d+[a-z]*' if st == 'ks' else r'\d+\.\d+\.\d+[A-Z]*')
+    own = re.compile(r'\d+\.\d+\.\d+[A-Z]*')
 
     def link(href, words):
         x = href[5:] if href.startswith('cite:') else ''
         if own.fullmatch(x):
             return '@' + x
-        m = re.fullmatch(r'K\.S\.A\. (\S+)' if st == 'ks' else r'(\S+), MCA', x)
+        m = re.fullmatch(r'(\S+), MCA', x)
         return codes.key(m.group(1).replace(',', '')) or codes.key(m.group(1)) if m else None
 
     secs, group = [], None
@@ -2057,10 +2053,9 @@ def esper(c, codes):
             s['st'] = 'gone'
             kind = next((k for k in ('TRANSFERRED', 'REVOKED', 'REPEALED', 'EXPIRED', 'RESERVED', 'RENUMBERED') if k in r['sub']))
             if not re.search('repealed|revoked|transferred|reserved|expired', s['h'], re.I):
-                s['h'] += f' ({"Repealed" if kind == "REVOKED" and st == "mt" else kind.capitalize()})'
-            for k in ('history', 'editors_notes'):
-                if r['f'].get(k):
-                    s['x'].append([squash(r['f'][k])])
+                s['h'] += f' ({"Repealed" if kind == "REVOKED" else kind.capitalize()})'
+            if r['f'].get('history'):
+                s['x'].append([squash(r['f']['history'])])
             continue
         if not r.get('html'):
             s['b'] += [['p', ['The state publishes this rule only as a scanned copy.'], 0], ['fig']]
@@ -2071,7 +2066,7 @@ def esper(c, codes):
                 e.tag = 'a'
                 e.set('href', 'cite:' + re.sub(r'\s+', ' ', e.get('citation-id')).strip())
         raise_sup(root)
-        last, seen, head = '', [], False
+        head = False
         for e in leaves(root):
             if e.tag == 'img':
                 s['b'].append(['fig'])
@@ -2079,83 +2074,23 @@ def esper(c, codes):
             if e.tag == 'table':
                 s['b'] += rows(e)
                 continue
-            t, cls = squash(e.text_content()), e.get('class') or ''
-            if not t or cls in ('Title', 'Agency', 'Article') or t.startswith('***** Authenticated'):
-                continue
-            if not head and (cls == 'Regulation' or st == 'mt') and t.startswith(r['n']):
-                head = True
+            t = squash(e.text_content())
+            if not t or not head and t.startswith(r['n']):
+                head = head or bool(t)
                 continue
             ps = pieces(e, link)
-            if st == 'ks':
-                m = re.match(r'\(\s*(?=(?:Authorized|Implementing|This regulation)\b[^()]*(?:K\.\s?S\.|L\. ))', t)
-                if m or re.match(r'\(\s*(?:Authorized (?:by|and)|Effective\b)', t, re.I):
-                    k = re.search(r'[;,]?\s*(?:and\s+)?(?=\beffective\b)', plain(ps), re.I)
-                    a, h = (head_of(ps, k.start()), cut(ps, k.end())) if k else (ps, [])
-                    s['a'] = strip_ends(a)
-                    if h:
-                        h = strip_ends(h)
-                        s['x'].append(tidy([h[0][:1].upper() + h[0][1:]] + h[1:]) if isinstance(h[0], str) else h)
-                    if re.search(r'\brevoked\b[^;]*$', t):
-                        s['st'] = 'gone'
-                    continue
-                s['b'].append(['p', ps, ks_depth(t, seen)])
-            else:
-                m = re.match(r'(Authorizing|Implementing) statute\(s\)\s*:\s*|History\s*:\s*', t)
-                if m:
-                    ps = cut(ps, len(re.match(r'[^:]*:\s*', plain(ps)).group(0)))
-                    if m.group(1) == 'Authorizing':
-                        s['a'] = ps
-                    elif ps:
-                        s['x'].append(tidy([('Implementing: ' if m.group(1) else 'History: ')] + ps))
-                    continue
-                w = re.search(r'margin-left:\s*([\d.]+)pt', e.get('style') or '')
-                s['b'].append(['p', ps, max(0, min(5, round((float(w.group(1)) - 57.6) / 28.8))) if w else 0])
+            m = re.match(r'(Authorizing|Implementing) statute\(s\)\s*:\s*|History\s*:\s*', t)
+            if m:
+                ps = cut(ps, len(re.match(r'[^:]*:\s*', plain(ps)).group(0)))
+                if m.group(1) == 'Authorizing':
+                    s['a'] = ps
+                elif ps:
+                    s['x'].append(tidy([('Implementing: ' if m.group(1) else 'History: ')] + ps))
+                continue
+            w = re.search(r'margin-left:\s*([\d.]+)pt', e.get('style') or '')
+            s['b'].append(['p', ps, max(0, min(5, round((float(w.group(1)) - 57.6) / 28.8))) if w else 0])
         s['b'] = [x for x in s['b'] if x[0] != 'p' or squash(plain(x[1]))]
-        if r['f'].get('editors_notes'):
-            s['x'].append(["Editor's note: " + squash(r['f']['editors_notes'])])
     return '', [], secs
-
-
-def head_of(ps, n):
-    """The first n characters of ps."""
-    res = []
-    for p in ps:
-        w = p if isinstance(p, str) else p[1]
-        if n <= 0:
-            break
-        res.append(p if len(w) <= n else w[:n])
-        n -= len(w)
-    return tidy(res)
-
-
-def strip_ends(ps):
-    """Without the brackets around an authority note and the stop at its end."""
-    ps = list(ps)
-    if ps and isinstance(ps[0], str):
-        ps[0] = re.sub(r'^\(\s*(?:Authorized\s+by\s+)?(?:and\s+)?', '', ps[0])
-    if ps and isinstance(ps[-1], str):
-        ps[-1] = re.sub(r'[;,.\s]*\)?[.\s]*$', '', ps[-1]) if ps[-1].count(')') > ps[-1].count('(') or not re.search(r'\)', ps[-1]) else ps[-1]
-    return tidy(ps)
-
-
-def ks_depth(t, seen):
-    """(a), (1), (A), (i): one level each. seen: the marks above this one, so that (i) after (h) stays a letter."""
-    m = re.match(r'\((\w{1,5})\)', t)
-    if not m:
-        return 0
-    k = m.group(1)
-    if k.isdigit():
-        d = 1
-    elif k.isupper():
-        d = 2
-    elif re.fullmatch('[ivx]+', k) and not (len(k) == 1 and seen[:1] == [chr(ord(k) - 1)] and len(seen) < 3):
-        d = 3
-    else:
-        d = 0
-    if d > len(seen):   # "(1)" straight under the heading
-        d = len(seen)
-    seen[d:] = [k]
-    return d
 
 
 # ---------------------------------------------------------------- Delaware: the site's own HTML for each regulation, sections "1.0 Scope"
@@ -2204,16 +2139,27 @@ def de_links(t, codes):
     return tidy([x for x in res + [t[at:]] if x])
 
 
+def unmangle(m):
+    """"â€™" -> "’": UTF-8 that the state's copy read as Windows text."""
+    try:
+        return b''.join(ch.encode('latin-1') if ord(ch) < 256 else ch.encode('cp1252') for ch in m.group(0)).decode('utf-8')
+    except UnicodeError:
+        return m.group(0)
+
+
 def diamond(c, codes):
     with open(os.path.join(RAW, 'de', 'ch', c + '.json'), encoding='utf-8') as f:
         doc = json.load(f)
     body = re.sub(r'(?:ï¿½|\ufffd)+(?=\s?\d)', '§', (doc or {}).get('htmlBody') or '')   # the site lost its older pages' section signs
+    body = re.sub(r'(?:ï¿½|\ufffd)+', ' ', re.sub(r'(?:[ÂÃ][\u0080-\u00bf]|â[\u0080-\u2122]{2})', unmangle, body))
     if not squash(re.sub(r'<[^>]+>', '', body)):
         return '', [], []
     root = lxml.html.fromstring('<div>' + re.sub(r'(?s)<!--.*?-->|<script.*?</script>', '', body) + '</div>')
     raise_sup(root)
     name, num = squash(doc['regulationName']), c.split(' Code ')[1]
     secs, pre, cur, n, body_on = [], [], None, 0, False
+    page = re.fullmatch(r'(.* Code \d+)(?:-(\d+)\.0| Part (\d+))', c)   # one section ("1138-12.0") or part of a long regulation, printed on a page of its own
+    inner = page and re.compile(r'(?:Section |§ ?)?(%s\.(\d+))\.?\s+([A-Z\[(“"].*)' % (page.group(2) or page.group(3)))
     for e in leaves(root):
         cls, t = (e.get('class') or '').lower(), squash(e.text_content())
         into = cur['b'] if cur else pre
@@ -2226,7 +2172,16 @@ def diamond(c, codes):
         if not body_on and (e.tag == 'h3' or cls in ('chapter', 'title') or t in (name, squash(doc['titleName'])) or len(t) < 90 and t.upper() == t and not re.match(r'\d', t)):
             body_on = body_on or cls == 'title' or t == name
             continue
-        m = re.match(r'(?:Section )?(\d{1,3})\.0?(?!\d|\.\d)\s*[-–:]?\s*(.*)', t)
+        m = inner and len(t) < 260 and inner.match(t)
+        if m and int(m.group(2)) >= n and (m.group(2) != '0' or not secs) and ('section' in cls or len(t) < 130):
+            n = int(m.group(2)) + 1
+            cur = section(f'{page.group(1)}-{m.group(1)}', m.group(3))
+            if re.fullmatch(r'\W*Reserved\W*', cur['h'], re.I):
+                cur['st'] = 'gone'
+            secs.append(cur)
+            body_on = True
+            continue
+        m = not inner and re.match(r'(?:Section )?(\d{1,3})\.0?(?!\d|\.\d)\s*[-–:]?\s*(.*)', t)
         if m and ('section' in cls or len(t) < 250 and e.find('.//b') is not None or re.match(r'\d+\.0\s', t) and len(t) < 250) and (int(m.group(1)) == n + 1 or 'section' in cls and int(m.group(1)) > n):
             n = int(m.group(1))
             cur = section(f'{c}-{n}.0', m.group(2))
@@ -2246,6 +2201,8 @@ def diamond(c, codes):
         d = re.search(r'-l(\d)', cls)
         k = re.match(r'\d+((?:\.\d+)+)\s', t)
         into.append(['p', ps, max(0, int(d.group(1)) - 1) if d else max(0, k.group(1).count('.') - 1) if k else 0])
+    if page and len(secs) > 1 and not secs[0]['b'] and secs[0]['n'] == c:   # the page's own title
+        secs.pop(0)
     pre = [x for x in pre if x[0] != 'p' or plain(x[1]) not in (name, name[len(num) + 1:]) and not re.match(r'\d{3,4}[A-Z]? [A-Z].{,110}$', plain(x[1]))] if secs else pre
     heads, top = {}, 0
     if not secs:   # numbered some other way ("100 General Statement")
@@ -2282,11 +2239,11 @@ def diamond(c, codes):
             seen.setdefault(p[0], p)
         for p in seen.values():
             secs[0]['a'] += ['; ', p] if secs[0]['a'] else [p]
-    return re.sub(r'^%s\s+' % re.escape(num), '', name), pre, secs
+    return re.sub(r'^(?:%s|Part \d+|\d+\.0)[\s–-]+' % re.escape(num), '', name), pre, secs
 
 
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'ks': esper, 'mt': esper, 'de': diamond}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain, 'mt': esper, 'de': diamond}
 
 
 # ---------------------------------------------------------------- shared output
@@ -2341,7 +2298,7 @@ def build(st):
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
                 problems.append(f"{s['n']}: empty")
-        chapters.append([c, h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
+        chapters.append([c, (title if st == 'de' else '') or h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
     for c in chapters:
         words = {w for s in c[5] for b in s['b'] if b[0] == 'p' for w in re.findall(r"[A-Za-z0-9'’]+", plain(b[1]))}
         c[1], c[3] = uncap(c[1], words), uncap(c[3], words)
@@ -2352,11 +2309,15 @@ def build(st):
     dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
     lost, good = Counter(), 0
 
+    first = {c[0]: c[5][0]['n'] for c in chapters if c[5]} if st == 'de' else {}   # a whole regulation: its first section
+
     def settle(ps):
         """Keep links to this code's sections only where the section is here."""
         nonlocal good
         res = []
         for p in ps:
+            if not isinstance(p, str) and p[0][1:] in first:
+                p = ['@' + first[p[0][1:]], p[1]]
             if not isinstance(p, str) and p[0][0] == '@':
                 if p[0][1:] not in known:
                     lost[p[0]] += 1

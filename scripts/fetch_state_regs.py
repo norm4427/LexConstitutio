@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv ks mt de [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv mt de [--refresh] [--only=<titles>]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -30,10 +30,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       robots.txt.
   wv  apps.sos.wv.gov/adlaw/csr/: one search for the rules marked active, each rule's page of filings, then the Word file (or, without
       one, the PDF) of its latest final text. robots.txt closes other folders.
-  ks  rules.ks.gov and  mt  rules.mt.gov run the same system: the JSON its own pages load lists agencies or titles, then articles or
-      chapters, then rules; each rule has a record and its text as HTML. Both robots.txt files allow everything (Dec 24, 2026).
+  mt  rules.mt.gov: the JSON its own pages load lists titles, then chapters and subchapters, then rules; each rule has a record and
+      its text as HTML. robots.txt allows everything (Dec 24, 2026). Kansas runs the same system but shows a captcha: left out.
   de  regulations.delaware.gov: the JSON its own pages load, the tree of each title and then each regulation. The host has no
-      robots.txt (its address returns the site's page). None of the three states says anything on reuse (Dec 24, 2026).
+      robots.txt (its address returns the site's page). Neither state says anything on reuse (Dec 24, 2026).
 
 One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
@@ -479,12 +479,11 @@ def wv():
     save('wv', rows)
 
 
-ESPER = {'ks': ('https://rules.ks.gov', '0ae1e448-f5a1-4e09-9d6d-a488ac7c284a', 'Agency'),
-         'mt': ('https://rules.mt.gov', 'aec52c46-128e-4279-9068-8af5d5432d74', 'Title')}   # site, the code's id there, its top division
+ESPER = {'mt': ('https://rules.mt.gov', 'aec52c46-128e-4279-9068-8af5d5432d74', 'Title')}   # site, the code's id there, its top division
 
 
 def esper(st):
-    """Kansas and Montana run the same system: lists of divisions, a record for each rule, and the rule as HTML under its checksum,
+    """Lists of divisions, a record for each rule, and the rule as HTML under its checksum,
     so that a refresh downloads only the texts that changed."""
     host, coll, top = ESPER[st]
     api = f'{host}/api/policy-library-public/collections/{coll}/'
@@ -530,10 +529,6 @@ def esper(st):
     save(st, rows)
 
 
-def ks():
-    esper('ks')
-
-
 def mt():
     esper('mt')
 
@@ -551,19 +546,23 @@ def de():
     def leaves(u, over):
         for k in u.get('regulatoryUnits') or u.get('units') or []:
             if k['treeComponentTypeId'] == 3:
-                yield k, over
+                yield k, over, u.get('regulationNumber')
             yield from leaves(k, over + [squash(k['regulationName'])] if k['treeComponentTypeId'] == 2 else over)
 
     for t in json.loads(get(api + 'titles', os.path.join(RAW, 'de', 'titles.json'), REFRESH)):
         if only and t['titleNumber'] not in only:
             continue
         seen = set()
-        for k, over in leaves(ask('title', t['publicSiteRegulationUniqueUrl'], 'ls/' + t['titleNumber']), []):
+        for k, over, up in leaves(ask('title', t['publicSiteRegulationUniqueUrl'], 'ls/' + t['titleNumber']), []):
             url = k['publicSiteRegulationUniqueUrl']
             if k['isLinkUnit'] or not url or (k['regulationNumber'], k['regulationName']) in seen:   # listed a second time under another agency
                 continue
             seen.add((k['regulationNumber'], k['regulationName']))
             c = f"{t['titleNumber']} DE Admin. Code {url.split('/')[-1]}"
+            if re.fullmatch(r'\d+\.0', k['regulationNumber'] or ''):   # a section with a page of its own: "12.0" of regulation 1138, at /title7/120
+                c = f"{t['titleNumber']} DE Admin. Code {up}-{k['regulationNumber']}"
+            elif (k['regulationNumber'] or '').startswith('Part '):   # "Part 264" of regulation 1302
+                c = f"{t['titleNumber']} DE Admin. Code {up} {url.split('/')[-1]}"
             d = ask('regulation', url, 'ch/' + c)
             if not d or not d.get('htmlBody'):
                 empty.append(c)
@@ -576,4 +575,4 @@ def de():
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'ks': ks, 'mt': mt, 'de': de}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv, 'mt': mt, 'de': de}[st]()
