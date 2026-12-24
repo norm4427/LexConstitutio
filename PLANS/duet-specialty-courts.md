@@ -75,6 +75,13 @@ nature-of-suit codes first; fetch the PDFs once into `data/raw/`; extract text; 
 appeal where one exists; add 1982-2013 and the Court of Claims from CourtListener bulk on the PC; small sharded output
 to R2; coverage label saying which years and which case types are in. Kept apart from agency decisions.
 
+## Second court (Dec 24): Court of Appeals for the Armed Forces
+
+Live at `#/military-appeals` with its predecessor, the Court of Military Appeals (1951 on). `scripts/military_appeals.py`
+explains the build. CourtListener files two strangers under `cma`: eight decisions of a Virginia court of 1869-70, and
+about 135 of the courts of military review (M.J. pages from 500 on); both are left out. Not done: the four service
+courts of criminal appeals, and orders of under 600 letters.
+
 ## PC steps for this PR
 
 None. This PR adds this note and the storyboard item's status line; there is no data or code to upload.

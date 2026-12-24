@@ -6,12 +6,14 @@
      eab   Environment: published decisions of the EPA's Environmental Appeals Board (E.A.D.), with court review
      oshrc Workplace safety: decisions of the Occupational Safety and Health Review Commission, by year
      mspb  Federal jobs: precedential decisions of the Merit Systems Protection Board, by year; an id is <year>-<document number>
+     military  the Court of Appeals for the Armed Forces and Court of Military Appeals, under Cases, #/military-appeals[/<year>-c<n>],
+           data in military/, built by scripts/military_appeals.py
      claims  the Court of Federal Claims, a court and not an agency: its own page under Cases, #/federal-claims[/<year>-<docket>-<n>],
            data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
    scripts/build_flra.py, scripts/mspb_decisions.py, scripts/ptab_decisions.py, scripts/oshrc_decisions.py and
    scripts/eab_decisions.py. The state boards' (#/code/state-agency/<wvgb|nytax|caperb|ncoah>) have the same files, from scripts/wv_grievances.py,
-   scripts/ny_tax_appeals.py, scripts/ca_perb.py and scripts/nc_oah.py. */
+   scripts/ny_tax_appeals.py, scripts/ca_perb.py, scripts/nc_oah.py and scripts/or_luba.py. */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -57,7 +59,16 @@
       no: r => [!r[4] || r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'govinfo.gov', file: 'Official PDF',
       other: { rx: /-c\d+$/, url: id => `https://www.courtlistener.com/opinion/${id.split('-c')[1]}/x/`, site: 'CourtListener', file: 'CourtListener copy' },
       also: ' Before 2014: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener ↗</a>, Free Law Project (public domain).',
-      later: 'Vaccine injury cases and one-line orders are not included, and before 2014 most opinions here are those the court published. Subjects since 2014 are the ones plaintiffs chose on filing; before that only takings, tax and tribal cases are marked. Appeals are shown only when the Federal Circuit’s decision is on this site, so check later history before relying on an opinion.' }
+      later: 'Vaccine injury cases and one-line orders are not included, and before 2014 most opinions here are those the court published. Subjects since 2014 are the ones plaintiffs chose on filing; before that only takings, tax and tribal cases are marked. Appeals are shown only when the Federal Circuit’s decision is on this site, so check later history before relying on an opinion.' },
+    military: { tab: 'Military appeals', title: 'Military appeals', years: true, exact: true, root: '#/military-appeals', r2: 'https://opinions.lexconstitutio.com/military/', up: 'Supreme Court review',
+      crumbs: ['<a href="#/scotus">Cases</a>'], home: 'https://www.courtlistener.com/', by: 'CourtListener, Free Law Project',
+      intro: n => `Find and read ${n} opinions since 1951 of the highest military court, the Court of Appeals for the Armed Forces, first called the Court of Military Appeals: searches, confessions, the right to counsel and fair trials for service members.`,
+      hint: 'A name, 36 M.J. 337, or a judge', rx: /(\d{1,3})\s*(M\.?\s?J\.?|(?:U\.?\s?S\.?\s?)?C\.?\s?M\.?\s?A\.?)\s*(?:at\s*)?(\d{1,4})/i, series: m => /j/i.test(m[2]) ? 'M.J.' : 'C.M.A.',
+      name: n => n, who: b => /^(Chief|Per) /.test(b) ? b : 'Judge ' + b,
+      paren: r => (r[10] < '1994-10-05' ? 'C.M.A. ' : 'C.A.A.F. ') + (/ (M\.J\.|C\.M\.A\.) /.test(r[13]) ? r[3] : day(r[10])),
+      no: r => [!r[4] || r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'CourtListener', file: 'CourtListener copy',
+      other: { rx: /./, url: id => `https://www.courtlistener.com/opinion/${id.split('-c')[1]}/x/`, site: 'CourtListener', file: 'CourtListener copy' },
+      later: 'Names of children and of people described as victims of sexual offenses are replaced by initials here, as are some other personal details. Subjects are found by the words an opinion uses. Supreme Court review is shown for decisions the Court heard and decided; check later history before relying on an opinion.' }
   };
   // boards of the states, at #/code/state-agency/<set>
   Object.assign(SETS, {
@@ -80,7 +91,27 @@
       intro: n => `Find and read ${n} decisions of North Carolina administrative law judges on licenses, permits, benefits, state jobs and fines.`,
       hint: 'A name, a docket number, or words such as nursing', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.C. Off. Admin. Hrgs. ${r[3]}`,
       no: r => r[4], site: 'oah.nc.gov', file: "Office's file", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the office's file.",
-      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Home addresses, many house numbers, private telephone numbers and certificates of service are left out." }
+      later: "In cases begun before 2012 the judge usually recommended a decision and the agency made the final one. This page doesn't show what the agency or a court did next. Home addresses, many house numbers, private telephone numbers and certificates of service are left out." },
+    orluba: { tab: 'Oregon land use', state: true, wait: true, exact: true, title: 'Oregon land use appeals', years: true, home: 'https://www.oregon.gov/luba/Pages/Final-Opinions.aspx', by: 'Oregon Land Use Board of Appeals', sum: 'The decision under review',
+      intro: n => `Find and read ${n} decisions of the Oregon Land Use Board of Appeals, which reviews what cities and counties decide on zoning, permits, subdivisions and growth plans.`,
+      hint: 'A name, 28 Or LUBA 561, or words such as home occupation', rx: /(\d{1,3})\s*(Or\.?\s*LUBA)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'Or LUBA', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? r[3] : `Or. LUBA ${r[3]}`,
+      no: r => r[4], site: 'oregon.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's PDF.",
+      later: "Court review comes from the Board's own list, which may be incomplete. House numbers and private telephone numbers are left out." },
+    paehb: { tab: 'Pennsylvania environment', state: true, wait: true, exact: true, title: 'Pennsylvania environmental hearings', years: true, home: 'https://ehb.pa.gov/opinion-and-adjudication-volumes', by: 'Pennsylvania Environmental Hearing Board', sum: "The Board's synopsis",
+      intro: n => `Find and read ${n} decisions of the Pennsylvania Environmental Hearing Board, which hears appeals from the state's environmental agency on permits, mining, water, waste and penalties.`,
+      hint: 'A name, 1992 EHB 90, or words such as mining permit', rx: /((?:19|20)\d\d)\s*(E\.?H\.?B\.?)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'EHB', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? "Pa. Env't Hearing Bd." : `Pa. Env't Hearing Bd. ${r[3]}`,
+      no: r => r[4], site: 'ehb.pa.gov', file: "Board's volume", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's volume.",
+      later: "This page doesn't show what a court did next. House numbers, private telephone numbers and lists of lawyers are left out." },
+    caota: { tab: 'California tax appeals', state: true, wait: true, title: 'California tax appeals', years: true, home: 'https://ota.ca.gov/opinions/', by: 'California Office of Tax Appeals', sum: 'The issues',
+      intro: n => `Find and read ${n} opinions in California tax appeals: the State Board of Equalization's on franchise and income tax, and the Office of Tax Appeals' since 2018.`,
+      hint: 'A name, 2019-OTA-408P, or words such as late filing penalty', rx: /(?!)/, name: n => n, who: b => b, paren: r => /SBE/.test(r[13]) ? 'Cal. State Bd. of Equalization' : 'Cal. Off. of Tax Appeals',
+      no: r => r[4], site: 'ota.ca.gov', file: "Office's PDF", scan: "This text was typed or read from an old page and has some misread letters, so check a quotation against the office's PDF.",
+      later: "An opinion marked not precedential may not be relied on as precedent. This page doesn't show what a court did next. House numbers and private telephone numbers are left out." },
+    ctfoi: { tab: 'Connecticut public records', state: true, wait: true, title: 'Connecticut freedom of information decisions', years: true, home: 'https://portal.ct.gov/foi/decisions/final-decisions/final-decisions', by: 'Connecticut Freedom of Information Commission', sum: 'The complaint',
+      intro: n => `Find and read ${n} decisions of Connecticut's Freedom of Information Commission on public records and open meetings, from 1975 to 1985 and since 2012.`,
+      hint: 'A name, 2023-0465, or words such as police report', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Conn. Freedom of Info. Comm’n',
+      no: r => r[4], site: 'portal.ct.gov', file: "Commission's copy", scan: "This text was read from a picture of the pages and has some misread letters, so check a quotation against the Commission's copy.",
+      later: "This page doesn't show what a court did next. The decisions of 1986 to 2011 are on the Commission's own site. Private addresses and telephone numbers are left out." }
   });
   const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
@@ -214,7 +245,7 @@
           <section class="section" style="padding-top:20px">
             <p class="muted-line"><span>${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${no ? ` · ${esc(no)}` : ''} · <a href="${esc(url)}" target="_blank" rel="noopener">${o ? o.file : K.file} ↗</a>${r[12] ? ` · <a href="${esc(r[12])}" target="_blank" rel="noopener">Digest ↗</a>` : ''}</span></p>
             ${treat.some(t => t[1]) ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
-            ${T.ap && T.ap.length ? `<div class="agd-later"><b>Appeals in this case</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (Fed. Cir. ${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
+            ${T.ap && T.ap.length ? `<div class="agd-later"><b>${K.up || 'Appeals in this case'}</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (${K.up ? '' : 'Fed. Cir. '}${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
             ${T.later && T.later.length ? `<div class="agd-later"><b>${K.past || 'Court review'}</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
             ${r[14] || K.rep !== 'E.A.D.' && !K.state ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>${K.state && notes[1] ? `<p class="ag-dig agd-note" style="margin-bottom:14px"><b>${K.sum || "Board's summary"}:</b> ${esc(notes[1])}</p>` : ''}`}
             ${T.scan === 4 ? '<p class="muted-line"><span>This text comes from a scan of the printed reports and can have misread letters. Check a quotation against the printed volume.</span></p>' : T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
@@ -240,8 +271,10 @@
     const id = (seg[K.root ? 1 : 3] || '').split('?')[0];
     if (id) viewOne(id, params, head, tabs); else viewList(head, tabs, params);
   };
-  // the page under Cases: everything, or the takings cases alone
-  window.LexFederalClaims = (seg, params) => window.LexAgencyText('claims', seg, params,
-    (c, title, blurb) => `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${c}</div>${C.courtSwitch('claims')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`,
-    (id, I, sub) => I ? `<div class="seg fr-tabs"><a href="${ROOT}" class="${sub.startsWith('Takings') ? '' : 'on'}">All cases</a><a href="${ROOT}?s=Takings" class="${sub.startsWith('Takings') ? 'on' : ''}">Takings (${fmt(I.takings)})</a></div>` : '');
+  // a court's page under Cases: everything, or one subject alone (takings; constitutional questions)
+  const courtPage = (set, only, label, count) => (seg, params) => window.LexAgencyText(set, seg, params,
+    (c, title, blurb) => `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${c}</div>${C.courtSwitch(set)}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`,
+    (id, I, sub) => I ? `<div class="seg fr-tabs"><a href="${ROOT}" class="${sub.startsWith(only) ? '' : 'on'}">All cases</a><a href="${ROOT}?s=${only}" class="${sub.startsWith(only) ? 'on' : ''}">${label} (${fmt(I[count])})</a></div>` : '');
+  window.LexFederalClaims = courtPage('claims', 'Takings', 'Takings', 'takings');
+  window.LexMilitary = courtPage('military', 'Constitution', 'Constitutional questions', 'constitution');
 })();
