@@ -155,7 +155,7 @@ PARKED / LATER
 
 
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value)
-What is live is listed at #/coverage and in the Statutes menu (state regulations: 13 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
+What is live is listed at #/coverage and in the Statutes menu (state regulations: 14 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
 
 In order of value:
 1. More state administrative codes. ops/state-admin-codes.csv says which state sites allow it; PLANS/state-regs.md has
