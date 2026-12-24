@@ -511,6 +511,149 @@ def ca10_check(pages, R):
     extra = {w: n - want[w] for w, n in got.items() if n > want[w] and not w.isdigit()}
     print('  check ca10: words lost', sum(lost.values()), dict(list(lost.items())[:15]), '| words added', sum(extra.values()), dict(list(extra.items())[:15]))
 
+# ------------------------------------------------------------------ Sixth Circuit rules (ca6.json)
+# Laid out like the Eleventh Circuit's file: under each federal rule ("FRAP 5 ...") come "6 Cir. R. 5 <title>" and
+# "6 Cir. I.O.P. 5 <title>", each heading on the left margin in bold (lines 16.6 points high against 16.2 for the text),
+# then the supplemental (100s) and administrative (200s) rules, then a guide to electronic filing, which is not read.
+CA6_HEAD = re.compile(r'^(FRAP|6 Cir\. R\.|6 Cir\. I\.O\.P\.)\s+(\d+(?:\.\d+)?)\b\s*(?:-\s+)?(.*)$')
+CA6_SETS = {'100': 'Supplemental Procedural Rules', '200': 'Administrative Rules'}
+DOTS = re.compile(r'\s*\.{2,}.*$|(?<=[a-z\]])\s?\d{1,3}$')
+
+
+def ca6_contents(pages):
+    """The table of contents: ({group: title}, {('R' or 'I.O.P.', number): title})."""
+    frap, entries, last = {}, {}, None
+    for p in pages[1:6]:
+        for l in p:
+            t = tidy(l.t)
+            if re.fullmatch(r'[ivx]+|TABLE OF CONTENTS', t):
+                continue
+            if t.startswith('SIXTH CIRCUIT GUIDE'):
+                return frap, entries
+            m = CA6_HEAD.match(t)
+            if m:
+                title_ = DOTS.sub('', m[3]).strip()
+                if m[1] == 'FRAP' or m[2] in CA6_SETS:
+                    last = ('frap', m[2])
+                    frap[m[2]] = title_
+                else:
+                    last = ('R.' if m[1].endswith('R.') else 'I.O.P.', m[2])
+                    entries[last] = title_
+            elif last and not re.fullmatch(r'[.\s\d]*', t):   # a title that runs on
+                more = DOTS.sub('', t).strip()
+                if last[0] == 'frap':
+                    frap[last[1]] = (frap[last[1]] + ' ' + more).strip()
+                else:
+                    entries[last] = (entries[last] + ' ' + more).strip()
+            if t.rstrip()[-1:].isdigit():
+                last = None
+    return frap, entries
+
+
+def ca6_texts(pages, toc):
+    """{group: {'page', 'x', 'n'}}: the circuit's rules and procedures under each federal rule, in the file's order."""
+    groups, cur, group = collections.OrderedDict(), None, None
+    for i, p in enumerate(pages):
+        if i < 6 or not p:
+            continue
+        if any(tidy(l.t).startswith('SIXTH CIRCUIT GUIDE') for l in p[:3]):
+            break
+        lines = [l for l in p if not (l.y0 > 680 and re.fullmatch(r'\d{1,3}', l.t.strip()))]
+        j = 0
+        while j < len(lines):
+            l, t = lines[j], tidy(lines[j].t)
+            m = CA6_HEAD.match(t) if l.x0 < 80 and l.y1 - l.y0 > 16.4 else None
+            if m and (m[1] == 'FRAP' or m[2] in CA6_SETS):
+                group, cur = m[2], None
+            elif m:
+                kind = 'R.' if m[1].endswith('R.') else 'I.O.P.'
+                want = toc.get((kind, m[2]))
+                head = m[3]
+                while want and len(words(head)) < len(words(want)) and j + 1 < len(lines) and words(head) == words(want)[:len(words(head))]:
+                    j += 1
+                    head += ' ' + tidy(lines[j].t)   # a heading that runs on to the next line
+                g = groups.setdefault(group, {'page': i + 1, 'entries': []})
+                cur = {'kind': kind, 'n': m[2], 'title': (want if want and words(head) == words(want) else head).strip(), 'lines': [], 'listed': bool(want)}
+                g['entries'].append(cur)
+            elif t.startswith('TITLE ') and t.isupper() or re.fullmatch(r'TITLE [IVX]+\.\s+.*', t):
+                cur = None
+            elif cur is not None:
+                cur['lines'].append(l)
+            j += 1
+    return groups
+
+
+def ca6_blocks(entries):
+    out = []
+    for e in entries:
+        if re.fullmatch(r'\[Reserved\]', e['title']) and not e['lines']:
+            continue
+        out.append(f'# 6 Cir. {e["kind"]} {e["n"]} {e["title"]}')
+        for kind, t in paragraphs(e['lines']):
+            if t.startswith('§') and out and not out[-1].startswith('# '):
+                out[-1] += ' ' + t   # a citation broken over two lines
+                continue
+            out.append(('> ' if kind == 'l' or MARK.match(t) else '') + t)
+    return out
+
+
+def build_ca6(L, argv):
+    T = json.load(open(os.path.join(SRC, 'ca6.json'), encoding='utf-8'))
+    path = os.path.join(RAW, 'ca6-rules.pdf')
+    if '--fetch' in argv:
+        os.makedirs(RAW, exist_ok=True)
+        subprocess.run(['curl', '-sSfL', '-A', UA, '-m', '180', '-o', path + '.part', T['sources']['rules']], check=True)
+        if open(path + '.part', 'rb').read(5) != b'%PDF-':
+            raise SystemExit('ca6: the court sent something other than a PDF')
+        os.replace(path + '.part', path)
+    pages = pdf_pages(path)
+    frap, toc = ca6_contents(pages)
+    G = ca6_texts(pages, toc)
+    found = {(e['kind'], e['n']) for g in G.values() for e in g['entries']}
+    missing = sorted(k for k, v in toc.items() if k not in found)
+    if missing:
+        raise SystemExit(f'ca6: in the contents but not the text: {missing}')
+    extra = sorted((e['kind'], e['n'], e['title']) for g in G.values() for e in g['entries'] if not e['listed'])
+    if extra:
+        print('  ca6: in the text but missing from the court\'s contents:', extra)
+    R, rows, empty = collections.OrderedDict(), [], []
+    for k, g in G.items():
+        x = ca6_blocks(g['entries'])
+        heads = sum(b.startswith('# ') for b in x)
+        if not heads:
+            empty.append(k)   # every rule and procedure under it is reserved
+            continue
+        R[k] = {'x': x}
+        n = collections.Counter(e['kind'] for e in g['entries'] if f'# 6 Cir. {e["kind"]} {e["n"]} {e["title"]}' in x)
+        what = ', '.join(f'{v} {w}{"" if v == 1 else "s"}' for w, v in (('rule', n['R.']), ('procedure', n['I.O.P.'])) if v)
+        rows.append([k, frap.get(k) or CA6_SETS[k], what, g['page'], heads])
+    own = {(e['kind'], e['n']): k for k, g in G.items() if k in R for e in g['entries']}
+    for k, r in R.items():
+        text = '\n'.join(b for b in r['x'] if not b.startswith('# '))
+        r['l'] = L.links(text)
+        for m in re.finditer(r'\b6 Cir\. (R\.|I\.O\.P\.) ?(\d+(?:\.\d+)?)', text):
+            g = own.get((m[1], m[2]))
+            if g:
+                r['l'][m[0]] = f'#/code/local-rules/ca6/{g}'
+    if '--check' in argv:
+        ca6_check(pages, G, R)
+    write('ca6-rules', 'FED_RULES_TEXT', dict(R), 'ca6-rules')
+    print('ca6:', len(R), 'groups with text,', sum(r[4] for r in rows), 'rules and procedures; all reserved:', empty)
+    return {'effective': T['rules_amended'], 'iop': T['iop_amended'], 'url': T['sources']['rules'], 'home': T['sources']['rules_home'],
+            'sets': CA6_SETS, 'rows': rows}
+
+
+def ca6_check(pages, G, R):
+    """Every word printed under a circuit rule or procedure heading is in the output, in number."""
+    want = collections.Counter()
+    for g in G.values():
+        for e in g['entries']:
+            want.update(words(' '.join(tidy(l.t) for l in e['lines'])))
+    got = collections.Counter(words(' '.join(b for r in R.values() for b in r['x'] if not b.startswith('# '))))
+    lost = {w: n - got[w] for w, n in want.items() if n > got[w] and not w.isdigit()}
+    extra = {w: n - want[w] for w, n in got.items() if n > want[w] and not w.isdigit()}
+    print('  check ca6: words lost', sum(lost.values()), dict(list(lost.items())[:15]), '| words added', sum(extra.values()), dict(list(extra.items())[:15]))
+
 
 # ------------------------------------------------------------------ links to the site's own pages
 def js(path, key):
@@ -651,9 +794,10 @@ def main(argv):
     D = json.load(open(os.path.join(SRC, 'courts.json'), encoding='utf-8'))
     if '--index-only' in argv:
         return index_only(D)
-    if '--court' in argv and argv[argv.index('--court') + 1] == 'ca10':
+    court = argv[argv.index('--court') + 1] if '--court' in argv else None
+    if court in ('ca10', 'ca6'):
         X = read_index()
-        X['ca10'] = build_ca10(Linker(), argv)
+        X[court] = (build_ca10 if court == 'ca10' else build_ca6)(Linker(), argv)
         X.update(checked=D['checked'], courts=D['courts'], jury=D['jury'])
         return write('index', 'FED_RULES', X)
     if '--fetch' in argv:
@@ -706,8 +850,9 @@ def main(argv):
         write('ca11-' + p, 'FED_RULES_TEXT', t, p)
     pilot['home'] = C['sources']['home']
     X = {'checked': C['checked'], 'courts': D['courts'], 'jury': D['jury'], 'ca11': pilot}
-    if os.path.exists(os.path.join(OUT, 'index.js')) and 'ca10' in read_index():
-        X['ca10'] = read_index()['ca10']   # built on its own: --court ca10
+    for c in ('ca10', 'ca6'):   # built on their own: --court ca10, --court ca6
+        if os.path.exists(os.path.join(OUT, 'index.js')) and c in read_index():
+            X[c] = read_index()[c]
     write('index', 'FED_RULES', X)
     print('links:', dict(L.n))
 

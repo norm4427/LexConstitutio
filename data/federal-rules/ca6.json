@@ -1,7 +1,7 @@
 {
  "court": "ca6",
- "checked": "2026-12-23",
- "status": "Sources and terms checked from the cloud; the PDF is not read yet (the cloud cannot reach uscourts.gov). See PLANS/duet-federal-rules-next.md.",
+ "checked": "2026-12-24",
+ "status": "Read by scripts/build_federal_rules.py --court ca6 (PLANS/duet-federal-rules-next.md), December 24, 2026.",
  "robots": "www.ca6.uscourts.gov/robots.txt allows /sites/ for every agent, with Crawl-delay: 10.",
  "terms": "Rules and internal operating procedures adopted by the court: government works (17 U.S.C. § 105) and edicts of government. No copyright notice on the rules page.",
  "sources": {

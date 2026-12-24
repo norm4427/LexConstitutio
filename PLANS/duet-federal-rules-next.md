@@ -37,6 +37,19 @@ Built from the two files Claude Code put in `handoff/ca10/` on `claude/project-t
 
 For Claude Code: run `sh scripts/stamp.sh` if the full stamp is wanted (this branch ran `sh scripts/stamp.sh code`), and look at `#/code/local-rules/ca10` and `/ca10/46` at desktop and phone width. No R2 upload: the data is 106 KB. The handoff branch can be deleted once this merges.
 
+## Sixth Circuit rules, December 24, 2026 (branch `duet/federal-rules-ca6`)
+Jack, December 23: another circuit's rules, rules only, no jury instructions, skipping the Fourth Circuit and the other sites ruled out above. The Sixth was picked because its robots.txt allows /sites/ (10-second delay), its rules and internal operating procedures are the court's own, and they come in one PDF laid out like the Eleventh Circuit's. Claude Code fetched the PDF (`handoff/ca6/ca6-rules.pdf` on `claude/project-thread-hw3zbh`, not for merging), copied here to `data/raw/fed-rules/ca6-rules.pdf`.
+
+- `python scripts/build_federal_rules.py --court ca6 --check` keeps each "6 Cir. R." and "6 Cir. I.O.P." under its federal rule, plus the supplemental (100s) and administrative (200s) rules, and leaves out the federal rules' text and the guide to electronic filing. It stops if an entry in the court's table of contents isn't found in the text. `--check`: 0 words lost, 0 added.
+- 44 groups with text, 71 rules and procedures. Entries that are only "[Reserved]" are left out, and the 10 groups where everything is reserved (4, 7, 15.1, 16, 23, 28.1, 37, 43, 44, 48) have no page. Rule 38 keeps its "[Reserved]" heading because a committee note follows it; rule 35's two entries say they moved to 40.
+- The court's own contents leave out 6 Cir. R. 3 (Dismissal for Nonpayment of Fees), 6 Cir. I.O.P. 28 (Briefs) and I.O.P. 104 ([Reserved]); the build prints them and keeps the first two.
+- Dates: the cover says the rules were last amended July 13, 2026 and the procedures October 1, 2025; each page says so. The file prints no change history per rule.
+- Links: "6 Cir. R. n" and "6 Cir. I.O.P. n" in the text go to the group page; FRAP, Code sections and decisions are linked as for the other circuits.
+- Pages: `#/code/local-rules/ca6` and `/ca6/<FRAP number>` (and `/ca6/100`, `/ca6/200`), from the same views (`CIRCUITS.ca6` in `docs/app-fed-rules.js`). Rendered in Node with the built data; not looked at in a browser.
+- Tests: a Sixth Circuit test in `tests/test_federal_rules.py`; 10 pass.
+
+For Claude Code: look at `#/code/local-rules/ca6`, `/ca6/3` and `/ca6/200` at desktop and phone width; run the full `sh scripts/stamp.sh` if wanted (this branch ran `sh scripts/stamp.sh code`). No R2 upload: `ca6-rules.js` is 121 KB. The handoff branch can be deleted once this merges.
+
 ## Changed files
 - `data/federal-rules/courts.json`: notes for ca5, ca6, ca10 jury sets.
 - `data/federal-rules/ca10.json`: new, the next circuit's sources, terms and layout.

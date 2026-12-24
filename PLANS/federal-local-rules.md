@@ -6,6 +6,7 @@ Pages: `#/code/local-rules` and `#/code/jury` (`docs/app-fed-rules.js`). Storybo
 - **Every court's rules page**: 13 courts of appeals and 94 district courts, each linked to its own site (`data/federal-rules/courts.json`).
 - **Jury instructions by circuit**: the set each circuit uses, with its edition, linked.
 - **Tenth Circuit rules** (December 23, 2026): the rules in effect January 1, 2027, with the parts that differ from the 2026 rules marked (`data/federal-rules/ca10.json`; `--court ca10`).
+- **Sixth Circuit rules** (December 24, 2026): rules last amended July 13, 2026 and internal operating procedures last amended October 1, 2025 (`data/federal-rules/ca6.json`; `--court ca6`).
 - **Pilot, Eleventh Circuit**: its circuit rules and internal operating procedures in effect December 1, 2026, and its civil and criminal pattern jury instructions as revised through October 2, 2026, with each instruction's change dates (`data/federal-rules/ca11.json`).
 
 ## Reuse terms

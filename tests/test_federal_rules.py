@@ -48,7 +48,7 @@ class Data(unittest.TestCase):
         rules = load('ca11-rules')
         self.assertEqual([r[0] for r in self.X['ca11']['rules']['rows']], list(rules))
         for f in os.listdir(d):
-            if not f.startswith(('ca11-', 'ca10-')):
+            if not f.startswith(('ca11-', 'ca10-', 'ca6-')):
                 continue
             for k, t in load(f[:-3]).items():
                 text = '\n'.join(t['x'] + t.get('a', []))
@@ -77,6 +77,20 @@ class Data(unittest.TestCase):
             for cite, href in t['l'].items():
                 self.assertNotRegex(href, r'^#/code/local-rules/ca10/(?!(' + '|'.join(map(re.escape, T)) + r')$)', cite)
         self.assertEqual(R['effective'], '2027-01-01')
+
+    def test_sixth_circuit_rules(self):
+        R, T = self.X['ca6'], load('ca6-rules')
+        self.assertEqual([r[0] for r in R['rows']], list(T))
+        heads = [b for t in T.values() for b in t['x'] if b.startswith('# ')]
+        self.assertTrue(all(re.match(r'# 6 Cir\. (R\.|I\.O\.P\.) \d+(\.\d+)? \S', h) for h in heads), heads[:3])
+        self.assertEqual(len(heads), sum(r[4] for r in R['rows']))
+        self.assertIn('# 6 Cir. R. 3 Dismissal for Nonpayment of Fees', heads)   # left out of the court's own contents
+        self.assertIn('# 6 Cir. I.O.P. 105 Complaints of Judicial Misconduct', heads)
+        self.assertNotIn('# 6 Cir. R. 7 [Reserved]', heads)
+        self.assertEqual(set(R['sets']), {'100', '200'})
+        for k, t in T.items():
+            for cite, href in t['l'].items():
+                self.assertNotRegex(href, r'^#/code/local-rules/ca6/(?!(' + '|'.join(map(re.escape, T)) + r')$)', cite)
 
     def test_next_circuit_sources_are_the_courts_own(self):
         with open(os.path.join(ROOT, 'data', 'federal-rules', 'ca10.json'), encoding='utf-8') as f:

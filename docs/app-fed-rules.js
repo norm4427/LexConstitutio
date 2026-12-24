@@ -1,7 +1,7 @@
 /* Statutes > Court rules: federal local rules and jury instructions. Called by app-code.js for #/code/local-rules and #/code/jury.
-   Routes: #/code/local-rules (every federal court's rules page), #/code/local-rules/ca11|ca10[/<FRAP number>] (Eleventh and Tenth Circuit Rules),
+   Routes: #/code/local-rules (every federal court's rules page), #/code/local-rules/ca11|ca10|ca6[/<FRAP number>] (Eleventh, Tenth and Sixth Circuit Rules),
            #/code/jury (jury instructions by circuit), #/code/jury/ca11/civil|criminal[/<number>] (Eleventh Circuit pattern instructions).
-   Data: data/fed-rules/index.js (FED_RULES), ca11-<part>.js (FED_RULES_TEXT[part]), ca10-rules.js (FED_RULES_TEXT['ca10-rules']). Built by scripts/build_federal_rules.py
+   Data: data/fed-rules/index.js (FED_RULES), ca11-<part>.js (FED_RULES_TEXT[part]), ca10-rules.js and ca6-rules.js (FED_RULES_TEXT['ca10-rules'], ['ca6-rules']). Built by scripts/build_federal_rules.py
    from the courts' own sites (PLANS/federal-local-rules.md). */
 (function () {
   'use strict';
@@ -17,6 +17,8 @@
     ca11: { short: '11th', name: 'Eleventh Circuit', cite: '11th Cir. R.', who: 'U.S. Court of Appeals for the Eleventh Circuit', rev: (R, r) => `Last revised ${month(r[2])}` },
     ca10: { short: '10th', name: 'Tenth Circuit', cite: '10th Cir. R.', who: 'U.S. Court of Appeals for the Tenth Circuit',
       rev: (R, r) => r[2] ? `Changed from the ${R.previous.effective.slice(0, 4)} rules: ${esc(r[2])}` : `No change of substance from the ${R.previous.effective.slice(0, 4)} rules` },
+    ca6: { short: '6th', name: 'Sixth Circuit', cite: '6 Cir. R.', who: 'U.S. Court of Appeals for the Sixth Circuit', head: /^(6 Cir\. (?:R\.|I\.O\.P\.) \S+) (.*)/, what: r => esc(r[2]), count: n => `${fmt(n)} rules and procedures`,
+      rev: R => `Rules last amended ${day(R.effective)}; internal operating procedures last amended ${day(R.iop)}` },
   };
   const partOf = (kind, id) => kind === 'civil' ? 'civil' : id[0] === 'O' ? `criminal-o${Math.floor(parseInt(id.slice(1), 10) / 25)}` : 'criminal-general';
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -28,6 +30,7 @@
   const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
   const title = t => { document.title = `${t} · Lex Constitutio`; };
   const search = (id, q, hint, label) => `<div class="code-search"><input type="search" class="input" id="${id}" value="${esc(q || '')}" placeholder="${hint}" aria-label="${label}"></div><p class="muted-line" id="${id}-n" aria-live="polite"></p>`;
+  const listed = x => x.length < 3 ? x.join(' and ') : `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}`;
   const wordsOf = q => q.toLowerCase().split(/[^a-z0-9.§]+/).filter(Boolean);
 
   /* Filters the rows of a list as you type: groups with a match open, the rest go. Clearing the box puts the list back. */
@@ -56,9 +59,9 @@
     const row = ([, name, url, ok], sub) => `<li data-t="${esc((name + ' ' + sub).toLowerCase())}"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>${ok ? '' : '<em title="Opens the court’s front page; look there for its local rules">court’s front page</em>'}</li>`;
     title('Federal local rules');
     app.innerHTML = `<div class="fade-in">${head(crumbs('<span>Local rules</span>'), 'Federal local rules',
-      `Find the local rules of all ${X.courts.length} federal courts of appeals and ${districts} district courts, and read the ${Object.keys(CIRCUITS).filter(c => X[c]).map(c => CIRCUITS[c].name + '’s').join(' and ')} here.`, checked(X))}
+      `Find the local rules of all ${X.courts.length} federal courts of appeals and ${districts} district courts, and read the ${listed(Object.keys(CIRCUITS).filter(c => X[c]).map(c => CIRCUITS[c].name + '’s'))} here.`, checked(X))}
       <section class="section code-body">
-        <div class="code-titles" data-unfiltered>${Object.keys(CIRCUITS).filter(c => X[c]).map(c => { const R = rulesOf(X, c); return card(`${LR}/${c}`, CIRCUITS[c].short, `${CIRCUITS[c].name} Rules`, `${plural(R.rows.reduce((a, r) => a + r[4], 0), 'rule')} · ${inForce(R).split(';')[0]}`); }).join('')}</div>
+        <div class="code-titles" data-unfiltered>${Object.keys(CIRCUITS).filter(c => X[c]).map(c => { const R = rulesOf(X, c); return card(`${LR}/${c}`, CIRCUITS[c].short, `${CIRCUITS[c].name} Rules`, `${CIRCUITS[c].count ? CIRCUITS[c].count(R.rows.reduce((a, r) => a + r[4], 0)) : plural(R.rows.reduce((a, r) => a + r[4], 0), 'rule')} · ${inForce(R).split(';')[0]}`); }).join('')}</div>
         ${search('fr-q', params.get('q'), 'A state, district or circuit', 'Find a court')}
         ${X.courts.map(c => group(c[1], c[4].length ? plural(c[4].length, 'district') : 'court of appeals',
           row([c[0], `${c[1]} court of appeals`, c[2], c[3]], c[1]) + c[4].map(d => row([d[0], `${d[1]}`, d[2], d[3]], c[1] + ' district')).join(''))).join('')}
@@ -90,29 +93,29 @@
   function viewRules(X, c, params, head) {
     const K = CIRCUITS[c], R = rulesOf(X, c), n = R.rows.reduce((a, r) => a + r[4], 0), moved = R.transferred || {};
     title(`${K.name} Rules`);
-    const what = r => moved[r[0]] ? esc(moved[r[0]]) : r[4] ? plural(r[4], 'rule') : c === 'ca11' ? 'procedures' : 'one rule';
-    const rows = R.rows.map(r => `<li data-t="${esc(('rule ' + r[0] + ' ' + r[1]).toLowerCase())}"><a href="${LR}/${c}/${r[0]}"><b>${r[0]}</b> <span>${esc(r[1])}</span></a><em>${what(r)}${c !== 'ca11' && r[2] ? ' · changed' : ''}</em></li>`).join('');
-    const intro = c === 'ca11' ? `Read the ${fmt(n)} circuit rules and the court’s internal operating procedures, numbered to match the Federal Rules of Appellate Procedure.`
+    const what = r => K.what ? K.what(r) : moved[r[0]] ? esc(moved[r[0]]) : r[4] ? plural(r[4], 'rule') : c === 'ca11' ? 'procedures' : 'one rule';
+    const rows = R.rows.map(r => `<li data-t="${esc(('rule ' + r[0] + ' ' + r[1]).toLowerCase())}"><a href="${LR}/${c}/${r[0]}"><b>${r[0]}</b> <span>${esc(r[1])}</span></a><em>${what(r)}${R.previous && r[2] ? ' · changed' : ''}</em></li>`).join('');
+    const intro = c === 'ca11' || c === 'ca6' ? `Read the ${K.name}’s rules and internal operating procedures, numbered to match the Federal Rules of Appellate Procedure.`
       : `Read the ${K.name}’s rules, numbered to match the Federal Rules of Appellate Procedure. The ones marked changed differ from the ${R.previous.effective.slice(0, 4)} rules.`;
     app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${LR}">Local rules</a>`, `<span>${K.name}</span>`), `${K.name} Rules`, intro, `<p class="asof">${inForce(R).replace(/^./, x => x.toUpperCase())}</p>`)}
       <section class="section code-body">${search('fr-q', params.get('q'), 'A rule number or subject, such as 28 or briefs', 'Find a rule')}
         ${group('Rules by subject', plural(R.rows.length, 'subject'), rows, true)}
-        <p class="muted-line"><span>${out(R.url, c === 'ca11' ? 'The court’s PDF, with its addenda and forms' : 'The court’s PDF, with its forms, appendices and plans')}${R.memo ? ` · ${out(R.memo, 'Clerk’s memo on the changes')}` : ''}${R.previous ? ` · ${out(R.previous.rules, `${R.previous.effective.slice(0, 4)} rules${live(R) ? '' : ', in force now'}`)}` : ''}</span></p>${rulesCredit(c, R)}</section></div>`;
+        <p class="muted-line"><span>${out(R.url, c === 'ca11' ? 'The court’s PDF, with its addenda and forms' : c === 'ca6' ? 'The court’s PDF, with the federal rules and its guide to electronic filing' : 'The court’s PDF, with its forms, appendices and plans')}${R.memo ? ` · ${out(R.memo, 'Clerk’s memo on the changes')}` : ''}${R.previous ? ` · ${out(R.previous.rules, `${R.previous.effective.slice(0, 4)} rules${live(R) ? '' : ', in force now'}`)}` : ''}</span></p>${rulesCredit(c, R)}</section></div>`;
     mountFilter('fr-q', 'subject');
   }
   function viewRule(X, c, n, head) {
     const K = CIRCUITS[c], R = rulesOf(X, c), at = R.rows.findIndex(r => r[0] === n);
     if (at < 0) throw new Error(`The ${K.name} has no rule under that number.`);
     const r = R.rows[at], P = i => R.rows[i] && [`${LR}/${c}/${R.rows[i][0]}`, `Rule ${R.rows[i][0]}`];
-    const moved = (R.transferred || {})[n], heading = new RegExp(`^(${K.cite.replace(/\./g, '\\.')} \\S+) (.*)`);
+    const moved = (R.transferred || {})[n], heading = K.head || new RegExp(`^(${K.cite.replace(/\./g, '\\.')} \\S+) (.*)`), set = (R.sets || {})[n];
     return rulesText(c).then(T => {
       const D = T[n];
       title(`${K.cite} ${n}: ${r[1]}`);
       return () => {
         app.innerHTML = `<div class="fade-in code-sec">${head(crumbs(`<a href="${LR}">Local rules</a>`, `<a href="${LR}/${c}">${K.name}</a>`, `<span>Rule ${n}</span>`),
-          `<span class="code-cite">${K.name} rules under Fed. R. App. P. ${n}</span>${esc(r[1])}`, '')}
+          `<span class="code-cite">${set ? `${K.name} rules ${n}–${+n + 99}` : `${K.name} rules under Fed. R. App. P. ${n}`}</span>${esc(r[1])}`, '')}
           <section class="section" style="padding-top:20px">
-            <p class="muted-line"><span>${K.rev(R, r)} · <a href="#/code/28a/App-${n}">Federal rule ${n}</a> · ${out(`${R.url}#page=${r[3]}`, 'Court’s PDF')}</span></p>
+            <p class="muted-line"><span>${K.rev(R, r)}${set ? '' : ` · <a href="#/code/28a/App-${n}">Federal rule ${n}</a>`} · ${out(`${R.url}#page=${r[3]}`, 'Court’s PDF')}</span></p>
             ${moved ? `<p>${esc(moved)}.</p>` : `<div class="usc-text">${body(D.x, D.l, h => { const m = heading.exec(h); return m ? `<h2 class="cfr-sec"><span class="cfr-anchor">${esc(m[1])}</span> ${esc(m[2])}</h2>` : `<h2 class="cfr-sub">${esc(h)}</h2>`; })}</div>`}
             ${pager(P(at - 1), P(at + 1))}${rulesCredit(c, R)}
           </section></div>`;
