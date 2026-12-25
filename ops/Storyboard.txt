@@ -157,7 +157,7 @@ PARKED / LATER
 
 
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value)
-What is live is listed at #/coverage and in the Statutes menu (state regulations: 16 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
+What is live is listed at #/coverage and in the Statutes menu (state regulations: 17 states). Extend those collections rather than rebuilding. No proprietary Westlaw annotations.
 
 In order of value:
 1. More state administrative codes. ops/state-admin-codes.csv says which state sites allow it; PLANS/state-regs.md has
@@ -167,7 +167,7 @@ In order of value:
 3. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
    labelled binding or not: what is left is in the Claude Code queue.
 4. Court rulings on regulations (#/code/admin/validity, hand-checked, data/reg_treatment.json): more rulings (118 so far).
-5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today), Oregon land use appeals (1979 to today). Read but not shown yet: Pennsylvania environmental hearings, California tax appeals, Connecticut public records, California water board. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
+5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today), Oregon land use appeals (1979 to today), Connecticut public records (1975 to 1985, 2012 to today). Read but not shown yet: Pennsylvania environmental hearings, California tax appeals, California water board. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 6. Comparative state regulations: changes between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
