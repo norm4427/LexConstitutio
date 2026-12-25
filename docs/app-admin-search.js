@@ -29,8 +29,8 @@
 
   /* ------------------------------------------------------------ the collections */
   const AG = { bia: 'Immigration', mspb: 'Federal jobs', oshrc: 'Workplace safety', eab: 'Environment', ptab: 'Patents', gao: 'Comptroller General (GAO)', nlrb: 'Labor board (NLRB)',
-    wvgb: 'West Virginia public employees', nytax: 'New York tax appeals', caperb: 'California public employment', ncoah: 'North Carolina administrative judges', orluba: 'Oregon land use' };
-  const STATE = ['wvgb', 'nytax', 'caperb', 'ncoah', 'orluba'];
+    wvgb: 'West Virginia public employees', nytax: 'New York tax appeals', caperb: 'California public employment', ncoah: 'North Carolina administrative judges', orluba: 'Oregon land use', ctfoi: 'Connecticut public records' };
+  const STATE = ['wvgb', 'nytax', 'caperb', 'ncoah', 'orluba', 'ctfoi'];
   const agHref = (set, id) => `#/code/${STATE.includes(set) ? 'state-agency' : 'agency'}/${set}/${enc(id)}`;
   const FORCE = { n: 'Not binding', p: 'Partly binding', s: 'Binds agency staff', t: 'Not binding by type', u: 'Force not stated', x: 'Withdrawal notice' };
   let STATES = {};      // from data/state-regs.json, loaded with latest.json

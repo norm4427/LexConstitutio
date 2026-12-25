@@ -131,7 +131,7 @@
       hint: 'A name, 2019-OTA-408P, or words such as late filing penalty', rx: /(?!)/, name: n => n, who: b => b, paren: r => /SBE/.test(r[13]) ? 'Cal. State Bd. of Equalization' : 'Cal. Off. of Tax Appeals',
       no: r => r[4], site: 'ota.ca.gov', file: "Office's PDF", scan: "This text was typed or read from an old page and has some misread letters, so check a quotation against the office's PDF.",
       later: "An opinion marked not precedential may not be relied on as precedent. This page doesn't show what a court did next. House numbers and private telephone numbers are left out." },
-    ctfoi: { tab: 'Connecticut public records', state: true, wait: true, title: 'Connecticut freedom of information decisions', years: true, home: 'https://portal.ct.gov/foi/decisions/final-decisions/final-decisions', by: 'Connecticut Freedom of Information Commission', sum: 'The complaint',
+    ctfoi: { tab: 'Connecticut public records', state: true, title: 'Connecticut freedom of information decisions', years: true, home: 'https://portal.ct.gov/foi/decisions/final-decisions/final-decisions', by: 'Connecticut Freedom of Information Commission', sum: 'The complaint',
       intro: n => `Find and read ${n} decisions of Connecticut's Freedom of Information Commission on public records and open meetings, from 1975 to 1985 and since 2012.`,
       hint: 'A name, 2023-0465, or words such as police report', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Conn. Freedom of Info. Comm’n',
       no: r => r[4], site: 'portal.ct.gov', file: "Commission's copy", scan: "This text was read from a picture of the pages and has some misread letters, so check a quotation against the Commission's copy.",
