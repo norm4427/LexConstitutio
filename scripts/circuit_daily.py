@@ -17,6 +17,7 @@ and courts without a feed (ca2 stub feed, ca3, ca6) are skipped.
 Timeouts and server errors are retried with backoff and never recorded as seen. A 403/429/captcha page makes the run skip that
 court and log it. Needs: pip install pypdf. Run from anywhere (it changes into the repo root).
 """
+import hashlib
 import argparse, collections, datetime, email.utils, html, io, json, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
@@ -467,6 +468,11 @@ def main():
             stats['notpdf'] += 1
             continue
         cid = 'd' + court + sanitize(it['docket'])
+        sha = hashlib.sha1(data).hexdigest()      # one PDF listed under two addresses is one decision
+        if any(v.get('sha') == sha and v.get('court') == court for v in seen.values()):
+            seen[it['url']] = {'id': cid, 'court': court, 'date': it['date'], 'status': 'duplicate'}
+            stats['duplicate'] += 1
+            continue
         if any(v.get('id') == cid for v in seen.values()):
             cid += 'r' + it['date'].replace('-', '')
         pdfp = os.path.join(DAILY, 'pdf', court, cid + '.pdf')
@@ -491,7 +497,7 @@ def main():
         unpub = bool(bc.UNPUB.search(head)) or (it['pub'] is None and (bool(UNPUB2.search(txt[:2500])) or court == 'ca10' and not re.search(r'\bPUBLISH\b', txt[:3000])))
         rec = bc.finalize(bc.analyze(txt))
         flagged = (bool(rec[0]) or bc.WIDE) and not unpub      # WIDE: every published decision, constitutional or not
-        st = {'id': cid, 'court': court, 'date': it['date'], 'name': it['name'][:80], 'docket': it['docket'], 'flag': int(flagged),
+        st = {'id': cid, 'court': court, 'sha': sha, 'date': it['date'], 'name': it['name'][:80], 'docket': it['docket'], 'flag': int(flagged),
               'score': rec[1], 'ncon': rec[4], 'unpub': int(unpub)}
         if flagged:
             p, head_j, author = build_shard(it, paras, rec, cid)

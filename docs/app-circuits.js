@@ -56,11 +56,16 @@
   }
   const DISP = { 1: 'motion granted', 2: 'affirmed', 3: 'reversed', 4: 'reversed and remanded', 5: 'vacated and remanded', 6: 'affirmed in part, reversed in part', 7: 'affirmed in part, reversed in part, and remanded', 8: 'vacated', 9: 'dismissed', 10: 'question certified' };
   const loadCircuits = () => loadData('circuits', 'CIRCUITS').catch(() => null);
+  // the daily refresh can list one decision twice (a court posts it once for each judge who wrote): show it once
+  const once = L => {
+    const at = e => JSON.stringify([e.n, e.d, e.no, e.j, e.a, e.sc]), seen = new Set(L.map(at));
+    return L.filter(e => !(/r\d{8}$/.test(e.i) && seen.has(at(e)) && L.some(x => x !== e && x.i === String(e.i).replace(/r\d{8}$/, '') && at(x) === at(e))));
+  };
   function loadYear(court, y) {
     const key = `${court}-${y}`;
     window.CIRCUIT_IX = window.CIRCUIT_IX || {};
     if (window.CIRCUIT_IX[key]) return Promise.resolve(window.CIRCUIT_IX[key]);
-    return loadScriptOnce(`data/circuit-index/${key}.js`).then(() => window.CIRCUIT_IX[key] || []);
+    return loadScriptOnce(`data/circuit-index/${key}.js`).then(() => (window.CIRCUIT_IX[key] = once(window.CIRCUIT_IX[key] || [])));
   }
   /* Unpublished: a Federal Appendix cite means the court issued the decision as non-precedential. En banc (scripts/build_split_signals.py
      -> data/circuit-flags.js, b: id -> [how, n]): 'c' later opinions on this site cite it "(en banc)", 'k' its caption says so,
