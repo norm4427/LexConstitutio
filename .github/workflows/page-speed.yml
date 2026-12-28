@@ -28,6 +28,8 @@ jobs:
           git fetch -q --depth 1 origin main
           git worktree add -q ../base FETCH_HEAD
       - run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
+      - name: This branch as publish.yml would publish it
+        run: "[ ! -f scripts/publish_small.py ] || python3 scripts/publish_small.py docs"
       - run: |
           set -- ${{ matrix.run }}
           for c in pages rule; do node scripts/page_speed.cjs --site main=../base/docs --site branch=docs --net "$1" --pages "$2" --runs 3 --cache $c; done

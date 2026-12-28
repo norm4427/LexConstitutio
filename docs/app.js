@@ -209,7 +209,7 @@
   function preloadLink(e) {
     const m = /^#\/(article|case)\/([^/?]+)$/.exec(e.target.closest?.('a[href^="#/"]')?.getAttribute('href') || '');
     if (!m || !mayPreload()) return;
-    const go = () => { try { const k = articleShard(decodeURIComponent(m[2])); (m[1] === 'case' ? loadData('case/' + k, 'CASE_S_' + k) : loadData('art/' + k, 'ART_S_' + k)).catch(() => {}); } catch (x) {} };
+    const go = () => { try { const id = decodeURIComponent(m[2]), k = articleShard(id); (m[1] === 'case' ? loadData('case/' + k, 'CASE_S_' + k) : articleFile(id)).catch(() => {}); } catch (x) {} };
     if (e.type === 'touchstart') return go();
     clearTimeout(preloadLink.t);
     preloadLink.t = setTimeout(go, 80);
@@ -844,12 +844,17 @@
       el.hidden = false;
     }).catch(() => {});
   }
-  const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  const articleShard = (id, n = 2) => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 16 ** n).toString(16).padStart(n, '0'); };
+  // the small file that holds an article: named by two digits here, three on the published site (LC_ART in index.html,
+  // scripts/publish_small.py). A page kept from before the names changed asks for the other name when its own is gone.
+  function articleFile(id) {
+    const get = n => { const k = articleShard(id, n); return loadData('art/' + k, 'ART_S_' + k); }, n = window.LC_ART || 2;
+    return get(n).catch(() => get(5 - n));
+  }
   // resolves true once the page is drawn from the small file; false sends the router to the full list
   function articlePreview(id, token) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
-    const k = articleShard(id);
-    return loadData('art/' + k, 'ART_S_' + k).then(D => {
+    return articleFile(id).then(D => {
       const r = D && D[id];
       if (!r || token !== routeToken || haveArticles) return !!r && token !== routeToken;
       const a = Object.assign({ a: [], tp: [], kw: [] }, r);
@@ -6193,7 +6198,7 @@
   }
   /* "Also see" links between subjects (data/subject-links.js): fills each [data-also="kind:id"] on the page */
   const mountAlso = () => { if (app.querySelector('[data-also]')) loadScriptOnce('app-also.js').then(() => LexAlso.fill(app)).catch(() => {}); };
-  window.LexCore = { mountAlso, usCit, clauseSection, citeCounts, review, articlesFor, casePart, caseShard, circuitCites, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { mountAlso, articleFile, usCit, clauseSection, citeCounts, review, articlesFor, casePart, caseShard, circuitCites, mountConnected, bulkUrl, caseNames, casesOf, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
