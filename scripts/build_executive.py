@@ -236,6 +236,7 @@ TRANSCRIPTS = {
     "ag-3-941665": (422, "Territorial Judges not Liable to Impeachment"),
     "ag-3-961316": (431, "Reprieves and Pardons"),
     "ag-3-1435542": (635, "Respecting the Pardoning Power"),
+    "ag-4-758536": (334, "Pardon of David Babe"),
 }
 
 

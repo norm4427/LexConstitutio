@@ -1,5 +1,9 @@
 # 50-state surveys · review progress
 
+## Wisconsin marijuana follow-up (draft)
+
+The legislature’s [§ 961.01(3r)](https://docs.legis.wisconsin.gov/document/statutes/961.01) defines the product to include “a delta-9-tetrahydrocannabinol concentration at a level without a psychoactive effect.” [§ 961.32(2m)](https://docs.legis.wisconsin.gov/document/statutes/961.32) permits possession with physician certification. The existing quotation matches subsection (b). This resolves the earlier Wisconsin hold under the same low-THC rule used for the Carolinas. Check the site copy, recent enactments and court orders before publication.
+
 ## December 21, 2026 partial review of age verification and data privacy
 
 - The age verification search missed [Iowa HF 864](https://www.legis.iowa.gov/legislation/billTracking/billHistory?billName=HF864&enhanced=true&ga=91), effective July 1, 2026. [Chapter 1143 §§ 1–2](https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1143.pdf) sets the threshold and duty. Marked law for review only. Check the newer text against the site and check injunctions before publication. Recorded bill outcomes for DE, MD, MN, NH and WI, which do not independently settle the absence of other statutes. Corrected the TN section and linked Arkansas Act 612. The other negative rows, amendments and court orders need checking. OK still needs a separate-duty check.

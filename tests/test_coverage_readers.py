@@ -101,6 +101,13 @@ class Readers(unittest.TestCase):
             self.assertEqual(len(dated), 1)
             self.assertIn(catalog[key]["date"][:4], dated[0])
 
+    def test_fourth_ag_volume(self):
+        entry = read("executive/ag-4")["ag-4-758536"]
+        self.assertTrue(entry["url"].endswith("004.pdf#page=334"))
+        self.assertEqual(entry["kind"], "Opinion")
+        self.assertIn("May 3, 1844", entry["text"][1])
+        self.assertTrue(entry["text"][-1].endswith("Secretary of State."))
+
     def test_reviewed_decisions_match_reader(self):
         from scripts.decision_below import canon, reviewed
 
@@ -123,6 +130,7 @@ class Readers(unittest.TestCase):
         self.assertTrue(routes)
         links = read("sc-below")
         self.assertFalse(links.keys() & read("sc-lower")["c"].keys())
+        self.assertEqual(links["2006/05-746"][2:], [2352187, None])
         self.assertEqual(links["1965/759"][2], 1297557)
         self.assertEqual(links["1962/155"][2], 4968043)
         self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/7386217")   # 2372587 is its second copy

@@ -1,4 +1,5 @@
 [
+  ["7", 36, 46, "1983-02-18", "Application of 31 U.S.C. § 3302(b) to Settlement of Suit Brought by the United States"],
   ["7", 39, 49, "1983-03-04", "Agency Rules as Constraints on the Exercise of an Agency’s Statutory Discretion"],
   ["7", 75, 85, "1983-03-21", "Authority for the Removal of Fugitive Felons Apprehended Under 18 U.S.C. § 1073"],
   ["7", 95, 105, "1983-04-14", "Removal of Members of the Commission on Federal Laws for the Northern Mariana Islands"],
@@ -9,7 +10,9 @@
   ["10", 138, 148, "1986-12-05", "Applicability of Fourth Amendment to Use of Electronic Beepers in Tracking Bank Robbery Bait Money"],
   ["12", 11, 21, "1988-01-05", "Applicability of the Federal Advisory Committee Act to Presidential Task Force on Market Mechanisms"],
   ["14", 13, 23, "1990-02-05", "The Effect of an Appropriations Rider on the Authority of the Justice Department to File a Supreme Court Amicus Brief"],
+  ["16", 6, 16, "1992-12-04", "Authority to Use United States Military Forces in Somalia"],
   ["16", 15, 25, "1992-01-14", "Recess Appointments During an Intrasession Recess"],
+  ["16", 85, 95, "1992-05-13", "Congressional Pay Amendment"],
   ["16", 114, 124, "1992-06-03", "Marketing Loans for Grains and Wheat"],
   ["20", 2, 14, "1996-05-23", "Assertion of Executive Privilege Regarding White House Counsel’s Office Documents"],
   ["20", 308, 320, "1996-09-03", "Immunity of the Counsel to the President from Compelled Congressional Testimony"],
@@ -20,6 +23,7 @@
   ["21", 178, 188, "1997-09-23", "Authority to Investigate Federal Aviation Administration Employee Complaints Alleging Reprisal for Whistleblowing"],
   ["21", 188, 198, "1997-09-25", "Funds Available for Payment of Natural Resource Damages Under the Oil Pollution Act of 1990"],
   ["23", 123, 133, "1999-05-27", "Term of a Member of the Mississippi River Commission"],
+  ["23", 181, 191, "1999-08-26", "Eligibility of a Dual United States Citizen for a Paid Position with the Department of Justice"],
   ["23", 187, 197, "1999-09-01", "Internal Revenue Service Document Request to Department of Defense"],
   ["24", 222, 232, "2000-10-16", "A Sitting President’s Amenability to Indictment and Criminal Prosecution"],
   ["25", 21, 31, "2001-01-19", "Effect of the Alienage Restriction in the Personal Responsibility and Work Opportunity Reconciliation Act of 1996 on the Provision of Stafford Act Assistance in the Federated States of Micronesia and the Republic of the Marshall Islands"],

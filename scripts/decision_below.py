@@ -40,15 +40,16 @@ def reviewed():
 # /c/wash-2d/147/ State v. Crawford, No. 71683-8 (separate parallel record).
 # Local state indexes: nj-1980 State in Interest of TLO (not Engerud),
 # il-2000 People v. Caballes, No. 91547, November 20, 2003.
+# /c/sw-3d/170/ Sorrell v. Norfolk Southern Railway Company, ED 84268, July 5, 2005.
 REVIEWED = {"135so2d746": 4968043, "147wash2d424": 4907835,
-            "94nj331": 2372587, "207ill2d504": 3134982}
+            "94nj331": 2372587, "207ill2d504": 3134982, "170sw3d35": 2352187}
 
 
 # Hand matches (Dec 23, 2026) for decisions the dump can't settle: no citation (Mapp), several records (Blakely,
 # Recuenco, Davenport, Danforth, Kentucky v. Davis) or none for the primary cite (Hillman, Lynch). Each is the site's own
 # state court record (site-data/state-court-index), checked by court, caption, citation or date, and docket number.
-# publish() requires each one to still be in that index. Norfolk Southern v. Sorrell (170 S.W.3d 35) and Franchise Tax
-# Board v. Hyatt (130 Nev. 662) aren't in the index and stay as searches.
+# publish() requires each one to still be in that index. Franchise Tax
+# Board v. Hyatt (130 Nev. 662) is absent from the index and still uses a search.
 HAND = {
     "170ohiost427": 8385700,    # oh-1960 State v. Mapp, 170 Ohio St. 427, Mar. 23, 1960, No. 36091
     "111washapp851": 2521309,   # waapp-2000 State v. Blakely, 47 P.3d 149, May 23, 2002, No. 19545-7-III
