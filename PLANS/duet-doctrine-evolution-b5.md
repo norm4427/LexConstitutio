@@ -72,3 +72,14 @@ doesn't show who joined an opinion, no vote count is stated.
 - `README.md`: doctrine count to 37 and the five names added.
 - `ops/Storyboard.txt`: my own DUET STREAMS line only.
 - Two helper scripts outside the repo were changed to work in a git worktree; nothing in the repo depends on them.
+
+## Review (Claude Code, Dec 28)
+
+Read against the opinions; line-ups checked against the site's opinion headings. Changes:
+
+- Preemption: two new steps. "Express clauses are read by their words" (Puerto Rico v. Franklin, 2016; Monsanto v. Durnell,
+  2026), because the page gave the Rice presumption without saying it does not apply to an express clause; and Hencely v.
+  Fluor (2026).
+- Steward Machine: Justice Van Devanter also dissented, joining Justice Sutherland. Burton: Justice Whittaker also dissented,
+  joining Justice Harlan.
+- Not covered yet: habeas procedural default, as Duet notes.

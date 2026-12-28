@@ -62,3 +62,15 @@ Five new doctrines, 32 in total, 289 quotations (44 new). Picks and summaries ar
 
 - `python3 scripts/build_timelines.py` and `python3 scripts/build_connected.py` on the PC, as for earlier batches (the sparse
   cloud checkout gives different timelines even for unchanged main, so I did not run them).
+
+## Review (Claude Code, Dec 28)
+
+Read against the opinions; line-ups checked against the site's opinion headings. Duet's corrected summaries held up. Added
+what the 2025 and 2026 decisions changed, each read in the opinion itself:
+
+- Equal protection: West Virginia v. B.P.J. (2026) applied intermediate scrutiny, so Skrmetti is no longer called the
+  latest case; Justice Kagan added to the Students for Fair Admissions dissenters.
+- Free speech: new step for Chiles v. Salazar (2026, viewpoint discrimination); Free Speech Coalition v. Paxton (2025)
+  added to the O'Brien step.
+- War and foreign affairs: Learning Resources v. Trump (2026), which called Dames & Moore "exceedingly narrow".
+- Separation of powers: what Seila Law and Trump v. Slaughter (2026) did to Morrison.

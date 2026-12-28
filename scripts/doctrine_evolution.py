@@ -2166,7 +2166,7 @@ E['campaign-finance'] = dict(
 PLESSY, BROWN1, KOREMATSU, TRUMP_HAWAII = '1850-1900/163us537', '1940-1955/347us483', '1940-1955/323us214', '2017/17-965'
 BEACH, MORENO, CLEBURNE, ROMER = '1992/92-603', '1972/72-534', '1984/84-468', '1995/94-1039'
 WASH_DAVIS, ARLINGTON, FEENEY, RODRIGUEZ = '1975/74-1492', '1976/75-616', '1978/78-233', '1972/71-1332'
-CRAIG, ADARAND, VMI, SFFA_H, SKRMETTI = '1976/75-628', '1994/93-1841', '1995/94-1941', '2022/20-1199', '2024/23-477'
+CRAIG, ADARAND, VMI, SFFA_H, SKRMETTI, BPJ = '1976/75-628', '1994/93-1841', '1995/94-1941', '2022/20-1199', '2024/23-477', '2025/24-43'
 
 E['equal-protection'] = dict(
     arc='Plessy v. Ferguson (1896) upheld laws requiring "equal but separate" railway cars, and Brown v. Board of Education '
@@ -2174,11 +2174,13 @@ E['equal-protection'] = dict(
         'racial restrictions are "immediately suspect" yet upheld the wartime exclusion of Japanese Americans; the Court '
         'repudiated Korematsu in Trump v. Hawaii (2018). Over the twentieth century the Court sorted classifications into '
         'tiers: strict scrutiny for race and national origin, intermediate scrutiny for sex, and rational-basis review for '
-        'everything else (most recently applied in United States v. Skrmetti, 2025), a test that is sometimes applied with more force where a law rests on animus (Moreno, Cleburne, '
-        'Romer). Washington v. Davis (1976) held that a law neutral on its face violates the Clause only if adopted with a '
+        'everything else, a test that is sometimes applied with more force where a law rests on animus (Moreno, Cleburne, '
+        'Romer). West Virginia v. B.P.J. (2026) applied intermediate scrutiny to uphold laws keeping girls\' and women\'s '
+        'school sports teams for biological females. Washington v. Davis (1976) held that a law neutral on its face violates the Clause only if adopted with a '
         'discriminatory purpose, and San Antonio v. Rodriguez (1973) declined to make wealth a suspect class or education a '
         'fundamental right.',
-    now='Classifications by race or national origin get strict scrutiny; classifications by sex get intermediate scrutiny; '
+    now='Classifications by race or national origin get strict scrutiny; classifications by sex get intermediate scrutiny, '
+        'which asks whether the line drawn fits the government\'s interests in general, not for each person (B.P.J.); '
         'others are upheld if there is any reasonably conceivable rational basis for them (Beach Communications, Skrmetti). A law that '
         'is neutral on its face is reviewed as a racial or sex classification only if it was adopted because of, not merely '
         'in spite of, its effect on a group (Davis, Feeney). A law born of a bare desire to harm a politically unpopular '
@@ -2211,7 +2213,7 @@ E['equal-protection'] = dict(
           quotes=[Q(KOREMATSU, 'all legal restrictions which curtail the civil rights of a single racial group are immediately '
                                'suspect.'),
                   Q(TRUMP_HAWAII, 'Korematsu was gravely wrong the day it was decided')]),
-        S('heightened', '1976 to today', 'Strict scrutiny for race, intermediate scrutiny for sex (Craig, Adarand, Virginia)',
+        S('heightened', '1976 to today', 'Strict scrutiny for race, intermediate scrutiny for sex (Craig, Adarand, Virginia, B.P.J.)',
           'current',
           'Craig v. Boren (1976), seven to two, struck down an Oklahoma law that barred selling 3.2 percent beer to men under '
           '21 but to women only under 18, and set the intermediate standard for sex classifications. United States v. Virginia (1996), seven '
@@ -2223,19 +2225,28 @@ E['equal-protection'] = dict(
           'strict scrutiny, overruled Metro Broadcasting\'s lighter test for benign federal preferences and sent the case back; '
           'Justice Stevens, dissenting, said the Court ignored the difference between oppression and assistance. Students for Fair Admissions (2023), six to three in '
           'the North Carolina case and six to two in Harvard\'s, where Justice Jackson took no part, applied that test to '
-          'strike down race-conscious admissions at both schools; Justices Sotomayor and Jackson dissented. United States v. Skrmetti (2025), six to three, '
+          'strike down race-conscious admissions at both schools; Justices Sotomayor, Kagan and Jackson dissented. United States v. Skrmetti (2025), six to three, '
           'upheld Tennessee\'s ban on certain medical treatments for transgender minors under rational-basis review, '
           'holding that the law classifies by age and medical use, not by sex or transgender status; Justice Sotomayor, '
           'dissenting with Justice Jackson and in part Justice Kagan, said the law plainly classifies by sex and by '
           'transgender status. Justice Alito joined only part, assuming the law classifies by transgender status but '
           'finding that status does not call for heightened review, and Justice Kagan would have sent the case back without '
-          'deciding how the law fares under that review.',
-          cases=[CRAIG, VMI, ADARAND, SFFA_H, SKRMETTI],
+          'deciding how the law fares under that review. West Virginia v. B.P.J. (2026), six to three on this question, upheld '
+          'West Virginia and Idaho laws limiting girls\' and women\'s school teams to biological females. The Court applied '
+          'intermediate scrutiny, found the sex line substantially related to safety and fair competition, and said no exception was '
+          'required for transgender athletes who had taken puberty blockers or hormones; it left open which level of review '
+          'applies to classifications by transgender status. Justice Sotomayor, for three Justices, said the majority had weakened '
+          'heightened scrutiny and should have let the trial court resolve the disputed facts first.',
+          cases=[CRAIG, VMI, ADARAND, SFFA_H, SKRMETTI, BPJ],
           quotes=[Q(CRAIG, 'classifications by gender must serve important governmental objectives and must be substantially '
                            'related to achievement of those objectives.'),
                   Q(ADARAND, 'all racial classifications, imposed by whatever federal, state, or local governmental actor, must '
                              'be analyzed by a reviewing court under strict scrutiny.'),
-                  Q(SKRMETTI, 'SB1 does not classify on any bases that warrant heightened review.')]),
+                  Q(SKRMETTI, 'SB1 does not classify on any bases that warrant heightened review.'),
+                  Q(BPJ, 'as long as the relationship is sufficient as a general matter, the State is not constitutionally '
+                         'required to grant individualized exemptions to specific athletes or subclasses.'),
+                  Q(BPJ, 'the Equal Protection Clause demands much more when a State deploys a sex classification to achieve '
+                         'legislative aims.', 'part:Sotomayor')]),
         S('tiers', '1970s to today', 'Tiers of review, with rational basis for most laws (Beach Communications)', 'current',
           'Beach Communications (1993) reversed a ruling against the Cable Act\'s exemption for cable systems serving buildings '
           'under common ownership, holding that a federal classification that neither burdens a fundamental right nor '
@@ -2288,6 +2299,7 @@ E['equal-protection'] = dict(
 CHAPLINSKY, OBRIEN, MOSLEY, WARD, RAV, STEVENS_US, BROWN_EMA, REED_G, AUSTIN_REAGAN = (
     '1940-1955/315us568', '1967/232', '1971/70-87', '1988/88-226', '1991/90-7675', '2009/08-769', '2010/08-1448',
     '2014/13-502', '2021/20-1029')
+FSC_PAXTON, CHILES = '2024/23-1122', '2025/24-539'
 
 E['free-speech'] = dict(
     arc='Chaplinsky v. New Hampshire (1942) described "certain well-defined and narrowly limited classes of speech," such '
@@ -2297,8 +2309,11 @@ E['free-speech'] = dict(
         'let content-neutral rules of time, place and manner stand if narrowly tailored. United States v. Stevens (2010) '
         'refused to add new unprotected categories. Reed v. Town of Gilbert (2015) held that a law is content based if it '
         'draws distinctions by subject or message on its face, and City of Austin v. Reagan National Advertising (2022) '
-        'held that a rule based on a sign\'s location is not content based just because one must read the sign to apply it.',
-    now='Content-based laws are presumptively unconstitutional and must survive strict scrutiny (Reed). Content-neutral '
+        'held that a rule based on a sign\'s location is not content based just because one must read the sign to apply it. '
+        'Chiles v. Salazar (2026) held that a ban on conversion therapy, applied to a counselor who only talks with her clients, '
+        'discriminates by viewpoint, the most serious kind of content-based rule.',
+    now='Content-based laws are presumptively unconstitutional and must survive strict scrutiny (Reed). Laws that favor one '
+        'viewpoint over another are the most suspect of all, even when the speaker is a licensed professional (Chiles). Content-neutral '
         'rules of time, place and manner are valid if narrowly tailored to a significant interest and leave ample other '
         'channels (Ward). A small set of historically recognized categories, such as incitement, true threats, obscenity and '
         'defamation, is outside the protection, and the Court will not create new ones by weighing value against harm '
@@ -2313,8 +2328,10 @@ E['free-speech'] = dict(
         S('conduct', '1968 to today', 'Conduct with a speech element (O\'Brien)', 'current',
           'O\'Brien (1968), seven to one, upheld a conviction for burning a draft card, holding that a regulation of conduct that incidentally '
           'limits expression is valid if it furthers an important interest unrelated to suppressing speech and is no greater '
-          'than essential.',
-          cases=[OBRIEN],
+          'than essential. Free Speech Coalition v. Paxton (2025), six to three, relied on O\'Brien to apply intermediate scrutiny to a '
+          'Texas law requiring sexually explicit websites to check visitors\' ages, calling the burden on adults incidental; '
+          'Justice Kagan, dissenting for three Justices, said the law regulates speech by content and called for strict scrutiny.',
+          cases=[OBRIEN, FSC_PAXTON],
           quotes=[Q(OBRIEN, 'when “speech” and “nonspeech” elements are combined in the same course of conduct, a sufficiently '
                             'important governmental interest in regulating the nonspeech element can justify incidental '
                             'limitations on First Amendment freedoms.')]),
@@ -2359,6 +2376,18 @@ E['free-speech'] = dict(
           quotes=[Q(AUSTIN_REAGAN, 'This Court’s First Amendment precedents and doctrines have consistently recognized that '
                                    'restrictions on speech may require some evaluation of the speech and nonetheless remain '
                                    'content neutral.')]),
+        S('viewpoint', '2026 to today', 'Viewpoint discrimination in a licensed profession (Chiles v. Salazar)', 'current',
+          'Chiles held, eight to one, that Colorado\'s ban on conversion therapy for minors, as applied to a licensed counselor '
+          'who uses only talk therapy, regulates what she says and which views she may express. The Court rejected the '
+          'argument that the law regulates professional conduct and touches speech only incidentally, reversed a ruling that had '
+          'used rational-basis review, and sent the case back. Justice Kagan, joined by Justice Sotomayor, concurred, saying a '
+          'content-based but viewpoint-neutral law on health care would be a harder question. Justice Jackson, dissenting alone, '
+          'would have treated the law as ordinary regulation of medical treatment.',
+          cases=[CHILES],
+          quotes=[Q(CHILES, 'Her speech does not become conduct just because the State may call it that.'),
+                  Q(CHILES, 'Because viewpoint-based laws always raise that specter, they are the most suspect of all speech '
+                            'regulations.', 'concurrence:Kagan'),
+                  Q(CHILES, 'she is providing therapy to minors as a licensed healthcare professional.', 'dissent:Jackson')]),
     ],
     open=[
         O('How broad is the content-based rule?',
@@ -2420,8 +2449,9 @@ E['separation-of-powers'] = dict(
           'its place. Mistretta (1989), '
           'eight to one, upheld the Sentencing Commission, a rulemaking body placed in the Judicial Branch with judges among '
           'its members, finding neither an excessive delegation nor a threat to the Judiciary\'s integrity; Justice Scalia, '
-          'dissenting, said Congress had created a body with no power except making law, a sort of junior-varsity Congress. Later removal cases, such '
-          'as Seila Law (2020), have confined Morrison.',
+          'dissenting, said Congress had created a body with no power except making law, a sort of junior-varsity Congress. Later removal cases have '
+          'confined Morrison: Seila Law (2020) declined to extend it beyond inferior officers with limited duties, and Trump v. '
+          'Slaughter (2026) overruled Humphrey\'s Executor, the older case on independent agencies.',
           cases=['1987/87-1279', '1988/87-7028'],
           quotes=[Q('1987/87-1279', 'the real question is whether the removal restrictions are of such a nature that they '
                                     'impede the President’s ability to perform his constitutional duty'),
@@ -2536,7 +2566,8 @@ E['war-foreign-affairs'] = dict(
         'must have a meaningful chance to contest the factual basis before a neutral decisionmaker, Hamdan v. Rumsfeld (2006) '
         'and Boumediene v. Bush (2008).',
     now='The President has broad but not unlimited power in foreign affairs and war. Courts look to what Congress has '
-        'authorized or acquiesced in (Youngstown, Dames & Moore), and the President\'s exclusive powers, such as '
+        'authorized or acquiesced in (Youngstown, Dames & Moore), and read emergency statutes by their terms even when foreign '
+        'affairs are involved (Learning Resources). The President\'s exclusive powers, such as '
         'recognition, are read narrowly (Zivotofsky). Military commissions must comply with statutes and the laws of war '
         '(Hamdan), and detainees at Guantanamo Bay may seek habeas corpus (Boumediene).',
     steps=[
@@ -2560,11 +2591,15 @@ E['war-foreign-affairs'] = dict(
           'Dames & Moore upheld the orders that carried out the agreement ending the Iran hostage crisis. President Carter\'s '
           'orders nullifying attachments of Iranian assets rested on an emergency powers statute; President Reagan\'s order '
           'suspending claims in American courts rested on Congress\'s long acceptance of claims settlements by executive '
-          'agreement. Justice Powell dissented in part, on whether the nullified attachments were a taking.',
-          cases=[DAMES],
+          'agreement. Justice Powell dissented in part, on whether the nullified attachments were a taking. In Learning '
+          'Resources v. Trump (2026), six to three, the Court held that the same emergency powers statute does not let the '
+          'President impose tariffs, and called Dames & Moore exceedingly narrow. Justice Kavanaugh, dissenting for three '
+          'Justices, said courts should not demand specially clear authority from Congress in foreign affairs.',
+          cases=[DAMES, LEARNING],
           quotes=[Q(DAMES, 'Past practice does not, by itself, create power, but “long-continued practice, known to and '
                            'acquiesced in by Congress, would raise a presumption that the [action] had been [taken] in pursuance '
-                           'of its consent')]),
+                           'of its consent'),
+                  Q(LEARNING, 'We claim only, as we must, the limited role assigned to us by Article III of the Constitution.')]),
         S('detention', '1942 to today', 'Military trials and detention (Quirin, Hamdan, Boumediene)', 'current',
           'Ex parte Quirin (1942) upheld military commissions for German saboteurs. Hamdan (2006) held that the commissions '
           'set up for Guantanamo detainees violated the Uniform Code of Military Justice and the Geneva Conventions. '
@@ -2640,8 +2675,8 @@ E['spending-taxing'] = dict(
         S('inducement', '1937 to today', 'Temptation is not coercion (Steward Machine)', 'foundation',
           'Steward Machine upheld the Social Security Act\'s tax on employers, with a credit of up to 90 percent for payments '
           'into state unemployment funds that met federal standards. Justice Cardozo rejected the claim that the credit '
-          'coerced the states, while leaving open where pressure turns into compulsion. Justices McReynolds, Sutherland and '
-          'Butler dissented; Justice Sutherland agreed the tax did not coerce the states but objected to the conditions on how '
+          'coerced the states, while leaving open where pressure turns into compulsion. Justices McReynolds, Van Devanter, '
+          'Sutherland and Butler dissented; Justice Sutherland, joined by Justice Van Devanter, agreed the tax did not coerce the states but objected to the conditions on how '
           'state funds were run.',
           cases=[STEWARD],
           quotes=[Q(STEWARD, 'to hold that motive or temptation is equivalent to coercion is to plunge the law in endless '
@@ -2740,7 +2775,7 @@ E['state-action'] = dict(
                              'deny to petitioners, on the grounds of race or color, the enjoyment of property rights')]),
         S('entanglement', '1961 to today', 'Joint participation and regulation (Burton, Jackson)', 'narrowed',
           'Burton held that a restaurant that refused to serve a Black customer acted for the state, because it leased space '
-          'in a building owned by a state parking agency and was an integral part of it; Justices Frankfurter and Harlan '
+          'in a building owned by a state parking agency and was an integral part of it; Justices Frankfurter, Harlan and Whittaker '
           'dissented, preferring to send the case back to the state court to learn the basis of its decision. Jackson (1974), '
           'six to three, held that a heavily regulated utility with a partial monopoly did not act for the state when it cut '
           'off a customer\'s power, and read Burton as limited to lessees of public property. Justices Douglas and Marshall '
@@ -2866,6 +2901,7 @@ E['incorporation'] = dict(
     ])
 
 RICE_SF, CROSBY, WYETH, ARIZONA_US = 'scdb/1946-098', '1999/99-474', '2008/06-1249', '2011/11-182'
+PR_FRANKLIN, HENCELY, DURNELL = '2015/15-233', '2025/24-924', '2025/24-1068'
 
 E['preemption'] = dict(
     arc='Rice v. Santa Fe Elevator (1947) started from the assumption that federal law does not displace the historic '
@@ -2874,12 +2910,15 @@ E['preemption'] = dict(
         'against companies doing business with Burma because it stood as an obstacle to a federal sanctions statute. Wyeth '
         'v. Levine (2009) held that federal approval of a drug label did not bar a state failure-to-warn claim, and gave no '
         'weight to the agency\'s new view that such claims were preempted. Arizona v. United States (2012) used both field '
-        'and obstacle preemption to strike down three provisions of a state immigration law.',
+        'and obstacle preemption to strike down three provisions of a state immigration law. In 2026 the Court held that a '
+        'federal pesticide law expressly preempts a claim that Roundup should have carried a cancer warning (Monsanto v. Durnell), '
+        'and that a soldier\'s injury suit against a military contractor was not preempted (Hencely v. Fluor).',
     now='State law gives way when Congress says so expressly, when Congress has occupied a field, or when state law '
         'conflicts with federal law, either because obeying both is impossible or because the state law stands as an '
         'obstacle to the full purposes and objectives of Congress (Crosby, Arizona). In Wyeth and Arizona the Court began '
-        'from the Rice presumption in favor of the States\' historic police powers. Justice Thomas would no longer apply the '
-        'obstacle branch.',
+        'from the Rice presumption in favor of the States\' historic police powers, but where a statute has an express '
+        'preemption clause the Court reads its words without that presumption (Puerto Rico v. Franklin California Tax-Free '
+        'Trust, 2016). Justice Thomas would no longer apply the obstacle branch.',
     steps=[
         S('rice', '1947 to today', 'A presumption for state police powers, and the ways to occupy a field (Rice)',
           'foundation',
@@ -2938,6 +2977,27 @@ E['preemption'] = dict(
                                 'Congress chose.'),
                   Q(ARIZONA_US, 'Neither the Constitution itself nor even any law passed by Congress supports this result.',
                     'part:Scalia')]),
+        S('express', '2016 to today', 'Express clauses are read by their words (Franklin, Monsanto v. Durnell)', 'current',
+          'Franklin (2016) said that when a statute contains an express preemption clause the Court invokes no presumption against '
+          'preemption and looks to the clause\'s plain wording. Monsanto v. Durnell (2026), seven to two, held that the federal '
+          'pesticide law, which bars state labeling requirements "in addition to or different from" federal ones, preempts a '
+          'claim that Roundup\'s label should have warned of cancer, because federal rules required the label the '
+          'Environmental Protection Agency had approved. Justice Jackson, joined by Justice Gorsuch, dissented, saying the state '
+          'claim matched the federal ban on misbranded pesticides and that approving a label creates no requirement.',
+          cases=[PR_FRANKLIN, DURNELL],
+          quotes=[Q(PR_FRANKLIN, 'we do not invoke any presumption against preemption'),
+                  Q(DURNELL, 'FIFRA therefore expressly preempts Durnell’s claim.'),
+                  Q(DURNELL, 'the EPA’s registration of a pesticide and approval of its label does not create a labeling '
+                             'requirement under FIFRA.', 'dissent:Jackson')]),
+        S('source', '2026 to today', 'Preemption needs a source in federal law (Hencely v. Fluor)', 'current',
+          'Hencely (2026), six to three, let a soldier hurt in a suicide bombing at Bagram Airfield pursue state-law negligence '
+          'claims against a military contractor. The Court found no constitutional or statutory text displacing the claims, and '
+          'no conflict where the military had neither ordered nor authorized the conduct. Justice Alito, dissenting for three '
+          'Justices, said the Constitution gives war powers to the federal government alone, so state tort law cannot '
+          'govern security on a base in a war zone.',
+          cases=[HENCELY],
+          quotes=[Q(HENCELY, 'No provision of the Constitution and no federal statute justifies that preemption of the State’s '
+                             'ordinary authority over tort suits.')]),
     ],
     open=[
         O('Should state law give way because it obstructs the purposes of a federal law?',
