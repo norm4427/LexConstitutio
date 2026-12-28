@@ -109,8 +109,8 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 :where(small) { font-size: max(.8333em, 11px); }      /* nothing smaller than 11px to read */
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 8px; border-radius: var(--r); border: 1px solid transparent; background: none; color: var(--accent); cursor: pointer; white-space: nowrap; }
 .chip:hover { background: var(--bg-sunk); color: var(--ink); }
-.suggest .chip { white-space: normal; max-width: 100%; }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.suggest .chip { white-space: normal; max-width: 100%; }
 .chip .x { opacity: .8; }
 .chip[aria-pressed="true"]:not(.on) { font-weight: 600; color: var(--ink); }
 

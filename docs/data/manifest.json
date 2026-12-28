@@ -7,7 +7,7 @@
    "files": 256,
    "records": 29392,
    "address": "data/case/",
-   "bytes": 8093110
+   "bytes": 8093111
   },
   {
    "name": "casex",
@@ -28,7 +28,7 @@
    "what": "Article pages",
    "files": 256,
    "address": "data/art/",
-   "bytes": 112906868
+   "bytes": 112906881
   },
   {
    "name": "op",
@@ -63,9 +63,9 @@
    "name": "circuit-index",
    "what": "Courts of appeals decisions, by court and year",
    "files": 1045,
-   "records": 100220,
+   "records": 100225,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 37987586
+   "bytes": 37989398
   },
   {
    "name": "ddc",
@@ -121,15 +121,15 @@
    "what": "Doctrine reading orders",
    "files": 72,
    "address": "data/doctrine-paths/",
-   "bytes": 164749
+   "bytes": 164750
   },
   {
    "name": "site-search",
    "what": "Site search",
    "files": 8026,
-   "records": 251458,
+   "records": 251463,
    "address": "data/sx/",
-   "bytes": 60310135
+   "bytes": 60293441
   },
   {
    "name": "article-words",
@@ -137,7 +137,7 @@
    "files": 2048,
    "records": 59719,
    "address": "https://opinions.lexconstitutio.com/site/data/as/",
-   "bytes": 31006069
+   "bytes": 31006029
   },
   {
    "name": "assistant",
@@ -151,16 +151,16 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 728073,
+   "records": 728196,
    "address": "data/optext-words/",
-   "bytes": 4120637
+   "bytes": 4121336
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
    "files": 8696,
-   "records": 128944,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261224-0248/"
+   "records": 128964,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261227-1450/"
   },
   {
    "name": "code-search",

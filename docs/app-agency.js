@@ -61,8 +61,13 @@
     const vol = (vols || []).find(x => x[0] === v);
     return vol ? `<a class="tag" href="${esc(vol[2])}" target="_blank" rel="noopener" title="Volume ${v} of the printed decisions (${esc(vol[1])}), GovInfo scan">${esc(cite)}</a>` : `<span class="tag">${esc(cite)}</span>`;
   }
+  // GovInfo's records lost a few characters (shown as \uFFFD): put back those the words make plain, drop the rest
+  const mend = s => String(s || '').replace(/(U\.S\.C\.\s*)\uFFFD/g, '$1§ ').replace(/Geb\uFFFDude/g, 'Gebäude')
+    .replace(/(\w) \uFFFD (\w)/g, '$1 — $2').replace(/\uFFFD+/g, ' ').replace(/\s+/g, ' ').trim();
   function row(r, I) {
-    const [pkg, bn, party, date, type, out, ags, digest, cites, far, redacted, cg, html] = r;
+    const [pkg, bn, rawParty, date, type, out, ags, rawDigest, cites, far, redacted, cg, html] = r;
+    // a few records have only the decision number where the title should be
+    const party = bn.includes(mend(rawParty)) || mend(rawParty) === bn.join('; ') ? 'Decision text' : mend(rawParty), digest = mend(rawDigest);
     const G = I.gao || {};
     const id = 'b-' + String(bn[0] || pkg).replace(/[^\w-]/g, '-');
     const outc = out ? `<span class="fr-chip ag-out ${OUT_CLASS[out] || ''}">${esc(((G.outcomes || {})[out] || [out])[0])}</span>` : '';

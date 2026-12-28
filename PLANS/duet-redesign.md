@@ -61,8 +61,8 @@ page with a bright accent. All three are on the lists.
 
 - `docs/styles-print.css` was no longer linked from `docs/index.html`, so printed pages kept their buttons and tabs. It is
   linked again.
-- Two layout fixes from #512 and #511 are carried into the new rules, so either order of merging works by keeping this
-  branch's side of a stylesheet conflict. #511's rename of `.cit-note` to `.issue-note` still has to come across.
+- #512's phone layout fixes are merged in, restated in the new rules. #511's rename of `.cit-note` to `.issue-note` is not
+  here: take its side for that rule if the two conflict.
 
 ## Not sure about
 
