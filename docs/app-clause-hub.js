@@ -155,7 +155,7 @@
       const open = sp.filter(([, x]) => !x[5]).length;
       parts.push(`<h5>Circuit splits <small>${fmt(sp.length)}${open < sp.length ? `, ${fmt(open)} unresolved` : ''}</small></h5>
         <ul class="mini-list">${sp.slice(0, 5).map(([sid, x]) => `<li><a class="t" href="#/split/${esc(sid)}">${esc(x[2])}</a><div class="m">${x[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(x[3])}${x[4] ? ' · latest ' + esc(x[4]) : ''}</div></li>`).join('')}</ul>
-        ${sp.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { cl: id })}">All ${fmt(sp.length)} splits</a>` : ''}`);
+        ${sp.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { cl: id })}">All ${fmt(sp.length)} splits →</a>` : ''}`);
     }
     // pending at the Supreme Court on the clause's doctrines (one row per docket)
     const seen = new Set(), pend = [];
@@ -181,7 +181,7 @@
     confrontation: 'confront the witnesses against him', counsel: 'right to appear and defend by counsel', 'seventh-amendment': 'trial by jury in civil cases', 'eighth-amendment': 'excessive bail cruel punishment', 'ninth-amendment': 'enumeration of rights shall not deny others retained by the people',
     'equal-protection': 'equal protection of the laws', 'contract-clause': 'law impairing the obligation of contracts', 'attainder-ex-post-facto': 'ex post facto law bill of attainder', habeas: 'habeas corpus suspended', pardon: 'governor pardons reprieves', impeachment: 'impeachment tried by the senate',
     militia: 'militia', presentment: 'governor veto bill returned', 'speech-debate': 'legislators privileged from arrest speech or debate' };
-  const statesLink = id => STATE_Q[id] ? `<a class="link-arrow" href="${hashFor('code/constitutions', { q: STATE_Q[id] })}">Every state’s wording, side by side</a>` : '';
+  const statesLink = id => STATE_Q[id] ? `<a class="link-arrow" href="${hashFor('code/constitutions', { q: STATE_Q[id] })}">Every state’s wording, side by side →</a>` : '';
 
   function statesTodayBody(id, SFC) {
     if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length)
@@ -199,7 +199,7 @@
         <header>${cite} ${methodBadge}<div class="m">${esc(r.t)}</div></header>
         <blockquote class="ac-q"><p>${esc(r.q)}</p></blockquote>
         ${r.n ? `<p class="ach-st-note">${esc(r.n)} ${TL_AI}</p>` : ''}
-        ${href ? `<a class="link-arrow" href="${href}">Read section &amp; state cases</a>` : ''}
+        ${href ? `<a class="link-arrow" href="${href}">Read section &amp; state cases →</a>` : ''}
       </article>`;
     });
     // the first few in view, the rest one tap away, so the sections below stay in reach

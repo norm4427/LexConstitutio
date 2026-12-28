@@ -26,7 +26,7 @@
     const sorted = items.slice().sort((a, b) => (a.id === hi) - (b.id === hi) || ring.has(a.id) - ring.has(b.id));
     return `<div class="st-strip2" role="group" aria-label="${esc(leftLabel)} to ${esc(rightLabel)}"><div class="st-track">
       ${sorted.map(d => { const p = x(d.v); const tip = `${d.name} · ${fmtV(d.v)}`;
-        return `<a class="st-dot ${d.id === hi ? 'hi' : ring.has(d.id) ? 'ring' : ''} ${p > 70 ? 'tip-l' : p < 30 ? 'tip-r' : ''}" style="left:${p.toFixed(2)}%" href="#/justice/${esc(d.id)}" aria-label="${esc(tip)}"><span class="st-tip"><b>${esc(d.name)}</b>${esc(fmtV(d.v))}<em>Open profile</em></span></a>`; }).join('')}
+        return `<a class="st-dot ${d.id === hi ? 'hi' : ring.has(d.id) ? 'ring' : ''} ${p > 70 ? 'tip-l' : p < 30 ? 'tip-r' : ''}" style="left:${p.toFixed(2)}%" href="#/justice/${esc(d.id)}" aria-label="${esc(tip)}"><span class="st-tip"><b>${esc(d.name)}</b>${esc(fmtV(d.v))}<em>Open profile →</em></span></a>`; }).join('')}
       </div><div class="st-ends"><span>${esc(leftLabel)}</span><span>${esc(rightLabel)}</span></div></div>`;
   }
   // Styled year tooltips for line(): hover, keyboard focus, or tap (click toggles; Escape or a tap elsewhere closes). One delegated set of listeners.
@@ -254,7 +254,7 @@
       <div class="wrap" style="padding-bottom:48px">
         <form class="st-pick" id="st-pick"><label>Term <select id="st-term">${terms.slice().reverse().map(x => `<option value="${x.t}" ${x.t === T.t ? 'selected' : ''}>October Term ${x.t}${x.t >= 1791 ? '' : ''}</option>`).join('')}</select></label>
           <span class="muted-line">${esc(T.chief)} Court · ${fmt(T.n)} cases decided with an opinion after oral argument</span>
-          <a class="btn btn-ghost btn-sm" href="${hashFor('stats', { t: Math.max(terms[0].t, T.t - 1) })}">Earlier</a><a class="btn btn-ghost btn-sm" href="${hashFor('stats', { t: Math.min(terms[terms.length - 1].t, T.t + 1) })}">Later</a></form>
+          <a class="btn btn-ghost btn-sm" href="${hashFor('stats', { t: Math.max(terms[0].t, T.t - 1) })}">← Earlier</a><a class="btn btn-ghost btn-sm" href="${hashFor('stats', { t: Math.min(terms[terms.length - 1].t, T.t + 1) })}">Later →</a></form>
 
         <div class="st-kpis st-kpis-wide">
           <div><b>${fmt(T.n)}</b><span>cases</span></div>
@@ -415,7 +415,7 @@
     const svg = (id, label, inner) => `<div class="tr-chart" id="tr-${id}"><svg viewBox="0 0 ${W} ${H}" class="st-line" role="img" aria-label="${esc(label)}">${inner}</svg><div class="tr-tip" hidden></div></div>`;
     const tips = {};   // chart id -> term -> html
     const head = (T, extra) => `<div class="tr-th"><b>October Term ${T.t}</b><span>${esc(extra)}</span></div>`;
-    const foot = T => `<a class="tr-more" href="${hashFor('stats', { t: T.t })}">All statistics for ${T.t}</a>`;
+    const foot = T => `<a class="tr-more" href="${hashFor('stats', { t: T.t })}">All statistics for ${T.t} →</a>`;
 
     // 1. share of cases by issue area (100% columns)
     tips.area = {}; let s1 = yAxis([0, 50, 100], v => Tp + ph * (1 - v / 100), v => v + '%');
@@ -434,7 +434,7 @@
     const maxAlt = Math.max(...terms.map(T => T.inst.overr)), Ya = v => Tp + ph * (1 - v / maxAlt);
     tips.alt = {}; let s2 = yAxis([0, Math.round(maxAlt / 2), maxAlt], Ya, v => v);
     terms.forEach(T => { const n = T.inst.overr; const h = ph * n / maxAlt;
-      tips.alt[T.t] = head(T, `${T.n} cases`) + (n ? `<a class="tr-row" href="${link(T.t, 'alt')}"><span>Formally altered precedent</span><b>${n} case${n === 1 ? '' : 's'}</b></a>` : '<div class="tr-row"><span>No precedent formally altered</span></div>') + foot(T);
+      tips.alt[T.t] = head(T, `${T.n} cases`) + (n ? `<a class="tr-row" href="${link(T.t, 'alt')}"><span>Formally altered precedent</span><b>${n} case${n === 1 ? '' : 's'} →</b></a>` : '<div class="tr-row"><span>No precedent formally altered</span></div>') + foot(T);
       s2 += col('alt', T, `Term ${T.t}: ${n} cases formally altered precedent`, n ? `<rect class="tr-bar" x="${(X(T.t) + bw * 0.1).toFixed(1)}" y="${(Tp + ph - h).toFixed(1)}" width="${(bw * 0.8).toFixed(2)}" height="${h.toFixed(2)}"/>` : ''); });
     const chart2 = svg('alt', 'Cases that formally altered precedent, per Term', s2 + xAxis());
 
@@ -449,10 +449,10 @@
       return svg(id, label, s + xAxis());
     };
     const chart3 = lineChart('nodis', 'Share of cases decided without a dissent, per Term', terms.map(T => ({ T, v: 100 * (T.C[0] + T.C[1]) / T.n })), 0, 100, [0, 50, 100], v => v + '%',
-      p => { const n = p.T.C[0] + p.T.C[1]; return `<a class="tr-row" href="${link(p.T.t, 'nodis')}"><span>Without a dissent</span><b>${n} of ${p.T.n} · ${p.v.toFixed(1)}%</b></a>`; });
+      p => { const n = p.T.C[0] + p.T.C[1]; return `<a class="tr-row" href="${link(p.T.t, 'nodis')}"><span>Without a dissent</span><b>${n} of ${p.T.n} · ${p.v.toFixed(1)}% →</b></a>`; });
     const avgMaj = T => { let a = 0, b = 0; Object.entries(T.splits).forEach(([k, n]) => { const [m, i] = k.split('-').map(Number); a += n * m / (m + i); b += n; }); return b ? 100 * a / b : null; };
     const chart4 = lineChart('maj', 'Average size of the majority as a share of the justices voting, per Term', terms.map(T => ({ T, v: avgMaj(T) })), 50, 100, [50, 75, 100], v => v + '%',
-      p => `<a class="tr-row" href="${link(p.T.t, 'dis')}"><span>Average majority</span><b>${p.v.toFixed(1)}% · ${p.T.C[2]} divided cases</b></a>`);
+      p => `<a class="tr-row" href="${link(p.T.t, 'dis')}"><span>Average majority</span><b>${p.v.toFixed(1)}% · ${p.T.C[2]} divided cases →</b></a>`);
 
     app().innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statistics</span></div>

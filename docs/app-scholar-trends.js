@@ -93,7 +93,7 @@
         ${pairs.map(([s,t]) => `<p>${link(articles[s])} (${articles[s].y}) cites ${link(articles[t])} (${articles[t].y})</p>`).join('')}</details></li>`;
       const choices = [...labels].filter(([id]) => incoming.has(id) || outgoing.has(id)).sort((a,b) => a[1].localeCompare(b[1]));
       content = `<h2>Who cites whom?</h2><p>Each arrow points from a citing author to a cited author. Each distinct article pair counts once for each author combination. Only authors matched to <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> are included. Links to the same author ID are excluded. Citations between papers with shared authors count toward links between different coauthors. Identity matches may be incomplete.</p>
-        <label>Choose a scholar<select class="select" id="scholar-select" style="width:100%;max-width:100%"><option value="">Most frequent links</option>
+        <label>Explore a scholar<select class="select" id="scholar-select" style="width:100%;max-width:100%"><option value="">Most frequent links</option>
         ${choices.map(([id,name]) => `<option value="${id}" ${id === who ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
       if (who && labels.has(who)) {
         const name = labels.get(who);

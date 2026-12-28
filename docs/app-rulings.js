@@ -115,7 +115,7 @@
     }).catch(() => viewNF());
   }
   function viewNF() {
-    app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/rulings">Shorter rulings</a></div><h1>Ruling not found</h1><p><a href="#/rulings">Browse the shorter rulings</a></p></div></div>`;
+    app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/rulings">Shorter rulings</a></div><h1>Ruling not found</h1><p><a href="#/rulings">Browse the shorter rulings →</a></p></div></div>`;
   }
 
   window.LexRulings = { view(seg, params) { return seg[0] === 'ruling' && seg[1] ? viewOne(seg[1], params) : viewList(params); }, load, card, _test: { shard } };

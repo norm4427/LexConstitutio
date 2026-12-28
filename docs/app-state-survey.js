@@ -193,7 +193,7 @@
       const st = li.dataset.st;
       if (!done.has(st)) done.set(st, leading(S, S.map.get(st), filters, mode).then(async h => {
         const b = li.querySelector('.sbs-b');
-        if (!h) { b.innerHTML = S.map.get(st).length <= 15 ? '<p class="muted-line">None of its decisions has the words together.</p>' : `<p class="muted-line">No match in the decisions read. <a href="${esc(link(st))}">Read more of them</a></p>`; return null; }
+        if (!h) { b.innerHTML = S.map.get(st).length <= 15 ? '<p class="muted-line">None of its decisions has the words together.</p>' : `<p class="muted-line">No match in the decisions read. <a href="${esc(link(st))}">Read more of them →</a></p>`; return null; }
         const t = by === 'state' ? await mark(h.loc) : null;
         b.innerHTML = `<a class="sbs-t" href="${esc(h.href)}">${esc(h.title)}</a><div class="sbs-m">${esc(h.meta)}${t ? ` · <span class="sbs-flag sbs-${esc(t[0])}">${esc(t[1])}</span>` : ''}</div><p class="sbs-p">${h.snip}</p>`;
         return { ...h, t };

@@ -31,7 +31,7 @@
       if (box && box.isConnected) {
         box.hidden = false;
         const n = o => rows.filter(r => r[3] === o).length;
-        box.innerHTML = `<details class="ag-cov"${rows.some(r => r[3] !== 'u') ? ' open' : ''}><summary>Court rulings on this part’s validity (${fmt(rows.length)}${n('u') < rows.length ? `; ${fmt(rows.length - n('u'))} struck down some or all of a rule` : ''})</summary><ul class="fr-list">${rows.map(r => row(r, true)).join('')}</ul><p class="fr-meta">${caution} <a href="${ROOT}">All rulings</a></p></details>`;
+        box.innerHTML = `<details class="ag-cov"${rows.some(r => r[3] !== 'u') ? ' open' : ''}><summary>Court rulings on this part’s validity (${fmt(rows.length)}${n('u') < rows.length ? `; ${fmt(rows.length - n('u'))} struck down some or all of a rule` : ''})</summary><ul class="fr-list">${rows.map(r => row(r, true)).join('')}</ul><p class="fr-meta">${caution} <a href="${ROOT}">All rulings →</a></p></details>`;
       }
       const by = {};
       rows.forEach(r => r[2].forEach(s => (by[s] = by[s] || []).push(r)));

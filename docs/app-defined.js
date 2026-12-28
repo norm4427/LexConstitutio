@@ -119,7 +119,7 @@
   /* the word a question asks the meaning of ("what does 'seaman' mean", "definition of burglary"), else the whole search when it is short */
   const ASK = /^(?:(?:what(?:'s| is| are)? )?(?:the )?(?:legal |statutory |ordinary |plain )?(?:definitions?|meanings?) of|define|what (?:does|do|did)|how (?:does|do|did|has|have) (?:the )?(?:supreme )?(?:court|courts) (?:define[ds]?|interpret(?:ed)?))\s+(.+?)(?:\s+(?:mean|means|refer to))?(?:\s+(?:in|under|for) .+)?\s*\??$/i;
   const boxed = (w, R, n, unit) => `<section class="fap-box" aria-label="Definitions"><h2>How opinions define “${esc(w)}”</h2><ol class="fap-list">${R.map(r => row(r, w)).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(H(w))}">${n > 1 ? `Definitions from ${fmt(n)} ${unit}s` : 'More on this word'}</a></p></section>`;
+        <p><a class="link-arrow" href="${esc(H(w))}">${n > 1 ? `Definitions from ${fmt(n)} ${unit}s` : 'More on this word'} →</a></p></section>`;
   function box(q) {
     const s = q.replace(/’/g, "'").trim(), m = ASK.exec(s), w0 = m ? m[1] : s;
     if (w0.split(/\s+/).length > 7 || /\d|\sv\.?\s/.test(w0)) return Promise.resolve('');

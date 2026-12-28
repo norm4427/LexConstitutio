@@ -125,7 +125,7 @@
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>Agency guidance</span>`, 'Agency guidance',
         `How federal agencies say they read and enforce the law: ${fmt(I.rows.length)} guidance documents, policy statements, interpretive rules and rulings announced in the Federal Register since ${esc(I.first)}, labelled by whether they bind anyone.`)}
         <section class="section fr-wrap">${legend}
-          ${K ? `<p class="gd-court"><a href="${ROOT}/court">Guidance set aside in court: ${fmt(K.rows.length)} rulings</a></p>` : ''}
+          ${K ? `<p class="gd-court"><a href="${ROOT}/court">Guidance set aside in court: ${fmt(K.rows.length)} rulings →</a></p>` : ''}
           <form class="code-tools fr-tools" id="gd-f">
             <input type="search" class="input" name="q" placeholder="Words in the title" aria-label="Words in the title" value="${esc(P.q)}">
             <select class="input" name="a" aria-label="Agency">${opts(I.agencies.map(([n, c], i) => [i, `${n} (${fmt(c)})`]), P.a, 'Any agency')}</select>
@@ -172,7 +172,7 @@
     const put = (at, html) => { if (el.isConnected) { el.hidden = false; el.insertAdjacentHTML(at, html); } };
     const ruled = court().then(D => {
       const L = D.rows.filter(r => r[4].includes(key));
-      if (L.length) put('afterbegin', `<details class="ag-cov"><summary>Guidance set aside in court (${fmt(L.length)})</summary><ul class="fr-list">${L.map(courtRow).join('')}</ul><p class="fr-meta">${caution} <a href="${ROOT}/court">All rulings</a></p></details>`);
+      if (L.length) put('afterbegin', `<details class="ag-cov"><summary>Guidance set aside in court (${fmt(L.length)})</summary><ul class="fr-list">${L.map(courtRow).join('')}</ul><p class="fr-meta">${caution} <a href="${ROOT}/court">All rulings →</a></p></details>`);
     }).catch(() => {});
     const named = refsMap().then(R => R[key] && load('top', () => window.GD_TOP).then(T => {
       const list = R[key];

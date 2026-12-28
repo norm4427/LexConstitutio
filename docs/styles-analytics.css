@@ -41,9 +41,9 @@
 .an-bar { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 52px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; font-size: 13px; }
 .an-bar:hover, .an-bar:focus-visible { background: var(--bg-sunk); }
 .an-bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.an-bl .m { font-size: 12.5px; }
-.an-bt { height: 10px; background: var(--bg-sunk); border-radius: var(--r); }
-.an-bt i { display: block; height: 100%; background: var(--accent); border-radius: var(--r); }
+.an-bl .m { font-size: 12px; }
+.an-bt { height: 10px; background: var(--bg-sunk); border-radius: 0 4px 4px 0; }
+.an-bt i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
 .an-bv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 @media (max-width: 560px) {
   .an-bar { grid-template-columns: 1fr 44px; grid-template-rows: auto auto; gap: 2px 8px; }
@@ -52,5 +52,5 @@
 }
 .an-table-wrap { margin: 6px 0 18px; }
 .an-table-wrap summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
-.an-ttable td .m, .an-jtable td .m { font-size: 12.5px; }
+.an-ttable td .m, .an-jtable td .m { font-size: 11.5px; }
 .an-filters label, .an-filters select { max-width: 100%; }
