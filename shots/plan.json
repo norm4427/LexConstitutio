@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "a3"
+"label": "a4"
 }
 ],
 "widths": [
@@ -24,113 +24,8 @@
 "wait": ".article h1"
 },
 {
-"name": "doctrine",
-"url": "#/doctrines/commerce-clause"
-},
-{
-"name": "articles",
-"url": "#/search"
-},
-{
-"name": "scotus",
-"url": "#/scotus"
-},
-{
-"name": "splits",
-"url": "#/splits"
-},
-{
-"name": "stats",
-"url": "#/stats"
-},
-{
-"name": "justice",
-"url": "#/justice/clarence-thomas"
-},
-{
-"name": "code-sec",
-"url": "#/code/42/1983"
-},
-{
-"name": "learn",
-"url": "#/learn"
-},
-{
-"name": "quiz",
-"url": "#/quiz"
-},
-{
-"name": "ask",
-"url": "#/ask"
-},
-{
-"name": "write",
-"url": "#/write"
-},
-{
-"name": "check",
-"url": "#/check"
-},
-{
-"name": "saved",
-"url": "#/saved"
-},
-{
-"name": "books",
-"url": "#/books"
-},
-{
 "name": "x-petitions",
 "url": "#/petitions",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-emergency",
-"url": "#/emergency",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-arguments",
-"url": "#/arguments",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-advocates",
-"url": "#/advocates",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-amici",
-"url": "#/amici",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-working-papers",
-"url": "#/working-papers",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-data",
-"url": "#/data",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-research-guides",
-"url": "#/research-guides",
 "themes": [
 "light"
 ]
@@ -143,173 +38,11 @@
 ]
 },
 {
-"name": "x-syllabi-conlaw1",
-"url": "#/syllabi/conlaw1",
-"themes": [
-"light"
-]
-},
-{
 "name": "x-syllabi-conlaw1-1",
 "url": "#/syllabi/conlaw1/1",
 "themes": [
 "light"
 ]
-},
-{
-"name": "x-statutes",
-"url": "#/statutes",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-class-syllabi",
-"url": "#/class-syllabi",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-defined",
-"url": "#/defined",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-finder",
-"url": "#/finder",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-incorporation",
-"url": "#/incorporation",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-quiz-study",
-"url": "#/quiz/study",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-quiz-games",
-"url": "#/quiz/games",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-notes",
-"url": "#/notes",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-case-2021-19-1392-tab-opinion",
-"url": "#/case/2021/19-1392?tab=opinion",
-"themes": [
-"light"
-]
-},
-{
-"name": "m-menu",
-"url": "#/scotus",
-"widths": [
-1280
-],
-"do": [
-{
-"hover": ".topnav .nav-dd:nth-child(2) .nav-dd-toggle"
-},
-{
-"click": ".topnav .nav-dd:nth-child(2) .nav-dd-toggle"
-}
-],
-"view": true
-},
-{
-"name": "m-phone",
-"url": "#/scotus",
-"widths": [
-390
-],
-"do": [
-{
-"click": "#nav-toggle"
-}
-],
-"view": true
-},
-{
-"name": "m-comp",
-"url": "#/case/2021/19-1392",
-"do": [
-{
-"click": ".oc-btn"
-}
-],
-"view": true
-},
-{
-"name": "m-suggest",
-"url": "#/case/2021/19-1392",
-"do": [
-{
-"click": ".topsearch input"
-},
-{
-"fill": ".topsearch input",
-"text": "roe v",
-"ms": 2500
-}
-],
-"view": true
-},
-{
-"name": "m-tab",
-"url": "#/case/2021/19-1392",
-"widths": [
-1280
-],
-"do": [
-{
-"key": "Tab"
-},
-{
-"key": "Tab"
-},
-{
-"key": "Tab"
-},
-{
-"key": "Tab"
-}
-],
-"view": true
-},
-{
-"name": "m-tab2",
-"url": "#/search",
-"widths": [
-1280
-],
-"do": [
-{
-"eval": "document.querySelector('.card h3 a').focus()"
-},
-{
-"key": "Tab"
-}
-],
-"view": true
 },
 {
 "name": "p-case",
@@ -360,68 +93,12 @@
 "max": 3000
 },
 {
-"name": "d-split",
-"url": "#/splits",
-"do": [
-{
-"click": "main a[href^=\"#/split/\"]",
-"ms": 3000
-}
-],
-"themes": [
-"light"
-]
-},
-{
-"name": "d-circuit",
-"url": "#/circuits",
-"do": [
-{
-"click": "main .card h3 a",
-"ms": 4000
-}
-],
-"themes": [
-"light"
-]
-},
-{
 "name": "d-book",
 "url": "#/books",
 "do": [
 {
 "click": "main a[href^=\"#/book/\"]",
 "ms": 3000
-}
-],
-"themes": [
-"light"
-]
-},
-{
-"name": "d-topic",
-"url": "#/search?topic=originalism"
-},
-{
-"name": "d-journal",
-"url": "#/journals",
-"do": [
-{
-"click": ".jcard h3 a",
-"ms": 3000
-}
-],
-"themes": [
-"light"
-]
-},
-{
-"name": "d-rguide",
-"url": "#/research-guides",
-"do": [
-{
-"click": ".pg-card",
-"ms": 1500
 }
 ],
 "themes": [
@@ -442,11 +119,52 @@
 ]
 },
 {
-"name": "d-act",
-"url": "#/acts",
+"name": "m-menu",
+"url": "#/scotus",
+"widths": [
+1280
+],
 "do": [
 {
-"click": "main li a[href^=\"#/act/\"]",
+"hover": ".topnav .nav-dd:nth-child(2)",
+"ms": 900
+}
+],
+"view": true
+},
+{
+"name": "d-lib",
+"url": "#/library/book/common-sense",
+"themes": [
+"light"
+]
+},
+{
+"name": "d-side",
+"url": "#/quiz/games",
+"do": [
+{
+"click": "main .game-card, main .game-grid a",
+"ms": 2500
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-net",
+"url": "#/network",
+"themes": [
+"light"
+]
+},
+{
+"name": "d-author",
+"url": "#/article/pennlr-21449",
+"do": [
+{
+"click": ".article .authors a, main a[href^=\"#/author/\"]",
 "ms": 3000
 }
 ],
@@ -455,8 +173,32 @@
 ]
 },
 {
-"name": "d-cq",
-"url": "#/search?q=qualified%20immunity%20police"
+"name": "d-cfr",
+"url": "#/code/cfr/45/46",
+"themes": [
+"light"
+]
+},
+{
+"name": "d-stfl",
+"url": "#/code/states/fl",
+"themes": [
+"light"
+]
+},
+{
+"name": "d-issue",
+"url": "#/states/red-flag",
+"themes": [
+"light"
+]
+},
+{
+"name": "d-check",
+"url": "#/check",
+"themes": [
+"dark"
+]
 }
 ]
 }
