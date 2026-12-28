@@ -18,11 +18,6 @@
 .dmap-t:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .dmap-t b { font: 600 14.5px/1.25 var(--sans); }
 .dmap-t span { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.dmap-tip { position: fixed; z-index: 200; max-width: 280px; background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--r);
-  box-shadow: var(--shadow-lg); padding: 9px 11px; font-size: 13px; pointer-events: none; display: grid; gap: 3px; }
-.dmap-tip[hidden] { display: none; }
-.dmap-tip span { color: var(--ink-2); }
-.dmap-tip em { font-style: normal; color: var(--ink-3); font-size: 12.5px; }
 /* every doctrine page uses the site's own ink; the eight group colours said nothing a reader could look up */
 .dc { --hue: var(--accent); }
 
