@@ -122,7 +122,7 @@ Rules for Antigravity:
    Report a fault only if it happens twice. Fix it only in that page's own docs/app-*.js or its own stylesheet. List anything
    that sits in docs/app.js, docs/styles.css, docs/index.html, the menu or the data, and don't change it.
    Check: a table in the PLANS note with each page, what you tried, what failed, and before and after.
-   Status: done (checked all 20 routes; fixed #/arguments URL sync; 2 shared-file issues listed in PLANS/antigravity-browser-check.md) — PR pending
+   Status: PR #540 open (checked 20 routes; fixed #/arguments URL sync; 2 shared-file issues listed in PLANS/antigravity-browser-check.md)
 36. Appeals decisions on clause pages (antigravity/clause-appeals). Doctrine pages list the courts of appeals decisions that apply them;
    clause pages have none (left over from PLANS/duet-clause-hubs.md).
    Do: a new scripts/build_clause_appeals.py, modelled on build_doctrine_appeals.py, that reads the provisions each decision cites ("k" in
