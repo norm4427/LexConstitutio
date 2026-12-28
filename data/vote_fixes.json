@@ -784,6 +784,49 @@
    },
    "says": "Justice Ginsburg, with whom Justice Stevens, Justice Souter, and Justice Breyer join, dissenting.",
    "now": "5-4"
+  },
+  "1850-1900/169us649": {
+   "case": "United States v. Wong Kim Ark",
+   "was": "7-2",
+   "absent": [
+    "Joseph McKenna"
+   ],
+   "says": "Mr. Justice McKenna, not having been a member of the court when this case was argued, took no part in the decision. (169 U.S. at 705; missing from the stored text)",
+   "now": "6-2"
+  },
+  "2003/02-572": {
+   "case": "Intel Corp. v. Advanced Micro Devices, Inc.",
+   "was": "8-1",
+   "absent": [
+    "Sandra Day O'Connor"
+   ],
+   "says": "O’Connor, J., took no part in the consideration or decision of the case. (syllabus)",
+   "now": "7-1"
+  },
+  "scdb/1907-171": {
+   "case": "Armour Packing Company v. United States",
+   "was": "8-1",
+   "absent": [
+    "William Henry Moody"
+   ],
+   "dissent": {
+    "Melville Fuller": 0,
+    "Rufus W. Peckham": 0
+   },
+   "says": "Mr. Justice Moody took no part in the disposition of this case. | Mr. Justice Brewer dissenting: ... I am authorized to say that the Chief Justice and Mr. Justice Peckham concur in this dissent.",
+   "now": "5-3"
+  },
+  "1940-1955/320us591": {
+   "case": "Federal Power Commission v. Hope Natural Gas Company",
+   "was": "7-2",
+   "absent": [
+    "Owen Roberts"
+   ],
+   "dissent": {
+    "Robert H. Jackson": 1
+   },
+   "says": "Mr. Justice Roberts took no part in the consideration or decision of this case. | Mr. Justice Reed, dissenting. | Mr. Justice Frankfurter, dissenting. | By Mr. Justice Jackson: ... I would return the case to the Commission",
+   "now": "5-3"
   }
  }
 }

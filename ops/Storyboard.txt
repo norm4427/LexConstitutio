@@ -75,7 +75,7 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- worker team: small checkers for case summaries, flashcards and outlines, with a scorecard (duet/worker-team, PLANS/duet-worker-team.md).
+(none open)
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
@@ -91,6 +91,8 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
   3. commit data/state_laws/links.json. (The page code is already live; no stamp needed.)
 - decisions below: find Norfolk Southern v. Sorrell (170 S.W.3d 35) and Franchise Tax Board v. Hyatt (130 Nev. 662) with the
   CourtListener key or bulk data, and add them to HAND in scripts/decision_below.py.
+- after PR 516: python scripts/build_justice_profiles.py, then build_research_index.py when convenient. Whenever build_extras.pl or
+  build_flashcards.pl runs, run summary_fixes.py and flashcard_fixes.py after it, or the old wrong lines come back.
 - 50-state surveys: quote check and publish each issue Codex finishes.
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from

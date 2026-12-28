@@ -185,7 +185,7 @@
   },
   "1962/155": {
    "case": "Gideon v. Wainwright",
-   "to": "Two years later, the Court expanded the right to counsel in non-capital cases as well."
+   "to": ""
   },
   "1962/526": {
    "case": "Sherbert v. Verner",
@@ -1077,7 +1077,8 @@
      "says": "She stated that she would not deny Pollard relief merely for the fact that he was placed in a privately operated prison rather than a federal or state operated facility.",
      "to": "Justice Ginsburg stated in dissent that she would not deny Pollard relief merely for the fact that he was placed in a privately operated prison rather than a federal or state operated facility."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2011/10-1121": {
    "case": "Knox v. Service Employees International Union",
@@ -2134,7 +2135,8 @@
      "says": "The legislature also requested that the district court permanently enjoin the IRC from adopting, implementing, or enforcing the new congressional district map.",
      "to": "The legislature sued in federal district court, asking it to permanently enjoin the IRC from adopting, implementing, or enforcing the new congressional district map."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2021/20-1029": {
    "case": "City of Austin, Texas v. Reagan National Advertising of Texas Inc.",
@@ -2143,7 +2145,8 @@
      "says": "The court found the code satisfied this test and entered judgment for the City.",
      "to": "The district court found the code content neutral and entered judgment for the City."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2008/07-869": {
    "case": "Ysursa v. Pocatello Education Association",
@@ -2171,7 +2174,8 @@
      "says": "On appeal to the federal government, the court was tasked with determining whether the Act was unconstitutional under the Fifth Amendment.",
      "to": "On the federal government’s appeal, the Supreme Court had to determine whether the Act was unconstitutional under the Fifth Amendment."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2009/08-1151": {
    "case": "Stop the Beach Renourishment Inc. v. Florida Department of Environmental Protection",
@@ -2467,7 +2471,8 @@
      "says": "He did not, as a jury that found him not guilty of insider trading and \"acting rationally\" would have acquitted him of insider trading and money laundering.",
      "to": "Mr. Yeager argued that a new trial was barred, because a rational jury that found he had no insider information would have acquitted him of insider trading and money laundering."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1940-1955/347us483": {
    "case": "Brown v. Board of Education of Topeka (1)",
@@ -2831,7 +2836,8 @@
      "says": "That method failed to sufficiently address the issue, so the Oil States subsidiary attempted a different method using a mechanical lockdown mechanism (described in Patent No. 6,179,053, or the ’053 Patent), rather than hydraulic pressure.",
      "to": "After an earlier method using hydraulic pressure failed to fix the problem, an Oil States subsidiary tried a different one using a mechanical lockdown mechanism (described in Patent No. 6,179,053, or the ’053 Patent)."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2023/23-719": {
    "case": "Trump v. Anderson",
@@ -2840,7 +2846,8 @@
      "says": "Citing Colorado’s Uniform Election Code, they requested the court to direct Secretary of State Jena Griswold to exclude Trump’s name.",
      "to": "Citing Colorado’s Uniform Election Code, six Colorado voters asked a state court to direct Secretary of State Jena Griswold to exclude Trump’s name."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2023/22-555": {
    "case": "NetChoice, LLC v. Paxton",
@@ -3411,7 +3418,8 @@
      "says": "In a complicated split opinion, the Court held that the FCC has rulemaking authority to uphold those provision of the Act in question.",
      "to": "In a complicated split opinion, the Court held that the FCC has rulemaking authority to carry out the provisions of the Act in question."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1996/95-1717": {
    "case": "United States v. Lanier",
@@ -4797,7 +4805,8 @@
      "says": "In a 5-4 decision, authored by Justice Antonin Scalia, the Court ruled that a prisoner whose conviction became final before the ruling, which held that if the sentencing judge in a \"weighing\" State is required to give deference to a jury's advisory sentencing recommendation, then neither the jury nor the judge is constitutionally permitted to weigh invalid aggravating circumstances, is foreclosed from relying on that decision in a federal habeas corpus proceeding.",
      "to": "In a 5-4 decision, authored by Justice Antonin Scalia, the Court ruled that a prisoner whose conviction became final before Espinosa v. Florida cannot rely on that decision in a federal habeas corpus proceeding. Espinosa held that if the sentencing judge in a \"weighing\" State is required to give deference to a jury's advisory sentencing recommendation, then neither the jury nor the judge is constitutionally permitted to weigh invalid aggravating circumstances."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1997/96-1578": {
    "case": "Phillips v. Washington Legal Foundation",
@@ -4848,7 +4857,8 @@
      "says": "The third provision, the \"take-title\" qualification, stipulated that states must take legal ownership and liability for low-level waste or by the regulatory act.",
      "to": "The third provision, the \"take-title\" qualification, stipulated that states must take legal ownership of low-level waste and liability for it, or regulate it as Congress directed."
     }
-   ]
+   ],
+   "reworded": true
   },
   "2007/06-1457": {
    "case": "Morgan Stanley Capital Group Inc. v. Public Utility District No. 1 of Snohomish County",
@@ -4897,7 +4907,8 @@
      "says": "In a 9-0 vote, the Court ruled that the First Amendment s free expression clause could not protect the distortions in Malcolm s article.",
      "to": "In a 7-2 vote, the Court ruled that the First Amendment does not protect knowingly altered quotations when the change materially alters the meaning."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1995/94-1654": {
    "case": "Board of County Commissioners, Wabaunsee County, Kansas v. Umbehr",
@@ -5135,7 +5146,8 @@
      "says": "The Court relied on the qualification criteria for \"handicapped status\" provided by the Department of Health of Human Services (HHS), which Congress authorized to implement the Act.",
      "to": "The Court held that a person with the contagious disease tuberculosis can be a handicapped person protected by section 504 of the Rehabilitation Act of 1973."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1965/49": {
    "case": "Mishkin v. New York",
@@ -5230,7 +5242,8 @@
      "says": "The regulation banning such activity need only satisfy a reasonableness standard.",
      "to": "The regulation banning solicitation need only satisfy a reasonableness standard, and it does."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1995/94-1387": {
    "case": "Yamaha Motor Corporation, U.S.A. v. Calhoun",
@@ -6176,7 +6189,8 @@
      "says": "The Court articulated three reasons supporting the conclusion that such a gun is a dangerous weapon: First, a gun is an article that is typically and characteristically dangerous.",
      "to": "The Court reasoned that a gun is typically and characteristically dangerous, that displaying one instills fear, and that it can cause harm when used as a bludgeon."
     }
-   ]
+   ],
+   "reworded": true
   },
   "1992/91-2024": {
    "case": "Lamb's Chapel v. Center Moriches Union Free School District",

@@ -15,7 +15,7 @@ a worker said went on the site until the lead had read it and a script had found
 | Flashcards: "Every case, term by term", which show the start of Oyez's account | all 2,078 | 438 sentences on 391 cards; also a stray "Yes." or "No and yes." at the start of about 1,570 and endings cut off at "v." |
 | The same sentences where the site repeats them | by script | case summaries (casesum, 16 decades), 178 files of research passages, the brief authorities |
 | "How the test changed" pages | the copies of those summaries | 33 |
-| Votes and authors (votes.js) | the headings of about 29,000 opinions, by script: every case with opinion text | 89 cases: 31 wrong authors, 58 with a justice on the wrong side |
+| Votes and authors (votes.js) | the headings of about 29,000 opinions, by script: every case with opinion text | 93 cases: 31 wrong authors, 62 with a justice on the wrong side or counted though absent |
 | Flashcards: Importance | all 342 | 84 cut off, about another case, or with stray footnote numbers |
 | Quizzes | all 184 questions | 3 (Humphrey's Executor after Trump v. Slaughter; 303 Creative; a wrong quotation in the McDonald one) |
 | Advanced outline | all, twice: for later decisions, then for accuracy | 14 places brought up to the 2025 Term; 2 wrong tests (*Mitchell v. Helms*, *Salerno*) |
@@ -101,6 +101,17 @@ a planted case. About 150 rulings or 350 questions fit one worker.
 - **Case names:** 1900-1940/255us22 is Berger v. United States, not v. New York.
 - Quotations in flashcard rulings that come from the syllabus rather than the opinion: Bond (2011), Nevada Commission on Ethics v. Carrigan,
   Borough of Duryea v. Guarnieri.
+
+## Claude Code's review (Dec 28)
+
+- Read: all 423 summaries, all 36 reworded questions, all 89 vote records, the flashcard ruling and background edits, and 130 of the
+  375 "term by term" edits. Every quotation found again in its opinion.
+- Changed: the Gideon card's "Importance" ("Two years later ...", left over from another case) taken off; "an unconstitutional abortion
+  law" in the United States v. Texas (2021) line made neutral; 14 rewritten sentences that did not say "corrected by AI" now do.
+- Four more votes: Wong Kim Ark 6-2 and Intel v. AMD 7-1 (a justice who took no part was counted), FPC v. Hope 5-3, Armour Packing 5-3.
+  `--scan` reads headings only. A search for "took no part" in the 763 opinions the repo holds found the last two; the other
+  28,000 opinions, on R2, have not been searched for it.
+- About 20 term cards state a vote that differs from votes.js. Those looked at turn on how a partial dissent is counted.
 
 ## Why it stopped here
 
