@@ -112,8 +112,17 @@ def dict_lines(pdf):
                 spans = [s for s in line["spans"] if s["text"]]
                 if spans:
                     spans_by_line.append((line["bbox"][1], spans))
-        for _, spans in sorted(spans_by_line, key=lambda t: t[0]):
-            out.append(spans)
+        # A marker such as "(2)" can sit a point or two below the words beside
+        # it; pieces of one printed line are put back in left-to-right order.
+        rows = []
+        for top, spans in sorted(spans_by_line, key=lambda t: t[0]):
+            if rows and top - rows[-1][0] < 4:
+                rows[-1][1].append(spans)
+            else:
+                rows.append((top, [spans]))
+        for _, pieces in rows:
+            pieces.sort(key=lambda p: p[0]["bbox"][0])
+            out.extend(pieces)
     return out
 
 
@@ -169,7 +178,7 @@ def join_body(body_chars):
     kept = []
     for ln in lines:
         s = ln.strip()
-        if not s or RUNNING_HEAD.match(s) or PAGE_NUM.match(s) or GROUP_HEAD.match(s):
+        if not s or RUNNING_HEAD.match(s) or PAGE_NUM.match(s):
             continue
         s = GAP_MARKER.sub("", s).strip()
         if not s:
@@ -211,7 +220,9 @@ def extract(kind, pdf_data):
         # A TITLE/Article group heading and its bold subtitle/continuation lines
         # (e.g. "TITLE II. Commencing ... Motions, and" wrapping to "Orders")
         # are dropped so they never attach to the preceding rule.
-        if GROUP_HEAD.match(s):
+        # They are set in bold or italic; "Article VI." in regular type is a
+        # cross-reference inside a rule (evidence Rule 404(a)(3)).
+        if GROUP_HEAD.match(s) and re.search("Bold|Italic", first["font"]):
             skip_head = True
             continue
         if skip_head:

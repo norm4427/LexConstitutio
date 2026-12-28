@@ -31,6 +31,10 @@ Independent check (git-ignored): every raw line ≥25 chars is in the import; ru
 heads match both ways; only Rule 2 is under 60 chars ("There is one form of
 action -- the civil action.", complete). The PDFs have no table of contents.
 
+Review (Claude Code, Dec 28): each rule was compared with its PDF as one unbroken run
+of text, which found two slips, both fixed: evidence Rule 404(a)(3) had lost "Article
+VI." (read as a group heading), and civil Rule 26(g) had its last "(2)" one line late.
+
 Run the fetcher (PyMuPDF), the common builder, then `tests.test_rules_mt`. A
 combined SHA-256 pins the index page and the three PDFs. Generic nameless user
 agent, one request per 3 s.

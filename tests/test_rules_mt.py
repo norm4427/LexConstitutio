@@ -70,6 +70,9 @@ class MontanaRules(unittest.TestCase):
         self.assertIn("86", civil)
         self.assertNotIn("Summons", civil["86"]["text"])
         self.assertTrue(civil["86"]["text"].rstrip().endswith("October 1, 2011."))
+        # A marker printed slightly below its line stays in front of it.
+        self.assertIn("(2) Sanction for Improper Certification. If a certification violates this rule",
+                      civil["26"]["text"])
         # Each subdivision on its own line.
         self.assertRegex(civil["4"]["text"], r"(?m)^\(a\) Definition of Person\.")
         self.assertRegex(civil["4"]["text"], r"(?m)^\(1\) an individual,")
@@ -90,6 +93,8 @@ class MontanaRules(unittest.TestCase):
                          "These rules may be known and cited as the Montana Rules of Evidence.")
         self.assertEqual(ev["1008"]["number"], "Rule 1008")
         self.assertRegex(ev["101"]["text"], r"(?m)^\(a\) Proceedings generally\.")
+        # A cross-reference that opens a printed line is not a group heading.
+        self.assertIn("as provided in Article VI.\n(b)", ev["404"]["text"])
         # The three-digit numbering is preserved.
         for key in ("202", "505", "803", "902", "1001"):
             self.assertIn(key, ev)
