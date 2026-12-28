@@ -486,11 +486,11 @@
       ${tags ? `<div class="tags">${tags}</div>` : ''}
     </article>`;
   }
-  function topicCard(p, maxChild) {
+  function topicCard(p, maxChild, brief) {
     const kids = childrenOf(p.id).sort((x, y) => (topicCount[y.id] || 0) - (topicCount[x.id] || 0));
     return `<section class="topic-card">
       <header><h3><a href="${hashFor('search', { topic: p.id })}">${esc(p.name)}</a></h3><span class="count">${fmt(topicCount[p.id] || 0)} articles</span></header>
-      <p>${esc(p.desc || '')}</p>
+      ${brief ? '' : `<p>${esc(p.desc || '')}</p>`}
       <ul class="subtopics">${kids.map(k => `<li><a href="${hashFor('search', { topic: k.id })}"><span style="flex:1">${esc(k.name)}<div class="bar"><i style="width:${Math.round(100 * (topicCount[k.id] || 0) / maxChild)}%"></i></div></span><span class="n">${fmt(topicCount[k.id] || 0)}</span></a></li>`).join('')}</ul>
     </section>`;
   }
@@ -539,45 +539,62 @@
       if (!list.length) return;
       const date = (m, d) => new Date(2000, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
       el.hidden = false;
-      el.innerHTML = `<h2>${exact ? 'Decided on this day' : 'Decided around this day'}</h2>
-        <dl>${list.map(([id, name, year, n, m, d]) => `<dt>${date(m, d)}, ${year}, cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</dt><dd><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></dd>`).join('')}</dl>`;
+      el.innerHTML = `<div class="section-head"><h2>${exact ? 'On this day' : 'Around this day'}</h2></div>
+        <div class="cards">${list.map(([id, name, year, n, m, d]) => `<article class="card case-card"><div class="card-meta"><span>${date(m, d)}, ${year}</span><span>Cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</span></div><h3><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></h3></article>`).join('')}</div>`;
     }).catch(() => {});
   }
   function viewHome() {
-    // the sections and their pages come from the menu's own list (site-menu.js), so a page added there appears here too
-    const holds = {
-      scotus: `${fmt(stat('cases', 29000))} Supreme Court decisions since ${stat('firstYear', 1791)}, with opinions, briefs and argument audio, and decisions of the courts of appeals, trial courts and state courts.`,
-      code: 'The U.S. Code, federal regulations and court rules, and state codes and constitutions, with the decisions that cite them.',
-      search: `${fmt(preview.count)} articles from ${journals.length} law reviews and ${fmt(stat('books', 290))} books, by subject and by clause.`,
-      corner: `The Convention debates, <i>The Federalist</i>, early statutes and treatises, arranged by the part of the Constitution they bear on. ${fmt(stat('libraryWorks', 0))} works can be read in full.`,
-      quiz: `A guide in plain English (${stat('guideTopics', 20)} topics), advanced doctrine, week-by-week courses and flashcards.`,
-      tools: 'Search the text of opinions, find cases by vote or outcome, check the cases a brief cites, and draft an article.'
-    };
-    const sections = (window.LexMenu ? LexMenu.SECTIONS : []).filter(s => holds[s.key]).sort((a, b) => Object.keys(holds).indexOf(a.key) - Object.keys(holds).indexOf(b.key));
-    const line = a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${(a.a || []).length > 2 ? ' et al.' : ''}${(a.a || []).length ? ', ' : ''}${esc((journalById[a.j] || {}).name || '')}${a.y ? ` (${a.y})` : ''}${a.c ? `, ${fmt(a.c)} citations` : ''}</div></li>`;
+    const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
+    const sections = [
+      ['#/search', 'Scholarship', [['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']]],
+      ['#/scotus', 'Cases', [['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']]],
+      ['#/code', 'Statutes', [['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']]],
+      ['#/corner', 'Originalist’s Corner', [['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']]],
+      ['#/learn', 'Learning', [['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']]],
+      ['#/ask', 'Tools', [['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']]]
+    ];
+    const count = (n, what) => `<div><b>${fmt(n)}</b> ${what}</div>`;
     app.innerHTML = `<div>
       <div class="page-head home-head">
         <h1>Constitutional law research</h1>
-        <p>Supreme Court decisions, law review articles, statutes and founding-era sources, searched together.</p>
         <form class="bigsearch" id="bigsearch" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        <div class="suggest"><span>For example</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}</div>
+        <div class="suggest"><span>Popular</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="home-ask" href="#/ask">Ask the research assistant</a></div>
+        <div class="home-counts">${count(preview.count, 'articles')}${count(stat('cases', 29000), 'Supreme Court cases')}${count(stat('libraryWorks', 0), 'full texts in the library')}${count(journals.length, 'law reviews')}</div>
       </div>
+
       ${homeContinueHtml()}
+
       <div class="wrap home-cols">
-        <dl class="ix">${sections.map(s => `<div><dt><a href="${s.href}">${esc(s.label)}</a></dt><dd><p>${holds[s.key]}</p>
-          <div class="ix-links">${LexMenu.menu(s, '').replace(/<div class="menu-sep"[^>]*><\/div>/g, '')}</div></dd></div>`).join('')}</dl>
-        <aside class="home-side"><div id="home-court"></div><div id="home-onday" hidden></div></aside>
+        <div class="home-secs">${sections.map(([href, name, links]) => `<section><h2><a href="${href}">${name}</a></h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`).join('')}</div>
+        <aside class="home-side"><div id="home-court"></div></aside>
       </div>
 
       <section class="section" id="home-doctrines"></section>
 
-      <section class="section home-lists">
-        <div><h2>Most cited articles</h2><ul class="mini-list">${preview.ranked.map(line).join('')}</ul><p><a class="link-arrow" href="#/impact">All articles by citations</a></p></div>
-        <div><h2>Newest articles</h2><ul class="mini-list">${preview.recent.slice(0, 5).map(line).join('')}</ul><p><a class="link-arrow" href="${hashFor('search', { sort: 'newest' })}">All articles, newest first</a></p></div>
+      <section class="section" id="home-onday" hidden></section>
+
+      <section class="section">
+        <div class="section-head"><h2>Most influential articles</h2><a class="link-arrow" href="#/impact">Full rankings</a></div>
+        <div class="cards">${preview.ranked.map(a => card(a)).join('')}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Topics</h2><a class="link-arrow" href="#/topics">All topics</a></div>
+        <div class="topic-grid">${parents.map(p => topicCard(p, maxChild, true)).join('')}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Recently published articles</h2><a class="link-arrow" href="${hashFor('search', { sort: 'newest' })}">All articles, newest first</a></div>
+        <div class="cards">${preview.recent.map(a => card(a)).join('')}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Journals</h2><a class="link-arrow" href="#/journals">Journal directory</a></div>
+        <div class="journal-strip">${[...journals.filter(j => j.specialist), ...journals.filter(j => !j.specialist)].map(j => `<a href="${hashFor('search', { j: j.id })}">${esc(j.name)}<small>${fmt(j.count)}</small></a>`).join('')}</div>
       </section>
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }

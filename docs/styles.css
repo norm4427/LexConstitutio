@@ -717,16 +717,23 @@ body.lf-on .op-bar { top: 48px; }
 .home-head .suggest a { color: var(--accent); }
 .home-head .suggest a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 52px; margin-top: 30px; }
-.home-cols .ix { border-bottom: 1px solid var(--line); }
-.home-side h2, .home-lists h2 { font: 600 17px/1.3 var(--sans); margin: 14px 0 8px; }
+.home-head .suggest .home-ask { font-weight: 600; }
+.home-counts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 18px; font-size: 14.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.home-counts b { color: var(--ink); }
+.home-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 32px; align-content: start; }
+.home-secs section { border-top: 1px solid var(--line); padding-top: 12px; }
+.home-secs h2 { font: 600 17px/1.3 var(--sans); margin: 0 0 6px; }
+.home-secs ul { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.home-secs li { padding: 3px 0; }
+.home-secs a { color: var(--accent); }
+.home-secs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-side h2 { font: 600 17px/1.3 var(--sans); margin: 14px 0 8px; }
 .home-side dl { margin: 0 0 12px; }
-#home-onday { margin-top: 26px; }
 .home-side dt { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
 .home-side dd { margin: 1px 0 3px; font: 400 15.5px/1.35 var(--serif); }
 .home-side dd a { color: var(--accent); }
 .home-side dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.home-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 52px; }
-.home-lists > div { min-width: 0; }
 .bk-by { margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }
 .quiz-h h2 { margin-top: 0; }
-@media (max-width: 860px) { .home-cols, .home-lists { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+@media (max-width: 860px) { .home-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 640px) { .home-secs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; } }

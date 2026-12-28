@@ -31,6 +31,10 @@ Schoolbook to look grand, and never set a quotation in Franklin.
 | red, orange, yellow, striped red | the citator's signals (overruled, limited, questioned, in part) and nothing else |
 
 Map and chart colours are blue and orange plus grey; add a third only if the data has a third thing to say.
+The home page's doctrine tiles keep a colour for each group: Jack asked for them back.
+
+**The home page** (Jack, December 28, 2026) keeps its full contents: search, the sections with their pages, doctrine tiles,
+On this day, influential and new articles, topics and journals. Do not cut them, and do not add sentences that explain them.
 
 **Layout.** One left edge. A list is rows with a rule above each; the citation, court and date sit in the margin column
 and the title beside them (`.card`), as side notes do in the Statutes at Large. Contents pages use `.ix`: a name, then

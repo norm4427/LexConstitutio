@@ -18,14 +18,40 @@
   const groupStyle = (G, gid) => { const i = G.findIndex(g => g[0] === gid); return `--g:${GROUP_HUE[i]};--gd:${GROUP_HUE_DARK[i]}`; };
 
   /* ---------------------------------------------------------------- the index (home page and #/doctrines) */
-  const countsOf = d => `<td class="num">${fmt(d[4])}</td><td class="num">${fmt(d[5])}</td>`;
-  // home page: one small table per group, with how many cases and articles each doctrine has
-  const homeTables = X => `<div class="dx">${X.groups.map(([gid, gname]) => `<table><thead><tr><th scope="col">${esc(gname)}</th><th scope="col" class="num">Cases</th><th scope="col" class="num">Articles</th></tr></thead><tbody>${majors(X).filter(d => d[2] === gid).map(d =>
-    `<tr><td><a href="#/doctrines/${esc(d[0])}" title="${esc(d[3])}">${esc(d[1])}</a></td>${countsOf(d)}</tr>`).join('')}</tbody></table>`).join('')}</div>`;
+  // home page: a block for each group, a tile for each doctrine, larger where there is more material
+  function mapHtml(X) {
+    const max = Math.max(...majors(X).map(d => d[4] + d[5]));
+    return `<div class="dmap" role="list">${X.groups.map(([gid, gname]) => {
+      const ds = majors(X).filter(d => d[2] === gid);
+      return `<div class="dmap-g" style="${groupStyle(X.groups, gid)}" role="listitem">
+        <h3 class=\"dmap-gh\"><i aria-hidden="true"></i>${esc(gname)}</h3>
+        <div class="dmap-tiles">${ds.map(d => {
+          const n = d[4] + d[5], k = Math.sqrt(n / max), w = Math.round(90 + 140 * k), h = Math.round(58 + 46 * k);
+          return `<a class="dmap-t" href="#/doctrines/${esc(d[0])}" style="flex:${w} 1 ${w}px;min-height:${h}px" data-tip="${esc(d[3])}" data-n="${fmt(d[4])} cases · ${fmt(d[5])} articles">
+            <b>${esc(d[1])}</b><span>${fmt(d[4])} cases · ${fmt(d[5])} articles</span></a>`;
+        }).join('')}</div></div>`;
+    }).join('')}</div>`;
+  }
+  // a tooltip beside the pointer with the doctrine's one-line description (tiles already show the counts)
+  let tip;
+  function wireTips(root) {
+    if (!tip) { tip = document.createElement('div'); tip.className = 'dmap-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip); }
+    root.addEventListener('pointermove', e => {
+      const t = e.target.closest('.dmap-t');
+      if (!t || e.pointerType === 'touch') { tip.hidden = true; return; }
+      tip.innerHTML = `<b>${t.querySelector('b').innerHTML}</b><span>${esc(t.dataset.tip)}</span><em>${esc(t.dataset.n)}</em>`;
+      tip.hidden = false;
+      const r = tip.getBoundingClientRect(), x = e.clientX + 14 + r.width > innerWidth ? e.clientX - r.width - 14 : e.clientX + 14;
+      tip.style.left = Math.max(6, x) + 'px'; tip.style.top = Math.min(e.clientY + 14, innerHeight - r.height - 6) + 'px';
+    });
+    root.addEventListener('pointerleave', () => { tip.hidden = true; });
+    addEventListener('hashchange', () => { if (tip) tip.hidden = true; }, { once: true });
+  }
   function mountHome(el) {
     loadData('doctrines-index', 'DOCTRINES_INDEX').then(X => {
       if (!el.isConnected) return;
-      el.innerHTML = `<div class="section-head"><h2>Doctrines</h2><a class="link-arrow" href="#/doctrines">All ${X.d.length} doctrines, with descriptions</a></div>${homeTables(X)}`;
+      el.innerHTML = `<div class="section-head"><h2>Doctrines</h2><a class="link-arrow" href="#/doctrines">All ${X.d.length} doctrines</a></div>${mapHtml(X)}`;
+      wireTips(el);
     }).catch(() => { el.remove(); });
   }
 
