@@ -596,7 +596,7 @@ def quiet(runs, after='', *local):
         whole = x[0] or whole
     for _ in range(30):      # taking one number out can bring another into view
         flat = ''.join(t for t, _ in runs)
-        spans = [x for x in private(flat + (' ' + after[:80] if after else ''), *local) if x[0] < len(flat)]
+        spans = [x for x in private(flat + (' ' * (not flat.endswith(' ')) + re.sub(r'\s+', ' ', after[:80]).lstrip() if after else ''), *local) if x[0] < len(flat)]
         spans = spans or private(flat, *local)      # and by itself: the next paragraph's number can hide a street's end
         if not spans:
             break
