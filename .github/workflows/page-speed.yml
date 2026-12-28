@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['#/case/1965/759?tab=opinion', '#/case/1940-1955/347us483?tab=opinion', '#/topics,#/scotus', '#/justice/antonin-scalia,#/doctrines/standing']
+        run: ['#/justice/antonin-scalia', '#/case/1965/759?tab=opinion']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,4 +30,4 @@ jobs:
       - run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
       - name: This branch as publish.yml would publish it
         run: "[ ! -f scripts/publish_small.py ] || python3 scripts/publish_small.py docs"
-      - run: node scripts/shots.cjs ../base/docs docs '${{ matrix.run }}'
+      - run: node scripts/probe.cjs ../base/docs docs '${{ matrix.run }}'
