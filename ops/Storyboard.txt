@@ -75,7 +75,7 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-(none open)
+- worker team: small checkers for case summaries, flashcards and outlines, with a scorecard (duet/worker-team, PLANS/duet-worker-team.md).
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)

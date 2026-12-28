@@ -165,7 +165,7 @@ Q: Humphrey's Executor upheld removal protection for FTC commissioners. How did 
 * The CFPB had a single director wielding significant executive power, unlike a multimember, balanced, "quasi-legislative" expert body
 - The CFPB director's five-year term outlasted a presidential term, while FTC commissioners served terms the President could match
 - The FTC exercised only adjudicative power, and removal protection is permitted only for officers who act like judges
-E: Seila treated Humphrey's as a limited exception for multimember expert agencies. The scope of that exception is actively contested.
+E: Seila treated Humphrey's as a limited exception for multimember expert agencies. Trump v. Slaughter (2026) later overruled Humphrey's and struck down the FTC commissioners' removal protection.
 
 Q: In INS v. Chadha, why did it matter that the House's veto of Chadha's suspension of deportation was "legislative" in character?
 - Legislative acts by one House are reviewable only for procedural regularity, so the Court could not reach the merits of the deportation
@@ -279,7 +279,7 @@ Q: Justice Thomas's McDonald concurrence argued for incorporating the Second Ame
 - The Due Process Clause, which he argued protects all rights "deeply rooted in this Nation's history and tradition," as Glucksberg described them
 - The Equal Protection Clause, because the freedmen were disarmed by Black Codes, and the clause was adopted to prevent that discrimination
 - The Ninth Amendment, which he argued preserves the people's pre-existing natural rights, including the right of armed self-defense
-E: He argued that "substantive due process" is an oxymoron and that the Slaughter-House Cases misread the Privileges or Immunities Clause.
+E: He called substantive due process "a legal fiction" and argued that the Slaughter-House Cases misread the Privileges or Immunities Clause.
 
 ## doctrine:procedural-dp
 Q: In Board of Regents v. Roth, an untenured professor was not rehired and received no hearing. Why did he lose?
@@ -489,7 +489,7 @@ Q: Hypothetical: A public high school suspends a student for a vulgar Snapchat p
 - The speech is protected only because the cheer team is an extracurricular activity, which the school may not condition on good conduct
 E: Mahanoy identified three features of off-campus speech that weaken the school's interest, while leaving room to regulate bullying and threats.
 
-Q: In 303 Creative v. Elenis, a web designer refused to create wedding websites for same-sex couples. What was the dispositive framing?
+Q: In 303 Creative v. Elenis, a web designer who planned to offer wedding websites sued before starting, because she did not want to create them for same-sex couples. What was the dispositive framing?
 * The websites were the designer's own expressive speech, so applying the public accommodations law would compel her to create messages she disagreed with
 - The designer's religious objection required an exemption under the Free Exercise Clause, because Colorado had shown hostility to her faith as in Masterpiece
 - Colorado's law could not reach online businesses, because the internet is a channel of interstate commerce that Congress alone may regulate

@@ -1,0 +1,789 @@
+{
+ "about": "Corrections to docs/data/votes.js, applied by scripts/vote_fixes.py (build_votes.py runs it). Each one rests on the headings of the opinions, quoted in \"says\"; \"1\" marks a justice who wrote separately.",
+ "cases": {
+  "1789-1850/31us515": {
+   "case": "Worcester v. Georgia",
+   "was": "6-0",
+   "dissent": {
+    "Henry Baldwin": 0
+   },
+   "says": "Mr. Justice Baldwin dissented: | The opinion of Mr'Justice Baldwin was not delivered to the reporter.",
+   "now": "5-1"
+  },
+  "1850-1900/166us226": {
+   "case": "Chicago, Burlington & Quincy Railroad Company v. Chicago",
+   "was": "9-0",
+   "absent": [
+    "Melville Fuller"
+   ],
+   "dissent": {
+    "David J. Brewer": 1
+   },
+   "says": "Mr. Justice Brewer dissenting. | The Chief Justice took no part in the consideration or decision of these cases.",
+   "now": "7-1"
+  },
+  "1955/49": {
+   "case": "Bernhardt v. Polygraphic Company of America, Inc.",
+   "was": "6-3",
+   "majority": {
+    "Felix Frankfurter": 1,
+    "John Marshall Harlan II": 1
+   },
+   "says": "Mr. Justice Frankfurter, concurring. | Mr. Justice Harlan, concurring. | Mr. Justice Burton, dissenting.",
+   "now": "8-1"
+  },
+  "1956/61": {
+   "case": "Alberts v. California",
+   "was": "6-3",
+   "majority": {
+    "John Marshall Harlan II": 1
+   },
+   "says": "Mr. Justice Harlan concurring in the result in No. 61, and dissenting in No. 582. | in the judgment of the Court in No. 61, Alberts v. California. | Mr. Justice Douglas, with whom Mr. Justice Black concurs, dissenting.",
+   "now": "7-2"
+  },
+  "1958/66": {
+   "case": "San Diego Building Trades Council v. Garmon",
+   "was": "5-4",
+   "majority": {
+    "Charles Evans Whittaker": 0,
+    "John Marshall Harlan II": 1,
+    "Potter Stewart": 0,
+    "Tom C. Clark": 0
+   },
+   "says": "Mr. Justice Harlan, whom Mr. Justice Clark, Mr. Justice Whittaker and Mr. Justice Stewart join, concurring.",
+   "now": "9-0"
+  },
+  "1962/14_0": {
+   "case": "Mercantile Nat'l Bank at Dallas v. Langdeau",
+   "was": "6-2",
+   "dissent": {
+    "John Marshall Harlan II": 1
+   },
+   "says": "Mr. Justice Harlan, dissenting. | These appeals should be dismissed.",
+   "now": "5-3"
+  },
+  "1964/300": {
+   "case": "Fortson v. Toombs",
+   "was": "7-2",
+   "dissent": {
+    "Arthur Goldberg": 1
+   },
+   "says": "Mr. Justice Goldberg, dissenting. | I dissent from the Court’s disposition of this case. | Mr. Justice Harlan, concurring in part and dissenting in part.",
+   "now": "6-3"
+  },
+  "1964/6": {
+   "case": "Henry v. Mississippi",
+   "was": "6-3",
+   "dissent": {
+    "Hugo Black": 1
+   },
+   "says": "Mr. Justice Black, dissenting. | For these reasons I dissent from the disposition of this case. | Mr. Justice Harlan dissenting.",
+   "now": "5-4"
+  },
+  "1966/480": {
+   "case": "Warden v. Hayden",
+   "was": "6-3",
+   "majority": {
+    "Abe Fortas": 1,
+    "Earl Warren": 0
+   },
+   "says": "Mr. Justice Fortas, with whom The Chief Justice joins, concurring. | Mr. Justice Black concurs in the result. | Mr. Justice Douglas dissenting.",
+   "now": "8-1"
+  },
+  "1967/497": {
+   "case": "Hanner v. DeMarcus",
+   "was": "6-3",
+   "dissent": {
+    "William J. Brennan Jr.": 1
+   },
+   "says": "Mr. Justice Brennan, dissenting. | Mr. Justice Douglas, dissenting.",
+   "now": "5-4"
+  },
+  "1967/68": {
+   "case": "Whitney v. Florida",
+   "was": "7-2",
+   "dissent": {
+    "William O. Douglas": 1
+   },
+   "says": "Mr. Justice Douglas, dissenting. | Mr. Justice Harlan, dissenting.",
+   "now": "6-3"
+  },
+  "1969/595": {
+   "case": "Nelson v. George",
+   "was": "8-0",
+   "dissent": {
+    "William O. Douglas": 1
+   },
+   "says": "Mr. Justice Douglas dissenting. | Mr. Justice Blackmun took no part in the consideration or decision of this case.",
+   "now": "7-1"
+  },
+  "1969/743": {
+   "case": "Sigler v. Parker",
+   "was": "7-1",
+   "dissent": {
+    "Hugo Black": 1
+   },
+   "says": "Mr. Justice Black, dissenting. | Mr. Justice Douglas dissenting.",
+   "now": "6-2"
+  },
+  "1970/13": {
+   "case": "United States v. White",
+   "was": "5-4",
+   "majority": {
+    "William J. Brennan Jr.": 1
+   },
+   "says": "Mr. Justice Brennan, concurring in the result. | Mr. Justice Douglas, dissenting. | Mr. Justice Harlan, dissenting. | Mr. Justice Marshall, dissenting.",
+   "now": "6-3"
+  },
+  "1971/70-5058": {
+   "case": "Lynch v. Household Finance Corporation",
+   "was": "7-0",
+   "dissent": {
+    "Byron White": 1,
+    "Harry Blackmun": 0,
+    "Warren E. Burger": 0
+   },
+   "says": "Mr. Justice White, with whom The Chief Justice and Mr. Justice Blackmun join, dissenting, | Mr. Justice Powell and Mr. Justice Rehnquist took no part in the consideration or decision of this case.",
+   "now": "4-3"
+  },
+  "1972/71-586": {
+   "case": "Neil v. Biggers",
+   "was": "8-0",
+   "dissent": {
+    "William O. Douglas": 0,
+    "William J. Brennan Jr.": 1,
+    "Potter Stewart": 0
+   },
+   "says": "Mr. Justice Brennan, with whom Mr. Justice Douglas and Mr. Justice Stewart concur, concurring in part and dissenting in part. | I would therefore dismiss the writ of certiorari as improvidently granted insofar as it relates to Question 2 of the Questions Presented. | Affirmed in part, reversed in part, and remanded. | Mr. Justice Marshall took no part in the consideration or decision of this case.",
+   "now": "5-3"
+  },
+  "1973/72-1517": {
+   "case": "Gilmore v. City of Montgomery",
+   "was": "5-4",
+   "majority": {
+    "Byron White": 1,
+    "William J. Brennan Jr.": 1,
+    "William O. Douglas": 0
+   },
+   "says": "Mr. Justice Brennan, concurring in the judgment. | Mr. Justice White, concurring in the judgment. | Mr. Justice Marshall, concurring in part and dissenting in part. | as would my Brothers White and Douglas",
+   "now": "8-1"
+  },
+  "1973/72-617": {
+   "case": "Gertz v. Robert Welch Inc.",
+   "was": "7-2",
+   "dissent": {
+    "Byron White": 1,
+    "Warren E. Burger": 1
+   },
+   "says": "Mr. Chief Justice Burger, dissenting. | Mr. Justice Douglas, dissenting. | Mr. Justice Brennan, dissenting. | Mr. Justice White dissenting.",
+   "now": "5-4"
+  },
+  "1975/74-944": {
+   "case": "Time, Inc. v. Firestone",
+   "was": "6-2",
+   "dissent": {
+    "Byron White": 1
+   },
+   "says": "Mr. Justice White dissenting. | Mr. Justice Brennan, dissenting. | Mr. Justice Marshall, dissenting. | Mr. Justice Stevens took no part in the consideration or decision of this case.",
+   "now": "5-3"
+  },
+  "1976/74-6593": {
+   "case": "Gardner v. Florida",
+   "was": "8-1",
+   "dissent": {
+    "Thurgood Marshall": 1
+   },
+   "says": "Mr. Justice Marshall dissenting. | Mr. Justice Rehnquist, dissenting. | The Chief Justice concurs in the judgment.",
+   "now": "7-2"
+  },
+  "1977/77-262": {
+   "case": "Duke Power Company v. Carolina Environmental Study Group, Inc.",
+   "was": "6-3",
+   "majority": {
+    "John Paul Stevens": 1,
+    "Potter Stewart": 1,
+    "William Rehnquist": 1
+   },
+   "says": "Mr. Justice Stewart, concurring in the result. | Mr. Justice Rehnquist, with whom Mr. Justice Stevens joins, concurring in the judgment. | Mr. Justice Stevens, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "1978/78-349": {
+   "case": "United States v. Helstoski",
+   "was": "6-2",
+   "dissent": {
+    "William J. Brennan Jr.": 1
+   },
+   "says": "Mr. Justice Brennan, dissenting. | Mr. Justice Stevens, concurring in part and dissenting in part.",
+   "now": "5-3"
+  },
+  "1979/79-701": {
+   "case": "Roadway Express, Inc. v. Piper",
+   "was": "9-0",
+   "dissent": {
+    "Warren E. Burger": 1
+   },
+   "says": "Mr. Chief Justice Burger, dissenting. | Mr. Justice Stevens, concurring in part and dissenting in part.",
+   "now": "8-1"
+  },
+  "1980/79-408": {
+   "case": "City of Milwaukee v. Illinois",
+   "was": "6-3",
+   "dissent": {
+    "John Paul Stevens": 0
+   },
+   "majority": {
+    "Potter Stewart": 0
+   },
+   "says": "Justice Blackmun, with whom Justice Marshall and Justice Stevens join, dissenting.",
+   "now": "6-3"
+  },
+  "1980/80-5392": {
+   "case": "Howe v. Smith",
+   "was": "9-0",
+   "dissent": {
+    "Potter Stewart": 0
+   },
+   "says": "Justice Stewart dissents. He would vacate the judgment and remand the case to the District Court with directions to dismiss the complaint. | Justice Stevens, concurring in the judgment.",
+   "now": "8-1"
+  },
+  "1981/80-427": {
+   "case": "Fair Assessment in Real Estate Assn., Inc. v. McNary",
+   "was": "5-4",
+   "majority": {
+    "John Paul Stevens": 0,
+    "Sandra Day O'Connor": 0,
+    "Thurgood Marshall": 0,
+    "William J. Brennan Jr.": 1
+   },
+   "says": "Justice Brennan, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "1983/82-1766": {
+   "case": "Securities Industry Association v. Board of Governors of the Federal Reserve System",
+   "was": "6-3",
+   "dissent": {
+    "John Paul Stevens": 0
+   },
+   "majority": {
+    "Thurgood Marshall": 0
+   },
+   "says": "Justice O’Connor, with whom Justice Brennan and Justice Stevens join, dissenting.",
+   "now": "6-3"
+  },
+  "1983/82-2113": {
+   "case": "Richardson v. United States",
+   "was": "7-2",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting. | I would affirm the. judgment of the Court of Appeals. | Justice Brennan, with whom Justice Marshall joins, concurring in part and dissenting in part.",
+   "now": "6-3"
+  },
+  "1989/88-2123": {
+   "case": "Department of Treasury, Internal Revenue Service v. Federal Labor Relations Authority",
+   "was": "7-2",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting. | To the extent that the Court instead leaves the issue open on remand, I respectfully dissent.",
+   "now": "6-3"
+  },
+  "1990/89-7376": {
+   "case": "Wilson v. Seiter",
+   "was": "5-4",
+   "majority": {
+    "Byron White": 1,
+    "Harry Blackmun": 0,
+    "John Paul Stevens": 0,
+    "Thurgood Marshall": 0
+   },
+   "says": "Justice White, with whom Justice Marshall, Justice Blackmun, and Justice Stevens join, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "1991/90-1361": {
+   "case": "Holywell Corporation v. Smith",
+   "was": "9-0",
+   "author": "Clarence Thomas",
+   "says": "Justice Thomas delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "1991/90-1424": {
+   "case": "Lujan v. Defenders of Wildlife",
+   "was": "6-3",
+   "majority": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, concurring in the judgment. | Justice Blackmun, with whom Justice O’Connor joins, dissenting..",
+   "now": "7-2"
+  },
+  "1991/91-716": {
+   "case": "In re Blodgett",
+   "was": "7-2",
+   "majority": {
+    "Harry Blackmun": 0,
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "1993/92-8788": {
+   "case": "Day v. Day",
+   "was": "9-0",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting.",
+   "now": "8-1"
+  },
+  "1995/95-5015": {
+   "case": "Lonchar v. Thomas",
+   "was": "5-4",
+   "majority": {
+    "Anthony Kennedy": 0,
+    "Antonin Scalia": 0,
+    "Clarence Thomas": 0,
+    "William Rehnquist": 1
+   },
+   "says": "Chief Justice Rehnquist, with whom Justice Scalia, Justice Kennedy, and Justice Thomas join, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "1995/95-719": {
+   "case": "Gasperini v. Center for Humanities Inc.",
+   "was": "6-3",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting. | I would affirm the judgment of the Court of Appeals. | Justice Scalia, with whom The Chief Justice and Justice Thomas join, dissenting.",
+   "now": "5-4"
+  },
+  "1996/96-6867": {
+   "case": "O'Dell v. Netherland",
+   "was": "5-4",
+   "author": "Clarence Thomas",
+   "says": "Justice Thomas delivered the opinion of the Court. | Justice Stevens, with whom Justice Souter, Justice Ginsburg, and Justice Breyer join, dissenting.",
+   "now": "5-4"
+  },
+  "1997/96-1584": {
+   "case": "Campbell v. Louisiana",
+   "was": "7-2",
+   "majority": {
+    "Antonin Scalia": 0,
+    "Clarence Thomas": 1
+   },
+   "says": "Justice Thomas, with whom Justice Scalia joins, concurring in part and dissenting in part. | Accordingly, I join Parts I, II, IV, and V of the Court’s opinion and concur in the judgment.",
+   "now": "9-0"
+  },
+  "1998/97-475": {
+   "case": "El Al Israel Airlines, Ltd. v. Tsui Yuan Tseng",
+   "was": "8-1",
+   "author": "Ruth Bader Ginsburg",
+   "says": "Justice Ginsburg delivered the opinion of the Court. | Justice Stevens, dissenting.",
+   "now": "8-1"
+  },
+  "1998/98-404": {
+   "case": "Department of Commerce v. United States House of Representatives",
+   "was": "6-3",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, with whom Justice Souter and Justice Ginsburg join as to Parts I and II, and with whom Justice Breyer joins as to Parts II and III, dissenting.",
+   "now": "5-4"
+  },
+  "1998/98-591": {
+   "case": "Albertsons Inc. v. Kirkingburg",
+   "was": "7-2",
+   "majority": {
+    "John Paul Stevens": 0,
+    "Stephen Breyer": 0
+   },
+   "says": "Justice Souter delivered the opinion of the Court. | Justice Stevens and Justice Breyer join Parts I and III of this opinion. | The judgment of the Ninth Circuit is accordingly reversed.",
+   "now": "9-0"
+  },
+  "1999/98-1828": {
+   "case": "Vermont Agency of Natural Resources v. United States ex rel. Stevens",
+   "was": "9-0",
+   "dissent": {
+    "David Souter": 0,
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, with whom Justice Souter joins, dissenting. | Justice Ginsburg, with whom Justice Breyer joins, concurring in the judgment.",
+   "now": "7-2"
+  },
+  "1999/98-2060": {
+   "case": "Edwards v. Carpenter",
+   "was": "7-2",
+   "majority": {
+    "John Paul Stevens": 0,
+    "Stephen Breyer": 1
+   },
+   "says": "Justice Breyer, with whom Justice Stevens joins, concurring in the judgment.",
+   "now": "9-0"
+  },
+  "2001/00-1250": {
+   "case": "US Airways, Inc. v. Barnett",
+   "was": "7-2",
+   "dissent": {
+    "Antonin Scalia": 1,
+    "Clarence Thomas": 0
+   },
+   "says": "Justice Scalia, with whom Justice Thomas joins, dissenting. | Justice Souter, with whom Justice Ginsburg joins, dissenting.",
+   "now": "5-4"
+  },
+  "2002/02-469": {
+   "case": "Black & Decker Disability Plan v. Nord",
+   "was": "9-0",
+   "author": "Ruth Bader Ginsburg",
+   "says": "Justice Ginsburg delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "2003/03-6696": {
+   "case": "Hamdi v. Rumsfeld",
+   "was": "8-1",
+   "dissent": {
+    "Antonin Scalia": 1,
+    "John Paul Stevens": 0
+   },
+   "says": "Justice Scalia, with whom Justice Stevens joins, dissenting. | Justice Thomas, dissenting. | Justice Souter, with whom Justice Ginsburg joins, concurring in part, dissenting in part, and concurring in the judgment.",
+   "now": "6-3"
+  },
+  "2004/03-636": {
+   "case": "Johnson v. California",
+   "was": "6-2",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting. | Justice Thomas, dissenting.",
+   "now": "5-3"
+  },
+  "2004/03-931": {
+   "case": "Florida v. Nixon",
+   "was": "8-0",
+   "author": "Ruth Bader Ginsburg",
+   "says": "Justice Ginsburg delivered the opinion of the Court.",
+   "now": "8-0"
+  },
+  "2005/05-502": {
+   "case": "Brigham City v. Stuart",
+   "was": "8-1",
+   "majority": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, concurring.",
+   "now": "9-0"
+  },
+  "2005/05-555": {
+   "case": "Lance v. Dennis",
+   "was": "9-0",
+   "dissent": {
+    "John Paul Stevens": 1
+   },
+   "says": "Justice Stevens, dissenting.",
+   "now": "8-1"
+  },
+  "2007/07-330": {
+   "case": "Greenlaw v. United States",
+   "was": "6-3",
+   "majority": {
+    "Stephen Breyer": 1
+   },
+   "says": "Justice Breyer, concurring in the judgment. | Justice Alito, with whom Justice Stevens joins, and with whom Justice Breyer joins as to Parts I, II, and III, dissenting.",
+   "now": "7-2"
+  },
+  "scdb/1825-006": {
+   "case": "Wayman and Another v. Southard and Another",
+   "was": "6-0",
+   "author": "John Marshall",
+   "says": "Mr. Chief Justice Marshall delivered the opinion of the Court,",
+   "now": "6-0"
+  },
+  "scdb/1826-021": {
+   "case": "The United States v. Ortega",
+   "was": "6-0",
+   "author": "Bushrod Washington",
+   "says": "Mr. Justice Washington delivered the opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1828-046": {
+   "case": "Stephen Waring, Plaintiff in Error, vs. James Jackson, Ex-Devise of Medcef Eden and Another, Defendants in Error",
+   "was": "7-0",
+   "author": "Smith Thompson",
+   "says": "Mr. Justice Thompson delivered.the opinion of theCourt.",
+   "now": "7-0"
+  },
+  "scdb/1832-016": {
+   "case": "Bank of the United States, Plaintiff in Error v. John O. Dunn, Defendant in Error",
+   "was": "6-0",
+   "author": "John McLean",
+   "says": "Mr. Justice McLean delivered the opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1835-022": {
+   "case": "Edward Livingston, Appellant v. Benjamin Story",
+   "was": "6-0",
+   "author": "Smith Thompson",
+   "says": "Mr. Justice Thompson delivered the’opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1839-028": {
+   "case": "Edward Hardy vs. Jesse Hoyt",
+   "was": "9-0",
+   "author": "Joseph Story",
+   "says": "Mr. Justice Story delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "scdb/1845-036": {
+   "case": "John Pollard et al., Lessee, Plaintiff in Error, v. John Hagan et al., Defendants in Error",
+   "was": "7-0",
+   "dissent": {
+    "John Catron": 1
+   },
+   "says": "Mr. Justice Catron dissented.",
+   "now": "6-1"
+  },
+  "scdb/1857-020": {
+   "case": "Edwin M. Chaffee, Trustee of Horace H. Day, Plaintiff in Error, v. Nathaniel Hayward. Horace H. Day, Plaintiff in Error, v. Nathaniel Hayward",
+   "was": "9-0",
+   "author": "John Catron",
+   "says": "Mr. Justice Catron delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1857-021": {
+   "case": "Robert Hudgins, John L. Hudgins, Elliott W. Hudgins, and Rebecca P. Hudgins, Executrix of Albert G. Hudgins, Deceased, Appellants, v. Wyndham Kemp, Assignee in Bankruptcy of John L. Hudgins",
+   "was": "9-0",
+   "author": "Samuel Nelson",
+   "says": "Mr. Justice Nelson delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1858-054": {
+   "case": "The United States, Appellants, v. Charles Fossatt",
+   "was": "9-0",
+   "author": "John Archibald Campbell",
+   "says": "Mr. Justice Campbell delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1869-059": {
+   "case": "The Harriman",
+   "was": "7-0",
+   "author": "Noah Haynes Swayne",
+   "says": "Mr. Justice Swayne stated the case, and delivered the opinion of the court.",
+   "now": "7-0"
+  },
+  "scdb/1869-203": {
+   "case": "Issac Underhill v. Peggy F. Patton",
+   "was": "9-0",
+   "author": "Samuel Nelson",
+   "says": "Mr. Justice Nelson delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1870-054": {
+   "case": "Ward v. United States",
+   "was": "8-0",
+   "dissent": {
+    "Stephen Johnson Field": 1
+   },
+   "says": "Mr. Justice Field dissenting: ... I dissent from the judgment of the court in this case.",
+   "now": "7-1"
+  },
+  "scdb/1874-109": {
+   "case": "Insurance Company v. Mahone",
+   "was": "9-0",
+   "author": "William Strong",
+   "says": "Mr. Justice Strong delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1874-110": {
+   "case": "Erie Railway Company v. Pennsylvania",
+   "was": "9-0",
+   "author": "Ward Hunt",
+   "says": "Mr. Justice Hunt delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1875-139": {
+   "case": "Town of Coloma v. Eaves",
+   "was": "6-3",
+   "author": "William Strong",
+   "says": "Mr. Justice Strong delivered the opinion of the court. ... Mr. Justice Bradley delivered the following concurring opinion: ... Mr. Justice Miller, Mr. Justice Davis, and Mr. Justice Field, dissented.",
+   "now": "6-3"
+  },
+  "scdb/1875-202": {
+   "case": "Garfielde v. United States",
+   "was": "9-0",
+   "author": "Ward Hunt",
+   "says": "Mr. Justice Hunt delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1879-008": {
+   "case": "United States v. Hirsch",
+   "was": "9-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller, after stating the case, delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1880-070": {
+   "case": "Worley v. Tobacco Company",
+   "was": "8-0",
+   "author": "William Burnham Woods",
+   "says": "Mr. Justice Woods delivered the opinion of the court.",
+   "now": "8-0"
+  },
+  "scdb/1880-071": {
+   "case": "Dugger v. Bocock",
+   "was": "8-0",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the",
+   "now": "8-0"
+  },
+  "scdb/1881-225": {
+   "case": "Stebbins v. Duncan and Others",
+   "was": "9-0",
+   "author": "William Burnham Woods",
+   "says": "Me.'Justice Woods delivered the opinion, of the court.",
+   "now": "9-0"
+  },
+  "scdb/1881-227": {
+   "case": "Medsker and Wife v. Bonebrake, Assignee",
+   "was": "9-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1881-228": {
+   "case": "The Nuestra Senora De Regla",
+   "was": "6-3",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the opinion of the court.",
+   "now": "6-3"
+  },
+  "scdb/1881-229": {
+   "case": "Western Pacific Railroad Company & Another v. United States",
+   "was": "8-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller delivered the. opinion of the court.",
+   "now": "8-0"
+  },
+  "scdb/1887-191": {
+   "case": "The Telephone Cases: Dollar v. American Bell Telephone Company",
+   "was": "4-3",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the opinion of the court. ... Mr. Justice Bradley, with whom concurred Justices Field and Harlan, dissenting.",
+   "now": "4-3"
+  },
+  "scdb/1900-036": {
+   "case": "Wabash Railroad Company v. Tourville",
+   "was": "9-0",
+   "author": "Joseph McKenna",
+   "says": "Mr. Justice McKenna delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1909-056": {
+   "case": "Wagg v. Herbert",
+   "was": "7-0",
+   "author": "David J. Brewer",
+   "says": "Mr. Justice Brewer, after making the foregoing statement, delivered the opinion of the court.",
+   "now": "7-0"
+  },
+  "scdb/1922-215": {
+   "case": "Sonneborn Brothers v. Cureton, Attorney General of the State of Texas, et al.",
+   "was": "7-1",
+   "majority": {
+    "James Clark McReynolds": 1
+   },
+   "says": "Mr. Justice McReynolds, concurring.",
+   "now": "8-0"
+  },
+  "scdb/1926-058": {
+   "case": "Road Improvement District No. 1 of Franklin County, Arkansas, et al. v. Missouri Pacific Railroad Company",
+   "was": "9-0",
+   "author": "Willis Van Devanter",
+   "says": "Mr. Justice Van Devanter delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "scdb/1932-103": {
+   "case": "Rogers v. Guaranty Trust Company of New York Et. Al",
+   "was": "9-0",
+   "dissent": {
+    "Harlan F. Stone": 1,
+    "Benjamin N. Cardozo": 1
+   },
+   "says": "Mr. Justice Stone, dissenting. ... Mr. Justice Cardozo, dissenting.",
+   "now": "7-2"
+  },
+  "scdb/1943-041": {
+   "case": "National Labor Relations Board v. Hearst Publications, Inc.",
+   "was": "7-2",
+   "majority": {
+    "Stanley Forman Reed": 0
+   },
+   "says": "Mr. Justice Reed concurs in the result. | I think the judgment of the Circuit Court of Appeals should be affirmed.",
+   "now": "8-1"
+  },
+  "scdb/1944-039": {
+   "case": "Screws et al. v. United States",
+   "was": "9-0",
+   "dissent": {
+    "Felix Frankfurter": 1,
+    "Frank Murphy": 1,
+    "Owen Roberts": 1,
+    "Robert H. Jackson": 1
+   },
+   "says": "Mr. Justice Murphy dissenting. | Mr. Justice Roberts Mr. Justice Frankfurter and Mr. Justice Jackson, dissenting. | Mr. Justice Rutledge, concurring in the result.",
+   "now": "5-4"
+  },
+  "scdb/1944-050": {
+   "case": "United States v. Beach",
+   "was": "9-0",
+   "dissent": {
+    "Frank Murphy": 1
+   },
+   "says": "Mr. Justice Murphy, dissenting.",
+   "now": "8-1"
+  },
+  "scdb/1947-035": {
+   "case": "Maggio v. Zeitz, Trustee in Bankruptcy",
+   "was": "7-2",
+   "dissent": {
+    "Felix Frankfurter": 1
+   },
+   "says": "Mr. Justice Frankfurter, dissenting. | I conclude that the judgment below should be affirmed",
+   "now": "6-3"
+  },
+  "scdb/1948-023": {
+   "case": "Klapprott v. United States",
+   "was": "6-3",
+   "dissent": {
+    "Felix Frankfurter": 1
+   },
+   "says": "Mr. Justice Frankfurter, dissenting. | Mr. Justice Reed, dissenting. | Mr. Justice Black, Mr. Justice Douglas, Mr. Justice Murphy, Mr. Justice Rutledge and Mr. Justice Burton agree that the District Court erred in dismissing the petition to set aside the default judgment",
+   "now": "5-4"
+  },
+  "scdb/1951-007": {
+   "case": "United States v. Carignan",
+   "was": "5-3",
+   "majority": {
+    "Felix Frankfurter": 0,
+    "Hugo Black": 0,
+    "William O. Douglas": 1
+   },
+   "says": "Mr. Justice Douglas, with whom Mr. Justice Black and Mb.' Justice Feankfubtee join, concurring.",
+   "now": "8-0"
+  },
+  "scdb/1951-095": {
+   "case": "Casey et al. v. United States",
+   "was": "9-0",
+   "dissent": {
+    "William O. Douglas": 1
+   },
+   "says": "Mr. Justice Douglas, dissenting.",
+   "now": "8-1"
+  },
+  "scdb/1995-043": {
+   "case": "Michael Bowersox, Superintendent, Potosi Correctional Center v. Doyle J. Williams",
+   "was": "6-3",
+   "dissent": {
+    "Stephen Breyer": 0
+   },
+   "says": "Justice Ginsburg, with whom Justice Stevens, Justice Souter, and Justice Breyer join, dissenting.",
+   "now": "5-4"
+  }
+ }
+}

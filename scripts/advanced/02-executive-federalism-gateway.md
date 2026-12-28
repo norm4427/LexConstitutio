@@ -15,6 +15,7 @@ The framework recurs across modern disputes.
 - *Medellín v. Texas* (2008) placed the President's memorandum ordering state courts to comply with an ICJ judgment in category three and struck it down.
 - *Zivotofsky v. Kerry* (2015) held the recognition power exclusive to the President, so it prevailed even at the lowest ebb.
 - *Trump v. Hawaii* (2018) upheld a proclamation restricting entry under broad statutory delegation (category one).
+- *Learning Resources, Inc. v. Trump* (2026) held that the International Emergency Economic Powers Act does not authorize the President to impose tariffs.
 
 !cases
 Youngstown Sheet & Tube Company v. Sawyer | 1952 | Steel seizure invalid; Jackson's three-category framework.
@@ -33,12 +34,12 @@ Zivotofsky v. Kerry | 2015 | Recognition power is exclusive to the President.
 
 **Removal.** The Constitution is silent; doctrine has developed through the cases.
 - *Myers v. United States* (1926): the President may remove executive officers at will.
-- *Humphrey's Executor v. United States* (1935): Congress may protect members of multimember expert agencies exercising "quasi-legislative" and "quasi-judicial" power from at-will removal.
+- *Humphrey's Executor v. United States* (1935): allowed Congress to protect members of multimember expert agencies exercising "quasi-legislative" and "quasi-judicial" power from at-will removal. Overruled by *Trump v. Slaughter* (2026).
 - *Morrison v. Olson* (1988): good-cause protection for an independent counsel, an inferior officer, upheld because it did not "impede the President's ability to perform his constitutional duty."
 - *Free Enterprise Fund v. PCAOB* (2010): two layers of for-cause protection are invalid.
 - *Seila Law v. CFPB* (2020) and *Collins v. Yellen* (2021): single-director independent agencies violate the separation of powers.
 
-The current law treats at-will removal as the rule, with *Humphrey's* and *Morrison* as exceptions. The scope of those exceptions is actively litigated, so check the current Term.
+The current law treats at-will removal as the rule. *Trump v. Slaughter* (2026) struck down the removal protection of Federal Trade Commissioners: "If anything more is left of *Humphrey's*, we overrule it." The Court left open the Federal Reserve and the judges of non-Article III courts, such as the Tax Court, and *Morrison*, about an inferior officer, was not overruled.
 
 **Foreign affairs and treaties.** The President makes treaties with the advice and consent of two-thirds of the Senate. Executive agreements made without Senate consent are valid within the President's own powers or with statutory authorization (*United States v. Belmont*, 1937; *Dames & Moore*). *United States v. Curtiss-Wright* (1936) described the President as "sole organ" of the nation in foreign relations; *Zivotofsky II* cautioned against reading that dictum broadly. Non-self-executing treaties do not by themselves create domestic law enforceable in court (*Medellín*).
 
@@ -48,7 +49,7 @@ The current law treats at-will removal as the rule, with *Humphrey's* and *Morri
 
 !cases
 Myers v. United States | 1926 | President may remove executive officers at will.
-Humphrey's Executor v. United States | 1935 | Multimember agency members may have for-cause protection.
+Humphrey's Executor v. United States | 1935 | Multimember agency members could have for-cause protection (overruled by Trump v. Slaughter, 2026).
 Morrison v. Olson | 1988 | Independent counsel's removal protection upheld.
 Seila Law LLC v. Consumer Financial Protection Bureau | 2020 | Single-director agency with removal protection unconstitutional.
 Lucia v. SEC | 2018 | Administrative law judges are officers who must be properly appointed.
@@ -172,7 +173,7 @@ McBurney v. Young | 2013 | Access to state public records for citizens only uphe
 ## preemption | C. Preemption
 Under the Supremacy Clause, valid federal law displaces contrary state law. The question is always one of congressional intent, discerned from text and structure.
 
-- **Express preemption.** A statute declares that state law is displaced; courts interpret the clause's scope. *Puerto Rico v. Franklin California Tax-Free Trust* (2016) said there is no presumption against preemption when interpreting an express clause.
+- **Express preemption.** A statute declares that state law is displaced; courts interpret the clause's scope. *Monsanto Co. v. Durnell* (2026) held that the federal pesticide law expressly preempts a state failure-to-warn claim that would add a cancer warning to an approved label. *Puerto Rico v. Franklin California Tax-Free Trust* (2016) said there is no presumption against preemption when interpreting an express clause.
 - **Field preemption.** The federal scheme is "so pervasive" or the federal interest so dominant that Congress left no room for state supplementation. Examples are alien registration (*Hines v. Davidowitz*, 1941; *Arizona v. United States*, 2012) and nuclear safety.
 - **Conflict preemption.**
   - *Impossibility*: compliance with both is physically impossible (*PLIVA v. Mensing*, 2011, generic drug labels).
@@ -348,7 +349,7 @@ United States v. Carolene Products Company | 1938 | Footnote 4 sets the agenda f
 
 **Public use.** The phrase is read broadly as "public purpose." *Berman v. Parker* (1954) upheld urban renewal, and *Hawaii Housing Authority v. Midkiff* (1984) upheld land redistribution. *Kelo v. City of New London* (2005) upheld a taking for private economic development under a comprehensive plan. The decision provoked widespread state-law reforms.
 
-**Just compensation** is fair market value at the time of the taking. A property owner may sue in federal court as soon as the government takes property without paying (*Knick v. Township of Scott*, 2019, overruling *Williamson County*). A county that keeps surplus proceeds from a tax-foreclosure sale beyond the debt owed effects a taking (*Tyler v. Hennepin County*, 2023).
+**Just compensation** is usually fair market value at the time of the taking. After a fairly conducted tax sale it is measured by the auction price instead (*Pung v. Isabella County*, 2026). A property owner may sue in federal court as soon as the government takes property without paying (*Knick v. Township of Scott*, 2019, overruling *Williamson County*). A county that keeps surplus proceeds from a tax-foreclosure sale beyond the debt owed effects a taking (*Tyler v. Hennepin County*, 2023).
 
 !test Takings analysis
 1. **Physical appropriation or occupation** is a per se taking regardless of size: *Loretto* (1982, cable box), *Cedar Point Nursery v. Hassid* (2021, union access regulation), *Horne* (2015, raisin reserve).
