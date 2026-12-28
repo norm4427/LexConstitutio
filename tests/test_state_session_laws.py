@@ -59,12 +59,14 @@ class Lines(unittest.TestCase):
         self.assertEqual(S.law_link('va', '2005-c839', 2005), 'https://legacylis.virginia.gov/cgi-bin/legp604.exe?051+ful+CHAP0839')
         self.assertEqual(S.law_link('va', '1962-c584', 1962), '')       # before the Legislative Information System
         self.assertEqual(S.law_link('va', '2025-c140', 2025), '')       # bill pages from 2025 need the bill number
+        # states confirmed by the Dec 24, 2026 link check are used by the build
+        self.assertEqual(S.law_link('wi', '2023-a19', 2023), 'https://docs.legis.wisconsin.gov/2023/related/acts/19')
+        self.assertEqual(S.law_link('mi', '2024-act12', 2024), 'https://www.legislature.mi.gov/documents/2023-2024/publicact/pdf/2024-PA-0012.pdf')
+        self.assertEqual(S.law_link('nj', '2023-c1', 2023), 'https://pub.njleg.gov/bills/2022/PL23/1_.PDF')
         # untested candidates are never used by the build
-        self.assertEqual(S.law_link('wi', '2023-a19', 2023), '')
+        self.assertEqual(S.law_link('dc', 'law-23-16', 2020), '')
         C = S.load_links(status=('candidate',))
-        self.assertEqual(S.law_link('wi', '2023-a19', 2023, C), 'https://docs.legis.wisconsin.gov/2023/related/acts/19')
-        self.assertEqual(S.law_link('mi', '2024-act12', 2024, C), 'https://www.legislature.mi.gov/documents/2023-2024/publicact/pdf/2024-PA-0012.pdf')
-        self.assertEqual(S.law_link('nj', '2023-c1', 2023, C), 'https://pub.njleg.gov/bills/2022/PL23/1_.PDF')
+        self.assertEqual(S.law_link('dc', 'law-23-16', 2020, C), 'https://code.dccouncil.gov/us/dc/council/laws/23-16')
         self.assertEqual(S.law_link('fl', 'ch-2001-45', 2001, C), 'https://laws.flrules.org/2001/45')
         self.assertEqual(S.law_link('fl', 'ch-81-142', 1981, C), '')
 
