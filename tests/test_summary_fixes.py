@@ -90,6 +90,17 @@ class SummaryFixes(unittest.TestCase):
             if f.get('author'):
                 self.assertEqual([V['j'][j][0] for j, k in r[2] if k == 1], [f['author']], i)
 
+    def test_statistics_tab_counts_the_same_votes(self):
+        V, seen = vf.read(vf.PATH)[1]['c'], 0
+        for p in glob.glob('docs/data/stcases-*.js'):
+            rows = vf.read(p)[1]
+            seen += len(rows)
+            self.assertEqual([(r[1], r[5:7]) for r in rows if r[1] in V and [r[5] or 0, r[6]] != V[r[1]][:2]], [])
+        self.assertGreater(seen, 27000)
+        for t in vf.read('docs/data/stats.js')[1]['terms']:
+            self.assertEqual(sum(int(k.split('-')[1]) * n for k, n in t['splits'].items()), sum(a[4] for a in t['A']), t['t'])   # dissenting votes
+            self.assertEqual(sum(t['C']), t['n'], t['t'])
+
     def test_term_card_copies(self):
         """the sentences corrected on the term cards are corrected in the case summaries too"""
         for p in glob.glob('docs/data/casesum/*.js'):

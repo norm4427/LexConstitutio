@@ -124,6 +124,35 @@ def site_ids(d):
     return match(d.drop_duplicates('caseId'), load_js('scotus')['cases'])
 
 
+def with_vote_fixes(d, sid):
+    """The database's rows with the corrections in data/vote_fixes.json (see vote_fixes.py), so that figures counted from them agree
+    with the votes on the case pages. sid: site_ids(). A correction to a companion case the database counts with another is left out."""
+    fixes = json.load(open(path('data/vote_fixes.json'), encoding='utf-8'))['cases']
+    codes, J = justice_ids()
+    page = {name: jid for name, jid in load_js('votes')['j']}
+    d, at = d.copy(), {s: cid for cid, s in sid.items()}
+    rows, drop, used = d[d.caseId.isin([at[i] for i in fixes if i in at])], [], 0
+    for i, f in fixes.items():
+        T = rows[rows.caseId == at.get(i)]
+        if T.empty:
+            continue
+        used += 1
+        who = {codes[c]: k for k, c in T.justiceName.items()}   # justice page id -> row
+        for name, wrote in f.get('dissent', {}).items():
+            d.loc[who[page[name]], ['majority', 'vote', 'opinion']] = [1, 2, 2 if wrote else 1]
+        for name, wrote in f.get('majority', {}).items():
+            d.loc[who[page[name]], ['majority', 'vote', 'opinion']] = [2, 4 if name in f.get('judgment', []) else 3 if wrote else 1, 2 if wrote else 1]
+        drop += [who[page[name]] for name in f.get('absent', [])]
+        if f.get('author'):
+            k, was = who[page[f['author']]], T.index[T.justice == T.majOpinWriter]
+            d.loc[was, 'opinion'] = 1
+            d.loc[k, ['vote', 'opinion']] = [1, 2]
+            d.loc[T.index, 'majOpinWriter'] = d.justice[k]
+        d.loc[T.index, ['majVotes', 'minVotes']] = [int(x) for x in f['now'].split('-')]
+    print(f'vote fixes: {used} of {len(fixes)} applied to the database rows')
+    return d.drop(index=drop)
+
+
 def source_group(code):
     """caseSource -> the rows of the Harvard Law Review's Table II(E) (circuits by name, district, state, other)."""
     if code != code:
