@@ -2,7 +2,11 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "deb"
+"label": "s1"
+},
+{
+"ref": "main",
+"label": "s1main"
 }
 ],
 "widths": [
@@ -15,35 +19,8 @@
 ],
 "routes": [
 {
-"name": "deb",
-"url": "#/debates"
-},
-{
-"name": "deb1",
-"url": "#/debates",
-"themes": [
-"light"
-],
-"do": [
-{
-"click": ".sd-list h2 a",
-"ms": 2500
-}
-]
-},
-{
-"name": "doctrine",
-"url": "#/doctrines/standing",
-"themes": [
-"light"
-]
-},
-{
-"name": "evo",
-"url": "#/doctrines/judicial-review",
-"themes": [
-"light"
-]
+"name": "home",
+"url": "#/"
 }
 ]
 }

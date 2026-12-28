@@ -29,12 +29,18 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: cam, sparse-checkout: shots }
       - uses: actions/checkout@v4
-        with: { path: site, ref: '${{ matrix.run.ref }}', sparse-checkout: docs }
+        with: { path: site, ref: '${{ matrix.run.ref }}', sparse-checkout: "docs\ntests" }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: cd cam/shots && npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
       - run: cd cam/shots && node shoot.mjs ../../site/docs out
         env: { LABEL: '${{ matrix.run.label }}' }
+      - name: Page sizes
+        if: always()
+        run: |
+          mkdir -p cam/shots/out && cp site/tests/page-size.cjs cam/shots/page-size.cjs && cd cam/shots
+          sed -i "s#path.join(__dirname, '..', 'docs')#'$GITHUB_WORKSPACE/site/docs'#; s/slice(0, 3)/slice(0, 80)/; s/waitForTimeout(6000)/waitForTimeout(3500)/" page-size.cjs
+          node page-size.cjs > out/page-size.txt 2>&1 || true
       - name: Put the pictures on their own throwaway branch
         if: always()
         env: { LABEL: '${{ matrix.run.label }}', T: '${{ github.token }}' }
