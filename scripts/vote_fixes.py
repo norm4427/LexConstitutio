@@ -97,12 +97,12 @@ def scan(folder):
         author = {J[x[0]] for x in r[2] if x[1] == 1}
         lead = surname(ops[0].get('a', '')) if ops and ops[0]['k'] == 'majority' else ''
         found = []
-        if author and lead in set(J) - author:
+        if author and lead in set(J) - author and not (lead == 'wayne' and 'swayne' in author):   # "Mr. Justice S WAYNE"
             found.append(f"author {ops[0]['a']}")
         for op in ops[1:]:
             text = ' '.join(x[0] if isinstance(x, list) else x for x in op['p'][:3])
             h = re.match(r'(.{0,330}?)\b(dissenting|dissents?|dissented|concurring|concurs?)\b([^.]{0,120})\.', text, re.S | re.I)
-            if not h or not re.match(r'\W*(the separate opinion of )?(m\w{1,2}\W* )?(chief )?justice', h[1], re.I) or re.search(r'in part|except|\bnos?\.|with respect|insofar|as to|with whom.{0,12}concur', h[0], re.I) or \
+            if not h or not re.match(r'\W*(the separate opinion of )?(m\w{1,2}\W* )?(chief )?justice', h[1], re.I) or re.search(r'in part|except|not .{0,30}concur|cannot|unable|my brother|concur with the chief|\bnos?\.|with respect|insofar|as to|with whom.{0,12}concur', h[0], re.I) or \
                     'dissent' in h[0].lower() and 'concur' in h[0].lower() or len(h[1]) > 60 and not re.search('join|with whom', h[1], re.I):
                 continue
             letters = re.sub(r'[^a-z ]', '', fold(h[1]).lower().replace('-', ''))

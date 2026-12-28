@@ -14,6 +14,7 @@ checks every claim before anything changes. A role whose claims mostly fail is d
 | `.claude/agents/background-checker.md`, `conclusion-checker.md` | The facts on flashcards, and the "Every case, term by term" cards, read against the opinion | As above |
 | `.claude/agents/fix-verifier.md`, `sentence-verifier.md`, `vote-verifier.md` | Second readers: summaries, flashcard sentences, vote records another worker or a script proposed | Read every change it asks for |
 | `scripts/vote_fixes.py --scan DIR` (no model) | Opinions whose headings contradict the site's vote or author record | Give the list to a `vote-verifier` |
+| `.claude/agents/outline-checker.md` | Outlines and guides, line by line against the opinions | Read every finding |
 | `.claude/agents/quiz-key-checker.md`, `currency-checker.md`, `importance-judge.md` | Quiz answers; outline passages a later decision overtook; flashcard "Importance" texts | Read every finding |
 
 ## How to run a sweep
@@ -46,8 +47,9 @@ checks every claim before anything changes. A role whose claims mostly fail is d
 | Dec 28 | quiz-key-checker, importance-judge, currency-checker (Opus) | 3, 81 and 6 findings, all held; currency-checker found nothing on short cards | keep; currency-checker for long text only |
 | Dec 28 | background-checker, conclusion-checker (Opus, 9 runs, 2,634 cards) | 564 bad sentences, all held on reading; 43 of 45 planted | keep |
 | Dec 28 | sentence-verifier (Opus, 3 runs, 328 sentences) | 15 of 15 planted, 1 real slip | keep |
-| Dec 28 | vote scan (script, about 10,000 opinions) | 85 mismatches, 54 real errors; most of the rest are split votes | keep |
-| Dec 28 | vote-verifier (Opus, 2 runs, 103 records) | 6 of 6 planted; it marks what it can't settle | keep |
+| Dec 28 | outline-checker (Opus, 3 runs, 28,000 words) | 2 real errors; 20 of 21 planted | keep; rerun only after edits |
+| Dec 28 | vote scan (script, about 29,000 opinions) | 89 real errors; most other hits are split votes or damaged headings | keep |
+| Dec 28 | vote-verifier (Opus, 3 runs, 157 records) | 12 of 12 planted; it marks what it can't settle | keep |
 | Dec 28 | game-checker (Opus, 1 run) | every error it found came from the summaries | dropped |
 
 Not tried: cheap models writing or judging legal content. Earlier local-model content had high error rates

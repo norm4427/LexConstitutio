@@ -426,7 +426,7 @@ Hosanna-Tabor Evangelical Lutheran Church and School v. EEOC | 2012 | Ministeria
 - **Delegating governmental power** to religious bodies (*Larkin v. Grendel's Den*).
 - Historical **hallmarks of establishment**: government control over doctrine and personnel, mandatory attendance, financial support of a church, using religious bodies for civil functions, punishing dissenters, and restricting worship.
 
-**Funding.** Aid flowing to religious schools through genuine and independent private choice is permitted (*Zelman v. Simmons-Harris*, 2002). Once a state funds private schools, excluding religious ones violates free exercise (*Carson*). Direct aid must be neutral and secular in use (*Mitchell v. Helms*, 2000, plurality).
+**Funding.** Aid flowing to religious schools through genuine and independent private choice is permitted (*Zelman v. Simmons-Harris*, 2002). Once a state funds private schools, excluding religious ones violates free exercise (*Carson*). Direct aid must be neutral and secular in content (*Mitchell v. Helms*, 2000, plurality), and under Justice O'Connor's concurrence, whose vote was needed for the result, it may not actually be diverted to religious use.
 
 !test Establishment Clause after Kennedy v. Bremerton
 1. Does the practice fit within historical practices and understandings at the founding (legislative prayer, ceremonial deism, longstanding monuments)?
@@ -490,7 +490,7 @@ Work every constitutional problem through the same sequence. The early steps eli
 - **Structure protects liberty.** Federalism and separation of powers are not just allocations of authority. They are designed to protect individuals by diffusing power (*Bond v. United States*, 2011: individuals may raise federalism claims; *Free Enterprise Fund*).
 - **Rights generally require state action,** but Congress can reach private conduct through other powers, notably the Commerce Clause and the Thirteenth Amendment.
 - **The level of scrutiny usually decides the case,** so the fight is often over classification and framing. Is the law sex-based or age-based? Is the right "marriage," or a more specific claim?
-- **Facial versus as-applied.** A facial challenge must show the law is unconstitutional in all or a substantial number of its applications. That is the *Salerno* standard; overbreadth applies in speech cases (*Moody v. NetChoice*, 2024). As-applied challenges are narrower and favored.
+- **Facial versus as-applied.** A facial challenge must show the law is unconstitutional in all of its applications. That is the *Salerno* standard. In speech cases, overbreadth asks only whether a substantial number of applications are unconstitutional, judged against the law's plainly legitimate sweep (*Moody v. NetChoice*, 2024). As-applied challenges are narrower and favored.
 - **Remedies are distinct from rights.**
   - *Severability*: courts excise the invalid provision if the rest can function (*Seila Law*; *Barr v. AAPC*, 2020).
   - Universal injunctions are generally unavailable (*Trump v. CASA*, 2025).

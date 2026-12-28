@@ -15,11 +15,11 @@ a worker said went on the site until the lead had read it and a script had found
 | Flashcards: "Every case, term by term", which show the start of Oyez's account | all 2,078 | 438 sentences on 391 cards; also a stray "Yes." or "No and yes." at the start of about 1,570 and endings cut off at "v." |
 | The same sentences where the site repeats them | by script | case summaries (casesum, 16 decades), 178 files of research passages, the brief authorities |
 | "How the test changed" pages | the copies of those summaries | 33 |
-| Votes and authors (votes.js) | about 10,000 opinions, by script: every case from 1946 on that has opinion text, and the older ones already fetched | 58 cases: 5 wrong authors, 53 with a justice on the wrong side |
+| Votes and authors (votes.js) | the headings of about 29,000 opinions, by script: every case with opinion text | 89 cases: 31 wrong authors, 58 with a justice on the wrong side |
 | Flashcards: Importance | all 342 | 84 cut off, about another case, or with stray footnote numbers |
 | Quizzes | all 184 questions | 3 (Humphrey's Executor after Trump v. Slaughter; 303 Creative; a wrong quotation in the McDonald one) |
-| Advanced outline | all | 14 places brought up to the 2025 Term |
-| Beginner's Guide | case lists | Trump v. Slaughter added beside Humphrey's Executor; ten "U.S. ___" cites filled |
+| Advanced outline | all, twice: for later decisions, then for accuracy | 14 places brought up to the 2025 Term; 2 wrong tests (*Mitchell v. Helms*, *Salerno*) |
+| Beginner's Guide | all text for accuracy (nothing wrong), case lists | Trump v. Slaughter added beside Humphrey's Executor; ten "U.S. ___" cites filled |
 | Amicus and overruled lists | by script | 3,885 citations brought up to the U.S. Reports page (47 were wrong volumes or "___") |
 
 How a summary is corrected (`data/summary_fixes.json`, `scripts/summary_fixes.py`):
@@ -37,7 +37,7 @@ amici, case list and flashcards follow. The Statistics tab and the vote models s
 ## Checks
 
 - 328 rewritten flashcard sentences went to a second reader with 15 bad ones planted: all 15 caught, 1 real one improved.
-- 68 vote records went to a second reader, 6 of them planted: all 6 caught. For most of the corrected votes the site's own text already gave the right count.
+- 122 proposed vote records went to a second reader, 12 of them planted: all 12 caught. For most of the corrected votes the site's own text already gave the right count.
 
 - All 320 quotations are word for word in the opinion of the Court or lead opinion: `python scripts/summary_fixes.py --quotes`.
 - A second reader tested all 320 against the opinions, with 18 bad ones planted. It caught all 18 and improved 8 real ones.
@@ -56,8 +56,9 @@ amici, case list and flashcards follow. The Statistics tab and the vote models s
 | currency-checker | a sample | whole outline, 6 findings; nothing at all on 208 short cards | none planted | keep for long text only |
 | background-checker | | 2 runs, 556 cards, 153 findings | 10 of 10 | keep |
 | conclusion-checker | | 7 runs, 2,078 cards, 411 findings after the planted ones | 33 of 35 | keep |
+| outline-checker | | 3 runs, 28,000 words, 2 real findings | 20 of 21 | keep; those texts are now clean, so rerun only after edits |
 | sentence-verifier | | 3 runs, 328 sentences | 15 of 15 | keep |
-| vote-verifier | | 2 runs, 103 records | 6 of 6 | keep |
+| vote-verifier | | 3 runs, 157 records | 12 of 12 | keep |
 | game-checker | 45 rounds | its errors all came from the summaries | 4 of 4 | dropped, folded into summary-checker |
 | scripts (no model) | | votes, authors, citations, quotation marks | | first choice whenever a rule can be written |
 
@@ -86,7 +87,8 @@ a planted case. About 150 rulings or 350 questions fit one worker.
   Penn-Olin (7-2), Zatko (8-0), Seven-Up Bottling (8-1), Mitchell v. Forsyth (4-3), Humphrey v. Moore (5-4), Halbert v. Michigan, Collector v. Day, Lone Wolf v. Hitchcock.
 - **Votes that depend on how a partial dissent is counted, left as the Database has them:** Reese, New Jersey v. Delaware (2008), Ford v. Wainwright, Time v. Hill, Woodard, Lucas,
   Davis v. Bandemer, Fulminante, Curtis v. Butts, Carter Coal, Mincey, Texas v. White, Lockheed v. Spink, Wolens, Bray, Green Tree v. Randolph.
-- **Not read:** the headings of about 19,500 opinions before 1946 (the opinion host allows about ten files a second, so it is an hour's run: `python scripts/vote_fixes.py --scan DIR`).
+- **Opinion files that hold another case from the same page:** Hall v. United States (scdb/1875-125, holds United States v. Norton), United States v. Schofield (1889-048, Bachrack v. Norton),
+  Ruggles v. Manistee (1886-310, Hitz v. Jenks), Washburn & Moen v. Norwood (1891-116, Michigan Insurance Bank v. Eldred). New Jersey Steam Navigation (1848-026) lacks the opinion of the Court.
 - **Wong Kim Ark:** the stored text runs the dissent on as part of the opinion of the Court, from "I cannot concur in the opinion and judgment".
 
 - **No opinion text or holding to check against, so the line stays:** Gloucester County v. G.G., Carnahan v. Maloney, MHN v. Zaborowski,
@@ -99,3 +101,8 @@ a planted case. About 150 rulings or 350 questions fit one worker.
 - **Case names:** 1900-1940/255us22 is Berger v. United States, not v. New York.
 - Quotations in flashcard rulings that come from the syllabus rather than the opinion: Bond (2011), Nevada Commission on Ethics v. Carrigan,
   Borough of Duryea v. Guarnieri.
+
+## Why it stopped here
+
+Five rounds. The first four each found hundreds of errors. The fifth found 2 in 28,000 words of outlines and guide, and 31 vote records in 19,000 older opinions.
+Every Oyez text the site stores has now been read once, so what is left needs a source that isn't in the repo (the lists above) or belongs to another stream.

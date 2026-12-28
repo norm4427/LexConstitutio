@@ -489,6 +489,225 @@
    "says": "Justice Breyer, concurring in the judgment. | Justice Alito, with whom Justice Stevens joins, and with whom Justice Breyer joins as to Parts I, II, and III, dissenting.",
    "now": "7-2"
   },
+  "scdb/1825-006": {
+   "case": "Wayman and Another v. Southard and Another",
+   "was": "6-0",
+   "author": "John Marshall",
+   "says": "Mr. Chief Justice Marshall delivered the opinion of the Court,",
+   "now": "6-0"
+  },
+  "scdb/1826-021": {
+   "case": "The United States v. Ortega",
+   "was": "6-0",
+   "author": "Bushrod Washington",
+   "says": "Mr. Justice Washington delivered the opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1828-046": {
+   "case": "Stephen Waring, Plaintiff in Error, vs. James Jackson, Ex-Devise of Medcef Eden and Another, Defendants in Error",
+   "was": "7-0",
+   "author": "Smith Thompson",
+   "says": "Mr. Justice Thompson delivered.the opinion of theCourt.",
+   "now": "7-0"
+  },
+  "scdb/1832-016": {
+   "case": "Bank of the United States, Plaintiff in Error v. John O. Dunn, Defendant in Error",
+   "was": "6-0",
+   "author": "John McLean",
+   "says": "Mr. Justice McLean delivered the opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1835-022": {
+   "case": "Edward Livingston, Appellant v. Benjamin Story",
+   "was": "6-0",
+   "author": "Smith Thompson",
+   "says": "Mr. Justice Thompson delivered the’opinion of the Court.",
+   "now": "6-0"
+  },
+  "scdb/1839-028": {
+   "case": "Edward Hardy vs. Jesse Hoyt",
+   "was": "9-0",
+   "author": "Joseph Story",
+   "says": "Mr. Justice Story delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "scdb/1845-036": {
+   "case": "John Pollard et al., Lessee, Plaintiff in Error, v. John Hagan et al., Defendants in Error",
+   "was": "7-0",
+   "dissent": {
+    "John Catron": 1
+   },
+   "says": "Mr. Justice Catron dissented.",
+   "now": "6-1"
+  },
+  "scdb/1857-020": {
+   "case": "Edwin M. Chaffee, Trustee of Horace H. Day, Plaintiff in Error, v. Nathaniel Hayward. Horace H. Day, Plaintiff in Error, v. Nathaniel Hayward",
+   "was": "9-0",
+   "author": "John Catron",
+   "says": "Mr. Justice Catron delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1857-021": {
+   "case": "Robert Hudgins, John L. Hudgins, Elliott W. Hudgins, and Rebecca P. Hudgins, Executrix of Albert G. Hudgins, Deceased, Appellants, v. Wyndham Kemp, Assignee in Bankruptcy of John L. Hudgins",
+   "was": "9-0",
+   "author": "Samuel Nelson",
+   "says": "Mr. Justice Nelson delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1858-054": {
+   "case": "The United States, Appellants, v. Charles Fossatt",
+   "was": "9-0",
+   "author": "John Archibald Campbell",
+   "says": "Mr. Justice Campbell delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1869-059": {
+   "case": "The Harriman",
+   "was": "7-0",
+   "author": "Noah Haynes Swayne",
+   "says": "Mr. Justice Swayne stated the case, and delivered the opinion of the court.",
+   "now": "7-0"
+  },
+  "scdb/1869-203": {
+   "case": "Issac Underhill v. Peggy F. Patton",
+   "was": "9-0",
+   "author": "Samuel Nelson",
+   "says": "Mr. Justice Nelson delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1870-054": {
+   "case": "Ward v. United States",
+   "was": "8-0",
+   "dissent": {
+    "Stephen Johnson Field": 1
+   },
+   "says": "Mr. Justice Field dissenting: ... I dissent from the judgment of the court in this case.",
+   "now": "7-1"
+  },
+  "scdb/1874-109": {
+   "case": "Insurance Company v. Mahone",
+   "was": "9-0",
+   "author": "William Strong",
+   "says": "Mr. Justice Strong delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1874-110": {
+   "case": "Erie Railway Company v. Pennsylvania",
+   "was": "9-0",
+   "author": "Ward Hunt",
+   "says": "Mr. Justice Hunt delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1875-139": {
+   "case": "Town of Coloma v. Eaves",
+   "was": "6-3",
+   "author": "William Strong",
+   "says": "Mr. Justice Strong delivered the opinion of the court. ... Mr. Justice Bradley delivered the following concurring opinion: ... Mr. Justice Miller, Mr. Justice Davis, and Mr. Justice Field, dissented.",
+   "now": "6-3"
+  },
+  "scdb/1875-202": {
+   "case": "Garfielde v. United States",
+   "was": "9-0",
+   "author": "Ward Hunt",
+   "says": "Mr. Justice Hunt delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1879-008": {
+   "case": "United States v. Hirsch",
+   "was": "9-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller, after stating the case, delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1880-070": {
+   "case": "Worley v. Tobacco Company",
+   "was": "8-0",
+   "author": "William Burnham Woods",
+   "says": "Mr. Justice Woods delivered the opinion of the court.",
+   "now": "8-0"
+  },
+  "scdb/1880-071": {
+   "case": "Dugger v. Bocock",
+   "was": "8-0",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the",
+   "now": "8-0"
+  },
+  "scdb/1881-225": {
+   "case": "Stebbins v. Duncan and Others",
+   "was": "9-0",
+   "author": "William Burnham Woods",
+   "says": "Me.'Justice Woods delivered the opinion, of the court.",
+   "now": "9-0"
+  },
+  "scdb/1881-227": {
+   "case": "Medsker and Wife v. Bonebrake, Assignee",
+   "was": "9-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1881-228": {
+   "case": "The Nuestra Senora De Regla",
+   "was": "6-3",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the opinion of the court.",
+   "now": "6-3"
+  },
+  "scdb/1881-229": {
+   "case": "Western Pacific Railroad Company & Another v. United States",
+   "was": "8-0",
+   "author": "Samuel Freeman Miller",
+   "says": "Mr. Justice Miller delivered the. opinion of the court.",
+   "now": "8-0"
+  },
+  "scdb/1887-191": {
+   "case": "The Telephone Cases: Dollar v. American Bell Telephone Company",
+   "was": "4-3",
+   "author": "Morrison Waite",
+   "says": "Mr. Chief Justice Waite delivered the opinion of the court. ... Mr. Justice Bradley, with whom concurred Justices Field and Harlan, dissenting.",
+   "now": "4-3"
+  },
+  "scdb/1900-036": {
+   "case": "Wabash Railroad Company v. Tourville",
+   "was": "9-0",
+   "author": "Joseph McKenna",
+   "says": "Mr. Justice McKenna delivered the opinion of the court.",
+   "now": "9-0"
+  },
+  "scdb/1909-056": {
+   "case": "Wagg v. Herbert",
+   "was": "7-0",
+   "author": "David J. Brewer",
+   "says": "Mr. Justice Brewer, after making the foregoing statement, delivered the opinion of the court.",
+   "now": "7-0"
+  },
+  "scdb/1922-215": {
+   "case": "Sonneborn Brothers v. Cureton, Attorney General of the State of Texas, et al.",
+   "was": "7-1",
+   "majority": {
+    "James Clark McReynolds": 1
+   },
+   "says": "Mr. Justice McReynolds, concurring.",
+   "now": "8-0"
+  },
+  "scdb/1926-058": {
+   "case": "Road Improvement District No. 1 of Franklin County, Arkansas, et al. v. Missouri Pacific Railroad Company",
+   "was": "9-0",
+   "author": "Willis Van Devanter",
+   "says": "Mr. Justice Van Devanter delivered the opinion of the Court.",
+   "now": "9-0"
+  },
+  "scdb/1932-103": {
+   "case": "Rogers v. Guaranty Trust Company of New York Et. Al",
+   "was": "9-0",
+   "dissent": {
+    "Harlan F. Stone": 1,
+    "Benjamin N. Cardozo": 1
+   },
+   "says": "Mr. Justice Stone, dissenting. ... Mr. Justice Cardozo, dissenting.",
+   "now": "7-2"
+  },
   "scdb/1943-041": {
    "case": "National Labor Relations Board v. Hearst Publications, Inc.",
    "was": "7-2",
@@ -509,6 +728,15 @@
    },
    "says": "Mr. Justice Murphy dissenting. | Mr. Justice Roberts Mr. Justice Frankfurter and Mr. Justice Jackson, dissenting. | Mr. Justice Rutledge, concurring in the result.",
    "now": "5-4"
+  },
+  "scdb/1944-050": {
+   "case": "United States v. Beach",
+   "was": "9-0",
+   "dissent": {
+    "Frank Murphy": 1
+   },
+   "says": "Mr. Justice Murphy, dissenting.",
+   "now": "8-1"
   },
   "scdb/1947-035": {
    "case": "Maggio v. Zeitz, Trustee in Bankruptcy",
