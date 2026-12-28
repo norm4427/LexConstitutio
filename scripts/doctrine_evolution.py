@@ -3040,3 +3040,191 @@ E['federal-jurisdiction'] = dict(
              [Q(MARKAZI, 'Section 8772 decides this case no less certainly than if Congress had directed entry of judgment '
                          'for respondents.', 'dissent:Roberts')])]),
     ])
+
+MARBURY, MARTIN_HL, COOPER_AARON = '1789-1850/5us137', '1789-1850/14us304', '1957/1_misc'
+
+E['judicial-review'] = dict(
+    arc='Marbury v. Madison (1803) held that a court must refuse to apply an act of Congress that conflicts with the '
+        'Constitution. Martin v. Hunter\'s Lessee (1816) held that the Supreme Court may review state court judgments on '
+        'federal questions. Cooper v. Aaron (1958) told Arkansas officials resisting Brown v. Board of Education that the '
+        'Court\'s reading of the Constitution binds the states, and City of Boerne v. Flores (1997) held that Congress cannot '
+        'change that reading by statute. Rucho v. Common Cause (2019) marked a limit: partisan gerrymandering claims are '
+        'political questions that federal courts may not decide.',
+    now='Federal courts decide whether laws conflict with the Constitution and refuse to apply those that do (Marbury), and '
+        'the Supreme Court reviews state court judgments on federal questions (Martin). The Court treats its constitutional '
+        'rulings as binding on state officials and as beyond change by ordinary legislation (Cooper, Boerne). Courts will '
+        'not decide questions that the Constitution leaves to the political branches or that lack judicially manageable '
+        'standards (Rucho).',
+    steps=[
+        S('marbury', '1803 to today', 'A law repugnant to the Constitution is void (Marbury v. Madison)', 'foundation',
+          'William Marbury\'s commission as a justice of the peace had been signed and sealed but not delivered, and he '
+          'asked the Supreme Court for a writ of mandamus ordering the Secretary of State to deliver it. The Court held that '
+          'Marbury had a right to the commission and a remedy for its withholding, but that the Court could not issue the '
+          'writ: the Judiciary Act\'s grant of power to issue mandamus in such a case gave the Court original jurisdiction '
+          'that Article III does not allow. Because the Constitution is paramount law, a court faced with a conflicting '
+          'statute must follow the Constitution. Cooper v. Aaron later described the opinion as Chief Justice Marshall\'s '
+          'for a unanimous Court.',
+          cases=[MARBURY, COOPER_AARON],
+          quotes=[Q(MARBURY, 'It is emphatically the province and duty of the judicial department to say what the law is.'),
+                  Q(MARBURY, 'a law repugnant to the constitution is void; and that courts, as well as other departments, '
+                             'are bound by that instrument.')]),
+        S('state-courts', '1816 to today', 'Supreme Court review of state courts on federal questions (Martin)',
+          'foundation',
+          'The Virginia Court of Appeals refused to obey the Supreme Court\'s mandate in a dispute over land claimed under a '
+          'treaty, holding that the Court\'s appellate power did not reach state courts. Justice Story, for the Court, held '
+          'that Article III extends the judicial power to all cases arising under federal law wherever they are first heard, '
+          'and that section 25 of the Judiciary Act, which allows review of state court judgments, is constitutional. He '
+          'stressed the need for uniform decisions on federal law across the states. Justice Johnson concurred, noting that '
+          'the Court had not claimed power to issue compulsory process to state courts.',
+          cases=[MARTIN_HL],
+          quotes=[Q(MARTIN_HL, 'It is the case, then, and not the Court, that gives the jurisdiction.'),
+                  Q(MARTIN_HL, 'On the whole, the court are of opinion, that the appellate power of the United States does '
+                               'extend to cases pending in the state courts')]),
+        S('supremacy', '1958 to today', 'The Court\'s reading binds the states, and Congress cannot redefine it (Cooper, '
+          'Boerne)', 'foundation',
+          'After the Governor of Arkansas sent the National Guard to keep Black students out of Little Rock\'s Central High '
+          'School, the school board asked to suspend its desegregation plan. In Cooper v. Aaron (1958), an opinion of all '
+          'the members of the Court, the Court refused, holding that state officials are bound by its interpretation of the '
+          'Fourteenth Amendment in Brown v. Board of Education. Justice Frankfurter, while joining that opinion, wrote '
+          'separately. City of Boerne v. Flores (1997) held that the Religious Freedom Restoration Act exceeded Congress\'s '
+          'enforcement power, because Congress may enforce constitutional rights but not change what they are. Justice '
+          'O\'Connor, dissenting, agreed with that point but would have reconsidered the free exercise ruling the Act was '
+          'meant to undo.',
+          cases=[COOPER_AARON, BOERNE],
+          quotes=[Q(COOPER_AARON, 'This decision declared the basic principle that the federal judiciary is supreme in the '
+                                  'exposition of the law of the Constitution, and that principle has ever since been '
+                                  'respected by this Court and the Country as a permanent and indispensable feature of our '
+                                  'constitutional system.'),
+                  Q(BOERNE, 'Congress lacks the ability independently to define or expand the scope of constitutional '
+                            'rights by statute.', 'dissent:O\'Connor')]),
+        S('political-question', '1962 to today', 'Questions courts may not decide (Baker v. Carr, Rucho)', 'applied',
+          'Baker v. Carr (1962) held that a claim of unequal legislative districts could be decided, and listed signs of a '
+          'nonjusticiable political question, among them a lack of judicially discoverable and manageable standards. In '
+          'Rucho v. Common Cause (2019), voters challenged congressional maps drawn to favor Republicans in North Carolina and '
+          'Democrats in Maryland. Chief Justice Roberts, for five Justices, held that partisan gerrymandering claims present '
+          'political questions, because the Constitution supplies no standard for deciding how much partisanship is too '
+          'much, and ordered the cases dismissed. Justice Kagan, joined by Justices Ginsburg, Breyer and Sotomayor, '
+          'dissented.',
+          cases=[RUCHO],
+          quotes=[Q(RUCHO, 'We conclude that partisan gerrymandering claims present political questions beyond the reach '
+                           'of the federal courts.'),
+                  Q(RUCHO, 'But we have no commission to allocate political power and influence in the absence of a '
+                           'constitutional directive or legal standards to guide us in the exercise of such authority.')]),
+    ],
+    open=[
+        O('Can courts find manageable standards for extreme partisan gerrymanders?',
+          'Rucho was decided five to four. The majority pointed to state courts, state constitutions and Congress as places '
+          'for reform; the dissent said the lower courts had already applied neutral standards that caught only the worst '
+          'maps.',
+          [P('No federal standard',
+             'The majority said any test would require judges to choose among contested ideas of political fairness and '
+             'then decide how much deviation is too much.',
+             [Q(RUCHO, 'We conclude that partisan gerrymandering claims present political questions beyond the reach of '
+                       'the federal courts.')]),
+           P('Courts can police the worst cases',
+             'Justice Kagan said a test built on the State\'s own districting criteria, requiring predominant intent and '
+             'substantial effects, is neutral and limited to extreme gerrymanders.',
+             [Q(RUCHO, 'For the first time ever, this Court refuses to remedy a constitutional violation because it thinks '
+                       'the task beyond judicial capabilities.', 'dissent:Kagan')])]),
+    ])
+
+MCCULLOCH, BLAISDELL = '1789-1850/17us316', '1900-1940/290us398'
+
+E['interpretation'] = dict(
+    arc='McCulloch v. Maryland (1819) read the Constitution as a charter of great powers meant to endure, not a detailed '
+        'code, and let Congress choose any appropriate means to carry out its powers. Home Building & Loan Assn. v. '
+        'Blaisdell (1934) split five to four over whether the Contract Clause must be read as the framers would have '
+        'applied it. District of Columbia v. Heller (2008) read the Second Amendment by the ordinary meaning of its words '
+        'to the founding generation. New York State Rifle & Pistol Assn. v. Bruen (2022) made text and historical '
+        'tradition the test for gun laws, and United States v. Rahimi (2024) said that a modern law need fit the '
+        'principles of that tradition, not copy a historical law.',
+    now='In its recent rights cases the Court reads the Constitution\'s words by their public meaning when adopted, treats '
+        'that meaning as fixed, and applies it to new circumstances by analogy to history and tradition (Heller, Bruen, '
+        'Rahimi). Justices still disagree about how much later practice counts, which era matters, and whether history '
+        'alone can decide hard cases. For the powers of Congress, McCulloch\'s broad reading of the Necessary and Proper '
+        'Clause remains the starting point.',
+    steps=[
+        S('mcculloch', '1819 to today', 'A constitution, not a legal code (McCulloch v. Maryland)', 'foundation',
+          'The Court reviewed a Maryland judgment against James McCulloch under the state\'s tax on the Bank of the United '
+          'States. Chief Justice Marshall, writing for a unanimous Court, held that Congress could charter the bank even though the Constitution names no such power, '
+          'because the Necessary and Proper Clause lets Congress choose any appropriate means of carrying out its listed '
+          'powers, and "necessary" does not mean indispensable. He pointed to the first Congress\'s charter of a bank and '
+          'to the nature of a constitution, which marks only great outlines. The Court also held that a state may not tax '
+          'the operations of an instrument the federal government uses to carry out its powers.',
+          cases=[MCCULLOCH],
+          quotes=[Q(MCCULLOCH, 'Let the end be legitimate, let it be within the scope of the constitution, and all means '
+                               'which are appropriate, which are plainly adapted to that end, which are not prohibited, but '
+                               'consist with the letter and spirit of the constitution, are constitutional.'),
+                  Q(MCCULLOCH, 'To have prescribed the means by which government should, in all future time, execute its '
+                               'powers, would have been to change, entirely, the character of the instrument, and give it '
+                               'the properties of a legal code.')]),
+        S('original-meaning', '2008 to today', 'Ordinary meaning to the founding generation (Heller)', 'foundation',
+          'Justice Scalia, for a five-Justice majority, struck down the District of Columbia\'s ban on handguns in the home. '
+          'He read the Second Amendment\'s words by their normal meaning to ordinary citizens of the founding era, treated '
+          'the prefatory clause about the militia as announcing a purpose without limiting the operative clause, and used '
+          'later commentary and practice as evidence of the public understanding. Justice Stevens, joined by Justices '
+          'Souter, Ginsburg and Breyer, read the same text and the drafting history as protecting a right tied to militia '
+          'service. Justice Breyer, joined by the same three, would have weighed the law\'s burdens against its benefits '
+          'and asked how it compared with laws the founders thought possible.',
+          cases=[HELLER],
+          quotes=[Q(HELLER, 'Normal meaning may of course include an idiomatic meaning, but it excludes secret or technical '
+                            'meanings that would not have been known to ordinary citizens in the founding generation.'),
+                  Q(HELLER, 'The Second Amendment was adopted to protect the right of the people of each of the several '
+                            'States to maintain a well-regulated militia.', 'dissent:Stevens'),
+                  Q(HELLER, 'The question should not be whether a modern restriction on a right to self-defense '
+                            'duplicates a past one, but whether that restriction, when compared with restrictions '
+                            'originally thought possible, enjoys a similarly strong justification.', 'dissent:Breyer')]),
+        S('text-history', '2022 to today', 'Fixed meaning, applied by historical analogy (Bruen)', 'current',
+          'Justice Thomas, for six Justices, struck down New York\'s requirement that a person show special need to carry '
+          'a handgun in public. When the Second Amendment\'s text covers the conduct, the government must show that its '
+          'law fits the nation\'s historical tradition of firearm regulation; courts may not weigh the law\'s benefits. '
+          'The Court said the Constitution\'s meaning is fixed when ratified but reaches circumstances the founders did not '
+          'foresee, through reasoning by analogy, and it gave less weight to history long after 1791 or 1868. Justice '
+          'Barrett, concurring, noted questions the Court left open about later practice and which era counts. Justice '
+          'Breyer, joined by Justices Sotomayor and Kagan, dissented, saying a history-only test is unworkable for judges.',
+          cases=[BRUEN],
+          quotes=[Q(BRUEN, 'Although its meaning is fixed according to the understandings of those who ratified it, the '
+                           'Constitution can, and must, apply to circumstances beyond those the Founders specifically '
+                           'anticipated.'),
+                  Q(BRUEN, 'How long after ratification may subsequent practice illuminate original public meaning?',
+                    'concurrence:Barrett'),
+                  Q(BRUEN, 'Courts are, after all, staffed by lawyers, not historians.', 'dissent:Breyer')]),
+        S('principles', '2024 to today', 'A principle, not a historical twin (Rahimi)', 'current',
+          'Chief Justice Roberts, for the Court, upheld the federal ban on gun possession by a person under a restraining '
+          'order that finds a credible threat to an intimate partner, relying on founding-era surety and "going armed" laws. '
+          'He said some lower courts had misread Bruen: a modern law must fit the principles underlying the tradition, not '
+          'match a historical law exactly. Five Justices wrote concurrences. Justice Barrett described history as revealing '
+          'principles; Justice Kavanaugh set out the roles of text, history before and after ratification, and precedent; '
+          'Justice Jackson said lower courts were struggling to apply Bruen. Justice Thomas, the only dissenter, found no '
+          'historical law with a comparable burden and justification.',
+          cases=[RAHIMI],
+          quotes=[Q(RAHIMI, 'Holding otherwise would be as mistaken as applying the protections of the right only to '
+                            'muskets and sabers.'),
+                  Q(RAHIMI, 'Historical regulations reveal a principle, not a mold.', 'concurrence:Barrett'),
+                  Q(RAHIMI, 'History, not policy, is the proper guide.', 'concurrence:Kavanaugh')]),
+    ],
+    open=[
+        O('Does the Constitution\'s meaning change with new conditions, or only its application?',
+          'In Blaisdell (1934) Chief Justice Hughes, for five Justices, upheld Minnesota\'s Depression-era moratorium on '
+          'mortgage foreclosures against a Contract Clause challenge, and Justice Sutherland, joined by Justices Van '
+          'Devanter, McReynolds and Butler, dissented. The Court\'s recent cases treat meaning as fixed at ratification, but '
+          'Justices still divide over how far history should decide cases.',
+          [P('Meaning grows with experience',
+             'Chief Justice Hughes said the clause must not be confined to the framers\' outlook and that later decisions '
+             'had kept its spirit while meeting new public needs. In Rahimi, Justice Sotomayor, joined by Justice Kagan, '
+             'warned against rigid reliance on history.',
+             [Q(BLAISDELL, 'This development is a growth from the seeds which the fathers planted.'),
+              Q(RAHIMI, 'History has a role to play in Second Amendment analysis, but a rigid adherence to history '
+                        '(particularly history predating the inclusion of women and people of color as full members of '
+                        'the polity) impoverishes constitutional interpretation and hamstrings our democracy.',
+                'concurrence:Sotomayor')]),
+           P('Meaning is fixed when adopted',
+             'Justice Sutherland said a provision means the same in an emergency as when adopted, and that the remedy for a '
+             'provision that no longer suits is amendment. Heller said rights keep the scope they had when adopted.',
+             [Q(BLAISDELL, 'A provision of the Constitution, it is hardly necessary to say, does not admit of two '
+                           'distinctly opposite interpretations. It does not mean one thing at one time and an entirely '
+                           'different thing at another time.', 'dissent:Sutherland'),
+              Q(HELLER, 'Constitutional rights are enshrined with the scope they were understood to have when the people '
+                        'adopted them, whether or not future legislatures or (yes) even future judges think that scope '
+                        'too broad.')])]),
+    ])
