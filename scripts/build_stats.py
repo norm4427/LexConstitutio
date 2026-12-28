@@ -8,6 +8,8 @@ codes the opinions itself: SCDB records at most one opinion per justice per case
 same side of the disposition (HLR's tables count joining the same opinion); unanimous = no dissenting vote and no
 concurrence in the judgment only (`vote` 4).
 
+Votes and authors corrected from the opinions themselves (data/vote_fixes.json) are counted as corrected, as on the case pages.
+
 Tables per Term
   I(A)  opinions of the Court, concurrences, dissents written; dissenting votes       (majOpinWriter, opinion, vote, majority)
   I(B)  agreement in the disposition, every pair of justices, all cases and nonunanimous cases
@@ -24,7 +26,7 @@ Run from the repo root:  python scripts/build_stats.py
 import collections, glob, os
 import numpy as np
 import pandas as pd
-from scdb_lib import load_votes, justice_ids, site_ids, source_group, write_js, load_js, path, FULL, ISSUE_AREA, SRC
+from scdb_lib import load_votes, justice_ids, site_ids, with_vote_fixes, source_group, write_js, load_js, path, FULL, ISSUE_AREA, SRC
 from add_scdb_cases import case_name
 
 
@@ -37,10 +39,11 @@ def disp_class(x):
 
 def main():
     d = load_votes()
+    sid = site_ids(d)
+    d = with_vote_fixes(d, sid)
     d = d[d.decisionType.isin(FULL)].copy()
     d['date'] = pd.to_datetime(d.dateDecision, format='%m/%d/%Y', errors='coerce')   # SCDB dates are m/d/yyyy strings
     code2id, jinfo = justice_ids()
-    sid = site_ids(d)
     site_cases = load_js('scotus')['cases']
     site_name = {c['id']: c['n'] for c in site_cases}
     site_cit = {c['id']: c.get('cit', '') for c in site_cases}
@@ -142,7 +145,7 @@ def main():
         os.remove(f)
     for dec, rows in cases_by_dec.items():
         write_js(f'stcases-{dec}', f'STCASES_{dec}', rows)
-    data = {'src': SRC, 'areas': {str(k): v for k, v in ISSUE_AREA.items()},
+    data = {'src': SRC + '; some votes corrected from the opinions themselves', 'areas': {str(k): v for k, v in ISSUE_AREA.items()},
             'series': series, 'terms': terms}
     kb = write_js('stats', 'STATS', data) / 1024
     print(f'{len(terms)} terms ({terms[0]["t"]}-{terms[-1]["t"]}); stats.js {kb:.0f} KB; {sum(len(v) for v in cases_by_dec.values())} cases in {len(cases_by_dec)} decade files')

@@ -310,7 +310,7 @@
           <div><div class="st-sub">5–4 decisions (count)</div>${line(series.map(s => [s[0], s[3]]), { yMin: 0, label: '5–4 decisions by term', fmtY: v => Math.round(v), fmtTip: p => p[1] + ' decisions' })}</div>
           <div><div class="st-sub">Cert cases reversed or vacated (%)</div>${line(series.map(s => [s[0], s[5]]), { yMin: 0, yMax: 100, yTicks: [0, 50, 100], label: 'Reversal rate by term', fmtY: v => v + '%', fmtTip: p => pct(p[1]) })}</div>
         </div>
-        <p class="attrib">All figures are from the Supreme Court Database (Spaeth et al.) and cover cases decided with an opinion after oral argument.</p>
+        <p class="attrib">All figures are from the Supreme Court Database (Spaeth et al.), with some votes corrected from the opinions themselves, and cover cases decided with an opinion after oral argument.</p>
       </div></div>`;
     document.getElementById('st-term').addEventListener('change', e => { location.hash = hashFor('stats', { t: e.target.value }); });
     const dec = Math.floor(T.t / 10) * 10;
@@ -471,7 +471,7 @@
           <div><h2 class="section-h">Decided without a dissent</h2><p class="st-note">Share of each Term's cases with no dissenting vote.</p>${chart3}</div>
           <div><h2 class="section-h">Average size of the majority</h2><p class="st-note">Average share of the voting justices who sided with the majority (9–0 is 100%, 5–4 is 55.6%).</p>${chart4}</div>
         </div>
-        <p class="attrib">All figures are from the ${SCDB} (Spaeth et al.) and cover cases decided with an opinion after oral argument. The numbers are the same ones shown on each Term's statistics page.</p>
+        <p class="attrib">All figures are from the ${SCDB} (Spaeth et al.), with some votes corrected from the opinions themselves, and cover cases decided with an opinion after oral argument. The numbers are the same ones shown on each Term's statistics page.</p>
       </div></div>`;
     // tooltips: hover (mouse), focus, or click/tap to pin; pinned pop-ups carry links
     const root = document.querySelector('.tr-page'); let pinned = null;

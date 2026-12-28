@@ -2858,10 +2858,12 @@
     if (window.LexFlags) LexFlags.mountCase(c, caseById, () => token === routeToken);   // relies on overruled precedent, follow this case (app-flags.js)
     casePart('votes', c.id).then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
-      if (token !== routeToken || !ve || !r || ve.dataset.src) return;
+      if (token !== routeToken || !ve || !r) return;
+      const won = ve.dataset.src === 'oyez' && ve.querySelector('.vote-for') ? ve.querySelector('.vote-for').textContent : '';   // Oyez answered first: the site's checked record replaces its count
       ve.dataset.src = 'scdb';
       ve.innerHTML = voteHtml({ m: r[0], n: r[1], maj: r[2].map(([i, f]) => [V.j[i], f]), min: r[3].map(([i, f]) => [V.j[i], f]), eq: r[5] ? r[5].map(i => V.j[i]) : null },
         r[4] === 2 ? `<a href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez</a>` : r[4] ? `the Court's opinion${c.pdf ? ` (<a href="${esc(c.pdf)}" target="_blank" rel="noopener">PDF</a>)` : ''}` : '<a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>');
+      if (/^for /.test(won) && !r[5]) ve.querySelector('.vote-for').textContent = won;
     }).catch(() => {});
     // Oyez's live record (summary, votes, audio; parties and advocates for the Parties tab)
     const oyezP = c.s === 1 ? Promise.resolve(null) : fetch(`https://api.oyez.org/cases/${c.id}`).then(r => r.ok ? r.json() : null).catch(() => null);
