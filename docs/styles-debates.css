@@ -29,6 +29,7 @@
 .sd-set { max-width: 76ch; margin: 0 0 8px; } .sd-rel { max-width: 76ch; font-size: 14.5px; color: var(--ink-2); }
 .sd .attrib { max-width: 86ch; margin-top: 22px; }
 @media (max-width: 760px) {
+  .sd-pos, .sd-work { scroll-margin-top: 118px; }
   .sd-list > li { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } .sd-list dl > div { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
   .sd-q { margin-left: 14px; }
 }

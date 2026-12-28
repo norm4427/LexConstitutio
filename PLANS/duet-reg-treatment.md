@@ -186,3 +186,9 @@ These were read by the helper as above, and I spot-read none of them in full; ea
   mentions of a part, Supreme Court opinions). Hawkins v. Community Bank of Raymore (8th Cir. 2014), which held Regulation
   B's applicant definition invalid, is a good first candidate.
 
+### Review (Claude Code, Dec 28)
+- The three 2026 rulings now carry their docket numbers (25-1760, 24-1193, 24-11444), as the other recent entries do. Leagle
+  gives 186 F.4th 822 for the crew size ruling; no second source was found, so it isn't used yet.
+- Crew size: Law360 reports that the rail industry asked the full Eleventh Circuit to rehear the case. No ruling on that was
+  found. PFOA and PFOS: a law firm (Fox Rothschild, Nov 23, 2026) reports that no Supreme Court petition was filed.
+- U.S. Sugar stays out: unlawful in part but left in place, and the page has no label for that.
