@@ -7,4 +7,7 @@ schola-*.woff2   "Lex Schoolbook": TeX Gyre Schola 2.005 by B. Jackowski and J. 
 franklin*.woff2  Libre Franklin, Copyright 2020 The Libre Franklin Project Authors, SIL Open Font License 1.1
                  (LibreFranklin-OFL.txt): https://github.com/googlefonts/Libre-Franklin
 
+Each face is in two files, plain English text and (-ext) accented letters. schola-sc has the small capitals of a Bluebook
+journal name. The italic of Franklin is one weight. Cut with fontTools; no letter shape was changed.
+
 What each face is for: ops/DESIGN.md.
