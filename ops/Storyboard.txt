@@ -75,7 +75,7 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- "How the test changed": 37 doctrines are done; judicial review and interpretation are left (duet/doctrine-evolution-b6).
+(none open)
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
