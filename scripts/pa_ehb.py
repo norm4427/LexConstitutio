@@ -12,7 +12,7 @@ are government edicts, free to reuse; the volumes' covers, forewords and tables 
 Runs weekly on GitHub (.github/workflows/pa-ehb.yml). Needs poppler and tesseract: most volumes are pictures of pages. The PDFs are
 not kept, only their words. An id is <year>-<page of the EHB volume>, e.g. 1992-90; a slip opinion's is <year>-<docket number>.
 """
-import collections, datetime, difflib, gzip, html, json, multiprocessing, os, re, subprocess, sys, tempfile, time, urllib.parse
+import collections, datetime, difflib, faulthandler, gzip, html, json, multiprocessing, os, re, subprocess, sys, tempfile, time, urllib.parse
 
 import or_luba as luba
 from build_bia import Links, squash, supreme, title, upload
@@ -551,7 +551,15 @@ class Board(Links):
 
 
 def whole(k):
-    return [one(c) for c in cases(k)]
+    out = []
+    for c in cases(k):
+        t = time.time()
+        faulthandler.dump_traceback_later(90, exit=False)      # which line a slow decision is stuck on
+        out.append(one(c))
+        faulthandler.cancel_dump_traceback_later()
+        if time.time() - t > 20:
+            print('slow:', c['y'], c['page'], round(time.time() - t), 'seconds', flush=True)
+    return out
 
 
 def build():
