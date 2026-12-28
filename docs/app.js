@@ -546,32 +546,38 @@
   function viewHome() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     const sections = [
-      ['#/search', 'Scholarship', [['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']]],
-      ['#/scotus', 'Cases', [['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']]],
-      ['#/code', 'Statutes', [['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']]],
-      ['#/corner', 'Originalist’s Corner', [['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']]],
-      ['#/learn', 'Learning', [['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']]],
-      ['#/ask', 'Tools', [['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']]]
+      ['#/search', 'Scholarship', 'Search articles', '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.500V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.500V19"/>', [['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']]],
+      ['#/scotus', 'Cases', 'Browse cases', '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/><path d="M2.5 13a2.5 2.5 0 0 0 5 0M16.5 13a2.5 2.5 0 0 0 5 0"/>', [['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']]],
+      ['#/code', 'Statutes', 'Browse statutes', '<path d="M15.5 6.500C15 5 13.7 4 12 4c-2 0-3.5 1.2-3.5 2.9 0 3.6 7.5 3.3 7.5 7 0 1.5-1.2 2.6-3 2.6"/><path d="M8.5 17.500C9 19 10.3 20 12 20c2 0 3.5-1.2 3.5-2.9 0-3.6-7.5-3.3-7.5-7 0-1.5 1.2-2.6 3-2.6"/>', [['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']]],
+      ['#/corner', 'Originalist’s Corner', 'Read the sources', '<path d="M20 4c-7 .5-11.5 4.5-13 12l-2 4"/><path d="M7 16c6 .5 11-3 13-12M9.5 11.500h5"/>', [['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']]],
+      ['#/learn', 'Learning', 'Start studying', '<path d="M2.5 9 12 5l9.5 4L12 13z"/><path d="M6.5 11v5c3 2.3 8 2.3 11 0v-5M21.5 9v6"/>', [['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']]],
+      ['#/ask', 'Tools', 'Ask a question', '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.500M8 10.500h5M10.5 8v5"/>', [['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']]]
     ];
-    const count = (n, what) => `<div><b>${fmt(n)}</b> ${what}</div>`;
-    app.innerHTML = `<div>
-      <div class="page-head home-head">
-        <h1>Constitutional law research</h1>
-        <form class="bigsearch" id="bigsearch" role="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
-          <button class="btn btn-primary" type="submit">Search</button>
-        </form>
-        <div class="suggest"><span>Popular</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="home-ask" href="#/ask">Ask the research assistant</a></div>
-        <div class="home-counts">${count(preview.count, 'articles')}${count(stat('cases', 29000), 'Supreme Court cases')}${count(stat('libraryWorks', 0), 'full texts in the library')}${count(journals.length, 'law reviews')}</div>
+    const count = (n, what) => `<div><b>${fmt(n)}</b><span>${what}</span></div>`;
+    app.innerHTML = `<div class="home">
+      <div class="home-top">
+        <svg class="home-grid" aria-hidden="true"><defs><pattern id="home-grid-p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#home-grid-p)"/></svg>
+        <div class="home-top-in">
+          <div class="home-main">
+            <p class="home-line">Constitutional law, from the founding to today</p>
+            <h1>The Constitution, its cases <em>and its scholars</em></h1>
+            <form class="bigsearch" id="bigsearch" role="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
+              <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+            <div class="suggest"><span>Popular</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="home-ask" href="#/ask">Ask the research assistant</a></div>
+          </div>
+          <aside class="home-side"><div id="home-court"></div></aside>
+          <div class="home-counts">${count(preview.count, 'Articles')}${count(stat('cases', 29000), 'Supreme Court cases')}${count(stat('libraryWorks', 0), 'Full texts in the library')}${count(journals.length, 'Law reviews')}</div>
+        </div>
       </div>
 
       ${homeContinueHtml()}
 
-      <div class="wrap home-cols">
-        <div class="home-secs">${sections.map(([href, name, links]) => `<section><h2><a href="${href}">${name}</a></h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`).join('')}</div>
-        <aside class="home-side"><div id="home-court"></div></aside>
-      </div>
+      <div class="section home-secs">${sections.map(([href, name, act, icon, links]) => `<section>
+        <a class="home-sec-h" href="${href}"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span><h2>${name}</h2><em>${act}</em></a>
+        <div class="home-links">${links.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div></section>`).join('')}</div>
 
       <section class="section" id="home-doctrines"></section>
 
