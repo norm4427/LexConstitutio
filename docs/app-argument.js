@@ -165,7 +165,7 @@
   }
 
   function note() {
-    return `<p class="attrib">${CREDIT}, as posted on supremecourt.gov. Turns are parsed and counted automatically; line numbers and page headers are omitted, and each turn links to the page of the official PDF where it starts, which is the authoritative text to cite. <a href="#/arguments">All Terms</a></p>`;
+    return `<p class="attrib">${CREDIT}, as posted on supremecourt.gov. Turns are parsed and counted automatically; line numbers and page headers are omitted, and each turn links to the page of the official PDF where it starts, which is the authoritative text to cite. <a href="#/arguments">All Terms →</a></p>`;
   }
 
   /* ------------------------------------------------------------ #/arguments */
@@ -212,7 +212,7 @@
       <h2 class="section-h">The bench, October Term ${esc(term)}</h2>${table}${kw}
       <h2 class="section-h">Advocates who argued most, October Term ${esc(term)}</h2>${advT(R.adv, false)}
       ${T._adv && T._adv.length ? `<h2 class="section-h">Most arguments since 2004</h2>${advT(T._adv, true)}` : ''}
-      <p class="muted-line" style="margin-top:8px"><a class="link-arrow" href="#/advocates">Browse all advocates</a></p>
+      <p class="muted-line" style="margin-top:8px"><a class="link-arrow" href="#/advocates">Browse all advocates →</a></p>
       <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counts are computed automatically; advocates are counted once per argument session and matched by the name printed in the transcript, so a name printed two ways counts twice.</p></section></div>`;
     document.getElementById('arg-term').addEventListener('change', e => { location.hash = C.hashFor('arguments', { term: e.target.value }); });
     const form = document.getElementById('arg-search');
@@ -324,7 +324,7 @@
       el.innerHTML = `<div class="panel jp-panel ja-panel"><h4>At oral argument</h4>
         <p class="dc-lede">How much ${esc(j.name)} said at argument each Term${rows[0].t === '2004' ? ' since October Term 2004, when transcripts began naming the justice speaking' : ` from October Term ${rows[0].t}`}.${rows.some(r => !r.spoke) ? ` ${esc(j.last)} did not speak at argument in ${rows.filter(r => !r.spoke).length} of these Terms.` : ''}</p>
         ${rows.length > 1 ? justiceChart(rows) : ''}${table}${kw}
-        <p class="muted-line" style="font-size:12.5px">Per-argument figures count only the arguments where the justice spoke beyond calling the case or thanking counsel. “Questions” are question marks; “cut-ins” are turns that cut off the speaker before. The rank compares words per argument with the justices who spoke in at least a third of that Term’s arguments. <a href="#/arguments">The whole bench, Term by Term</a></p>
+        <p class="muted-line" style="font-size:12.5px">Per-argument figures count only the arguments where the justice spoke beyond calling the case or thanking counsel. “Questions” are question marks; “cut-ins” are turns that cut off the speaker before. The rank compares words per argument with the justices who spoke in at least a third of that Term’s arguments. <a href="#/arguments">The whole bench, Term by Term →</a></p>
         <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counted automatically.</p></div>`;
     }).catch(() => el.remove());
   }

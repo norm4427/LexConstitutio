@@ -240,7 +240,7 @@
       const c = id && ctx.byId.get(id);
       const crumbs = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Citation network</span></div>`;
       if (!c) {
-        app.innerHTML = `<div class="fade-in"><div class="article article-wide"><div>${crumbs}<h1 class="own">Citation network</h1>
+        app.innerHTML = `<div class="fade-in"><div class="article article-wide"><div>${crumbs}<h1>Citation network</h1>
           <p class="muted-line">Pick a Supreme Court case to see the cases it cites and the later cases that cite it, coloured by treatment flag and sized by how often later opinions cite it.${id ? ' That case was not found.' : ''}</p>
           <input class="nw-search" type="search" placeholder="Search a case name…" aria-label="Search a case" autocomplete="off"><ul class="nw-results"></ul>
           <div class="nw-try"><span>Try:</span> ${['Marbury v. Madison', 'Brown v. Board of Education of Topeka', 'Miranda v. Arizona', 'Gideon v. Wainwright', 'Plessy v. Ferguson', 'Roe v. Wade'].map(n => { const k = best(ctx, n, true); return k ? `<a class="cit-chip" href="#/network/${esc(k.id)}">${esc(k.n)}</a>` : ''; }).join('')}</div></div></div></div>`;
@@ -249,11 +249,11 @@
         inp.focus();
         return;
       }
-      app.innerHTML = `<div class="fade-in"><div class="article article-wide"><div>${crumbs}<h1 class="own">Citation network: ${esc(c.n)}</h1>
+      app.innerHTML = `<div class="fade-in"><div class="article article-wide"><div>${crumbs}<h1>Citation network: ${esc(c.n)}</h1>
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.y ? esc(c.y) : ''} · <a href="#/case/${esc(c.id)}">Open the case page</a> · <a href="#/network">Pick another case</a></div><div id="nw-host"></div></div></div></div>`;
       document.title = 'Citation network: ' + c.n;
       mount(app.querySelector('#nw-host'), c, ctx, {});
-    }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn’t load the network</h1><p>The data did not load. Check your connection and try again.</p></div>'; });
+    }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn’t load the network</h1><p>This is usually a temporary network or hosting hiccup.</p></div>'; });
   }
   const imp = (ctx, k) => { const m = ctx.I && ctx.I.c[k.id]; return m ? m[2] : 0; };
   const top = (ctx, t) => [...ctx.byId.values()].filter(k => /\sv\.\s/.test(k.n) && k.n.toLowerCase().includes(t)).sort((a, b) => imp(ctx, b) - imp(ctx, a)).slice(0, 12);

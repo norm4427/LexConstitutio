@@ -1,6 +1,6 @@
 /* Founding-era word search (#/words, app-words.js) */
 .fw-form { display: flex; gap: 8px; max-width: 620px; margin: 14px 0 10px; }
-.fw-form input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-elev); color: var(--ink); font-size: 16px; }
+.fw-form input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-elev); color: var(--ink); font-size: 16px; }
 .fw-ex { margin-top: 4px; }
 .fw-body h2 { margin-top: 28px; }
 .fw-sum { font-size: 17px; }
@@ -22,7 +22,7 @@
 .fw-src { font-size: 13px; color: var(--ink-2); }
 .fw-pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 720px; margin: 10px 0 0; }
 .fw-near { display: flex; flex-wrap: wrap; gap: 6px; }
-.fw-near .chip span { color: var(--ink-2); font-size: 12.5px; margin-left: 4px; }
+.fw-near .chip span { color: var(--ink-2); font-size: 12px; margin-left: 4px; }
 .fw-works { columns: 2 320px; font-size: 14px; }
 .fw-works li { break-inside: avoid; margin-bottom: 4px; }
 .fw-filter { font-size: 14px; }

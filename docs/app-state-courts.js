@@ -170,11 +170,11 @@
       const base = only ? 'state-courts' : 'state-court/' + st;
       const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
       const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
-      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${SRC}${o.nocon ? '' : ` <a href="#/code/${baseOf(st)}cons">Read the ${esc(o.state)} Constitution</a>`}`)}
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${SRC}${o.nocon ? '' : ` <a href="#/code/${baseOf(st)}cons">Read the ${esc(o.state)} Constitution →</a>`}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
-        <p class="muted-line" style="margin:0 0 12px"><a href="${esc(textHref({ q: q || undefined, st: o.state }))}">${q ? `Search the text of ${esc(o.state)} decisions for “${esc(q)}”` : `Search the text of ${esc(o.state)} decisions`}</a></p>
+        <p class="muted-line" style="margin:0 0 12px"><a href="${esc(textHref({ q: q || undefined, st: o.state }))}">${q ? `Search the text of ${esc(o.state)} decisions for “${esc(q)}”` : `Search the text of ${esc(o.state)} decisions`} →</a></p>
         <div id="sc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       document.getElementById('sc-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('sc-q').value.trim() || undefined }); });
       document.getElementById('sc-fed').addEventListener('change', ev => { location.hash = here({ fed: ev.target.checked ? '1' : undefined }); });
@@ -282,12 +282,12 @@
             <dt>Authority</dt><dd>${o.level === 'app' ? `Decision of an intermediate appeals court of ${esc(o.state)}: the state's highest court can review it, and other states' courts treat it as persuasive.${unchecked('reversed or overruled')}` : `Decision of ${highest(st)}: binding on the courts of ${o.nocon ? 'the ' : ''}${esc(o.state)} on questions of ${o.nocon ? 'District' : esc(o.state)} law. On the U.S. Constitution it binds only until the U.S. Supreme Court decides otherwise, and other courts treat it as persuasive.${unchecked('overruled')}`}</dd>
             ${opNames.length ? `<dt>Opinions</dt><dd>${opNames.map(esc).join(', ')}</dd>` : ''}
             ${(e.k || []).length ? `<dt>U.S. Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
-            ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => { const h = provHref(st, p, e.d); return h ? `<a class="tag" href="${esc(h)}">${esc(prov(st, p))}</a>` : `<span class="tag">${esc(prov(st, p))}</span>`; }).join(' ')}<span class="muted-line" style="font-size:12.5px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
+            ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => { const h = provHref(st, p, e.d); return h ? `<a class="tag" href="${esc(h)}">${esc(prov(st, p))}</a>` : `<span class="tag">${esc(prov(st, p))}</span>`; }).join(' ')}<span class="muted-line" style="font-size:12px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
             ${sc.length ? `<dt>U.S. Supreme Court</dt><dd>Cites ${sc.length} U.S. Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
             ${nCited ? `<dt>Cited by</dt><dd><a href="${esc(href('cited'))}" data-go="cited">${fmt(nCited)} later decision${nCited === 1 ? '' : 's'}</a>: ${[own && `${fmt(own)} of the ${esc(o.name)}`, ...others.map(esc)].filter(Boolean).join(', ')}</dd>` : ''}
           </dl>
           <div class="briefs">
-            <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited U.S. Supreme Court cases and constitutional provisions linked</span><em>Opinion</em></a>
+            <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited U.S. Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
             <a class="brief" href="${esc(clUrl)}" target="_blank" rel="noopener"><b>CourtListener</b><span>Docket, citing opinions and the court's own copy where there is one</span><em>courtlistener.com ↗</em></a>
           </div>
           <p class="muted-line cc-src">${SRC} Headnotes, syllabi and summaries are left out: only the court's own opinions are shown. Older opinions were scanned from print, so a word may be misread; check the printed report before quoting.</p>
@@ -353,7 +353,7 @@
     }).catch(() => viewNF());
   }
   function viewNF() {
-    app.innerHTML = `<div class="fade-in">${head('<a href="#/state-courts">State courts</a>', 'Decision not found', 'This decision is not in the state court index. <a href="#/state-courts">Browse the state courts</a>')}</div>`;
+    app.innerHTML = `<div class="fade-in">${head('<a href="#/state-courts">State courts</a>', 'Decision not found', 'This decision is not in the state court index. <a href="#/state-courts">Browse the state courts →</a>')}</div>`;
   }
 
   /* what a citation to a decision needs: its index entry, the court for the parenthetical ('' when the reporter names it),

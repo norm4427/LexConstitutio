@@ -122,7 +122,7 @@
         else if (v) out.push(`<p class="usc-b cfr-h"><b>${esc(v)}</b></p>`);
       } else if (k === 'note') out.push(`<p class="usc-b muted-line">${esc(v)}</p>`);
       // a section's amendment note cites the rules that made it: link the whole history of those rules
-      else if (t && sec && /^\[.*\bFR \d/.test(v)) out.push(`<p class="usc-b cfr-src">${linkify(v)} <a class="cfr-rules" href="${ROOT}/${t}/${encodeURIComponent(p)}/rules?s=${encodeURIComponent(sec)}">Rules behind § ${esc(sec)}</a></p>`);
+      else if (t && sec && /^\[.*\bFR \d/.test(v)) out.push(`<p class="usc-b cfr-src">${linkify(v)} <a class="cfr-rules" href="${ROOT}/${t}/${encodeURIComponent(p)}/rules?s=${encodeURIComponent(sec)}">Rules behind § ${esc(sec)} →</a></p>`);
       else out.push(`<p class="usc-b">${linkify(v)}</p>`);
     }
     flush();
@@ -149,7 +149,7 @@
       const SHOW = 8;
       el.innerHTML = `<h2>Rulemaking in the Federal Register</h2>
         ${rows.length ? `<p class="muted-line">Significant rules that name ${esc(t)} CFR Part ${esc(p)}, newest first. A proposed rule is not law; a final rule may since have been changed.</p><ul class="fr-mini">${rows.slice(0, SHOW).map(li).join('')}</ul>${rows.length > SHOW ? `<button class="linkish" id="cfr-fr-all">Show all ${fmt(rows.length)}</button>` : ''}` : ''}
-        <p><a class="link-arrow" href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Every rulemaking on this part</a></p>
+        <p><a class="link-arrow" href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Every rulemaking on this part →</a></p>
         <p class="muted-line"><button class="linkish" id="cfr-fr-live">Show the latest Federal Register documents for this part</button> · <a href="https://www.federalregister.gov/documents/search?${FRQ(t, p)}" target="_blank" rel="noopener">All of them on federalregister.gov ↗</a></p>
         <ul class="fr-mini" id="cfr-fr-latest" hidden></ul>`;
       const all = document.getElementById('cfr-fr-all');
@@ -184,7 +184,7 @@
       const flat = O.flatMap(g => g[2]).filter(r => r[3] === 0), at = flat.findIndex(r => r[0] === p);
       const prev = flat[at - 1], next = flat[at + 1];
       const href = c => `${ROOT}/${t}/${encodeURIComponent(p)}${c ? '?c=' + c : ''}`;
-      const pager = M.n > 1 ? `<div class="code-pager"><span>${ci > 0 ? `<a class="btn btn-ghost" href="${href(ci - 1)}">Earlier sections</a>` : ''}</span><span>Sections ${esc(M.s.filter(x => x[2] === ci).slice(0, 1).map(x => x[0]).join(''))}–${esc(M.s.filter(x => x[2] === ci).slice(-1).map(x => x[0]).join(''))} · page ${ci + 1} of ${M.n}</span><span>${ci < M.n - 1 ? `<a class="btn btn-ghost" href="${href(ci + 1)}">Later sections</a>` : ''}</span></div>` : '';
+      const pager = M.n > 1 ? `<div class="code-pager"><span>${ci > 0 ? `<a class="btn btn-ghost" href="${href(ci - 1)}">← Earlier sections</a>` : ''}</span><span>Sections ${esc(M.s.filter(x => x[2] === ci).slice(0, 1).map(x => x[0]).join(''))}–${esc(M.s.filter(x => x[2] === ci).slice(-1).map(x => x[0]).join(''))} · page ${ci + 1} of ${M.n}</span><span>${ci < M.n - 1 ? `<a class="btn btn-ghost" href="${href(ci + 1)}">Later sections →</a>` : ''}</span></div>` : '';
       const secList = M.s.length ? `<details class="code-node cfr-toc"><summary><span class="k">Sections</span> <span class="h">${fmt(M.s.length)} in this part</span></summary><div class="code-kids"><ul class="code-leaves" id="cfr-secs"></ul></div></details>` : '';
       app.innerHTML = `<div class="fade-in code-sec">${head(`<a href="#/code">Statutes</a><span>/</span><a href="${ROOT}">Federal regulations</a><span>/</span><a href="${ROOT}/${esc(t)}">Title ${esc(t)}</a>${g && g[0] ? `<span>/</span><span>${esc(g[0])}</span>` : ''}`,
           `<span class="code-cite">${esc(t)} CFR Part ${esc(p)}</span>${esc(M.h || 'Part ' + p)}`, '')}
@@ -196,7 +196,7 @@
           ${secList}${pager}
           <div class="usc-text" id="cfr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>
           ${pager}
-          <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])}</a>` : '<span></span>'}</div>
+          <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])} →</a>` : '<span></span>'}</div>
           <div class="cfr-links" id="cfr-links"></div>
           <div class="cfr-fr" id="cfr-fr"></div>
           <section id="cfr-connected" hidden></section>

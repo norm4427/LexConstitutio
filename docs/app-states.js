@@ -98,9 +98,9 @@
         <div id="si-panel" class="si-panel">${sel && D.states[sel] ? statePanel(D, I, sel) : '<p class="muted-line si-hint">Choose a state on the map to see its statutes and the appeals decisions on this issue.</p>'}</div>`
         : tableView(D, I)}
     </section>
-    ${CONST_Q[id] ? `<section class="section si-first"><a class="link-arrow" href="${esc(LexCore.hashFor('code/constitutions', { q: CONST_Q[id] }))}">What the state constitutions say</a></section>` : ''}
+    ${CONST_Q[id] ? `<section class="section si-first"><a class="link-arrow" href="${esc(LexCore.hashFor('code/constitutions', { q: CONST_Q[id] }))}">What the state constitutions say →</a></section>` : ''}
     ${I.sc && I.sc.length ? `<section class="section"><h2>Supreme Court decisions</h2><ul class="si-sc">${I.sc.map(c => `<li><a href="#/case/${esc(c[0])}"><i>${esc(c[1])}</i></a> <span class="si-yr">(${esc(String(c[2]))})</span>${c[3] ? `<p>${esc(c[3])}</p>` : ''}</li>`).join('')}</ul>
-      ${I.doc ? `<p><a class="btn btn-ghost" href="#/doctrines/${esc(I.doc[0])}">${esc(I.doc[1])} doctrine page</a></p>` : ''}</section>` : ''}
+      ${I.doc ? `<p><a class="btn btn-ghost" href="#/doctrines/${esc(I.doc[0])}">${esc(I.doc[1])} doctrine page →</a></p>` : ''}</section>` : ''}
     ${relatedHtml(D, id)}
     <section class="section si-first"><div data-also="states:${esc(id)}"></div></section>
     <section class="section"><p class="attrib">How states were sorted: ${esc(I.how || '')} States are placed only on the wording of the sections quoted; where the text didn’t settle a stance, the state is left unclassified. A court may have blocked a law, and codes change, so check the current code. Appeals decisions come from CourtListener (Free Law Project).</p></section></div>`;
@@ -134,7 +134,7 @@
       ${cc.length ? `<h3>Appeals decisions citing these sections</h3><ul class="si-cases">${cc.map(caseRow).join('')}</ul>` : ''}
       ${cw.length ? `<h3>${esc(CIRC_LONG[S.cir] || '')} decisions on the issue <small>(applying ${esc(I.anchorsLabel || 'the leading Supreme Court cases')})</small></h3><ul class="si-cases">${cw.map(caseRow).join('')}</ul>
         <p class="muted-line">The ${esc(CIRC_LONG[S.cir] || 'circuit')} hears federal appeals from ${esc(D.circuits[S.cir] || '')}.</p>` : ''}
-      <p class="si-more"><a href="#/states?st=${a}">${esc(S.n)} on every issue</a> <a href="#/code/${esc(S.key)}">Browse ${esc(S.code || S.short || 'the state code')}</a></p>`;
+      <p class="si-more"><a href="#/states?st=${a}">${esc(S.n)} on every issue →</a> <a href="#/code/${esc(S.key)}">Browse ${esc(S.code || S.short || 'the state code')} →</a></p>`;
   }
 
   function wireMap(D, I) {
@@ -198,7 +198,7 @@
       return `<li><a href="#/states/${esc(id)}?st=${a}">${esc(I.n)}</a><span class="si-badge si-s${st ? slot(I, st.id) : S.key ? 'u' : 'z'}">${esc(st ? st.n : S.key ? 'Not classified' : 'Code not on the site')}</span>
         ${r && r[1] && r[1].length ? `<span class="muted-line">${r[1].map(x => esc(x[2])).join('; ')}</span>` : ''}</li>`;
     }).join('')}</ul>`).join('')}
-    ${S.key ? `<p><a class="btn btn-ghost" href="#/code/${esc(S.key)}">Browse ${esc(S.code || S.short || 'the state code')}</a></p>` : ''}</section></div>`;
+    ${S.key ? `<p><a class="btn btn-ghost" href="#/code/${esc(S.key)}">Browse ${esc(S.code || S.short || 'the state code')} →</a></p>` : ''}</section></div>`;
   }
 
   window.LexStates = { view };

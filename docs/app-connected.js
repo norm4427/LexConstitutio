@@ -31,7 +31,7 @@
     const cols = KINDS.filter(([k]) => R[k] && R[k].length && !(skip || []).includes(k)).map(([k, h, tip]) => {
       const rows = R[k], n = R['n_' + k] || rows.length, more = rows.length - SHOW;
       return `<div class="cx-k"><h3 title="${esc(tip)}">${esc(h)} <small>${fmt(n)}</small></h3><ul class="mini-list">${rows.slice(0, SHOW).map(li).join('')}</ul>
-        ${more > 0 && R.all && (k === 'agency' || k === 'sregs') ? `<p class="cx-all"><a class="link-arrow" href="${esc(R.all)}?g=${k === 'agency' ? 'a' : 's'}">All ${fmt(n)}</a></p>`
+        ${more > 0 && R.all && (k === 'agency' || k === 'sregs') ? `<p class="cx-all"><a class="link-arrow" href="${esc(R.all)}?g=${k === 'agency' ? 'a' : 's'}">All ${fmt(n)} →</a></p>`
         : more > 0 ? `<details class="cx-more"><summary>${more} more${n > rows.length ? ` of the ${fmt(n)}` : ''}</summary><ul class="mini-list">${rows.slice(SHOW).map(li).join('')}</ul></details>` : ''}</div>`;
     });
     return cols.length ? `<h2>Connected</h2><div class="cx-grid">${cols.join('')}</div>` : '';

@@ -250,7 +250,7 @@
     return `<div class="table-wrap"><table class="cit-grid"><thead><tr><th scope="col">${head || 'Court'}</th>${G.decs.map(d => `<th scope="col">${d}s</th>`).join('')}<th scope="col">All</th></tr></thead><tbody>
       ${G.courts.map(c => { const m = G.rowsOf.get(c); const tot = [...m.values()].reduce((a, b) => a + b, 0);
         return `<tr><th scope="row">${c === 'scotus' ? 'Supreme Court' : esc(CIRCUIT_NAMES[c] || c)}</th>${G.decs.map(d => cell(m.get(d) || 0)).join('')}<td class="num">${tot}</td></tr>`; }).join('')}</tbody></table></div>
-      ${head ? '' : `<p class="muted-line" style="font-size:12.5px">Supreme Court: the decisions in the list above (the deepest discussions and any with a treatment label). ${full ? 'Courts of appeals: every decision on this site that cites this case.' : 'Courts of appeals: published decisions since 2010 that cite this case, the 40 most recent (CourtListener).'}</p>`}`;
+      ${head ? '' : `<p class="muted-line" style="font-size:12px">Supreme Court: the decisions in the list above (the deepest discussions and any with a treatment label). ${full ? 'Courts of appeals: every decision on this site that cites this case.' : 'Courts of appeals: published decisions since 2010 that cite this case, the 40 most recent (CourtListener).'}</p>`}`;
   }
 
   function issuesHtml(c, ISS, topicById) {

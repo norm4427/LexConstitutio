@@ -364,7 +364,7 @@
           <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
           <button data-cmd="insertUnorderedList" title="Bulleted list">• List</button><button data-cmd="h3" title="Heading">H</button>
           <span class="np-sp"></span>
-          <button data-act="quote" class="np-q" title="Insert the passage selected in the text, with a citation">Insert quote</button>
+          <button data-act="quote" class="np-q" title="Insert the passage selected in the text, with a citation">❝ Insert quote</button>
         </div>
         <div class="np-ed" contenteditable="true" spellcheck="true" aria-label="Your notes" data-ph="Your notes on this chapter. Select a passage in the text and choose “Quote to notes” (or “Insert quote” above) to bring it in with a citation."></div>
         <div class="np-actions">
