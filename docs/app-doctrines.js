@@ -345,18 +345,17 @@
       const artById = small ? new Map(small.map(a => [a.id, a])) : artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
       const tab = (k, t) => `<a href="${hashFor('doctrines/' + d.id, k ? { by: k } : {})}" class="${by === k ? 'on' : ''}"${by === k ? ' aria-current="page"' : ''}>${t}</a>`;
       const cornerNames = C.CORNER_NAMES || {};
-      const study = [
-        ...d.guide.map(([g, t]) => `<a class="dc-study" href="#/guide/${esc(g)}"><small>Beginner's Guide</small><b>${esc(t)}</b></a>`),
-        ...d.adv.map(([a, t, p]) => `<a class="dc-study" href="#/doctrine/${esc(a)}"><small>Advanced doctrine · ${esc(p.replace(/^[IVXL]+\.\s*/, ''))}</small><b>${esc(t.replace(/^[A-Z]\d?\.\s*/, ''))}</b></a>`),
-        ...d.corner.map(c => `<a class="dc-study" href="#/corner/${esc(c)}"><small>Originalist's Corner</small><b>${esc(cornerNames[c] || c)}</b></a>`),
-      ].join('');
+      const row = (k, links) => links.length ? `<div class="also-k"><dt>${k}</dt><dd>${links.join('')}</dd></div>` : '';
+      const study = row('Guide', d.guide.map(([g, t]) => `<a class="dc-study" href="#/guide/${esc(g)}">${esc(t)}</a>`))
+        + row('Advanced doctrine', d.adv.map(([a, t]) => `<a class="dc-study" href="#/doctrine/${esc(a)}">${esc(t.replace(/^[A-Z]\d?\.\s*/, ''))}</a>`))
+        + row('Originalist’s Corner', d.corner.map(c => `<a class="dc-study" href="#/corner/${esc(c)}">${esc(cornerNames[c] || c)}</a>`));
       app.innerHTML = `<div class="fade-in dc" style="${groupStyle(D.groups, d.group)}"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/doctrines">Doctrines</a><span>/</span>${parent ? `<a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a>` : `<span>${esc(gname)}</span>`}</div>
         <h1>${esc(d.name)}</h1>
         <p class="dc-blurb">${esc(d.blurb)} ${AI_NOTE}</p>
         <div class="dc-counts"><span><b>${fmt(d.nCases)}</b> cases</span><span><b>${fmt(d.nArticles)}</b> articles</span>${d.camps.length ? `<span><b>${d.camps.length}</b> camps</span>` : ''}${parent ? `<span>Part of <a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a></span>` : ''}</div>
         ${minors.length ? `<div class="dc-minors"><span>Narrower doctrines</span>${minors.map(x => `<a class="chip" href="#/doctrines/${esc(x.id)}" title="${esc(x.blurb)}">${esc(x.name)}</a>`).join('')}</div>` : ''}
-        ${study ? `<div class="dc-studyrow">${study}</div>` : ''}
+        ${study ? `<dl class="dc-studyrow">${study}</dl>` : ''}
         <div id="dc-texts"></div>
         <div data-also="doctrine:${esc(d.id)}"></div>
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
@@ -434,8 +433,8 @@
       const head = app.querySelector('.dc .page-head'), texts = document.getElementById('dc-texts');
       if (!head || !texts || head.querySelector('.dc-hist')) return;
       let row = head.querySelector('.dc-studyrow');
-      if (!row) { row = document.createElement('div'); row.className = 'dc-studyrow'; texts.before(row); }
-      row.insertAdjacentHTML('beforeend', ids.map(k => `<a class="dc-study dc-hist" href="${hashFor('analogues', { s: k })}" title="Founding-era enactments on this subject (chiefly the acts of the first five Congresses), from the historical analogue finder"><small>Historical laws · ${fmt(X.s[k][1])} enactments</small><b>${esc(X.s[k][0])}</b></a>`).join(''));
+      if (!row) { row = document.createElement('dl'); row.className = 'dc-studyrow'; texts.before(row); }
+      row.insertAdjacentHTML('beforeend', `<div class="also-k dc-hist"><dt>Early statutes</dt><dd>${ids.map(k => `<a class="dc-study" href="${hashFor('analogues', { s: k })}" title="Founding-era enactments on this subject (chiefly the acts of the first five Congresses), from the historical analogue finder">${esc(X.s[k][0])} (${fmt(X.s[k][1])})</a>`).join('')}</dd></div>`);
     }).catch(() => {});
   }
 
@@ -773,7 +772,7 @@
       }
       const list = [...rows.values()].filter(x => x.n >= 3).sort((a, b) => b.n - a.n);
       const hasCamp = L.c && camps.length === 2;
-      const bar = x => { const t = camps.reduce((s, c) => s + (x.camp[c.id] || 0), 0); if (t < 3) return `<span class="muted-line" style="font-size:12px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : '–'}</span>`;
+      const bar = x => { const t = camps.reduce((s, c) => s + (x.camp[c.id] || 0), 0); if (t < 3) return `<span class="muted-line" style="font-size:12.5px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : '–'}</span>`;
         return `<span class="dj-bar-w"><span class="dj-bar" role="img" aria-label="${camps.map(c => `${c.name}: ${x.camp[c.id] || 0}`).join(', ')}">${camps.map((c, k) => `<i style="flex:${x.camp[c.id] || 0};background:${CAMP_HUE[k]}"></i>`).join('')}</span><small>${camps.map(c => x.camp[c.id] || 0).join(' · ')}</small></span>`; };
       const imp = cid => (D.cases[cid] || [0, 0, 0, 0])[3];
       body.innerHTML = `<p class="dc-lede">How each justice voted in this doctrine's ${fmt(nc)} cases with a recorded lineup${hasCamp ? ', and which camp their votes supported' : ''}. Justices with fewer than three votes here are left out. Open a row for the dissents and opinions.</p>

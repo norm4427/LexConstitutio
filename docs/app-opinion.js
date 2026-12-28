@@ -338,7 +338,7 @@
       if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
       if (!qbtn) {
         qbtn = document.createElement('div'); qbtn.className = 'op-quote'; qbtn.hidden = true;
-        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="cite" title="Copy the citation with the page this passage is on">Pin cite</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button><button type="button" data-q="proj" title="Keep this quotation, with its citation and a link, in one of your research projects">+ Project</button>';
+        qbtn.innerHTML = '<button type="button" data-q="quote">Copy quote with citation</button><button type="button" data-q="cite" title="Copy the citation with the page this passage is on">Pin cite</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button><button type="button" data-q="proj" title="Keep this quotation, with its citation and a link, in one of your research projects">+ Project</button>';
         qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
         qbtn.addEventListener('click', e => {
           const b = e.target.closest('[data-q]'); if (!b) return;

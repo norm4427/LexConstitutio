@@ -29,10 +29,7 @@
 .dc-ai { display: inline-block; font: 500 12.5px/1 var(--sans); padding: 2px 4px; border-radius: var(--r); border: 1px solid var(--line-2); color: var(--ink-3); vertical-align: 1px; cursor: help; }
 .dc-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
 .dc-counts b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.dc-studyrow { display: flex; flex-wrap: wrap; gap: 10px 32px; padding: 14px 0 4px; }
-.dc-study { flex: 0 0 auto; max-width: 240px; display: grid; gap: 1px; }
-.dc-study small { font-size: 13px; color: var(--ink-3); }
-.dc-study b { font: 500 14.5px/1.35 var(--sans); color: var(--accent); }
+.dc-studyrow { margin: 14px 0 0; }
 .dc-by { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
 .dc-by > span { font-size: 13px; color: var(--ink-3); }
 .dc-by .seg { flex-wrap: wrap; }
@@ -161,7 +158,7 @@
 .dc-texts[open] > summary::before { transform: rotate(90deg); }
 .dc-texts > summary b { font: 400 15px/1.2 var(--serif); }
 .dc-texts > summary span { font-size: 12.5px; color: var(--ink-3); }
-.dc-tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 36px; margin-top: 10px; }
+.dc-tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0 36px; margin-top: 10px; }
 .dc-tx { border-top: 1px solid var(--line); margin: 0; padding: 11px 0 10px; display: flex; flex-direction: column; min-width: 0; }
 .dc-tx figcaption { display: grid; gap: 1px; margin-bottom: 6px; }
 .dc-tx figcaption small { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -3,7 +3,7 @@
 .learn-top { max-width: var(--maxw); margin: 0 auto; padding: 6px 24px 0; }
 
 /* ---- generated covers, in the style of the video thumbnails (always dark, a hue per cover) */
-.lcover { position: relative; display: flex; flex-direction: column; aspect-ratio: 16/9; padding: 16px 18px; overflow: hidden; text-align: left; color: #fff; background: color-mix(in srgb, rgb(var(--ca)) 45%, #1d2830); }
+.lcover { position: relative; display: flex; flex-direction: column; aspect-ratio: 16/9; padding: 16px 18px; overflow: hidden; text-align: left; color: #fff; background: #12324f; }
 .lc-title { font: 400 19px/1.3 var(--serif); max-width: 92%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .lcover .vg-ch { margin-top: 4px; color: #fff; max-width: 92%; white-space: normal; }
 .lcover.big { aspect-ratio: auto; min-height: 120px; padding: 22px 26px; }
@@ -31,7 +31,7 @@
 
 /* ---- syllabi: course list */
 .syl-list { padding-top: 26px; padding-bottom: 70px; }
-.syl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 30px 32px; }
+.syl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 30px 32px; }
 .syl-card-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 0 0; }
 .syl-card-body b { font: 600 16.5px/1.35 var(--sans); color: var(--accent); }
 .syl-card:hover .syl-card-body b { text-decoration: underline; text-underline-offset: 3px; }
@@ -88,7 +88,7 @@ a.done .syl-wn { color: var(--accent); }
 .syl-book span span { color: var(--ink-3); font-size: 13px; }
 
 /* a week */
-.syl-vgrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.syl-vgrid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .syl-reads { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .syl-reads li { border-top: 1px solid var(--line); display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 18px; align-items: start; padding: 16px 0; }
 .syl-reads .cover.sm { width: 58px; }
@@ -106,7 +106,7 @@ a.done .syl-wn { color: var(--accent); }
 .syl-cases span { flex: none; color: var(--ink-3); font-size: 13px; white-space: nowrap; }
 .syl-prims li { display: grid; gap: 4px; }
 .syl-prims .syl-pn-note { margin: 0 0 4px 48px; color: var(--ink-3); font-size: 14px; line-height: 1.45; }
-.syl-guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 36px; }
+.syl-guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0 36px; }
 .syl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); }
 .syl-pn { display: flex; flex-wrap: wrap; gap: 8px; }
 .syl-isdone { color: var(--accent); border-color: var(--accent); }
@@ -158,7 +158,7 @@ a.done .syl-wn { color: var(--accent); }
 .csy-group h2 { font: 600 19px/1.2 var(--sans); margin: 0 0 4px; color: var(--ink); }
 .csy-n { font: 600 12.5px var(--sans); color: var(--ink-3); margin-left: 4px; vertical-align: middle; }
 .csy-desc { margin: 0 0 12px; color: var(--ink-3); font-size: 14px; }
-.csy-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 0 36px; }
+.csy-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 0 36px; }
 .csy-row { border-top: 1px solid var(--line); height: 100%; display: flex; flex-direction: column; gap: 5px; padding: 13px 0; color: inherit; transition: border-color .15s, box-shadow .15s; }
 .csy-row:hover { border-color: var(--accent); }
 .csy-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

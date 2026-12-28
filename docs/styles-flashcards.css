@@ -10,17 +10,17 @@
 /* counts: new / learning / due */
 .qm-counts { display: inline-flex; gap: 10px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
 .qm-counts i { font-style: normal; min-width: 18px; text-align: right; }
-.c-new { color: #3a72c4; } .c-learn { color: #c4453a; } .c-due { color: #2f8f5b; }
+.c-new { color: #3a72c4; } .c-learn { color: #c4453a; } .c-due { color: #257a4b; }
 [data-theme="dark"] .c-new { color: #7fa9ea; } [data-theme="dark"] .c-learn { color: #ef8a80; } [data-theme="dark"] .c-due { color: #6cc496; }
 .qm-legend { display: flex; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap; margin-left: auto; }
 .qm-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: currentColor; margin-right: -8px; }
-.qm-legend .c-new { color: #3a72c4; } .qm-legend .c-learn { color: #c4453a; } .qm-legend .c-due { color: #2f8f5b; }
+.qm-legend .c-new { color: #3a72c4; } .qm-legend .c-learn { color: #c4453a; } .qm-legend .c-due { color: #257a4b; }
 
 .qm-today { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-bottom: 18px; padding: 16px 0; }
 .qm-today b { display: block; font: 600 22px/1 var(--sans); }
 .qm-today span { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
 .qm-group h2 { font: 600 18px var(--sans); margin: 26px 0 10px; }
-.qm-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 36px; }
+.qm-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0 36px; }
 .qm-deck { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 12px 0; }
 .qm-deck-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .qm-deck-body b { font: 500 15.5px/1.35 var(--sans); color: var(--accent); }
@@ -49,10 +49,10 @@
 .qm-grade b { font-size: 15px; }
 .qm-grade span { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .qm-grade kbd { position: absolute; top: 6px; right: 8px; font-size: 11px; }
-.qm-grade.g1 b { color: #c4453a; } .qm-grade.g2 b { color: #b7791f; } .qm-grade.g3 b { color: #2f8f5b; } .qm-grade.g4 b { color: #3a72c4; }
+.qm-grade.g1 b { color: #c4453a; } .qm-grade.g2 b { color: #b7791f; } .qm-grade.g3 b { color: #257a4b; } .qm-grade.g4 b { color: #3a72c4; }
 [data-theme="dark"] .qm-grade.g1 b { color: #ef8a80; } [data-theme="dark"] .qm-grade.g2 b { color: #e6b45e; } [data-theme="dark"] .qm-grade.g3 b { color: #6cc496; } [data-theme="dark"] .qm-grade.g4 b { color: #7fa9ea; }
 .qm-grade:hover { border-color: currentColor; }
-.qm-grade.g1:hover { border-color: #c4453a; } .qm-grade.g2:hover { border-color: #b7791f; } .qm-grade.g3:hover { border-color: #2f8f5b; } .qm-grade.g4:hover { border-color: #3a72c4; }
+.qm-grade.g1:hover { border-color: #c4453a; } .qm-grade.g2:hover { border-color: #b7791f; } .qm-grade.g3:hover { border-color: #257a4b; } .qm-grade.g4:hover { border-color: #3a72c4; }
 .qm-done { padding: 30px 0; }
 .qm-done h2 { font: 600 22px var(--sans); margin: 0 0 8px; }
 .qm-done p { color: var(--ink-2); max-width: 60ch; margin: 0 0 18px; }
@@ -121,7 +121,7 @@
 .qm-term-list span { font-size: 12.5px; color: var(--ink-3); }
 
 /* Learning Center: games */
-.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 36px; max-width: 1000px; margin: 0 auto; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0 36px; max-width: 1000px; margin: 0 auto; }
 .game-card { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; padding: 20px 0; color: var(--ink); }
 .game-card b { font: 600 18.5px var(--sans); }
 .game-card span { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
@@ -135,7 +135,7 @@
 .game-opt:hover:not(.done) { border-color: var(--accent); }
 .game-opt.sel { border-color: var(--accent); background: var(--accent-soft); }
 .game-opt.done { cursor: default; }
-.game-opt.right { border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 14%, var(--bg)); }
+.game-opt.right { border-color: #257a4b; background: color-mix(in srgb, #257a4b 14%, var(--bg)); }
 .game-opt.wrong { border-color: #c4453a; background: color-mix(in srgb, #c4453a 14%, var(--bg)); }
 .game-opt i { color: var(--accent); }
 .game-after { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -152,7 +152,7 @@
 .match-item:hover:not(.matched) { border-color: var(--accent); }
 .match-item.sel { border-color: var(--accent); background: var(--accent-soft); }
 .match-item.wrong { border-color: #c4453a; background: color-mix(in srgb, #c4453a 14%, var(--bg-elev)); }
-.match-item.matched { border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 12%, var(--bg-elev)); opacity: .65; cursor: default; }
+.match-item.matched { border-color: #257a4b; background: color-mix(in srgb, #257a4b 12%, var(--bg-elev)); opacity: .65; cursor: default; }
 @media (max-width: 700px) { .match-board { grid-template-columns: 1fr; } }
 
 /* Guide cards vs case cards: a coloured tag, a tinted card edge, and the outline previews */

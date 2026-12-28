@@ -66,9 +66,9 @@
     const main = P.d.filter(r => !(P.docs[r[0]] || [])[3]), minor = P.d.filter(r => (P.docs[r[0]] || [])[3]);
     const anyCamp = P.d.some(r => Array.isArray(r[9]) && r[9].reduce((a, b) => a + b, 0) >= 3);
     const bar = (r, meta) => {
-      if (!Array.isArray(r[9]) || meta[2].length !== 2) return '<span class="muted-line" style="font-size:12px">–</span>';
+      if (!Array.isArray(r[9]) || meta[2].length !== 2) return '<span class="muted-line" style="font-size:12.5px">–</span>';
       const t = r[9][0] + r[9][1];
-      if (t < 3) return `<span class="muted-line" style="font-size:12px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : 'no sorted votes'}</span>`;
+      if (t < 3) return `<span class="muted-line" style="font-size:12.5px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : 'no sorted votes'}</span>`;
       return `<span class="dj-bar-w"><span class="dj-bar" role="img" aria-label="${esc(meta[2].map((c, k) => `${c}: ${r[9][k]}`).join(', '))}">${meta[2].map((c, k) => `<i style="flex:${r[9][k]};background:${HUE[k]}"></i>`).join('')}</span><small>${meta[2].map((c, k) => `<span class="jp-camp"><i style="background:${HUE[k]}"></i>${esc(c)} ${r[9][k]}</span>`).join(' ')}</small></span>`;
     };
     const row = (r, extra) => {

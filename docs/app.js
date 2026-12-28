@@ -369,10 +369,9 @@
     if (a.v) parts.push(`Vol. ${a.v}${a.i ? `, No. ${a.i}` : ''}`);
     if (a.y) parts.push(a.y);
     const il = impactLabel(a);
-    const cites = a.c != null ? `<span class="cites" title="Citations recorded by OpenAlex${il ? ' · ' + il + ' of its decade' : ''}">${citeIcon}${fmt(a.c)}${il ? ` <b>${il}</b>` : ''}</span>` : '';
+    const cites = a.c != null ? `<span class="cites" title="Citations recorded by OpenAlex${il ? ' · ' + il + ' of its decade' : ''}">${fmt(a.c)} citation${a.c === 1 ? '' : 's'}${il ? ` <b>${il}</b>` : ''}</span>` : '';
     return `<a class="jn" href="${hashFor('search', { j: a.j })}">${esc(j ? j.name : a.j)}</a>` + parts.map(p => `<span>${esc(p)}</span>`).join('') + cites + (a.rv ? '<span class="rv">Book review</span>' : '');
   }
-  const citeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zM14 7h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z"/></svg>';
 
   /* ------------------------------------------------------------ search */
   /* Query syntax: words must all match; "quoted phrases" match exactly; a OR b matches either; -word, -"phrase" or
@@ -535,7 +534,7 @@
       tools: 'Search the text of opinions, find cases by vote or outcome, check the cases a brief cites, and draft an article.'
     };
     const sections = (window.LexMenu ? LexMenu.SECTIONS : []).filter(s => holds[s.key]).sort((a, b) => Object.keys(holds).indexOf(a.key) - Object.keys(holds).indexOf(b.key));
-    const line = a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${(a.a || []).length > 2 ? ' et al.' : ''}${(a.a || []).length ? ', ' : ''}${esc(journalName(a.j))}${a.y ? ` (${a.y})` : ''}${a.c ? `, ${fmt(a.c)} citations` : ''}</div></li>`;
+    const line = a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${(a.a || []).length > 2 ? ' et al.' : ''}${(a.a || []).length ? ', ' : ''}${esc((journalById[a.j] || {}).name || '')}${a.y ? ` (${a.y})` : ''}${a.c ? `, ${fmt(a.c)} citations` : ''}</div></li>`;
     app.innerHTML = `<div>
       <div class="page-head home-head">
         <h1>Constitutional law research</h1>
@@ -657,7 +656,7 @@
     const ssLabel = [st.q ? `“${st.q}”` : '', clauseName, t ? t.name : '', ...st.j.map(j => journalById[j]?.name || j),
       st.from || st.to ? `${st.from || '…'}–${st.to || '…'}` : '', st.unread ? 'unread only' : ''].filter(Boolean).join(' · ');
     const ssOn = loadSearches().some(x => x.h === ssHash);
-    const ssButton = `<button class="chip ss-save${ssOn ? ' on' : ''}" id="ss-save" aria-pressed="${ssOn}" title="${ssOn ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list'}">${ssOn ? '★ Search saved' : '☆ Save this search'}</button>`;
+    const ssButton = `<button class="chip ss-save${ssOn ? ' on' : ''}" id="ss-save" aria-pressed="${ssOn}" title="${ssOn ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list'}">${ssOn ? '★ Search saved' : 'Save this search'}</button>`;
 
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${articleTabs('all', st.topic)}${st.topic ? `<div data-also="topic:${esc(st.topic)}"></div>` : ''}</div>
@@ -729,7 +728,7 @@
       storeSearches(l);
       const on = i < 0;
       ssb.classList.toggle('on', on); ssb.setAttribute('aria-pressed', on);
-      ssb.textContent = on ? '★ Search saved' : '☆ Save this search';
+      ssb.textContent = on ? '★ Search saved' : 'Save this search';
       ssb.title = on ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list';
     });
     app.querySelectorAll('[data-years]').forEach(b => b.addEventListener('click', () => { const [f, t2] = b.dataset.years.split('-'); go({ from: +f || 0, to: +t2 || 0 }); }));
@@ -821,7 +820,7 @@
   function relatedFromShard(rel) {
     if (!rel.length) return '';
     return `<h2>Related articles</h2><ul class="mini-list rc-rel">${rel.map(([id, t, au, j, y, c, why]) => `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(t)}</a><div class="m">${esc(au || 'Author not listed')} · ${esc(journalById[j]?.name || '')}${y ? ' · ' + y : ''}${c != null ? ' · ' + fmt(c) + ' citations' : ''}</div><div class="m rc-why">${esc(why)}</div></li>`).join('')}</ul>
-        <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
+        <p class="muted-line" style="font-size:12.5px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
   }
   // records replaced under a new id (Dec 21 2026), so old links still open
   const MOVED_ARTICLES = {'ct-93b7bf89': 'conlj-o1064', 'ct-01d2e265': 'mercerlr-o1093', 'ct-12d2e8b7': 'denvlr-o1451', 'ct-bde7627b': 'luclj-o2816', 'ct-bf322b54': 'stjohnlr-o6793', 'ct-2a071f6b': 'clevlr-o3912', 'ct-4db33817': 'clevlr-o1001', 'ct-0e89bb54': 'urichlr-o2876', 'ct-8992270b': 'sclaralr-o1038', 'ct-9c49d529': 'mcgeorgelr-o1205', 'ct-4482d9e0': 'oklr-o1168', 'ct-2bc365e0': 'sdlr-o2759', 'ct-d1330eda': 'mcgeorgelr-o1204', 'ct-ffa4da82': 'stjohnlr-o1206', 'ct-bfa8052c': 'urichlr-o2555', 'ct-f870f0ad': 'valpolr-o1375', 'ct-c16b8600': 'akronlr-o1349', 'ct-b26261f7': 'duqlr-o3330', 'ct-cab555d0': 'sclr-o3500', 'ct-28fa43fa': 'sclaralr-o1300', 'ct-9f976d8a': 'duqlr-o3283', 'ct-2951a775': 'seattlelr-o1640', 'ct-91de5a9f': 'sdlr-o3261', 'ct-294c6fda': 'jmarlr-o1553', 'ct-574de115': 'conlj-o1158', 'ct-dfa35067': 'conlj-o1114', 'ct-5bdd2824': 'seattlelr-o1444', 'ct-06d0a999': 'jmarlr-o1855', 'ct-9760a1a8': 'denvlr-o2371', 'ct-0dd0306c': 'wnelr-o1336', 'ct-da76f439': 'camplr-o1169', 'ct-1e0f3abb': 'camplr-o1112', 'ct-9a044b1d': 'clevlr-o1973', 'ct-8d8cc68a': 'duqlr-o2509', 'ct-4af83792': 'seattlelr-o1197', 'ct-5e244521': 'stmarylj-o1842', 'ct-99607505': 'duqlr-o2230', 'ct-c2a37ff5': 'clevlr-o2206', 'ct-dea661ac': 'urichlr-o1351', 'ct-5e83c4bc': 'clevlr-o2595', 'ct-f613a780': 'nblj-15491', 'ct-0f4e3949': 'duqlr-o1364', 'ct-1543f41f': 'dicklr-o2241', 'ct-91346d17': 'dicklr-o2192', 'ct-6eafff25': 'wvlr-1924', 'ct-fd2c9e7b': 'bclr-1222', 'ct-4cb132c9': 'gwlr-14045', 'ct-f13a7b88': 'gwlr-14058', 'ct-084a3c13': 'gwlr-14085', 'ct-a2f5edcf': 'bclr-1218', 'ct-3fa1e6e1': 'gwlr-14102', 'ct-1255729b': 'bclr-1217', 'ct-2fd7ef31': 'gwlr-14111', 'ct-676ed4be': 'buflr-515', 'ct-bb7b76a4': 'villlr-1585', 'ct-65caab33': 'arklr-2162', 'ct-e24f30c8': 'bulr-0', 'ct-e89b76f7': 'hastlj-190', 'ct-7f9277dc': 'depaullr-692', 'ct-a12ec05b': 'depaullr-709', 'ct-94e8f018': 'neblr-902', 'ct-a4ccc1b7': 'hastlj-38', 'ct-3545764e': 'neblr-957', 'ct-318c9c81': 'hastlj-184', 'ct-9fb24ec5': 'depaullr-589'};
@@ -846,7 +845,7 @@
           ${!a.pdf && a.oa ? `<a class="btn btn-primary" href="${esc(a.oa)}" target="_blank" rel="noopener" title="${a.oav === 'publishedVersion' ? 'The published version' : 'An author\'s version (manuscript), which may differ from the published text'}">Free copy at ${esc(a.oa.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}${a.oav && a.oav !== 'publishedVersion' ? ' (author\'s version)' : ''} ↗</a>` : ''}
           ${/scholar\.google\./.test(a.u || '') ? '' : `<a class="btn ${a.pdf || a.oa ? 'btn-ghost' : 'btn-primary'}" href="${esc(a.u)}" target="_blank" rel="noopener">${/doi\.org\/10\.2307/.test(a.u) ? 'View on JSTOR' : /doi\.org/.test(a.u) ? 'View via DOI' : 'View at ' + esc(j?.name || 'publisher')} ↗</a>`}
           ${a.pub ? `<a class="btn btn-ghost" href="${esc(a.pub)}" target="_blank" rel="noopener">View at ${esc(j?.name || 'the publisher')} ↗</a>` : ''}
-          <button class="btn btn-ghost" id="save-article">${saved.has(a.id) ? '★ Saved' : '☆ Save to my list'}</button>
+          <button class="btn btn-ghost" id="save-article">${saved.has(a.id) ? '★ Saved' : 'Save to my list'}</button>
           <button class="btn btn-ghost" id="read-article">${readSet.has(a.id) ? '✓ Read' : 'Mark as read'}</button>
           <a class="btn btn-ghost" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"' + (a.tf || a.t) + '"')}" target="_blank" rel="noopener">Google Scholar ↗</a>
         </div>
@@ -910,7 +909,7 @@
       // Bluebook copies as rich text too (italic title, small-caps journal) where the browser allows it
       (mode === 'bb' && window.LexCite ? LexCite.copy({ text: plainCite(a), html: bluebook(a) }) : navigator.clipboard.writeText(mode === 'bb' ? plainCite(a) : bibtex(a))).then(() => toast('Citation copied'));
     });
-    document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
+    document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : 'Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
     app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
@@ -980,7 +979,7 @@
   /* A list of article cards on the Citations tab: the first six, and a button for the rest. The cards' files
      (ensureCards) are loaded for the articles shown. xs: [article, times cited]. */
   const CIT_SHOWN = 6;
-  const citCards = xs => xs.map(([b, n]) => n > 1 ? `<div>${card(b)}<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times</div></div>` : card(b)).join('');
+  const citCards = xs => xs.map(([b, n]) => n > 1 ? `<div>${card(b)}<div class="muted-line" style="font-size:12.5px;margin:4px 2px 0">Cited ${n} times</div></div>` : card(b)).join('');
   const citList = (xs, id) => `<div class="cards">${citCards(xs.slice(0, CIT_SHOWN))}</div><div class="cards" id="${id}-rest" hidden></div>`
     + (xs.length > CIT_SHOWN ? `<p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(xs.length - CIT_SHOWN)} more</button></p>` : '');
   const citReady = (...lists) => haveArticles ? null : ensureCards(lists.flatMap(xs => xs.slice(0, CIT_SHOWN).map(([b]) => b)));
@@ -1107,10 +1106,10 @@
       const el = document.getElementById('art-mentions');
       if (!el || (!cases.size && !arts.size && !court.length)) return;
       el.hidden = false;
-      el.querySelector('.art-mentions-body').innerHTML = (court.length ? `<div class="prec-h">Cited by the Supreme Court</div><ul class="mini-list">${court.map(([c, k]) => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${c.cit ? esc(c.cit) + ' · ' : ''}${c.y || ''}${OPINION_KIND[k] ? ' · ' + OPINION_KIND[k] : ''}</div></li>`).join('')}</ul><p class="muted-line" style="font-size:12px;margin:4px 0 10px">Law review citations in the opinions (Caselaw Access Project, to about 2020).</p>` : '')
+      el.querySelector('.art-mentions-body').innerHTML = (court.length ? `<div class="prec-h">Cited by the Supreme Court</div><ul class="mini-list">${court.map(([c, k]) => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${c.cit ? esc(c.cit) + ' · ' : ''}${c.y || ''}${OPINION_KIND[k] ? ' · ' + OPINION_KIND[k] : ''}</div></li>`).join('')}</ul><p class="muted-line" style="font-size:12.5px;margin:4px 0 10px">Law review citations in the opinions (Caselaw Access Project, to about 2020).</p>` : '')
         + (cases.size ? `<div class="prec-h">Supreme Court cases</div><ul class="mini-list">${[...cases.values()].map(precedentItem).join('')}</ul>` : '')
         + (arts.size ? `<div class="prec-h" style="margin-top:10px">Law review articles</div><ul class="mini-list">${[...arts.values()].map(b => `<li><a class="t" href="${articleHref(b)}">${esc(b.t)}</a><div class="m">${esc(journalById[b.j]?.name || '')}${b.y ? ' · ' + b.y : ''}</div></li>`).join('')}</ul>` : '')
-        + (cases.size || arts.size ? `<p class="muted-line" style="font-size:12px;margin:10px 0 0">Found in the ${XA ? 'title, abstract and keywords, strongest first' : 'title and abstract'}.</p>` : '');
+        + (cases.size || arts.size ? `<p class="muted-line" style="font-size:12.5px;margin:10px 0 0">Found in the ${XA ? 'title, abstract and keywords, strongest first' : 'title and abstract'}.</p>` : '');
     }).catch(() => {});
   }
 
@@ -1569,7 +1568,7 @@
     if (c.ru) return window.LexRulings.card(c.ru);
     const summary = c.ds || c.h || c.q || '';
     return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(c) : ''}
-      <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
+      <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">cited in ${fmt(m[2])} later decision${m[2] === 1 ? '' : 's'}</span>` : ''}</div>
       <h3><a href="#/case/${esc(c.id)}">${esc(c.n)}</a></h3>
       ${summary ? `<p class="abs">${esc(summary)}</p>` : ''}
       <div class="tags">${hasArgAudio(c) ? '<span class="tag tag-audio">Argument audio</span>' : ''}${c.pdf ? '<span class="tag">Opinion PDF</span>' : ''}${c.tr ? '<span class="tag">Transcript PDF</span>' : ''}${(c.tg || []).slice(0, 3).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join('')}</div>
@@ -1676,9 +1675,9 @@
             <span style="font-size:13px;color:var(--ink-3)">${esc(badge)}</span>
           </div>
           ${started ? `<div style="display:grid;gap:8px;margin-bottom:12px">
-            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Majority authors so far</div>
+            <div><div style="font-size:12.5px;color:var(--ink-3);margin-bottom:4px">Majority authors so far</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">${authorsList.length ? authorsList.map(a => `<a class="chip on" href="#/justice/${encodeURIComponent(a.slug)}" style="white-space:normal">${esc(a.last)} · ${a.n}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">None decided yet</span>'}</div></div>
-            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;letter-spacing:0">(inference)</span></div>
+            <div><div style="font-size:12.5px;color:var(--ink-3);margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;">(inference)</span></div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">${noMaj.length ? noMaj.map(j => `<a class="chip" href="#/justice/${encodeURIComponent(j.id)}" style="white-space:normal">${esc(j.last || j.name)}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">All sitting justices have written a majority opinion</span>'}</div></div>
           </div>` : ''}
           <div class="st-scroll"><table class="st-table">
@@ -1690,7 +1689,7 @@
                 ? `Decided ${esc(fmtDate(r.dec.dec))}${r.au ? ` · <a href="#/justice/${encodeURIComponent(r.au.slug)}">${esc(r.au.name)}</a>${r.au.vote ? ` (${esc(r.au.vote)})` : ''}` : ' · per curiam / author not listed'}`
                 : (r.argued ? 'Awaiting opinion' : 'Scheduled');
               return `<tr>
-                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
+                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12.5px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
                 <td style="white-space:nowrap">${esc(fmtDate(r.date))}</td>
                 <td style="text-align:left">${st}</td>
               </tr>`;
@@ -1699,7 +1698,7 @@
         </div>`;
       }).join('');
       el.innerHTML = `<div class="section-head"><div><h2>Who may be writing each opinion</h2><p>Per-sitting tally of decided majority opinions and active justices without one yet.</p></div></div>
-        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
+        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
         ${cards}`;
     }).catch(() => {
       if (el.isConnected) el.innerHTML = `<div class="empty"><h3>Opinion assignments unavailable</h3><p>Could not load decided cases and votes right now.</p></div>`;
@@ -1869,7 +1868,7 @@
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           <dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>
-          ${m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''}
+          ${m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12.5px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12.5px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl></div>
       </aside>
@@ -2334,7 +2333,7 @@
     return (F.edu ? `<dt>Education</dt><dd>${list(F.edu.map(([s, d, y]) => [s, d, y].filter(Boolean).join(', ')), 6)}</dd>` : '')
       + (F.other ? `<dt>Other federal judicial service</dt><dd>${list(F.other, 4)}</dd>` : '')
       + (F.career ? `<dt>Career</dt><dd>${list(F.career, 5)}</dd>` : '')
-      + (F.url ? `<dt>Source</dt><dd><a href="${esc(F.url)}" target="_blank" rel="noopener">Federal Judicial Center biography ↗</a><br><span class="muted-line" style="font-size:12px">Senate votes from senate.gov</span></dd>` : '');
+      + (F.url ? `<dt>Source</dt><dd><a href="${esc(F.url)}" target="_blank" rel="noopener">Federal Judicial Center biography ↗</a><br><span class="muted-line" style="font-size:12.5px">Senate votes from senate.gov</span></dd>` : '');
   }
   function renderJustice(J, V, S, I, id) {
     const j = J.justices.find(x => x.id === id);
@@ -2362,7 +2361,7 @@
           <h1>${esc(j.name)}</h1>
           <p class="justice-years">${esc(j.born || '')}${j.died ? '–' + esc(j.died) : j.born ? ' (born)' : ''}</p>
           <dl class="kv">${j.roles.map(r => `<dt>${esc(r.pos)}</dt><dd>${esc(r.start || '')} – ${esc(r.end || 'present')}${r.appointer ? `<br><span class="muted-line" style="font-size:13px">Appointed by ${esc(r.appointer)}</span>` : ''}${apptLine(r)}</dd>`).join('')}${fjcRows(j)}
-            <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12px">Among the cases indexed on this site</span></dd></dl>
+            <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12.5px">Among the cases indexed on this site</span></dd></dl>
           <div id="j-hearing" hidden></div>
           ${j.bio ? `<div class="prose-sm"><p>${esc(j.bio)}</p></div><p class="attrib">From Wikipedia${j.wiki ? ` (<a href="${esc(j.wiki)}" target="_blank" rel="noopener">full article</a>)` : ''}, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>` : ''}
         </div>
@@ -2391,7 +2390,7 @@
         majHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         disHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         if (!majHits.length && !disHits.length) return;
-        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(cnt)}</span></a>`).join('')}</div>`;
+        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12.5px">${fmt(cnt)}</span></a>`).join('')}</div>`;
         del.innerHTML = `<div class="panel"><h4>Opinions by doctrine</h4>
           ${majHits.length ? `<div style="margin-bottom:${disHits.length ? '14px' : '0'}"><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote for the Court (${fmt(majHits.length)} doctrine${majHits.length === 1 ? '' : 's'})</div>${chips(majHits)}</div>` : ''}
           ${disHits.length ? `<div><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote in dissent (${fmt(disHits.length)} doctrine${disHits.length === 1 ? '' : 's'})</div>${chips(disHits)}</div>` : ''}
@@ -2404,7 +2403,7 @@
       const slot = document.getElementById('j-hearing');
       const list = H && H.justices && H.justices[j.id];
       if (tk !== routeToken || !slot || !list || !list.length) return;
-      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
+      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12.5px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
       slot.hidden = false;
     }).catch(() => {});
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
@@ -2593,7 +2592,7 @@
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
-          ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
+          ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12.5px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12.5px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel lrn-panel" id="case-doctrines" hidden></div>
@@ -2613,7 +2612,7 @@
         if (!ids || tk !== routeToken || !el || !el.isConnected) return;
         el.innerHTML = `<h4 title="Subjects of the historical analogue finder that list this case as a leading case">Historical laws</h4>
           <ul class="mini-list">${ids.filter(k => X.s[k]).map(k => `<li><a class="t" href="${hashFor('analogues', { s: k })}">${esc(X.s[k][0])}</a><div class="m">${fmt(X.s[k][1])} founding-era enactment${X.s[k][1] === 1 ? '' : 's'}</div></li>`).join('')}</ul>
-          <p class="muted-line" style="font-size:12px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
+          <p class="muted-line" style="font-size:12.5px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
         el.hidden = false;
       }).catch(() => {});
     }
@@ -2654,9 +2653,9 @@
         const inBlackmun = +c.t >= 1986 && +c.t <= 1993 && JP.blackmun && JP.blackmun.url;
         if (!hit && !inBlackmun) return;
         const links = [];
-        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
-        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
-        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:11.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
+        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12.5px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
+        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12.5px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
+        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:12.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
         slot.hidden = false;
       }).catch(() => {});
     }
@@ -2758,7 +2757,7 @@
       const el = document.getElementById('prec-body');
       if (!el || token !== routeToken || !precLoaded) return;
       const r = precRec || {}, ids = xs => (xs || []).map(i => caseById.get(i)).filter(Boolean);
-      const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
+      const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12.5px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
       const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
       const discussed = oyezCited.filter(x => !seen.has(x.id));
       // ranking related decisions by their words needs the full list; on the lite list it is fetched once the reader comes
@@ -2778,7 +2777,7 @@
         group('Later decisions citing it', ids(r.b).map(precedentItem), r.bn > (r.b || []).length ? `${fmt(r.bn)} later Supreme Court decisions in all; those most closely related to this case shown.` : ''),
         group('Related decisions', related.slice(0, 6).map(precedentItem))
       ].join('') + (wait && !precFull ? '<p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Finding related decisions…</p>' : '') || '<p class="muted-line" style="font-size:13px">No related decisions found.</p>';
-      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
+      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:12.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
     }
     {
       const decade = parseInt(String(c.y || '').slice(0, 4), 10);   // one file per year
@@ -3156,16 +3155,6 @@
   /* ------------------------------------------------------------ Learning (#/learn): a landing page for the Guide, the course outlines and the flashcards */
   const SYL_DONE = 'cl-syl-done', SYL_LAST = 'cl-syl-last';
   const lsJson = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  // generated covers in the style of the video thumbnails: a dark field, an icon, the title, and a hue of its own
-  const COURSE_LOOK = {
-    conlaw1: ['separation-of-powers', '194 86 47', '64 92 140'], conlaw2: ['due-process', '46 150 125', '120 70 150'],
-    firstam: ['free-speech', '222 158 52', '150 60 60'], crimpro: ['fourth-amendment', '214 92 150', '50 70 120'],
-    fedcourts: ['judicial-review', '96 118 214', '160 120 60'], eqprot: ['equal-protection', '156 96 210', '60 130 150'],
-    admin: ['administrative-state', '58 156 196', '110 100 130'], election: ['voting', '226 88 80', '74 116 222'],
-    comparative: ['interpretation', '62 170 116', '70 90 170'], history: ['incorporation', '200 146 72', '120 70 50'],
-    philosophy: ['executive-power', '196 140 56', '66 84 140'],
-    compsys: ['federalism', '70 140 170', '170 90 80']
-  };
   // the clauses a primary source informed (course outlines that tie readings to the Constitution): site clause links, the
   // Founders' Constitution page for each clause (linked out, never copied: all rights reserved), and the basis of the tie
   const sylClauses = x => {
@@ -3174,15 +3163,14 @@
     return `<p class="syl-pn-cl"><span>Informs</span> ${x.cl.map(c => `<a href="#/corner/constitution?c=${esc(c[0])}">${esc(c[1])}</a>`).join(' · ')}${fc.length ? ` <span class="syl-fcl">${fc.map(c => `<a href="${esc(c[2])}" target="_blank" rel="noopener">Founders’ Constitution: ${esc(c[1].replace(/ Clauses?$/, ''))} ↗</a>`).join(' · ')}</span>` : ''}${x.bs ? `<em>Basis: ${esc(x.bs)}</em>` : ''}</p>`;
   };
   function coverArt(o) {
-    return `<span class="lcover${o.big ? ' big' : ''}" style="--ca:${o.a}" aria-hidden="true">
+    return `<span class="lcover${o.big ? ' big' : ''}" aria-hidden="true">
       <span class="lc-title">${esc(o.title)}</span>${o.sub ? `<span class="vg-ch">${esc(o.sub)}</span>` : ''}</span>`;
   }
   const LEVEL = { '1L': 'First year', '1L/2L': 'First or second year', upper: 'Upper level' };
   const levelName = l => LEVEL[l] || l;
   function courseCover(c, big) {
-    const L = COURSE_LOOK[c.id] || ['judicial-review', '194 86 47', '64 92 140'];
     const [main, rest] = c.title.split(/:\s*/);
-    return coverArt({ icon: L[0], a: L[1], b: L[2], kicker: 'Course outline', title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
+    return coverArt({ title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
   }
   function viewLearn() {
     withData([['syllabi', 'SYLLABI'], ['class-syllabi', 'CLASS_SYLLABI']], (Y, CS) => {
@@ -3775,14 +3763,14 @@
       const rec = host && LH && LH.statutes && LH.statutes[s.id];
       if (!rec) return;
       const items = [];
-      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
-      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
-      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
-      items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
+      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
+      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
+      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12.5px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
+      items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
       host.innerHTML = `<div class="panel" style="margin:12px 0 18px">
         <h3 style="margin-top:0">Pre-1994 official sources <span style="font-weight:400;font-size:13px;color:var(--ink-3)">(enacted ${rec.yr})</span></h3>
         ${items.join('')}
-        <p style="display:block;color:var(--ink-3);font-size:12px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
+        <p style="display:block;color:var(--ink-3);font-size:12.5px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
       </div>`;
     }).catch(() => {});
   }
@@ -4009,7 +3997,7 @@
       <span class="bt">${esc(b.title.split(':')[0])}</span>
       <span class="ba">${esc(b.authors.join(', '))} · ${b.year}</span>
       <span class="bm">${b.gr ? `${stars(b.gr.rating)} <b>${b.gr.rating.toFixed(2)}</b>` : ''}${b.nr ? `<span class="brev">${b.nr} review${b.nr === 1 ? '' : 's'}</span>` : ''}</span>
-      ${b.cites ? `<span class="bcite" title="Scholarly citations (${esc(b.cites.src)})">${citeIcon}${fmt(b.cites.n)} citations</span>` : ''}
+      ${b.cites ? `<span class="bcite" title="Scholarly citations (${esc(b.cites.src)})">${fmt(b.cites.n)} citation${b.cites.n === 1 ? '' : 's'}</span>` : ''}
     </a>`;
   }
   function viewBooks(params) { withData([['books-list', 'BOOKS_LIST']], B => renderBooks(B, params)); }
@@ -4080,7 +4068,7 @@
             <div class="byline">${authorLinks}</div>
             <div class="publine">${esc(b.publisher)} · ${b.year}${b.pages ? ` · ${b.pages} pages` : ''}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ''}</div>
             ${b.gr ? `<a class="gr-box" href="${esc(b.gr.url)}" target="_blank" rel="noopener">${stars(b.gr.rating)}<b>${b.gr.rating.toFixed(2)}</b><span>${fmt(b.gr.count)} Goodreads ratings · read reviews ↗</span></a>` : ''}
-            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><span class="cites">${citeIcon}</span><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${M.n} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
+            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${M.n} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
             <div class="actions" style="margin-top:18px">
               <a class="btn btn-primary" href="${esc(b.amazon)}" target="_blank" rel="noopener">Amazon ↗</a>
               ${b.pubUrl ? `<a class="btn btn-ghost" href="${esc(b.pubUrl)}" target="_blank" rel="noopener">${b.id === 'federalist' ? 'Free full text (Library of Congress)' : esc(b.publisher)} ↗</a>` : ''}

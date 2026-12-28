@@ -798,7 +798,7 @@
             const r = OV.cases[cid]; if (!r) return '';
             return `<li><a href="#/case/${esc(cid)}"><i>${esc(r[7])}</i></a> (${esc(r[8])}, ${esc(r[9])}) — <b>${esc(r[6])}</b> by <a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[0])} ↗</a> (${esc(r[1])})</li>`;
           }).join('')}</ul>
-          <p style="display:block;color:var(--ink-3);font-size:12px;margin:6px 0 0;line-height:1.45">Verified against GovInfo public law texts (seed list: Christiansen &amp; Eskridge, 92 Tex. L. Rev. 1317 (2014)).</p>
+          <p style="display:block;color:var(--ink-3);font-size:12.5px;margin:6px 0 0;line-height:1.45">Verified against GovInfo public law texts (seed list: Christiansen &amp; Eskridge, 92 Tex. L. Rev. 1317 (2014)).</p>
         </div>`;
       }).catch(() => {});
     }

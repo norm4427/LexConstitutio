@@ -376,7 +376,7 @@
   function itemsHtml(xs) {
     xs = xs.filter(([b]) => b);
     if (!xs.length) return '';
-    if (xs.every(([b]) => Array.isArray(b.tp))) return `<div class="cards">${xs.map(([b, note]) => `<div>${L().card(b)}<div class="muted-line" style="font-size:12px;margin:4px 2px 0">${esc(note)}</div></div>`).join('')}</div>`;
+    if (xs.every(([b]) => Array.isArray(b.tp))) return `<div class="cards">${xs.map(([b, note]) => `<div>${L().card(b)}<div class="muted-line" style="font-size:12.5px;margin:4px 2px 0">${esc(note)}</div></div>`).join('')}</div>`;
     return `<ul class="mini-list sm-items">${xs.map(([b, note]) => `<li><a class="t" href="${esc(L().articleHref(b))}">${esc(b.t)}</a><div class="m">${esc([(b.a || []).slice(0, 2).join(', ') + ((b.a || []).length > 2 ? ' et al.' : ''), L().journalName(b.j), b.y, b.c ? fmt(b.c) + ' citations' : ''].filter(Boolean).join(' · '))}<br>${esc(note)} · <a class="sm-centre" href="${mapHref('a:' + b.id)}">Map</a></div></li>`).join('')}</ul>`;
   }
   function suggestionsHtml(K, list, note) {
@@ -407,7 +407,7 @@
     } catch (e) { res = null; }
     if (location.hash !== hash) return;
     if (!res) { body.innerHTML = `<p>That item isn't in the index. <a class="link-arrow" href="#/scholarship">Start again</a></p>`; return; }
-    if (res.empty) { body.innerHTML = `<p>Your list is empty. Save articles with ☆ Save to my list, and the map shows them with what their neighbours cite.</p>`; return; }
+    if (res.empty) { body.innerHTML = `<p>Your list is empty. Save articles with Save to my list, and the map shows them with what their neighbours cite.</p>`; return; }
     render(body, K, res);
   }
 

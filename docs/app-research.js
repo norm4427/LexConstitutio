@@ -641,9 +641,9 @@
       const p = document.createElement('p'); p.className = 'rc-feedlink';
       const furl = 'https://lexconstitutio.com/feeds/' + f + '.xml', eu = encodeURIComponent(furl);
       p.innerHTML = `<a href="feeds/${esc(f)}.xml" class="rc-feedtoggle" aria-expanded="false" title="How to follow this feed in a feed reader">Follow ${esc(label)} by feed</a> · <a href="#/data">Data &amp; feeds</a>
-        <span class="rc-feedbox" style="display:none;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:8px;font-size:13px;line-height:1.5;max-width:560px">
+        <span class="rc-feedbox" style="display:none;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:3px;font-size:13px;line-height:1.5;max-width:560px">
           <b>What is a feed?</b> A feed lets a feed reader tell you when something new appears here, with no account or email. Paste this address into your reader:
-          <span style="display:flex;gap:6px;margin:6px 0"><input class="rc-feedurl" readonly value="${esc(furl)}" style="flex:1;min-width:0;font-size:12px;padding:4px 6px"><button type="button" class="btn btn-ghost btn-sm rc-feedcopy">Copy</button></span>
+          <span style="display:flex;gap:6px;margin:6px 0"><input class="rc-feedurl" readonly value="${esc(furl)}" style="flex:1;min-width:0;font-size:12.5px;padding:4px 6px"><button type="button" class="btn btn-ghost btn-sm rc-feedcopy">Copy</button></span>
           Or open it in <a href="https://feedly.com/i/subscription/feed/${eu}" target="_blank" rel="noopener">Feedly</a> · <a href="https://www.inoreader.com/?add_feed=${eu}" target="_blank" rel="noopener">Inoreader</a> · <a href="https://www.newsblur.com/?url=${eu}" target="_blank" rel="noopener">NewsBlur</a>.
           <span style="display:block;color:var(--ink-3)">The address itself is a plain data file meant for readers (<a href="feeds/${esc(f)}.xml" target="_blank" rel="noopener">view the raw file</a>).</span>
         </span>`;
@@ -692,7 +692,7 @@
       if (!list.length) return;
       const reason = c => [c.why.case ? `cites ${c.why.case} of the same Supreme Court case${c.why.case === 1 ? '' : 's'}` : '', c.why.cites ? 'cites or is cited by this article' : '', c.why.citer ? `${c.why.citer} later article${c.why.citer === 1 ? '' : 's'} cite both` : '', c.why.topic ? 'shared topics' : ''].filter(Boolean).join(' · ');
       el.innerHTML = `<h2>Related articles</h2><ul class="mini-list rc-rel">${list.map(([b, c]) => `<li><a class="t" href="#/article/${encodeURIComponent(b.id)}">${esc(b.t)}</a><div class="m">${esc((b.a || []).slice(0, 2).join(', ') || 'Author not listed')} · ${esc(J.get(b.j) || '')}${b.y ? ' · ' + b.y : ''}${b.c != null && !b.rv && !b.cx ? ' · ' + fmt(b.c) + ' citations' : ''}</div><div class="m rc-why">${esc(reason(c))}</div></li>`).join('')}</ul>
-        <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index${stage < 2 ? '…' : '.'}</p>`;
+        <p class="muted-line" style="font-size:12.5px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index${stage < 2 ? '…' : '.'}</p>`;
     };
     draw(0);
     const tok = window.lcRoute();
@@ -749,7 +749,7 @@
         <ul class="mini-list">${list.map(([id, x]) => { const e = I.byId.get(id), st = statusOf(id, e[2], OV, citatorLoaded());
           const parts = [x.k.c ? `cited by ${x.k.c} of ${words.who}` : '', x.k.r ? `closely related to ${x.k.r}` : '', x.k.b ? `cites ${x.k.b} of them` : ''].filter(Boolean);
           return `<li><a class="t" href="${caseHref(id)}">${esc(e[1])}</a><div class="m">${esc(e[2] || '')}${e[2] ? ' · ' : ''}${esc(e[3])} · ${esc(parts.join('; '))}</div>${st.over.length ? `<div class="m">${badge(st)}</div>` : ''}</li>`; }).join('')}</ul>
-        <p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library) and CourtListener, as on each case page’s Precedents panel.</p>`;
+        <p class="attrib" style="font-size:12.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library) and CourtListener, as on each case page’s Precedents panel.</p>`;
     });
   }
   // article pages: cases often cited with the ones this article's footnotes cite, that it does not cite itself

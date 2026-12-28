@@ -50,7 +50,7 @@ a.si-t.on { outline: 2.5px solid var(--ink); }
 .si-pick select { max-width: 260px; }
 .si-ask .input { flex: 0 1 320px; width: auto; }
 .si-cat h2 { margin-top: 8px; }
-.si-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 36px; margin-bottom: 26px; }
+.si-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 0 36px; margin-bottom: 26px; }
 .si-card { border-top: 1px solid var(--line); display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; color: var(--ink); text-decoration: none; }
 .si-card:hover { border-color: var(--line-2); text-decoration: none; }
 .si-card h3 { margin: 0 0 4px; font-size: 17px; }

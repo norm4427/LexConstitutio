@@ -103,6 +103,7 @@
   .back-btn { order: 0; }
   .topactions { order: 2; margin-left: auto; position: relative; }
   .topnav { display: none; }
+  .nav-toggle { display: inline-flex; }
 }
 @media (max-width: 860px) {
   .topbar-inner { padding: 10px 14px; }
@@ -117,6 +118,7 @@
   .brand-text { font-size: 17.5px; }
   .topactions { gap: 4px; }
   .topactions .nav-dd > a { padding-left: 6px; }
+  .topactions .pill[data-zero="1"] { display: none; }
 }
 @media (max-width: 375px) { .brand-text { font-size: 15.5px; } }
 html.embed .mobile-nav { display: none !important; }
