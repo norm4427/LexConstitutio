@@ -302,6 +302,10 @@ def one(r):
         day = early[-1]
     while items and re.fullmatch(r'\W*(?:STATE WATER RESOURCES CONTROL BOARD|STATE OF CALIFORNIA|/s/.*|.{1,40}, (?:Chair\w*|Vice.Chair\w*|Member|Chief|Director|Deputy Director.*|Executive Director)|.{0,24})\W*', text(items[-1][1]), re.I) and items[-1][2] > 1:
         items.pop()
+    while len(items) > 5 and doc['scan'] and len(text(items[0][1])) < 60 and readable(text(items[0][1])) < .7:       # a stamp or a crest on the cover
+        items.pop(0)
+    if r['id'] == 'wq-2000-01':       # its lists of dairies give farmers' names with their addresses
+        items = [x for x in items if len(re.findall(r'Dairy|Ranch|Farm', text(x[1]))) < 4 or len(re.findall(r'\b_*\d{3,5}\b', text(x[1]))) < 4]
     flat = [text(x[1]) for x in items]
     clear = readable(' '.join(flat)) if doc['scan'] else 1
     items = [[x[0], quiet(x[1], flat[i + 1] if i + 1 < len(flat) else ''), x[2]] for i, x in enumerate(items)]

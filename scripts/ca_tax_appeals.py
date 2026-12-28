@@ -216,7 +216,7 @@ def one(r):
 
 
 ZIP = re.compile(r'(?<=CA )9\d{4}(?:-\d{4})?|(?<=California )9\d{4}(?:-\d{4})?|(?<=California, )9\d{4}(?:-\d{4})?|(?<=Calif\. )9\d{4}(?:-\d{4})?')
-PHONE = re.compile(r'\(?\b(?:209|213|310|323|408|415|424|442|510|530|559|562|619|626|628|650|657|661|669|707|714|747|760|805|818|831|858|909|916|925|949|951)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b')
+PHONE = re.compile(r'\(?\b(?:209|213|310|323|408|415|424|442|510|530|559|562|619|626|628|650|657|661|669|707|714|747|760|805|818|831|858|909|916|925|949|951)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b|\(\d{3}\) ?\d{3}-\d{4}\b|(?<![\w-])(?<!No\. )\d{3}-\d{3}-\d{4}\b')
 quiet = lambda runs, after='': luba.quiet(runs, after, ZIP, PHONE, None, SUSPECT)
 SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:California|CA|Calif)\b(?!\.? ?(?:Code|App|Rptr|St|L))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+|(?<=California )9\d{4}")
 
