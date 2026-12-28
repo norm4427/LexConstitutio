@@ -1,0 +1,7135 @@
+[
+ {
+  "name": "analogues-1280-dark",
+  "h": 2243,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 183,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 14,
+   "21px": 1,
+   "14.5px": 36,
+   "12.5px": 3,
+   "13.5px": 102,
+   "27px": 1,
+   "15px": 2,
+   "22.5px": 2,
+   "13px": 22,
+   "15.5px": 1
+  },
+  "small24": 0,
+  "text": 4141,
+  "cssFontBytes": 75168,
+  "errs": []
+ },
+ {
+  "name": "analogues-1280-light",
+  "h": 2243,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Originalist's Corner"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 183,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 14,
+   "21px": 1,
+   "14.5px": 36,
+   "12.5px": 3,
+   "13.5px": 102,
+   "27px": 1,
+   "15px": 2,
+   "22.5px": 2,
+   "13px": 22,
+   "15.5px": 1
+  },
+  "small24": 0,
+  "text": 4141,
+  "cssFontBytes": 75168,
+  "errs": []
+ },
+ {
+  "name": "analogues-390-dark",
+  "h": 4924,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 176,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 13,
+   "17.5px": 1,
+   "14.5px": 30,
+   "12.5px": 3,
+   "13.5px": 102,
+   "27px": 1,
+   "15px": 2,
+   "22.5px": 2,
+   "13px": 22,
+   "15.5px": 1
+  },
+  "small24": 0,
+  "text": 4068,
+  "cssFontBytes": 78420,
+  "errs": []
+ },
+ {
+  "name": "analogues-390-light",
+  "h": 4924,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 176,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 13,
+   "17.5px": 1,
+   "14.5px": 30,
+   "12.5px": 3,
+   "13.5px": 102,
+   "27px": 1,
+   "15px": 2,
+   "22.5px": 2,
+   "13px": 22,
+   "15.5px": 1
+  },
+  "small24": 0,
+  "text": 4068,
+  "cssFontBytes": 75168,
+  "errs": []
+ },
+ {
+  "name": "article-1280-dark",
+  "h": 2848,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 184,
+   "\"Lex Schoolbook\"": 16
+  },
+  "sizes": {
+   "14px": 24,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 19,
+   "13.5px": 113,
+   "29px": 1,
+   "16px": 1,
+   "17px": 6,
+   "13px": 2,
+   "14.1661px": 1,
+   "15.5px": 10,
+   "12px": 1,
+   "15px": 3
+  },
+  "small24": 0,
+  "text": 5720,
+  "cssFontBytes": 63485,
+  "errs": []
+ },
+ {
+  "name": "article-1280-light",
+  "h": 2848,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Scholarship"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 184,
+   "\"Lex Schoolbook\"": 16
+  },
+  "sizes": {
+   "14px": 24,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 19,
+   "13.5px": 113,
+   "29px": 1,
+   "16px": 1,
+   "17px": 6,
+   "13px": 2,
+   "14.1661px": 1,
+   "15.5px": 10,
+   "12px": 1,
+   "15px": 3
+  },
+  "small24": 0,
+  "text": 5720,
+  "cssFontBytes": 32896,
+  "errs": []
+ },
+ {
+  "name": "article-390-dark",
+  "h": 5850,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 177,
+   "\"Lex Schoolbook\"": 16
+  },
+  "sizes": {
+   "14px": 23,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 19,
+   "13.5px": 113,
+   "29px": 1,
+   "16px": 1,
+   "17px": 6,
+   "13px": 2,
+   "14.1661px": 1,
+   "15.5px": 10,
+   "12px": 1,
+   "15px": 3
+  },
+  "small24": 0,
+  "text": 5647,
+  "cssFontBytes": 71537,
+  "errs": []
+ },
+ {
+  "name": "article-390-light",
+  "h": 5850,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 177,
+   "\"Lex Schoolbook\"": 16
+  },
+  "sizes": {
+   "14px": 23,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 19,
+   "13.5px": 113,
+   "29px": 1,
+   "16px": 1,
+   "17px": 6,
+   "13px": 2,
+   "14.1661px": 1,
+   "15.5px": 10,
+   "12px": 1,
+   "15px": 3
+  },
+  "small24": 0,
+  "text": 5647,
+  "cssFontBytes": 63485,
+  "errs": []
+ },
+ {
+  "name": "articles-1280-dark",
+  "h": 5584,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 772,
+   "\"Lex Schoolbook\"": 21,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 252,
+   "21px": 1,
+   "14.5px": 56,
+   "12.5px": 238,
+   "13.5px": 154,
+   "27px": 1,
+   "15px": 2,
+   "13px": 72,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 24471,
+  "cssFontBytes": 7056,
+  "errs": []
+ },
+ {
+  "name": "articles-1280-light",
+  "h": 5584,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Scholarship"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 772,
+   "\"Lex Schoolbook\"": 21,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 252,
+   "21px": 1,
+   "14.5px": 56,
+   "12.5px": 238,
+   "13.5px": 154,
+   "27px": 1,
+   "15px": 2,
+   "13px": 72,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 24471,
+  "cssFontBytes": 51196,
+  "errs": []
+ },
+ {
+  "name": "articles-390-dark",
+  "h": 14114,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 297,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 17,
+   "17.5px": 1,
+   "14.5px": 50,
+   "12.5px": 3,
+   "13.5px": 152,
+   "27px": 1,
+   "15px": 2,
+   "13px": 72,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 16750,
+  "cssFontBytes": 57114,
+  "errs": []
+ },
+ {
+  "name": "articles-390-light",
+  "h": 14114,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 297,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 17,
+   "17.5px": 1,
+   "14.5px": 50,
+   "12.5px": 3,
+   "13.5px": 152,
+   "27px": 1,
+   "15px": 2,
+   "13px": 72,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 16750,
+  "cssFontBytes": 67732,
+  "errs": []
+ },
+ {
+  "name": "ask-1280-dark",
+  "h": 1637,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 142,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 5,
+   "13.5px": 116,
+   "27px": 1,
+   "15px": 2,
+   "13px": 1
+  },
+  "small24": 0,
+  "text": 2651,
+  "cssFontBytes": 122787,
+  "errs": []
+ },
+ {
+  "name": "ask-1280-light",
+  "h": 1637,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Tools"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 142,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 5,
+   "13.5px": 116,
+   "27px": 1,
+   "15px": 2,
+   "13px": 1
+  },
+  "small24": 0,
+  "text": 2651,
+  "cssFontBytes": 106125,
+  "errs": []
+ },
+ {
+  "name": "ask-390-dark",
+  "h": 3068,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 135,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 5,
+   "13.5px": 116,
+   "27px": 1,
+   "13px": 1
+  },
+  "small24": 0,
+  "text": 2540,
+  "cssFontBytes": 62053,
+  "errs": []
+ },
+ {
+  "name": "ask-390-light",
+  "h": 3068,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 135,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 5,
+   "13.5px": 116,
+   "27px": 1,
+   "13px": 1
+  },
+  "small24": 0,
+  "text": 2540,
+  "cssFontBytes": 78952,
+  "errs": []
+ },
+ {
+  "name": "books-1280-dark",
+  "h": 4855,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 427,
+   "\"Lex Schoolbook\"": 61
+  },
+  "sizes": {
+   "14px": 16,
+   "21px": 8,
+   "14.5px": 14,
+   "12.5px": 256,
+   "13.5px": 114,
+   "27px": 1,
+   "15px": 61,
+   "13px": 18
+  },
+  "small24": 0,
+  "text": 7470,
+  "cssFontBytes": 67917,
+  "errs": []
+ },
+ {
+  "name": "books-1280-light",
+  "h": 4855,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Scholarship"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 427,
+   "\"Lex Schoolbook\"": 61
+  },
+  "sizes": {
+   "14px": 16,
+   "21px": 8,
+   "14.5px": 14,
+   "12.5px": 256,
+   "13.5px": 114,
+   "27px": 1,
+   "15px": 61,
+   "13px": 18
+  },
+  "small24": 0,
+  "text": 7470,
+  "cssFontBytes": 97030,
+  "errs": []
+ },
+ {
+  "name": "books-390-dark",
+  "h": 6185,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.86,
+    "stars",
+    "★★★★★"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 420,
+   "\"Lex Schoolbook\"": 61
+  },
+  "sizes": {
+   "14px": 15,
+   "17.5px": 1,
+   "14.5px": 8,
+   "12.5px": 256,
+   "13.5px": 114,
+   "27px": 1,
+   "15px": 61,
+   "21px": 7,
+   "13px": 18
+  },
+  "small24": 0,
+  "text": 7397,
+  "cssFontBytes": 100282,
+  "errs": []
+ },
+ {
+  "name": "books-390-light",
+  "h": 6185,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ],
+   [
+    2.22,
+    "stars",
+    "★★★★★"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 420,
+   "\"Lex Schoolbook\"": 61
+  },
+  "sizes": {
+   "14px": 15,
+   "17.5px": 1,
+   "14.5px": 8,
+   "12.5px": 256,
+   "13.5px": 114,
+   "27px": 1,
+   "15px": 61,
+   "21px": 7,
+   "13px": 18
+  },
+  "small24": 0,
+  "text": 7397,
+  "cssFontBytes": 39268,
+  "errs": []
+ },
+ {
+  "name": "browse-1280-light",
+  "h": 13540,
+  "overflowX": 0,
+  "shadow": 0,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "system-ui": 3,
+   "Georgia": 365
+  },
+  "sizes": {
+   "16px": 3,
+   "35.2px": 1,
+   "17.6px": 360,
+   "26.4px": 4
+  },
+  "small24": 0,
+  "text": 23976,
+  "cssFontBytes": 634,
+  "errs": []
+ },
+ {
+  "name": "browse-390-light",
+  "h": 23329,
+  "overflowX": 0,
+  "shadow": 0,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "system-ui": 3,
+   "Georgia": 365
+  },
+  "sizes": {
+   "16px": 3,
+   "35.2px": 1,
+   "17.6px": 360,
+   "26.4px": 4
+  },
+  "small24": 0,
+  "text": 23976,
+  "cssFontBytes": 634,
+  "errs": []
+ },
+ {
+  "name": "case-1280-dark",
+  "h": 5308,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 11,
+  "upper": 0,
+  "tiny": 3,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.97,
+    "B",
+    "Overrules"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.73,
+    "cit-i",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 950,
+   "\"Lex Schoolbook\"": 353
+  },
+  "sizes": {
+   "14px": 30,
+   "21px": 1,
+   "14.5px": 37,
+   "12.5px": 707,
+   "13.5px": 118,
+   "29px": 1,
+   "15px": 348,
+   "13px": 20,
+   "16px": 8,
+   "17px": 8,
+   "14.1661px": 2,
+   "16.5px": 1,
+   "19px": 1,
+   "11px": 3,
+   "15.5px": 14,
+   "12px": 1,
+   "12.4995px": 2,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 125729,
+  "cssFontBytes": 51671,
+  "errs": []
+ },
+ {
+  "name": "case-1280-light",
+  "h": 5308,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 11,
+  "upper": 0,
+  "tiny": 3,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ],
+   [
+    2.96,
+    "cit-i",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 950,
+   "\"Lex Schoolbook\"": 353
+  },
+  "sizes": {
+   "14px": 30,
+   "21px": 1,
+   "14.5px": 37,
+   "12.5px": 707,
+   "13.5px": 118,
+   "29px": 1,
+   "15px": 348,
+   "13px": 20,
+   "16px": 8,
+   "17px": 8,
+   "14.1661px": 2,
+   "16.5px": 1,
+   "19px": 1,
+   "11px": 3,
+   "15.5px": 14,
+   "12px": 1,
+   "12.4995px": 2,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 125729,
+  "cssFontBytes": 81210,
+  "errs": []
+ },
+ {
+  "name": "case-390-dark",
+  "h": 11192,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 11,
+  "upper": 0,
+  "tiny": 3,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.97,
+    "B",
+    "Overrules"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.73,
+    "cit-i",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 943,
+   "\"Lex Schoolbook\"": 353
+  },
+  "sizes": {
+   "14px": 29,
+   "17.5px": 1,
+   "14.5px": 31,
+   "12.5px": 707,
+   "13.5px": 117,
+   "29px": 1,
+   "15px": 348,
+   "13px": 21,
+   "16px": 8,
+   "17px": 8,
+   "14.1661px": 2,
+   "16.5px": 1,
+   "19px": 1,
+   "11px": 3,
+   "15.5px": 14,
+   "12px": 1,
+   "12.4995px": 2,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 125656,
+  "cssFontBytes": 84871,
+  "errs": []
+ },
+ {
+  "name": "case-390-light",
+  "h": 11192,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 11,
+  "upper": 0,
+  "tiny": 3,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    2.96,
+    "cit-i",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 943,
+   "\"Lex Schoolbook\"": 353
+  },
+  "sizes": {
+   "14px": 29,
+   "17.5px": 1,
+   "14.5px": 31,
+   "12.5px": 707,
+   "13.5px": 117,
+   "29px": 1,
+   "15px": 348,
+   "13px": 21,
+   "16px": 8,
+   "17px": 8,
+   "14.1661px": 2,
+   "16.5px": 1,
+   "19px": 1,
+   "11px": 3,
+   "15.5px": 14,
+   "12px": 1,
+   "12.4995px": 2,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 125656,
+  "cssFontBytes": 157239,
+  "errs": []
+ },
+ {
+  "name": "case-auth-1280-dark",
+  "h": 16354,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 2,
+  "upper": 0,
+  "tiny": 21,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.97,
+    "B",
+    "Overrules"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.73,
+    "cit-i",
+    "?"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1393,
+   "\"Lex Schoolbook\"": 541
+  },
+  "sizes": {
+   "14px": 25,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 1081,
+   "13.5px": 115,
+   "29px": 1,
+   "15px": 399,
+   "13px": 252,
+   "17px": 4,
+   "16px": 9,
+   "18px": 10,
+   "11.25px": 21
+  },
+  "small24": 0,
+  "text": 38047,
+  "cssFontBytes": 193814,
+  "errs": []
+ },
+ {
+  "name": "case-auth-1280-light",
+  "h": 16354,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 2,
+  "upper": 0,
+  "tiny": 21,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ],
+   [
+    2.96,
+    "cit-i",
+    "?"
+   ],
+   [
+    3.28,
+    "lcf lcf-o lcf-text toa-flag",
+    "Limited"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1393,
+   "\"Lex Schoolbook\"": 541
+  },
+  "sizes": {
+   "14px": 25,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 1081,
+   "13.5px": 115,
+   "29px": 1,
+   "15px": 399,
+   "13px": 252,
+   "17px": 4,
+   "16px": 9,
+   "18px": 10,
+   "11.25px": 21
+  },
+  "small24": 0,
+  "text": 38047,
+  "cssFontBytes": 65228,
+  "errs": []
+ },
+ {
+  "name": "case-auth-390-dark",
+  "h": 32322,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 2,
+  "upper": 0,
+  "tiny": 21,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.97,
+    "B",
+    "Overrules"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.37,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.73,
+    "cit-i",
+    "?"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ],
+   [
+    3.4,
+    "lcf lcf-a lcf-text toa-flag",
+    "Relies on overruled precedent"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1386,
+   "\"Lex Schoolbook\"": 541
+  },
+  "sizes": {
+   "14px": 24,
+   "17.5px": 1,
+   "14.5px": 10,
+   "12.5px": 1081,
+   "13.5px": 114,
+   "29px": 1,
+   "15px": 399,
+   "13px": 253,
+   "17px": 4,
+   "16px": 9,
+   "18px": 10,
+   "11.25px": 21
+  },
+  "small24": 0,
+  "text": 37974,
+  "cssFontBytes": 220386,
+  "errs": []
+ },
+ {
+  "name": "case-auth-390-light",
+  "h": 32322,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 2,
+  "upper": 0,
+  "tiny": 21,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    2.96,
+    "cit-i",
+    "?"
+   ],
+   [
+    3.28,
+    "lcf lcf-o lcf-text toa-flag",
+    "Limited"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1386,
+   "\"Lex Schoolbook\"": 541
+  },
+  "sizes": {
+   "14px": 24,
+   "17.5px": 1,
+   "14.5px": 10,
+   "12.5px": 1081,
+   "13.5px": 114,
+   "29px": 1,
+   "15px": 399,
+   "13px": 253,
+   "17px": 4,
+   "16px": 9,
+   "18px": 10,
+   "11.25px": 21
+  },
+  "small24": 0,
+  "text": 37974,
+  "cssFontBytes": 139891,
+  "errs": []
+ },
+ {
+  "name": "check-1280-dark",
+  "h": 1737,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 129,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 15,
+   "12.5px": 2,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1
+  },
+  "small24": 0,
+  "text": 2432,
+  "cssFontBytes": 36237,
+  "errs": []
+ },
+ {
+  "name": "check-1280-light",
+  "h": 1737,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Tools"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 129,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 15,
+   "12.5px": 2,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1
+  },
+  "small24": 0,
+  "text": 2432,
+  "cssFontBytes": 50167,
+  "errs": []
+ },
+ {
+  "name": "check-390-dark",
+  "h": 3108,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 122,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 9,
+   "12.5px": 2,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1
+  },
+  "small24": 0,
+  "text": 2359,
+  "cssFontBytes": 80309,
+  "errs": []
+ },
+ {
+  "name": "check-390-light",
+  "h": 3108,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 122,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 9,
+   "12.5px": 2,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1
+  },
+  "small24": 0,
+  "text": 2359,
+  "cssFontBytes": 33505,
+  "errs": []
+ },
+ {
+  "name": "circuits-1280-dark",
+  "h": 5114,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 299,
+   "\"Lex Schoolbook\"": 25
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 2,
+   "14.5px": 38,
+   "12.5px": 29,
+   "13.5px": 132,
+   "27px": 1,
+   "15px": 16,
+   "13px": 73,
+   "18px": 24
+  },
+  "small24": 0,
+  "text": 7073,
+  "cssFontBytes": 54307,
+  "errs": []
+ },
+ {
+  "name": "circuits-1280-light",
+  "h": 5114,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 299,
+   "\"Lex Schoolbook\"": 25
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 2,
+   "14.5px": 38,
+   "12.5px": 29,
+   "13.5px": 132,
+   "27px": 1,
+   "15px": 16,
+   "13px": 73,
+   "18px": 24
+  },
+  "small24": 0,
+  "text": 7073,
+  "cssFontBytes": 42576,
+  "errs": []
+ },
+ {
+  "name": "circuits-390-dark",
+  "h": 9732,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 279,
+   "\"Lex Schoolbook\"": 25
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 32,
+   "12.5px": 16,
+   "13.5px": 132,
+   "27px": 1,
+   "15px": 16,
+   "13px": 73,
+   "21px": 1,
+   "18px": 24
+  },
+  "small24": 0,
+  "text": 6294,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "circuits-390-light",
+  "h": 9732,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 279,
+   "\"Lex Schoolbook\"": 25
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 32,
+   "12.5px": 16,
+   "13.5px": 132,
+   "27px": 1,
+   "15px": 16,
+   "13px": 73,
+   "21px": 1,
+   "18px": 24
+  },
+  "small24": 0,
+  "text": 6294,
+  "cssFontBytes": 52241,
+  "errs": []
+ },
+ {
+  "name": "code-1280-dark",
+  "h": 3393,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 359,
+   "\"Lex Schoolbook\"": 56
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 72,
+   "12.5px": 115,
+   "13.5px": 158,
+   "27px": 1,
+   "15px": 2,
+   "20px": 2,
+   "17px": 55
+  },
+  "small24": 0,
+  "text": 8043,
+  "cssFontBytes": 79271,
+  "errs": []
+ },
+ {
+  "name": "code-1280-light",
+  "h": 3393,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Statutes"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 359,
+   "\"Lex Schoolbook\"": 56
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 72,
+   "12.5px": 115,
+   "13.5px": 158,
+   "27px": 1,
+   "15px": 2,
+   "20px": 2,
+   "17px": 55
+  },
+  "small24": 0,
+  "text": 8043,
+  "cssFontBytes": 62550,
+  "errs": []
+ },
+ {
+  "name": "code-390-dark",
+  "h": 8384,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 352,
+   "\"Lex Schoolbook\"": 56
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 66,
+   "12.5px": 115,
+   "13.5px": 158,
+   "27px": 1,
+   "15px": 2,
+   "20px": 2,
+   "17px": 55
+  },
+  "small24": 0,
+  "text": 7970,
+  "cssFontBytes": 108899,
+  "errs": []
+ },
+ {
+  "name": "code-390-light",
+  "h": 8384,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 352,
+   "\"Lex Schoolbook\"": 56
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 66,
+   "12.5px": 115,
+   "13.5px": 158,
+   "27px": 1,
+   "15px": 2,
+   "20px": 2,
+   "17px": 55
+  },
+  "small24": 0,
+  "text": 7970,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "code-sec-1280-dark",
+  "h": 5408,
+  "overflowX": 0,
+  "shadow": 4,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 4,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 519,
+   "\"Lex Schoolbook\"": 49
+  },
+  "sizes": {
+   "14px": 71,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 47,
+   "13px": 12,
+   "13.5px": 364,
+   "25px": 1,
+   "15px": 6,
+   "16.5px": 1,
+   "17px": 1,
+   "19px": 1,
+   "11px": 4,
+   "15.5px": 40,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 22228,
+  "cssFontBytes": 101611,
+  "errs": []
+ },
+ {
+  "name": "code-sec-1280-light",
+  "h": 5408,
+  "overflowX": 0,
+  "shadow": 4,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 4,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Statutes"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 519,
+   "\"Lex Schoolbook\"": 49
+  },
+  "sizes": {
+   "14px": 71,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 47,
+   "13px": 12,
+   "13.5px": 364,
+   "25px": 1,
+   "15px": 6,
+   "16.5px": 1,
+   "17px": 1,
+   "19px": 1,
+   "11px": 4,
+   "15.5px": 40,
+   "22px": 1
+  },
+  "small24": 0,
+  "text": 22228,
+  "cssFontBytes": 88001,
+  "errs": []
+ },
+ {
+  "name": "code-sec-390-dark",
+  "h": 9232,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 4,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 266,
+   "\"Lex Schoolbook\"": 49
+  },
+  "sizes": {
+   "14px": 69,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 47,
+   "13px": 12,
+   "13.5px": 120,
+   "25px": 1,
+   "15px": 6,
+   "16.5px": 1,
+   "17px": 1,
+   "19px": 1,
+   "11px": 4,
+   "15.5px": 40
+  },
+  "small24": 0,
+  "text": 10878,
+  "cssFontBytes": 91427,
+  "errs": []
+ },
+ {
+  "name": "code-sec-390-light",
+  "h": 9232,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 4,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 266,
+   "\"Lex Schoolbook\"": 49
+  },
+  "sizes": {
+   "14px": 69,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 47,
+   "13px": 12,
+   "13.5px": 120,
+   "25px": 1,
+   "15px": 6,
+   "16.5px": 1,
+   "17px": 1,
+   "19px": 1,
+   "11px": 4,
+   "15.5px": 40
+  },
+  "small24": 0,
+  "text": 10878,
+  "cssFontBytes": 103551,
+  "errs": []
+ },
+ {
+  "name": "constitution-1280-dark",
+  "h": 21686,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 314,
+   "\"Lex Schoolbook\"": 213
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 13,
+   "12.5px": 148,
+   "13.5px": 103,
+   "27px": 1,
+   "15px": 42,
+   "19.5px": 11,
+   "16.5px": 170,
+   "17px": 1,
+   "13px": 28
+  },
+  "small24": 0,
+  "text": 54076,
+  "cssFontBytes": 61486,
+  "errs": []
+ },
+ {
+  "name": "constitution-1280-light",
+  "h": 21686,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Originalist's Corner"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 314,
+   "\"Lex Schoolbook\"": 213
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 13,
+   "12.5px": 148,
+   "13.5px": 103,
+   "27px": 1,
+   "15px": 42,
+   "19.5px": 11,
+   "16.5px": 170,
+   "17px": 1,
+   "13px": 28
+  },
+  "small24": 0,
+  "text": 54076,
+  "cssFontBytes": 80147,
+  "errs": []
+ },
+ {
+  "name": "constitution-390-dark",
+  "h": 40667,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 307,
+   "\"Lex Schoolbook\"": 213
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 7,
+   "12.5px": 148,
+   "13.5px": 103,
+   "27px": 1,
+   "15px": 42,
+   "19.5px": 11,
+   "16.5px": 170,
+   "17px": 1,
+   "13px": 28
+  },
+  "small24": 0,
+  "text": 54003,
+  "cssFontBytes": 59863,
+  "errs": []
+ },
+ {
+  "name": "constitution-390-light",
+  "h": 40667,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 307,
+   "\"Lex Schoolbook\"": 213
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 7,
+   "12.5px": 148,
+   "13.5px": 103,
+   "27px": 1,
+   "15px": 42,
+   "19.5px": 11,
+   "16.5px": 170,
+   "17px": 1,
+   "13px": 28
+  },
+  "small24": 0,
+  "text": 54003,
+  "cssFontBytes": 54239,
+  "errs": []
+ },
+ {
+  "name": "corner-1280-dark",
+  "h": 4523,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 594,
+   "\"Lex Schoolbook\"": 93
+  },
+  "sizes": {
+   "14px": 98,
+   "21px": 3,
+   "14.5px": 137,
+   "12.5px": 2,
+   "13.5px": 222,
+   "27px": 1,
+   "15px": 8,
+   "16px": 37,
+   "22px": 5,
+   "13px": 87,
+   "17px": 87
+  },
+  "small24": 0,
+  "text": 29350,
+  "cssFontBytes": 61925,
+  "errs": []
+ },
+ {
+  "name": "corner-1280-light",
+  "h": 4523,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Originalist's Corner"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 594,
+   "\"Lex Schoolbook\"": 93
+  },
+  "sizes": {
+   "14px": 98,
+   "21px": 3,
+   "14.5px": 137,
+   "12.5px": 2,
+   "13.5px": 222,
+   "27px": 1,
+   "15px": 8,
+   "16px": 37,
+   "22px": 5,
+   "13px": 87,
+   "17px": 87
+  },
+  "small24": 0,
+  "text": 29350,
+  "cssFontBytes": 105760,
+  "errs": []
+ },
+ {
+  "name": "corner-390-dark",
+  "h": 8703,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 587,
+   "\"Lex Schoolbook\"": 93
+  },
+  "sizes": {
+   "14px": 97,
+   "17.5px": 1,
+   "14.5px": 131,
+   "12.5px": 2,
+   "13.5px": 222,
+   "27px": 1,
+   "15px": 8,
+   "21px": 2,
+   "16px": 37,
+   "22px": 5,
+   "13px": 87,
+   "17px": 87
+  },
+  "small24": 0,
+  "text": 29277,
+  "cssFontBytes": 78587,
+  "errs": []
+ },
+ {
+  "name": "corner-390-light",
+  "h": 8703,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 587,
+   "\"Lex Schoolbook\"": 93
+  },
+  "sizes": {
+   "14px": 97,
+   "17.5px": 1,
+   "14.5px": 131,
+   "12.5px": 2,
+   "13.5px": 222,
+   "27px": 1,
+   "15px": 8,
+   "21px": 2,
+   "16px": 37,
+   "22px": 5,
+   "13px": 87,
+   "17px": 87
+  },
+  "small24": 0,
+  "text": 29277,
+  "cssFontBytes": 51250,
+  "errs": []
+ },
+ {
+  "name": "coverage-1280-dark",
+  "h": 7739,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    3.96,
+    "cv-c",
+    "10,178"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,171"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,186"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,229"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 854,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 43,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 25,
+   "13.5px": 767,
+   "27px": 1,
+   "15px": 1,
+   "20px": 10
+  },
+  "small24": 0,
+  "text": 12104,
+  "cssFontBytes": 7056,
+  "errs": []
+ },
+ {
+  "name": "coverage-1280-light",
+  "h": 7739,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 854,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 43,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 25,
+   "13.5px": 767,
+   "27px": 1,
+   "15px": 1,
+   "20px": 10
+  },
+  "small24": 0,
+  "text": 12104,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "coverage-390-dark",
+  "h": 11819,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    3.96,
+    "cv-c",
+    "10,178"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,171"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,186"
+   ],
+   [
+    4.49,
+    "cv-c",
+    "8,229"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 847,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 42,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 25,
+   "13.5px": 767,
+   "27px": 1,
+   "15px": 1,
+   "20px": 10
+  },
+  "small24": 0,
+  "text": 12031,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "coverage-390-light",
+  "h": 11819,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 847,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 42,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 25,
+   "13.5px": 767,
+   "27px": 1,
+   "15px": 1,
+   "20px": 10
+  },
+  "small24": 0,
+  "text": 12031,
+  "cssFontBytes": 97030,
+  "errs": []
+ },
+ {
+  "name": "docket-1280-dark",
+  "h": 11974,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 1,
+  "pill": 0,
+  "upper": 6,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 667,
+   "\"Lex Schoolbook\"": 74
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 4,
+   "14.5px": 58,
+   "12.5px": 42,
+   "13.5px": 362,
+   "27px": 1,
+   "15px": 52,
+   "16px": 4,
+   "13px": 122,
+   "17.55px": 4,
+   "12px": 37,
+   "18px": 46
+  },
+  "small24": 0,
+  "text": 23449,
+  "cssFontBytes": 66812,
+  "errs": []
+ },
+ {
+  "name": "docket-1280-light",
+  "h": 11974,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 1,
+  "pill": 0,
+  "upper": 6,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 667,
+   "\"Lex Schoolbook\"": 74
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 4,
+   "14.5px": 58,
+   "12.5px": 42,
+   "13.5px": 362,
+   "27px": 1,
+   "15px": 52,
+   "16px": 4,
+   "13px": 122,
+   "17.55px": 4,
+   "12px": 37,
+   "18px": 46
+  },
+  "small24": 0,
+  "text": 23449,
+  "cssFontBytes": 56968,
+  "errs": []
+ },
+ {
+  "name": "docket-390-dark",
+  "h": 26925,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 1,
+  "pill": 0,
+  "upper": 6,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 660,
+   "\"Lex Schoolbook\"": 74
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 52,
+   "12.5px": 42,
+   "13.5px": 362,
+   "27px": 1,
+   "15px": 52,
+   "21px": 3,
+   "16px": 4,
+   "13px": 122,
+   "17.55px": 4,
+   "12px": 37,
+   "18px": 46
+  },
+  "small24": 0,
+  "text": 23376,
+  "cssFontBytes": 104811,
+  "errs": []
+ },
+ {
+  "name": "docket-390-light",
+  "h": 26925,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 1,
+  "pill": 0,
+  "upper": 6,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 660,
+   "\"Lex Schoolbook\"": 74
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 52,
+   "12.5px": 42,
+   "13.5px": 362,
+   "27px": 1,
+   "15px": 52,
+   "21px": 3,
+   "16px": 4,
+   "13px": 122,
+   "17.55px": 4,
+   "12px": 37,
+   "18px": 46
+  },
+  "small24": 0,
+  "text": 23376,
+  "cssFontBytes": 89359,
+  "errs": []
+ },
+ {
+  "name": "doctrine-1280-dark",
+  "h": 6371,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 324,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 16,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 143,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 14,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 16211,
+  "cssFontBytes": 142716,
+  "errs": []
+ },
+ {
+  "name": "doctrine-1280-light",
+  "h": 6371,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 324,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 16,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 143,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 14,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 16211,
+  "cssFontBytes": 102716,
+  "errs": []
+ },
+ {
+  "name": "doctrine-390-dark",
+  "h": 12230,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 317,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 15,
+   "17.5px": 1,
+   "14.5px": 14,
+   "12.5px": 143,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 10,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 15111,
+  "cssFontBytes": 96890,
+  "errs": []
+ },
+ {
+  "name": "doctrine-390-light",
+  "h": 12230,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 317,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 15,
+   "17.5px": 1,
+   "14.5px": 14,
+   "12.5px": 143,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 10,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 15111,
+  "cssFontBytes": 122110,
+  "errs": []
+ },
+ {
+  "name": "doctrines-1280-dark",
+  "h": 3364,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 298,
+   "\"Lex Schoolbook\"": 35
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 72,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "17px": 8,
+   "15.5px": 34,
+   "13px": 91
+  },
+  "small24": 0,
+  "text": 9900,
+  "cssFontBytes": 83159,
+  "errs": []
+ },
+ {
+  "name": "doctrines-1280-light",
+  "h": 3364,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 298,
+   "\"Lex Schoolbook\"": 35
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 72,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "17px": 8,
+   "15.5px": 34,
+   "13px": 91
+  },
+  "small24": 0,
+  "text": 9900,
+  "cssFontBytes": 45716,
+  "errs": []
+ },
+ {
+  "name": "doctrines-390-dark",
+  "h": 8080,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 291,
+   "\"Lex Schoolbook\"": 35
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 10,
+   "12.5px": 72,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "17px": 8,
+   "15.5px": 34,
+   "13px": 91
+  },
+  "small24": 0,
+  "text": 9827,
+  "cssFontBytes": 22425,
+  "errs": []
+ },
+ {
+  "name": "doctrines-390-light",
+  "h": 8080,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 291,
+   "\"Lex Schoolbook\"": 35
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 10,
+   "12.5px": 72,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "17px": 8,
+   "15.5px": 34,
+   "13px": 91
+  },
+  "small24": 0,
+  "text": 9827,
+  "cssFontBytes": 32026,
+  "errs": []
+ },
+ {
+  "name": "guide-1280-dark",
+  "h": 3612,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 236,
+   "\"Lex Schoolbook\"": 15
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 7,
+   "14.5px": 50,
+   "12.5px": 2,
+   "27px": 1,
+   "15px": 5,
+   "16px": 48,
+   "13.5px": 129
+  },
+  "small24": 0,
+  "text": 7658,
+  "cssFontBytes": 71038,
+  "errs": []
+ },
+ {
+  "name": "guide-1280-light",
+  "h": 3612,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 236,
+   "\"Lex Schoolbook\"": 15
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 7,
+   "14.5px": 50,
+   "12.5px": 2,
+   "27px": 1,
+   "15px": 5,
+   "16px": 48,
+   "13.5px": 129
+  },
+  "small24": 0,
+  "text": 7658,
+  "cssFontBytes": 86657,
+  "errs": []
+ },
+ {
+  "name": "guide-390-dark",
+  "h": 7579,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 229,
+   "\"Lex Schoolbook\"": 15
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 44,
+   "12.5px": 2,
+   "27px": 1,
+   "15px": 5,
+   "21px": 6,
+   "16px": 48,
+   "13.5px": 129
+  },
+  "small24": 0,
+  "text": 7585,
+  "cssFontBytes": 88654,
+  "errs": []
+ },
+ {
+  "name": "guide-390-light",
+  "h": 7579,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 229,
+   "\"Lex Schoolbook\"": 15
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 44,
+   "12.5px": 2,
+   "27px": 1,
+   "15px": 5,
+   "21px": 6,
+   "16px": 48,
+   "13.5px": 129
+  },
+  "small24": 0,
+  "text": 7585,
+  "cssFontBytes": 71167,
+  "errs": []
+ },
+ {
+  "name": "home-1280-dark",
+  "h": 1459,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 114,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "15px": 1,
+   "13.5px": 95
+  },
+  "small24": 0,
+  "text": 1959,
+  "cssFontBytes": 91384,
+  "errs": [
+   "ReferenceError: journalName is not defined"
+  ]
+ },
+ {
+  "name": "home-1280-light",
+  "h": 1459,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 114,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "15px": 1,
+   "13.5px": 95
+  },
+  "small24": 0,
+  "text": 1959,
+  "cssFontBytes": 156219,
+  "errs": [
+   "ReferenceError: journalName is not defined"
+  ]
+ },
+ {
+  "name": "home-390-dark",
+  "h": 2693,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 107,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 2,
+   "15px": 1,
+   "13.5px": 95
+  },
+  "small24": 0,
+  "text": 1886,
+  "cssFontBytes": 91225,
+  "errs": [
+   "ReferenceError: journalName is not defined"
+  ]
+ },
+ {
+  "name": "home-390-light",
+  "h": 2693,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 107,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 2,
+   "15px": 1,
+   "13.5px": 95
+  },
+  "small24": 0,
+  "text": 1886,
+  "cssFontBytes": 51667,
+  "errs": [
+   "ReferenceError: journalName is not defined"
+  ]
+ },
+ {
+  "name": "impact-1280-dark",
+  "h": 3556,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 298,
+   "\"Lex Schoolbook\"": 38
+  },
+  "sizes": {
+   "14px": 21,
+   "21px": 1,
+   "14.5px": 14,
+   "12.5px": 15,
+   "13.5px": 167,
+   "27px": 1,
+   "15px": 28,
+   "13px": 27,
+   "15.5px": 12,
+   "17px": 25,
+   "16px": 25
+  },
+  "small24": 0,
+  "text": 12424,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "impact-1280-light",
+  "h": 3556,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Scholarship"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 298,
+   "\"Lex Schoolbook\"": 38
+  },
+  "sizes": {
+   "14px": 21,
+   "21px": 1,
+   "14.5px": 14,
+   "12.5px": 15,
+   "13.5px": 167,
+   "27px": 1,
+   "15px": 28,
+   "13px": 27,
+   "15.5px": 12,
+   "17px": 25,
+   "16px": 25
+  },
+  "small24": 0,
+  "text": 12424,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "impact-390-dark",
+  "h": 7410,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 261,
+   "\"Lex Schoolbook\"": 26
+  },
+  "sizes": {
+   "14px": 16,
+   "17.5px": 1,
+   "14.5px": 8,
+   "12.5px": 3,
+   "13.5px": 153,
+   "27px": 1,
+   "15px": 28,
+   "13px": 27,
+   "17px": 25,
+   "16px": 25
+  },
+  "small24": 0,
+  "text": 5141,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "impact-390-light",
+  "h": 7410,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 261,
+   "\"Lex Schoolbook\"": 26
+  },
+  "sizes": {
+   "14px": 16,
+   "17.5px": 1,
+   "14.5px": 8,
+   "12.5px": 3,
+   "13.5px": 153,
+   "27px": 1,
+   "15px": 28,
+   "13px": 27,
+   "17px": 25,
+   "16px": 25
+  },
+  "small24": 0,
+  "text": 5141,
+  "cssFontBytes": 35705,
+  "errs": []
+ },
+ {
+  "name": "justice-1280-dark",
+  "h": 10761,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 304,
+  "upper": 0,
+  "tiny": 84,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 1,
+  "arrows": 4,
+  "low": [],
+  "fonts": {
+   "Franklin": 2026,
+   "\"Lex Schoolbook\"": 329
+  },
+  "sizes": {
+   "14px": 386,
+   "21px": 6,
+   "14.5px": 19,
+   "12.5px": 681,
+   "13.5px": 396,
+   "27px": 1,
+   "15px": 241,
+   "13px": 23,
+   "12px": 200,
+   "16px": 1,
+   "15.5px": 316,
+   "11.6662px": 76,
+   "11.2495px": 8,
+   "19px": 1
+  },
+  "small24": 0,
+  "text": 22712,
+  "cssFontBytes": 89998,
+  "errs": []
+ },
+ {
+  "name": "justice-1280-light",
+  "h": 10751,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 304,
+  "upper": 0,
+  "tiny": 84,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 1,
+  "arrows": 4,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 2026,
+   "\"Lex Schoolbook\"": 329
+  },
+  "sizes": {
+   "14px": 386,
+   "21px": 6,
+   "14.5px": 19,
+   "12.5px": 681,
+   "13.5px": 396,
+   "27px": 1,
+   "15px": 241,
+   "13px": 23,
+   "12px": 200,
+   "16px": 1,
+   "15.5px": 316,
+   "11.6662px": 76,
+   "11.2495px": 8,
+   "19px": 1
+  },
+  "small24": 0,
+  "text": 22713,
+  "cssFontBytes": 58193,
+  "errs": []
+ },
+ {
+  "name": "justice-390-dark",
+  "h": 20874,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 304,
+  "upper": 0,
+  "tiny": 84,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 1,
+  "arrows": 4,
+  "low": [],
+  "fonts": {
+   "Franklin": 2013,
+   "\"Lex Schoolbook\"": 329
+  },
+  "sizes": {
+   "14px": 313,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 747,
+   "13.5px": 396,
+   "27px": 1,
+   "15px": 241,
+   "13px": 23,
+   "12px": 200,
+   "16px": 1,
+   "15.5px": 316,
+   "11.6662px": 76,
+   "11.2495px": 8,
+   "19px": 1,
+   "21px": 5
+  },
+  "small24": 0,
+  "text": 22626,
+  "cssFontBytes": 76650,
+  "errs": []
+ },
+ {
+  "name": "justice-390-light",
+  "h": 20874,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 304,
+  "upper": 0,
+  "tiny": 84,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 1,
+  "arrows": 4,
+  "low": [],
+  "fonts": {
+   "Franklin": 2013,
+   "\"Lex Schoolbook\"": 329
+  },
+  "sizes": {
+   "14px": 313,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 747,
+   "13.5px": 396,
+   "27px": 1,
+   "15px": 241,
+   "13px": 23,
+   "12px": 200,
+   "16px": 1,
+   "15.5px": 316,
+   "11.6662px": 76,
+   "11.2495px": 8,
+   "19px": 1,
+   "21px": 5
+  },
+  "small24": 0,
+  "text": 22626,
+  "cssFontBytes": 103823,
+  "errs": []
+ },
+ {
+  "name": "learn-1280-dark",
+  "h": 1755,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 132,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 8,
+   "16px": 7
+  },
+  "small24": 0,
+  "text": 2993,
+  "cssFontBytes": 35131,
+  "errs": []
+ },
+ {
+  "name": "learn-1280-light",
+  "h": 1755,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 132,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 8,
+   "16px": 7
+  },
+  "small24": 0,
+  "text": 2993,
+  "cssFontBytes": 52822,
+  "errs": []
+ },
+ {
+  "name": "learn-390-dark",
+  "h": 3328,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 125,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 2,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 8,
+   "16px": 7
+  },
+  "small24": 0,
+  "text": 2920,
+  "cssFontBytes": 12188,
+  "errs": []
+ },
+ {
+  "name": "learn-390-light",
+  "h": 3328,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 125,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 2,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 8,
+   "16px": 7
+  },
+  "small24": 0,
+  "text": 2920,
+  "cssFontBytes": 22550,
+  "errs": []
+ },
+ {
+  "name": "library-1280-dark",
+  "h": 4896,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 594,
+   "\"Lex Schoolbook\"": 158
+  },
+  "sizes": {
+   "14px": 20,
+   "21px": 5,
+   "14.5px": 13,
+   "12.5px": 2,
+   "13.5px": 389,
+   "27px": 1,
+   "15px": 19,
+   "22px": 11,
+   "13px": 146,
+   "17px": 146
+  },
+  "small24": 0,
+  "text": 22451,
+  "cssFontBytes": 81462,
+  "errs": []
+ },
+ {
+  "name": "library-1280-light",
+  "h": 4896,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Originalist's Corner"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 594,
+   "\"Lex Schoolbook\"": 158
+  },
+  "sizes": {
+   "14px": 20,
+   "21px": 5,
+   "14.5px": 13,
+   "12.5px": 2,
+   "13.5px": 389,
+   "27px": 1,
+   "15px": 19,
+   "22px": 11,
+   "13px": 146,
+   "17px": 146
+  },
+  "small24": 0,
+  "text": 22451,
+  "cssFontBytes": 61925,
+  "errs": []
+ },
+ {
+  "name": "library-390-dark",
+  "h": 7455,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 587,
+   "\"Lex Schoolbook\"": 158
+  },
+  "sizes": {
+   "14px": 19,
+   "17.5px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "13.5px": 389,
+   "27px": 1,
+   "15px": 19,
+   "21px": 4,
+   "22px": 11,
+   "13px": 146,
+   "17px": 146
+  },
+  "small24": 0,
+  "text": 22378,
+  "cssFontBytes": 81058,
+  "errs": []
+ },
+ {
+  "name": "library-390-light",
+  "h": 7455,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 587,
+   "\"Lex Schoolbook\"": 158
+  },
+  "sizes": {
+   "14px": 19,
+   "17.5px": 1,
+   "14.5px": 7,
+   "12.5px": 2,
+   "13.5px": 389,
+   "27px": 1,
+   "15px": 19,
+   "21px": 4,
+   "22px": 11,
+   "13px": 146,
+   "17px": 146
+  },
+  "small24": 0,
+  "text": 22378,
+  "cssFontBytes": 83221,
+  "errs": []
+ },
+ {
+  "name": "overruled-1280-dark",
+  "h": 20866,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 5,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 43,
+  "arrows": 0,
+  "low": [
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 3291,
+   "\"Lex Schoolbook\"": 36
+  },
+  "sizes": {
+   "14px": 12,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 614,
+   "13.5px": 2604,
+   "27px": 1,
+   "15px": 30,
+   "13px": 10,
+   "18px": 1,
+   "15.5px": 35,
+   "16px": 1
+  },
+  "small24": 0,
+  "text": 50697,
+  "cssFontBytes": 116391,
+  "errs": []
+ },
+ {
+  "name": "overruled-1280-light",
+  "h": 20866,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 5,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 43,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 3291,
+   "\"Lex Schoolbook\"": 36
+  },
+  "sizes": {
+   "14px": 12,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 614,
+   "13.5px": 2604,
+   "27px": 1,
+   "15px": 30,
+   "13px": 10,
+   "18px": 1,
+   "15.5px": 35,
+   "16px": 1
+  },
+  "small24": 0,
+  "text": 50697,
+  "cssFontBytes": 72516,
+  "errs": []
+ },
+ {
+  "name": "overruled-390-dark",
+  "h": 89380,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 5,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 43,
+  "arrows": 0,
+  "low": [
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.96,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    3.11,
+    "ov-v v2",
+    "✓"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 3278,
+   "\"Lex Schoolbook\"": 36
+  },
+  "sizes": {
+   "14px": 11,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 1859,
+   "13.5px": 1353,
+   "27px": 1,
+   "15px": 30,
+   "13px": 10,
+   "18px": 1,
+   "15.5px": 35,
+   "16px": 1
+  },
+  "small24": 0,
+  "text": 50413,
+  "cssFontBytes": 55808,
+  "errs": []
+ },
+ {
+  "name": "overruled-390-light",
+  "h": 89380,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 5,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 43,
+  "arrows": 0,
+  "low": [
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ],
+   [
+    4.18,
+    "ov-v v1",
+    "?"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 3278,
+   "\"Lex Schoolbook\"": 36
+  },
+  "sizes": {
+   "14px": 11,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 1859,
+   "13.5px": 1353,
+   "27px": 1,
+   "15px": 30,
+   "13px": 10,
+   "18px": 1,
+   "15.5px": 35,
+   "16px": 1
+  },
+  "small24": 0,
+  "text": 50413,
+  "cssFontBytes": 57101,
+  "errs": []
+ },
+ {
+  "name": "pages-1280-dark",
+  "h": 3441,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 332,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 27,
+   "13.5px": 189,
+   "27px": 1,
+   "15px": 92,
+   "19px": 7
+  },
+  "small24": 0,
+  "text": 7837,
+  "cssFontBytes": 52241,
+  "errs": []
+ },
+ {
+  "name": "pages-1280-light",
+  "h": 3441,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Tools"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 332,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 7,
+   "12.5px": 27,
+   "13.5px": 189,
+   "27px": 1,
+   "15px": 92,
+   "19px": 7
+  },
+  "small24": 0,
+  "text": 7837,
+  "cssFontBytes": 67820,
+  "errs": []
+ },
+ {
+  "name": "pages-390-dark",
+  "h": 8904,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 325,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 27,
+   "13.5px": 189,
+   "27px": 1,
+   "15px": 92,
+   "19px": 7
+  },
+  "small24": 0,
+  "text": 7764,
+  "cssFontBytes": 97030,
+  "errs": []
+ },
+ {
+  "name": "pages-390-light",
+  "h": 8904,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 325,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 1,
+   "12.5px": 27,
+   "13.5px": 189,
+   "27px": 1,
+   "15px": 92,
+   "19px": 7
+  },
+  "small24": 0,
+  "text": 7764,
+  "cssFontBytes": 35705,
+  "errs": []
+ },
+ {
+  "name": "quiz-1280-dark",
+  "h": 4074,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 661,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 115,
+   "21px": 1,
+   "14.5px": 17,
+   "12.5px": 211,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "22px": 2,
+   "15.5px": 50,
+   "18px": 9,
+   "13px": 155
+  },
+  "small24": 0,
+  "text": 5623,
+  "cssFontBytes": 20029,
+  "errs": []
+ },
+ {
+  "name": "quiz-1280-light",
+  "h": 4074,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 661,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 115,
+   "21px": 1,
+   "14.5px": 17,
+   "12.5px": 211,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "22px": 2,
+   "15.5px": 50,
+   "18px": 9,
+   "13px": 155
+  },
+  "small24": 0,
+  "text": 5623,
+  "cssFontBytes": 35705,
+  "errs": []
+ },
+ {
+  "name": "quiz-390-dark",
+  "h": 6981,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 654,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 114,
+   "17.5px": 1,
+   "14.5px": 11,
+   "12.5px": 211,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "22px": 2,
+   "15.5px": 50,
+   "18px": 9,
+   "13px": 155
+  },
+  "small24": 0,
+  "text": 5550,
+  "cssFontBytes": 7056,
+  "errs": []
+ },
+ {
+  "name": "quiz-390-light",
+  "h": 6981,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ],
+   [
+    4.04,
+    "c-due",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 654,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 114,
+   "17.5px": 1,
+   "14.5px": 11,
+   "12.5px": 211,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "22px": 2,
+   "15.5px": 50,
+   "18px": 9,
+   "13px": 155
+  },
+  "small24": 0,
+  "text": 5550,
+  "cssFontBytes": 96531,
+  "errs": []
+ },
+ {
+  "name": "reader-1280-dark",
+  "h": 1832,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 140,
+   "\"Lex Schoolbook\"": 2
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 11,
+   "13.5px": 102,
+   "29px": 1,
+   "16px": 1,
+   "22.5px": 1,
+   "15px": 7
+  },
+  "small24": 0,
+  "text": 2561,
+  "cssFontBytes": 53136,
+  "errs": []
+ },
+ {
+  "name": "reader-1280-light",
+  "h": 1832,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Originalist's Corner"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 140,
+   "\"Lex Schoolbook\"": 2
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 11,
+   "13.5px": 102,
+   "29px": 1,
+   "16px": 1,
+   "22.5px": 1,
+   "15px": 7
+  },
+  "small24": 0,
+  "text": 2561,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "reader-390-dark",
+  "h": 3224,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 133,
+   "\"Lex Schoolbook\"": 2
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 11,
+   "13.5px": 102,
+   "29px": 1,
+   "16px": 1,
+   "22.5px": 1,
+   "15px": 7
+  },
+  "small24": 0,
+  "text": 2488,
+  "cssFontBytes": 40897,
+  "errs": []
+ },
+ {
+  "name": "reader-390-light",
+  "h": 3224,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 133,
+   "\"Lex Schoolbook\"": 2
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 11,
+   "13.5px": 102,
+   "29px": 1,
+   "16px": 1,
+   "22.5px": 1,
+   "15px": 7
+  },
+  "small24": 0,
+  "text": 2488,
+  "cssFontBytes": 7056,
+  "errs": []
+ },
+ {
+  "name": "rights-1280-dark",
+  "h": 3079,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 444,
+   "\"Lex Schoolbook\"": 42
+  },
+  "sizes": {
+   "14px": 50,
+   "21px": 1,
+   "14.5px": 37,
+   "12.5px": 3,
+   "13.5px": 161,
+   "27px": 1,
+   "15px": 62,
+   "22.5px": 6,
+   "13px": 124,
+   "16.5px": 41
+  },
+  "small24": 0,
+  "text": 4009,
+  "cssFontBytes": 79892,
+  "errs": []
+ },
+ {
+  "name": "rights-1280-light",
+  "h": 3079,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 444,
+   "\"Lex Schoolbook\"": 42
+  },
+  "sizes": {
+   "14px": 50,
+   "21px": 1,
+   "14.5px": 37,
+   "12.5px": 3,
+   "13.5px": 161,
+   "27px": 1,
+   "15px": 62,
+   "22.5px": 6,
+   "13px": 124,
+   "16.5px": 41
+  },
+  "small24": 0,
+  "text": 4009,
+  "cssFontBytes": 25552,
+  "errs": []
+ },
+ {
+  "name": "rights-390-dark",
+  "h": 4975,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 437,
+   "\"Lex Schoolbook\"": 42
+  },
+  "sizes": {
+   "14px": 49,
+   "17.5px": 1,
+   "14.5px": 31,
+   "12.5px": 3,
+   "13.5px": 161,
+   "27px": 1,
+   "15px": 62,
+   "22.5px": 6,
+   "13px": 124,
+   "16.5px": 41
+  },
+  "small24": 0,
+  "text": 3936,
+  "cssFontBytes": 97426,
+  "errs": []
+ },
+ {
+  "name": "rights-390-light",
+  "h": 4975,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 437,
+   "\"Lex Schoolbook\"": 42
+  },
+  "sizes": {
+   "14px": 49,
+   "17.5px": 1,
+   "14.5px": 31,
+   "12.5px": 3,
+   "13.5px": 161,
+   "27px": 1,
+   "15px": 62,
+   "22.5px": 6,
+   "13px": 124,
+   "16.5px": 41
+  },
+  "small24": 0,
+  "text": 3936,
+  "cssFontBytes": 72475,
+  "errs": []
+ },
+ {
+  "name": "saved-1280-dark",
+  "h": 1670,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.38,
+    "n",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 138,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 8,
+   "13.5px": 107,
+   "27px": 1,
+   "15px": 2,
+   "16px": 1,
+   "18px": 1
+  },
+  "small24": 0,
+  "text": 2485,
+  "cssFontBytes": 37645,
+  "errs": []
+ },
+ {
+  "name": "saved-1280-light",
+  "h": 1670,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.34,
+    "pill",
+    "0"
+   ],
+   [
+    1.29,
+    "n",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 138,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 10,
+   "21px": 1,
+   "14.5px": 8,
+   "12.5px": 8,
+   "13.5px": 107,
+   "27px": 1,
+   "15px": 2,
+   "16px": 1,
+   "18px": 1
+  },
+  "small24": 0,
+  "text": 2485,
+  "cssFontBytes": 109833,
+  "errs": []
+ },
+ {
+  "name": "saved-390-dark",
+  "h": 3052,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.38,
+    "n",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 131,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 8,
+   "13.5px": 107,
+   "27px": 1,
+   "15px": 2,
+   "16px": 1,
+   "18px": 1
+  },
+  "small24": 0,
+  "text": 2412,
+  "cssFontBytes": 34023,
+  "errs": []
+ },
+ {
+  "name": "saved-390-light",
+  "h": 3052,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.34,
+    "pill",
+    "0"
+   ],
+   [
+    1.29,
+    "n",
+    "0"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 131,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "17.5px": 1,
+   "14.5px": 2,
+   "12.5px": 8,
+   "13.5px": 107,
+   "27px": 1,
+   "15px": 2,
+   "16px": 1,
+   "18px": 1
+  },
+  "small24": 0,
+  "text": 2412,
+  "cssFontBytes": 60411,
+  "errs": []
+ },
+ {
+  "name": "scotus-1280-dark",
+  "h": 5115,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 491,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 123,
+   "21px": 1,
+   "14.5px": 38,
+   "12.5px": 96,
+   "13.5px": 165,
+   "27px": 1,
+   "15px": 2,
+   "13px": 65,
+   "11.6662px": 1,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 13987,
+  "cssFontBytes": 53075,
+  "errs": []
+ },
+ {
+  "name": "scotus-1280-light",
+  "h": 5115,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 491,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 123,
+   "21px": 1,
+   "14.5px": 38,
+   "12.5px": 96,
+   "13.5px": 165,
+   "27px": 1,
+   "15px": 2,
+   "13px": 65,
+   "11.6662px": 1,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 13987,
+  "cssFontBytes": 81347,
+  "errs": []
+ },
+ {
+  "name": "scotus-390-dark",
+  "h": 10761,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 285,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 16,
+   "17.5px": 1,
+   "14.5px": 32,
+   "12.5px": 3,
+   "13.5px": 166,
+   "27px": 1,
+   "15px": 2,
+   "13px": 65,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 11309,
+  "cssFontBytes": 56685,
+  "errs": []
+ },
+ {
+  "name": "scotus-390-light",
+  "h": 10761,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 285,
+   "\"Lex Schoolbook\"": 21
+  },
+  "sizes": {
+   "14px": 16,
+   "17.5px": 1,
+   "14.5px": 32,
+   "12.5px": 3,
+   "13.5px": 166,
+   "27px": 1,
+   "15px": 2,
+   "13px": 65,
+   "18px": 20
+  },
+  "small24": 0,
+  "text": 11309,
+  "cssFontBytes": 70958,
+  "errs": []
+ },
+ {
+  "name": "search-1280-dark",
+  "h": 4160,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 263,
+   "\"Lex Schoolbook\"": 34
+  },
+  "sizes": {
+   "14px": 28,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 52,
+   "13.5px": 100,
+   "27px": 1,
+   "11.6662px": 1,
+   "13px": 9,
+   "20px": 1,
+   "15px": 59,
+   "17px": 8,
+   "16px": 19
+  },
+  "small24": 0,
+  "text": 9689,
+  "cssFontBytes": 119185,
+  "errs": []
+ },
+ {
+  "name": "search-1280-light",
+  "h": 4160,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Scholarship"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 263,
+   "\"Lex Schoolbook\"": 34
+  },
+  "sizes": {
+   "14px": 28,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 52,
+   "13.5px": 100,
+   "27px": 1,
+   "11.6662px": 1,
+   "13px": 9,
+   "20px": 1,
+   "15px": 59,
+   "17px": 8,
+   "16px": 19
+  },
+  "small24": 0,
+  "text": 9689,
+  "cssFontBytes": 75476,
+  "errs": []
+ },
+ {
+  "name": "search-390-dark",
+  "h": 7598,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 256,
+   "\"Lex Schoolbook\"": 34
+  },
+  "sizes": {
+   "14px": 27,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 52,
+   "13.5px": 100,
+   "27px": 1,
+   "11.6662px": 1,
+   "13px": 9,
+   "20px": 1,
+   "15px": 59,
+   "17px": 8,
+   "16px": 19
+  },
+  "small24": 0,
+  "text": 9616,
+  "cssFontBytes": 72361,
+  "errs": []
+ },
+ {
+  "name": "search-390-light",
+  "h": 7598,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 1,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 256,
+   "\"Lex Schoolbook\"": 34
+  },
+  "sizes": {
+   "14px": 27,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 52,
+   "13.5px": 100,
+   "27px": 1,
+   "11.6662px": 1,
+   "13px": 9,
+   "20px": 1,
+   "15px": 59,
+   "17px": 8,
+   "16px": 19
+  },
+  "small24": 0,
+  "text": 9616,
+  "cssFontBytes": 134091,
+  "errs": []
+ },
+ {
+  "name": "splits-1280-dark",
+  "h": 24020,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 1671,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 932,
+   "21px": 1,
+   "14.5px": 19,
+   "12.5px": 3,
+   "13.5px": 113,
+   "27px": 1,
+   "15px": 2,
+   "13px": 401,
+   "16px": 200
+  },
+  "small24": 0,
+  "text": 50336,
+  "cssFontBytes": 52241,
+  "errs": []
+ },
+ {
+  "name": "splits-1280-light",
+  "h": 24020,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1671,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 932,
+   "21px": 1,
+   "14.5px": 19,
+   "12.5px": 3,
+   "13.5px": 113,
+   "27px": 1,
+   "15px": 2,
+   "13px": 401,
+   "16px": 200
+  },
+  "small24": 0,
+  "text": 50336,
+  "cssFontBytes": 52551,
+  "errs": []
+ },
+ {
+  "name": "splits-390-dark",
+  "h": 37306,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 1664,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 931,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 3,
+   "13.5px": 113,
+   "27px": 1,
+   "15px": 2,
+   "13px": 401,
+   "16px": 200
+  },
+  "small24": 0,
+  "text": 50263,
+  "cssFontBytes": 40897,
+  "errs": []
+ },
+ {
+  "name": "splits-390-light",
+  "h": 37306,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 1664,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 931,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 3,
+   "13.5px": 113,
+   "27px": 1,
+   "15px": 2,
+   "13px": 401,
+   "16px": 200
+  },
+  "small24": 0,
+  "text": 50263,
+  "cssFontBytes": 42520,
+  "errs": []
+ },
+ {
+  "name": "states-1280-dark",
+  "h": 2552,
+  "overflowX": 0,
+  "shadow": 24,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 161,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 27,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 4,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 1,
+   "22.5px": 4,
+   "17px": 8
+  },
+  "small24": 0,
+  "text": 4361,
+  "cssFontBytes": 39456,
+  "errs": []
+ },
+ {
+  "name": "states-1280-light",
+  "h": 2552,
+  "overflowX": 0,
+  "shadow": 24,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Statutes"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 161,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 27,
+   "21px": 1,
+   "14.5px": 18,
+   "12.5px": 4,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 1,
+   "22.5px": 4,
+   "17px": 8
+  },
+  "small24": 0,
+  "text": 4361,
+  "cssFontBytes": 23906,
+  "errs": []
+ },
+ {
+  "name": "states-390-dark",
+  "h": 5594,
+  "overflowX": 0,
+  "shadow": 23,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 154,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 26,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 4,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 1,
+   "22.5px": 4,
+   "17px": 8
+  },
+  "small24": 0,
+  "text": 4288,
+  "cssFontBytes": 44588,
+  "errs": []
+ },
+ {
+  "name": "states-390-light",
+  "h": 5594,
+  "overflowX": 0,
+  "shadow": 23,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 154,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 26,
+   "17.5px": 1,
+   "14.5px": 12,
+   "12.5px": 4,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 1,
+   "22.5px": 4,
+   "17px": 8
+  },
+  "small24": 0,
+  "text": 4288,
+  "cssFontBytes": 32083,
+  "errs": []
+ },
+ {
+  "name": "static-doctrine-1280-light",
+  "h": 6346,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 323,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 16,
+   "21px": 1,
+   "14.5px": 16,
+   "12.5px": 142,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 14,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 16181,
+  "cssFontBytes": 77746,
+  "errs": []
+ },
+ {
+  "name": "static-doctrine-390-light",
+  "h": 12206,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 1,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 316,
+   "\"Lex Schoolbook\"": 99
+  },
+  "sizes": {
+   "14px": 15,
+   "17.5px": 1,
+   "14.5px": 14,
+   "12.5px": 142,
+   "13.5px": 127,
+   "27px": 1,
+   "16px": 1,
+   "13px": 14,
+   "15px": 10,
+   "19.5px": 3,
+   "15.5px": 84,
+   "16.2493px": 1,
+   "20.5px": 2
+  },
+  "small24": 0,
+  "text": 15081,
+  "cssFontBytes": 111581,
+  "errs": []
+ },
+ {
+  "name": "stats-1280-dark",
+  "h": 9031,
+  "overflowX": 0,
+  "shadow": 4,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 1295,
+   "\"Lex Schoolbook\"": 1,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 43,
+   "21px": 7,
+   "14.5px": 19,
+   "12.5px": 394,
+   "13.5px": 821,
+   "27px": 1,
+   "15px": 3,
+   "19px": 11
+  },
+  "small24": 0,
+  "text": 18217,
+  "cssFontBytes": 71537,
+  "errs": []
+ },
+ {
+  "name": "stats-1280-light",
+  "h": 9031,
+  "overflowX": 0,
+  "shadow": 4,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Cases"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1295,
+   "\"Lex Schoolbook\"": 1,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 43,
+   "21px": 7,
+   "14.5px": 19,
+   "12.5px": 394,
+   "13.5px": 821,
+   "27px": 1,
+   "15px": 3,
+   "19px": 11
+  },
+  "small24": 0,
+  "text": 18217,
+  "cssFontBytes": 63745,
+  "errs": []
+ },
+ {
+  "name": "stats-390-dark",
+  "h": 16278,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 1288,
+   "\"Lex Schoolbook\"": 1,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 42,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 394,
+   "13.5px": 821,
+   "27px": 1,
+   "15px": 3,
+   "21px": 6,
+   "19px": 11
+  },
+  "small24": 0,
+  "text": 18144,
+  "cssFontBytes": 94549,
+  "errs": []
+ },
+ {
+  "name": "stats-390-light",
+  "h": 16278,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "95"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ],
+   [
+    4.33,
+    "TD",
+    "93"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 1288,
+   "\"Lex Schoolbook\"": 1,
+   "monospace": 3
+  },
+  "sizes": {
+   "14px": 42,
+   "17.5px": 1,
+   "14.5px": 13,
+   "12.5px": 394,
+   "13.5px": 821,
+   "27px": 1,
+   "15px": 3,
+   "21px": 6,
+   "19px": 11
+  },
+  "small24": 0,
+  "text": 18144,
+  "cssFontBytes": 63745,
+  "errs": []
+ },
+ {
+  "name": "syllabi-1280-dark",
+  "h": 2904,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 173,
+   "\"Lex Schoolbook\"": 13
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 24,
+   "12.5px": 14,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "19px": 12,
+   "13px": 12,
+   "16.5px": 12
+  },
+  "small24": 0,
+  "text": 4939,
+  "cssFontBytes": 54762,
+  "errs": []
+ },
+ {
+  "name": "syllabi-1280-light",
+  "h": 2904,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Learning"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 173,
+   "\"Lex Schoolbook\"": 13
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 24,
+   "12.5px": 14,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "19px": 12,
+   "13px": 12,
+   "16.5px": 12
+  },
+  "small24": 0,
+  "text": 4939,
+  "cssFontBytes": 42777,
+  "errs": []
+ },
+ {
+  "name": "syllabi-390-dark",
+  "h": 6906,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 166,
+   "\"Lex Schoolbook\"": 13
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 18,
+   "12.5px": 14,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "19px": 12,
+   "13px": 12,
+   "16.5px": 12
+  },
+  "small24": 0,
+  "text": 4866,
+  "cssFontBytes": 41115,
+  "errs": []
+ },
+ {
+  "name": "syllabi-390-light",
+  "h": 6906,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 166,
+   "\"Lex Schoolbook\"": 13
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 18,
+   "12.5px": 14,
+   "13.5px": 100,
+   "27px": 1,
+   "15px": 1,
+   "19px": 12,
+   "13px": 12,
+   "16.5px": 12
+  },
+  "small24": 0,
+  "text": 4866,
+  "cssFontBytes": 66888,
+  "errs": []
+ },
+ {
+  "name": "write-1280-dark",
+  "h": 1428,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 122,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 9,
+   "12.5px": 3,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 2
+  },
+  "small24": 0,
+  "text": 2515,
+  "cssFontBytes": 55256,
+  "errs": []
+ },
+ {
+  "name": "write-1280-light",
+  "h": 1428,
+  "overflowX": 0,
+  "shadow": 3,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [
+   [
+    1.11,
+    "active",
+    "Tools"
+   ]
+  ],
+  "fonts": {
+   "Franklin": 122,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 9,
+   "21px": 1,
+   "14.5px": 9,
+   "12.5px": 3,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 2
+  },
+  "small24": 0,
+  "text": 2515,
+  "cssFontBytes": 58258,
+  "errs": []
+ },
+ {
+  "name": "write-390-dark",
+  "h": 2822,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 115,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 3,
+   "12.5px": 3,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 2
+  },
+  "small24": 0,
+  "text": 2442,
+  "cssFontBytes": 71164,
+  "errs": []
+ },
+ {
+  "name": "write-390-light",
+  "h": 2822,
+  "overflowX": 0,
+  "shadow": 2,
+  "radius8": 0,
+  "pill": 0,
+  "upper": 0,
+  "tiny": 0,
+  "serif": 0,
+  "leftbar": 0,
+  "gradient": 0,
+  "arrows": 0,
+  "low": [],
+  "fonts": {
+   "Franklin": 115,
+   "\"Lex Schoolbook\"": 1
+  },
+  "sizes": {
+   "14px": 8,
+   "17.5px": 1,
+   "14.5px": 3,
+   "12.5px": 3,
+   "13.5px": 98,
+   "27px": 1,
+   "15px": 2
+  },
+  "small24": 0,
+  "text": 2442,
+  "cssFontBytes": 69852,
+  "errs": []
+ }
+]
