@@ -204,16 +204,66 @@
     });
     // the first few in view, the rest one tap away, so the sections below stay in reach
     const list = cs => `<div class="ach-st-list">${cs.join('')}</div>`, keep = cards.length > 5 ? 4 : cards.length;
-    const stateNames = [...new Set(rows.map(r => (stMeta[r.st] || { name: r.st }).name))].join(', ');
+    const stateList = [...new Set(rows.map(r => r.st))];
+    const stateNames = stateList.length > 12 ? `${stateList.length} states` : stateList.map(k => (stMeta[k] || { name: k }).name).join(', ');
     const credits = [...new Set(rows.map(r => (stMeta[r.st] || {}).credit).filter(Boolean))].join('; ');
+    const stCounts = {};
+    for (const r of rows) stCounts[r.st] = (stCounts[r.st] || 0) + 1;
+    const picker = stateList.length >= 6
+      ? `<div class="ach-st-bar">
+          <label class="ach-st-label" for="ach-st-pick-${esc(id)}">State</label>
+          <select id="ach-st-pick-${esc(id)}" class="ach-st-pick" data-total="${cards.length}">
+            <option value="">All ${stateList.length} states (${cards.length} provisions)</option>
+            ${[...stateList].sort((a, b) => ((stMeta[a] || { name: a }).name).localeCompare((stMeta[b] || { name: b }).name)).map(k => `<option value="${esc(k)}">${esc((stMeta[k] || { name: k.toUpperCase() }).name)}${stCounts[k] > 1 ? ` (${stCounts[k]})` : ''}</option>`).join('')}
+          </select>
+          <span class="ach-st-status" aria-live="polite"></span>
+        </div>`
+      : '';
+    const cardHtml = (r, html) => html.replace('<article class="ach-st-card">', `<article class="ach-st-card" data-st="${esc(r.st)}">`);
+    const tagged = cards.map((c, i) => cardHtml(rows[i], c));
     return `<section class="ac-sec ach ach-states" id="acs-states-today">
       <h4>How the states word this <small>${esc(stateNames)} · today’s text</small></h4>
       <p class="ac-intro">Today’s state constitution provisions matched to this federal clause. The matches and the one-line notes are the site’s own, made by an AI model and checked against the official text. The 1791 and 1868 counterparts are a separate section.</p>
-      ${list(cards.slice(0, keep))}
-      ${keep < cards.length ? `<details class="ach-st-more"><summary>Show ${cards.length - keep} more</summary>${list(cards.slice(keep))}</details>` : ''}
+      ${picker}
+      <div class="ach-st-filtered" hidden></div>
+      <div class="ach-st-all">
+        ${list(tagged.slice(0, keep))}
+        ${keep < tagged.length ? `<details class="ach-st-more"><summary>Show ${tagged.length - keep} more</summary>${list(tagged.slice(keep))}</details>` : ''}
+      </div>
       ${statesLink(id) ? `<p>${statesLink(id)}</p>` : ''}
       <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (AI-made and checked, plus keyword rules), not an official table of counterparts. Updated ${esc(SFC.built || '')}.</p>
     </section>`;
+  }
+
+  function wireStatesToday(sec) {
+    if (!sec) return;
+    const sel = sec.querySelector('.ach-st-pick');
+    const allWrap = sec.querySelector('.ach-st-all');
+    const filtWrap = sec.querySelector('.ach-st-filtered');
+    const status = sec.querySelector('.ach-st-status');
+    const det = sec.querySelector('.ach-st-more');
+    if (det) {
+      const sum = det.querySelector('summary');
+      const n = det.querySelectorAll('.ach-st-card').length;
+      if (sum) det.addEventListener('toggle', () => { sum.textContent = det.open ? `Hide ${n} more` : `Show ${n} more`; });
+    }
+    if (!sel || !allWrap || !filtWrap) return;
+    sel.addEventListener('change', () => {
+      const st = sel.value;
+      if (!st) {
+        filtWrap.hidden = true;
+        filtWrap.innerHTML = '';
+        allWrap.hidden = false;
+        if (status) status.textContent = '';
+        return;
+      }
+      const matches = [...allWrap.querySelectorAll('.ach-st-card')].filter(el => el.dataset.st === st);
+      filtWrap.innerHTML = `<div class="ach-st-list">${matches.map(el => el.outerHTML).join('')}</div>`;
+      filtWrap.hidden = false;
+      allWrap.hidden = true;
+      const label = (sel.options[sel.selectedIndex] || {}).textContent || st.toUpperCase();
+      if (status) status.textContent = `Showing ${matches.length} of ${sel.dataset.total || ''} in ${label.replace(/\s*\(\d+\)\s*$/, '')}`;
+    });
   }
 
   function mount(id) {
@@ -235,7 +285,10 @@
       }
       if (SFC && !panel.querySelector('#acs-states-today')) {
         const stHtml = statesTodayBody(id, SFC);
-        if (stHtml) C.clauseSection(panel, 'states-today', 'States today', stHtml);
+        if (stHtml) {
+          C.clauseSection(panel, 'states-today', 'States today', stHtml);
+          wireStatesToday(panel.querySelector('#acs-states-today'));
+        }
       }
       // state court decisions filed under the clause's place in the Constitution (site/sts/, scripts/build_state_sc_cites.py)
       const unit = (X.c[id] || [])[0];
