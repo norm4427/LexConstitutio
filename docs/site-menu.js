@@ -78,7 +78,7 @@
         ['asof', '#/asof', 'The law on a date', 'What a statute said, and which cases were good law, on any day', { on: /^#\/asof/, words: 'as of effective in force then point in time' }]] },
       { label: 'Court rules', pages: [
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }],
-        ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh tenth' }],
+        ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh tenth sixth' }],
         ['jury', '#/code/jury', 'Federal jury instructions', 'Pattern instructions for civil and criminal trials', { tab: 'Jury instructions', on: /^#\/code\/jury/, words: 'pattern model charge eleventh circuit' }]] },
       { label: 'Federal agencies', pages: [
         ['admin', '#/code/admin', 'Search administrative law', 'Regulations, rules, guidance and agency decisions in one search', { tab: 'Search all', on: /^#\/code\/admin/, words: 'agency regulation rulemaking decisions cited by' }],
