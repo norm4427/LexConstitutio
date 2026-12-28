@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['phone home', 'phone case', 'phone case-address', 'phone article', 'phone article-address', 'desktop home,case,case-address', 'desktop article,article-address']
+        run: ['#/,#/case/1965/759,#/article/hlr-14622,#/case/1965/759?tab=opinion', '#/topics,#/scotus,#/justice/antonin-scalia,#/doctrines/standing', '#/search?q=qualified+immunity,#/code,#/learn,#/saved', '#/overruled,#/corner/constitution,#/circuits,#/stats', '#/case/2026/25-170,#/case/1940-1955/347us483,#/books,#/states']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +30,4 @@ jobs:
       - run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
       - name: This branch as publish.yml would publish it
         run: "[ ! -f scripts/publish_small.py ] || python3 scripts/publish_small.py docs"
-      - run: |
-          set -- ${{ matrix.run }}
-          for c in pages rule; do node scripts/page_speed.cjs --site main=../base/docs --site branch=docs --net "$1" --pages "$2" --runs 3 --cache $c; done
+      - run: node scripts/shots.cjs ../base/docs docs '${{ matrix.run }}'
