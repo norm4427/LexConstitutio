@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "last"
+"label": "fnt"
 }
 ],
 "widths": [
@@ -24,43 +24,36 @@
 "wait": ".article h1"
 },
 {
-"name": "docket",
-"url": "#/docket"
+"name": "article",
+"url": "#/article/pennlr-21449",
+"wait": ".article h1"
 },
 {
-"name": "overruled",
-"url": "#/overruled"
+"name": "justice",
+"url": "#/justice/clarence-thomas"
 },
 {
-"name": "library",
-"url": "#/library"
+"name": "corner",
+"url": "#/corner"
 },
 {
-"name": "guide",
-"url": "#/guide"
-},
-{
-"name": "gq",
-"url": "#/quiz/games",
-"do": [
-{
-"click": "main .game-card:nth-child(7), main .game-grid a:nth-child(7)",
-"ms": 2500
-}
+"name": "mc",
+"url": "#/article/pennlr-21449",
+"widths": [
+1280
 ],
 "themes": [
 "light"
+],
+"do": [
+{
+"eval": "getComputedStyle(document.querySelector('[style*=small-caps]')).fontFamily"
+}
 ]
 },
 {
-"name": "adv",
-"url": "#/guide",
-"do": [
-{
-"click": "main a[href^=\"#/doctrine/\"]",
-"ms": 2500
-}
-],
+"name": "acc",
+"url": "#/search?q=Hern%C3%A1ndez",
 "themes": [
 "light"
 ]
