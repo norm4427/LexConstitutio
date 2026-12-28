@@ -518,7 +518,7 @@ body.ws-fx .ws-div, body.ws-fx .ws-pane:not(.fx), body.ws-fx > .topbar, body.ws-
 .src-group { margin-top: 26px; }
 .src-group:first-of-type { margin-top: 8px; }
 .src-group .section-head { margin-bottom: 12px; }
-.src-group-h { margin: 0 0 2px; font-family: var(--serif, Georgia, serif); font-size: 22px; }
+.src-group-h { margin: 0 0 2px; font: 600 18px/1.35 var(--sans); }
 .src-group .section-head p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
 .src-more { background: none; border: 0; cursor: pointer; font: inherit; white-space: nowrap; }
 .jgrid.one-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }

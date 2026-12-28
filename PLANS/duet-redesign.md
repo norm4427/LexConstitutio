@@ -36,9 +36,9 @@ Counted by script on the same 38 pages at 1280 pixels, light:
 | Left accent bars | 375 | 0 |
 | Shadows | 389 | 95 (menus and the search list; mostly invisible until opened) |
 | Text under 12px | 1,626 | 114 (chart labels) |
-| Text below 4.5 to 1 contrast | 79 | 33 (25 rating stars, whose number is printed beside them, and 8 heat-table cells, since fixed) |
+| Text below 4.5 to 1 contrast | 79 | 25 (rating stars, whose number is printed beside them) |
 | Height of the home page | 9,720px | 3,207px |
-| CSS and font bytes, all 38 pages | 5.4 MB | 2.5 MB |
+| CSS and font bytes, all 38 pages | 5.4 MB | 2.2 MB |
 
 Reading the interface text found few stock phrases outside the home page, Learning and error messages. Those are
 rewritten. "Essential" books and cases are now "recommended" and "leading". No quotation, opinion, statute, citation, case
@@ -53,7 +53,7 @@ page with a bright accent. All three are on the lists.
 
 ## Checked
 
-- 115 pages in light and dark or light alone, at 390 and 1280 pixels, plus menus, the search list, the Companion, keyboard
+- 120 or so pages in light and dark or light alone, at 390 and 1280 pixels, plus menus, the search list, the Companion, keyboard
   focus and print. No page scrolls sideways and none throws a script error.
 - `sh scripts/run_tests.sh`: everything that runs without a local browser or PyMuPDF passes; those run on the pull request.
 
