@@ -69,6 +69,7 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
 start these)
 - where scholars disagree, NEW FEATURE IDEAS 4 (branch duet/scholars-disagree): first set of 10 questions, 37 articles, at
   #/debates. Notes and next questions: PLANS/duet-scholars-disagree.md.
+- "How the test changed": 37 doctrines are done; judicial review and interpretation are left (duet/doctrine-evolution-b6).
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
