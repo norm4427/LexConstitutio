@@ -332,3 +332,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+    import vote_fixes
+    vote_fixes.main()

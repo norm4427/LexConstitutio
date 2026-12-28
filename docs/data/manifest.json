@@ -7,14 +7,14 @@
    "files": 256,
    "records": 29392,
    "address": "data/case/",
-   "bytes": 8093111
+   "bytes": 8132172
   },
   {
    "name": "casex",
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 12244552
+   "bytes": 12244512
   },
   {
    "name": "cited",
@@ -121,7 +121,7 @@
    "what": "Doctrine reading orders",
    "files": 72,
    "address": "data/doctrine-paths/",
-   "bytes": 164750
+   "bytes": 172778
   },
   {
    "name": "site-search",
@@ -129,7 +129,7 @@
    "files": 8026,
    "records": 251463,
    "address": "data/sx/",
-   "bytes": 60293441
+   "bytes": 60293440
   },
   {
    "name": "article-words",
@@ -145,7 +145,7 @@
    "files": 2116,
    "records": 119007,
    "address": "https://opinions.lexconstitutio.com/site/data/rs/",
-   "bytes": 52758959
+   "bytes": 52823987
   },
   {
    "name": "opinion-words",

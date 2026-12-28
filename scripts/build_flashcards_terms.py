@@ -2,13 +2,16 @@
 already in flashcards.js (those stay in the topic decks). One deck per Term, grouped by Chief Justice era.
 
 Cases without Oyez's one-sentence description use the opening of Oyez's written conclusion instead (cached in
-data/raw/oyez/cases/ by oyez_fetch_all.py), up to three sentences.
+data/raw/oyez/cases/ by oyez_fetch_all.py), up to three sentences. After this script run scripts/flashcard_fixes.py, which puts in the checked corrections.
 Cards per case: "held" (Oyez's one-sentence description of the decision, the Court's official holding when there is
 one, and the vote) and "which" (the description with the parties' names hidden; name the case).
 Outputs: docs/data/fc-terms.js (the deck index) and docs/data/fc-court-<court>.js (cards for one era, loaded on demand).
 Run from the repo root after build_flashcards.pl and build_votes.py:  python scripts/build_flashcards_terms.py
 """
-import html, json, os, re
+import html, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fix_text import end_at_sentence  # noqa: E402
 
 COURTS = [('jay', 'Jay, Rutledge & Ellsworth Courts', 1789, 1800), ('marshall', 'Marshall Court', 1801, 1835), ('taney', 'Taney Court', 1836, 1863),
           ('chase', 'Chase Court', 1864, 1873), ('waite', 'Waite Court', 1874, 1887), ('fuller', 'Fuller Court', 1888, 1909), ('white', 'White Court', 1910, 1920),
@@ -34,6 +37,32 @@ def holding_text(ds):
     return re.sub(r'^A case (?:that|in which) (?:the Court )?', 'The Court ', s, flags=re.I)
 
 
+CUT = re.compile(r"(?:^|[\s(_])(?:v|vs|Ins|Dr|Mt|Mr|Mrs|Ms|St)\.$")
+ABBR = re.compile(r"(?:^|[\s(_.])(?:v|vs|Ins|Dr|Mt|Mr|Mrs|Ms|St|Co|Corp|Inc|Bros|No|Nos|Md|Mass|Dept|Jr|Sr|[A-Z])\.$")
+ANSWER = re.compile(r"(?:(?:Yes|No|Maybe|Unanswered|Undecided|Not answered)(?:(?:,| and|, and|;) (?:yes|no|unanswered))*\.\s+)+(?=\S{2,})", re.I)
+
+
+def sentences(t):
+    """splits text into sentences without stopping at "v.", "Dr.", initials and other abbreviations."""
+    out = []
+    for part in re.split(r'(?<=[.!?])\s+|(?<=[.!?][)”"])\s+', t.strip()):
+        if out and ABBR.search(out[-1]):
+            out[-1] += ' ' + part
+        else:
+            out.append(part)
+    return out
+
+
+def tidy(t):
+    """drops a bare "Yes." or "No and yes." at the start, which answers a question the card does not show, and a last sentence that was cut off
+    inside a case name ("relying on Lockett v.") or by the length limit. Leaves the text alone when nothing would be left."""
+    t = ANSWER.sub('', t.strip(), count=1) if ANSWER.match(t.strip()) else t.strip()
+    if CUT.search(t):
+        rest = ' '.join(sentences(t)[:-1])
+        t = rest if len(rest) > 40 else t
+    return end_at_sentence(t)
+
+
 def oyez_conclusion(cid):
     """the first three sentences of Oyez's conclusion for a case, or ''."""
     f = f'data/raw/oyez/cases/{cid.replace("/", "_", 1)}.json'
@@ -47,7 +76,7 @@ def oyez_conclusion(cid):
     if len(t) < 60:
         return ''
     parts = re.split(r'(?<=[a-z0-9)”"])\.\s+(?=[A-Z])', t)
-    out = '. '.join(parts[:3]).rstrip('.') + '.'
+    out = tidy('. '.join(parts[:3]).rstrip('.') + '.')
     return out if len(out) < 900 else out[:900].rsplit(' ', 1)[0] + '…'
 
 
@@ -56,6 +85,16 @@ def mask(text, name):
         if len(w) > 3 and w.lower() not in COMMON:
             text = re.sub(r'\b' + re.escape(w) + r'\b', '———', text)
     return text
+
+
+def vote_line(V, cid):
+    r = V['c'].get(cid)
+    if not r:
+        return ''
+    if len(r) > 5 and r[5]:
+        return f'Affirmed by an equally divided Court ({r[0]}–{r[1]})'
+    author = next((V['j'][i][0] for i, f in r[2] if f == 1), None)
+    return f'Vote: {r[0]}–{r[1]}' + (f' · opinion by {author}' if author else '')
 
 
 def main():
@@ -80,14 +119,7 @@ def main():
         deck = f'ot-{year}'
         held = esc(holding_text(summary))
         official = esc(c.get('h') or '')
-        r = V['c'].get(c['id'])
-        vote = ''
-        if r:
-            if len(r) > 5 and r[5]:
-                vote = f'Affirmed by an equally divided Court ({r[0]}–{r[1]})'
-            else:
-                author = next((V['j'][i][0] for i, f in r[2] if f == 1), None)
-                vote = f'Vote: {r[0]}–{r[1]}' + (f' · opinion by {author}' if author else '')
+        vote = vote_line(V, c['id'])
         back = held + (f'<span class="fc-sub">Official holding: {official}</span>' if official and official.lower() not in held.lower() else '')
         if vote:
             back += f'<span class="fc-vote">{esc(vote)}</span>'
