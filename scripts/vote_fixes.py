@@ -40,7 +40,7 @@ def corrected(r, fix, idx):
     if fix.get('author'):
         for x in maj:
             x[1] = 1 if x[0] == idx[fix['author']] else 0 if x[1] == 1 else x[1]
-    return n + [maj, mino] + r[4:]
+    return n + [maj, mino, 1] + r[5:]   # 1: the case page credits the Court's opinion, not the database
 
 
 def main():
