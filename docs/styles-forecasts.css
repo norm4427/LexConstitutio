@@ -11,18 +11,18 @@
 .fc-list { list-style: none; padding: 0; margin: 0 0 8px; }
 .fc-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .fc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.fc-h > a { font: 500 17px var(--serif); color: var(--ink); }
+.fc-h > a { font: 600 15.5px var(--sans); color: var(--ink); }
 .fc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.fc-chip { display: inline-block; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.fc-chip { display: inline-block; font-size: 12.5px; padding: 4px 10px; border-radius: var(--r); background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
 .fc-chip b { font-weight: 600; color: var(--ink); margin-right: 6px; }
-.fc-mark { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.fc-mark { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: var(--r); border: 1px solid currentColor; white-space: nowrap; }
 .fc-mark.ok { color: #2f7d4f; }
 .fc-mark.miss { color: var(--ink-3); }
 [data-theme="dark"] .fc-mark.ok { color: #6cc68f; }
 .fc-case { margin-top: 18px; }
 @media (max-width: 640px) {
   .fc-wrap h2 { font-size: 21px; }
-  .fc-chip { font-size: 12px; }
+  .fc-chip { font-size: 12.5px; }
 }
 .fc-moved { list-style: none; padding: 0; margin: 4px 0 8px; font-size: 14px; display: grid; gap: 4px; }
 .fc-moved .st-pill { margin-left: 6px; }
@@ -32,7 +32,7 @@
 .pk-box .pk-side button.on[data-s="rev"] { color: var(--accent); }
 .pk-box .pk-side button.on[data-s="aff"] { color: var(--ink); }
 .pk-compact .seg button { padding: 5px 8px; font-size: 12.5px; }
-.pk-case-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; background: var(--bg-elev); max-width: 720px; }
+.pk-case-box { border-top: 1px solid var(--line); padding: 12px 0; margin: 0 0 18px; max-width: 720px; }
 .pk-case-box .st-sub { margin-top: 0; }
 .pk-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; }
 .pk-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }

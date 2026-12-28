@@ -123,6 +123,9 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 
 ## UI conventions the owner likes
 
+Read `ops/DESIGN.md` before changing a page, a stylesheet or the site's own wording: typefaces, colours, layout, and the
+stock looks and phrases to leave out. `node tests/style-rules.cjs` checks part of it.
+
 - Header order: Articles, Supreme Court, Originalist's Corner, Books, Learning, then the ★ My list menu (Saved / Read / Notes)
   and the theme toggle. Every section reachable on phones. The Guide now lives inside Learning.
 - Learning opens on a landing page with Guide, Course outlines and Flashcards buttons. Flashcards hold their own decks, settings

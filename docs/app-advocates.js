@@ -84,14 +84,14 @@
       si.addEventListener('change', upd);
       upd();
     }).catch(() => {
-      if (still()) app.innerHTML = `<div class="prose"><h1>Couldn’t load advocates</h1><p>Please try again later.</p><p><a href="#/arguments">All oral argument statistics →</a></p></div>`;
+      if (still()) app.innerHTML = `<div class="prose"><h1>Couldn’t load advocates</h1><p>Please try again later.</p><p><a href="#/arguments">All oral argument statistics</a></p></div>`;
     });
   }
 
   function viewAdvocate(slug) {
     const clean = slugify(slug);
     if (!clean) {
-      app.innerHTML = '<div class="prose"><h1>Advocate not found</h1><p><a href="#/advocates">Browse all advocates →</a></p></div>';
+      app.innerHTML = '<div class="prose"><h1>Advocate not found</h1><p><a href="#/advocates">Browse all advocates</a></p></div>';
       return;
     }
     const here = location.hash, still = () => location.hash === here;
@@ -101,7 +101,7 @@
       if (!still()) return;
       const A = ((window.ADVOCATES_S || {})[sh] || {})[clean];
       if (!A) {
-        app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><a href="#/advocates">Advocates</a></div><h1>Advocate not found</h1></div><section class="section"><div class="empty"><h3>No transcript record found</h3><p>This index covers lawyers named in official Supreme Court oral argument transcripts since October Term 2004. <a href="#/advocates">Browse all advocates →</a></p></div></section></div>`;
+        app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><a href="#/advocates">Advocates</a></div><h1>Advocate not found</h1></div><section class="section"><div class="empty"><h3>No transcript record found</h3><p>This index covers lawyers named in official Supreme Court oral argument transcripts since October Term 2004. <a href="#/advocates">Browse all advocates</a></p></div></section></div>`;
         return;
       }
       document.title = `${A.name} · Advocates · Lex Constitutio`;
@@ -148,11 +148,11 @@
               <tbody>${rows}</tbody>
             </table>
           </div>
-          <p class="attrib">Limited strictly to the public court record: Supreme Court of the United States official oral argument transcripts (October Term 2004 on), vote splits from the Supreme Court Database (Spaeth et al.), and disposition text where stated in the Court’s holding/summary (not every case carries an automated disposition label; click a case for its full record). Time at the lectern is estimated from transcript start/end timestamps proportioned by segment page span. <a href="#/advocates">All advocates →</a></p>
+          <p class="attrib">Limited strictly to the public court record: Supreme Court of the United States official oral argument transcripts (October Term 2004 on), vote splits from the Supreme Court Database (Spaeth et al.), and disposition text where stated in the Court’s holding/summary (not every case carries an automated disposition label; click a case for its full record). Time at the lectern is estimated from transcript start/end timestamps proportioned by segment page span. <a href="#/advocates">All advocates</a></p>
         </section>
       </div>`;
     }).catch(() => {
-      if (still()) app.innerHTML = `<div class="prose"><h1>Couldn’t load advocate</h1><p>Please try again later.</p><p><a href="#/advocates">All advocates →</a></p></div>`;
+      if (still()) app.innerHTML = `<div class="prose"><h1>Couldn’t load advocate</h1><p>Please try again later.</p><p><a href="#/advocates">All advocates</a></p></div>`;
     });
   }
 

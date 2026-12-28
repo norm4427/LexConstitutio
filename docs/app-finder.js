@@ -209,7 +209,7 @@
       const shown = list.slice((page - 1) * PER, page * PER);
       const ac = areaCounts(db, st);
       const desc = describe(db, st);
-      const pager = pages > 1 ? `<nav class="pager fi-pager" aria-label="Pages">${page > 1 ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page - 1 })}">← Previous</a>` : ''}<span>Page ${page} of ${fmt(pages)}</span>${page < pages ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page + 1 })}">Next →</a>` : ''}</nav>` : '';
+      const pager = pages > 1 ? `<nav class="pager fi-pager" aria-label="Pages">${page > 1 ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page - 1 })}">Previous</a>` : ''}<span>Page ${page} of ${fmt(pages)}</span>${page < pages ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page + 1 })}">Next</a>` : ''}</nav>` : '';
       app.innerHTML = `<div class="fade-in">${head}
         <div class="wrap fi-layout"><aside class="fi-side">${formHtml(db, st)}
           ${!st.area ? `<div class="fi-facet"><h4>By issue area</h4><ul>${[...ac].filter(([a]) => a && db.ISS && db.ISS.a[a]).sort((a, b) => b[1] - a[1]).map(([a, n]) => `<li><a href="${toHash(st, { area: a, issue: '', page: 1 })}">${esc(db.ISS.a[a])}</a> <small>${fmt(n)}</small></li>`).join('')}</ul></div>` : ''}

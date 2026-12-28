@@ -47,7 +47,7 @@
     <button role="menuitem" data-open="con"><b>The Constitution</b><span>The full text, searchable; select a word to look it up</span></button>
     <button role="menuitem" data-open="dict"><b>Dictionary</b><span>Johnson, Bailey, Webster, Bouvier, Burrill and Black (1755–1891) and a legal glossary, searched together</span></button>
     <button role="menuitem" data-ask><b>Research assistant</b><span>Ask a question in plain words: quoted answers from cases, the Constitution Annotated, The Federalist and articles, each with its source</span></button>
-    <a role="menuitem" href="#/scotus" class="oc-menu-more">Browse all Supreme Court cases →</a>`;
+    <a role="menuitem" href="#/scotus" class="oc-menu-more">Browse all Supreme Court cases</a>`;
   const panel = document.createElement('aside');
   panel.className = 'oc-panel';
   panel.hidden = true;
@@ -129,11 +129,11 @@
       const out = units.map(u => {
         const h = u.group !== group ? `<h4 class="oc-group">${esc(group = u.group)}</h4>` : '';
         const cl = byUnit[u.id];
-        return `${h}<div class="oc-unit"><div class="oc-label"><span>${esc(u.label)}</span>${cl ? `<a href="#/corner/constitution?c=${esc(cl.id)}" title="${esc(cl.name)}: what it meant, the leading cases and founding-era commentary">Annotated →</a>` : ''}</div><p>${mark(u.text, q)}</p></div>`;
+        return `${h}<div class="oc-unit"><div class="oc-label"><span>${esc(u.label)}</span>${cl ? `<a href="#/corner/constitution?c=${esc(cl.id)}" title="${esc(cl.name)}: what it meant, the leading cases and founding-era commentary">Annotated</a>` : ''}</div><p>${mark(u.text, q)}</p></div>`;
       }).join('');
       body.innerHTML = (q ? `<p class="oc-count">${units.length} ${units.length === 1 ? 'clause' : 'clauses'} contain “${esc(input.value.trim())}”</p>` : '<p class="oc-hint">Select any word to see how period dictionaries defined it.</p>')
         + (out || '<p class="oc-empty">No clause contains that.</p>')
-        + '<p class="oc-src">Text: National Archives transcription. <a href="#/corner/constitution">The Annotated Constitution →</a></p>';
+        + '<p class="oc-src">Text: National Archives transcription. <a href="#/corner/constitution">The Annotated Constitution</a></p>';
     });
   }
 
@@ -294,7 +294,7 @@
       const parts = blocks.map(([label, src, text]) => `<section class="oc-def"><h5>${esc(label)} <small>· ${esc(src)}</small></h5>
         ${src.startsWith('AI') ? '<p class="oc-ai"><b>AI-generated</b> from the opinion, not by an editor; may contain errors. Rely on the opinion itself.</p>' : ''}<p>${esc(text)}</p></section>`).join('');
       const none = `<p class="oc-empty">No summary is available for this case (no Oyez summary, official holding, syllabus, or AI brief). Open the case page to read the opinion.</p>`;
-      body.innerHTML = head + (parts || `<div id="oc-later">${none}</div>`) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page →</a></p>
+      body.innerHTML = head + (parts || `<div id="oc-later">${none}</div>`) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page</a></p>
         <p class="oc-src">Each text is quoted from the source named beside it (Oyez under CC BY-NC; the U.S. Reports and supremecourt.gov are public domain), cut at a sentence end. Not legal advice.</p>`;
       // no summary: say what later courts most often say about it
       if (!parts) window.LexCore.loadScriptOnce('app-described.js').then(() => window.LexDescribed.top(id, 'described')).then(d => {
@@ -316,6 +316,6 @@
     };
     const used = D.order.filter(s => e.src[s]);
     body.innerHTML = `<button class="oc-back" data-back>← Results</button><h3 class="oc-hw">${esc(e.hw)}</h3>${SRC.map(([s, n, , ocr]) => part(s, n, ocr)).join('')}
-      <p class="oc-src">${esc(used.map(s => D.meta[s].cite).join(' · '))}${used.length ? '. ' : ''}<a href="#/corner/constitution?mode=dict">The dictionary beside the Constitution →</a></p>`;
+      <p class="oc-src">${esc(used.map(s => D.meta[s].cite).join(' · '))}${used.length ? '. ' : ''}<a href="#/corner/constitution?mode=dict">The dictionary beside the Constitution</a></p>`;
   }
 })();
