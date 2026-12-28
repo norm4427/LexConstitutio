@@ -6310,7 +6310,8 @@
       addEventListener('hashchange', () => setMobileNav(false));
     }
   }
-  window.addEventListener('hashchange', route);
+  // the next page's stylesheets may still be on their way (lcStyles in index.html)
+  window.addEventListener('hashchange', () => { const w = window.lcStyles && lcStyles(); if (w) w.then(route); else route(); });
   persistSaved();
   persistRead();
   route();
