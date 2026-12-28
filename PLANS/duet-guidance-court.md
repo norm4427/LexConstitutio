@@ -25,11 +25,20 @@ lists), on the Code sections and on the CFR parts they are about.
 Federal Register API: 80 FR 62958, 80 FR 24146, 81 FR 51102, 82 FR 16114, 89 FR 13916, 87 FR 53152, 89 FR 81341. Opinions on the
 site: 126 F.4th 392, 933 F.3d 764, 891 F.3d 1041, 86 F.4th 1159, 901 F.3d 378 (herder letters), Hennepin County v. HHS
 (D.D.C. Aug. 19, 2026). Agency pages: CMS notice of Dec. 31, 2018 (FAQs 33 and 34); HHS notice of June 18, 2021 (Advisory
-Opinion 20-06); Interior M-37085; 74 F.L.R.A. No. 69. Other sites, so worth a second look: the EMTALA rescission
-(American Hospital Association), the EEOC rescission (a law firm's notice), Matter of S-S-F-M- (Immigration Policy Tracking
-Project), and the Nashville appeal and stay rulings (Civil Rights Litigation Clearinghouse; Public Rights Project, a
-plaintiffs' group). The First Circuit's citation, 164 F.4th 1, is from the Clearinghouse; the site's copy has only the docket number.
-478 F. Supp. 3d 469 is as M-37085 cites it.
+Opinion 20-06); Interior M-37085; 74 F.L.R.A. No. 69. 478 F. Supp. 3d 469 is as M-37085 cites it.
+
+Rechecked Dec 28, because these first rested on secondary sources:
+- Nashville v. DHS: read in copies of the two orders themselves. Trial court: No. 26-cv-2886 (AHA), document 49, Oct. 26, 2026,
+  denying a stay (copy at brennancenter.org). D.C. Circuit: No. 26-5368, document 2208726, Dec. 16, 2026, per curiam (Henderson,
+  Wilkins, Pan): "ORDERED that the motion for a stay be denied" (copy at democracydocket.com). Neither copy is on a court's own
+  site, and the D.C. Circuit's own copy was not found. A search on Dec 28 turned up no Supreme Court application.
+- EMTALA: CMS's rescinded memo QSO-22-22-Hospitals says "effective May 29, 2025"; the CMS statement of June 3, 2025 adds the
+  Secretary's letter. The page had said June 3 for both; corrected.
+- EEOC: the Commission's own press release, Oct. 29, 2026, "effective immediately".
+- Matter of S-S-F-M-, 29 I&N Dec. 207 (A.G. Sept. 2, 2025): the decision at justice.gov, which overrules 28 I&N Dec. 307 and has
+  the Board follow the 2018 and January 2021 decisions again.
+- Massachusetts v. NIH, 164 F.4th 1: no court opinion citing it was found. A brief filed in D. Mass. (No. 26-cv-11549, Apr. 23,
+  2026) and the Civil Rights Litigation Clearinghouse both give it, and other January 2026 First Circuit decisions start at 164 F.4th 28 and 37.
 
 An entry with no "Later" line means nothing was found in the search made, not that nothing happened.
 
