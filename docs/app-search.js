@@ -61,7 +61,7 @@
                      'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling'];
   const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/',
                  clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/',
-                 doctrine: '#/doctrines/', issue: '#/issue/', split: '#/split/', stateconst: '#/state-constitution/',
+                 doctrine: '#/doctrines/', issue: '#/issue/i', split: '#/split/', stateconst: '#/state-constitution/',
                  cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', ruling: '#/ruling/', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
