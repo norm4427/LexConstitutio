@@ -43,13 +43,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          sparse-checkout: docs
+          sparse-checkout: |
+            docs
+            scripts
       - name: Leave out the folders the site reads from storage   # LC_STORED in docs/index.html (scripts/r2_site_data.py)
         run: |
           for d in $(sed -n "s/.*window\.LC_STORED = \[\(.*\)\].*/\1/p" docs/index.html | tr -d "'" | tr ',' ' '); do
             case "$d" in *[!a-z-]*) echo "not a folder name: $d"; exit 1;; esac
             [ -d "docs/data/$d" ] && rm -r "docs/data/$d" && echo "left out data/$d"
           done
+          echo "published size: $(du -sb docs | cut -f1) bytes"
+      - name: Small article files, scripts without comments   # scripts/publish_small.py; if it fails, the files are published as they are
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          # the old article files stay a while for pages opened before this began, if there is room (GitHub Pages: 1 GB)
+          K=; [ "$(date -u +%F)" \< 2027-02-01 ] && [ "$(du -sb docs | cut -f1)" -lt 850000000 ] && K=--keep
+          python3 scripts/publish_small.py docs $K
           echo "published size: $(du -sb docs | cut -f1) bytes"
       - uses: actions/upload-pages-artifact@v3
         with:

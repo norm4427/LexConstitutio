@@ -8,10 +8,12 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const toast = m => { const t = $('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800); };
+  // first view: copy
   const store = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
+  // first view: end
   const download = (name, text, type) => {
     const u = URL.createObjectURL(new Blob([text], { type })), l = document.createElement('a');
     l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
@@ -488,9 +490,12 @@
   }
 
   /* ---------------------------------------------------------------- research trail */
+  // first view: copy
   const TK = 'cl-trail', TOFF = 'cl-trail-off', TMAX = 150;
+  // first view: end
   const KINDS = { code: 'Code section', circuit: 'Circuit case', article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide', casebooks: 'Casebook' };
   // Use the trail's pause, retention and deletion policy for both views.
+  // first view: copy
   function documentKey(h) {
     if (typeof h !== "string") return null;
     const path = h.split('?')[0];
@@ -511,6 +516,7 @@
       return true;
     });
   }
+  // first view: end
   let trailTimer = 0;
   function recordTrail() {
     clearTimeout(trailTimer);

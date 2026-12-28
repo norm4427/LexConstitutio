@@ -87,7 +87,7 @@ const section = (html, h) => html.split('<h2>' + h + '</h2>')[1] || '';
   const src = fs.readFileSync('docs/app.js', 'utf8').replace(/\r\n/g, '\n');
   const grab = re => { const m = src.match(re); assert(m, 'missing ' + re); return m[0]; };
   const fnText = grab(/  const ART_DOC_WHY = [\s\S]*?\n  function mountArticleDoctrines[\s\S]*?\n  }\n/);
-  const shardText = grab(/  const articleShard = id => \{[^\n]*\};/);
+  const shardText = grab(/  const articleShard = \(id, n = 2\) => \{[^\n]*\};/);
   const mk = new Function('esc', 'loadData', `${shardText}\n${fnText}\nreturn { mountArticleDoctrines, articleShard };`);
   const { mountArticleDoctrines, articleShard } = mk(esc, (name, g) => Promise.resolve(load(`docs/data/${name}.js`, g)));
   const el = () => ({ hidden: true, isConnected: true, innerHTML: '' });
