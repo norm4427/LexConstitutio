@@ -26,7 +26,7 @@ COURTS = '/luba/Docs/Appellate%20Court%20Case%20List%20-%20PUBLIC.pdf'
 
 
 def get(url):
-    for wait in (20, 60, 0):
+    for wait in (20, 60, 300, 900, 0):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'legal-research-index/1.0'}), timeout=120) as r:
                 return r.read()
