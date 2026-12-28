@@ -889,9 +889,7 @@
       el.hidden = false;
     }).catch(() => {});
   }
-  // first view: copy
   const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
-  // first view: end
   // resolves true once the page is drawn from the small file; false sends the router to the full list
   function articlePreview(id, token) {
     if (!first) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
@@ -1946,9 +1944,7 @@
      the Details box show, so that part is drawn at once. renderCase replaces it when the case list arrives and adds the
      tabs, Precedents, citing decisions and lists. The file is picked by the FNV-1a hash of the case id, as in the build
      script and the preload in index.html. Cases only on the current docket have no entry and keep the spinner. */
-  // first view: copy
   const caseShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
-  // first view: end
   /* One case's row of a site-wide file (votes, case-tags, sc-lower, issues, syllabi) in the shape of that file, from the
      case's own small file data/casex/<xx>.js (scripts/build_case_extras.py). The whole file is used when it is already
      loaded or when the small one can't be. */

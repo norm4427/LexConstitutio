@@ -18,6 +18,7 @@ function draw(route, own, saved) {
   const w = { document: { getElementById: () => app, readyState: 'interactive', addEventListener() {} }, localStorage: { getItem: k => store[k] ?? null },
     addEventListener() {}, removeEventListener() {}, URL, URLSearchParams, lcRoute: () => route, lcRest: () => { begun++; } };
   w.window = w;
+  if (own) w.lcOwn = { done: true, holds: own.replace(/^data\/(case|art)\/(\w+)\.js$/, (_, d, k) => d.toUpperCase() + '_S_' + k), addEventListener() {} };
   w.document.removeEventListener = () => {};
   vm.createContext(w);
   vm.runInContext('window.lcFirstPage = ' + pageOf, w);

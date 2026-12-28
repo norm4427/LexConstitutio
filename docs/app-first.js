@@ -197,7 +197,6 @@
     const ab = ABBR[a.j] || journalById[a.j]?.name || '';
     return `${au ? esc(au) + ', ' : ''}<i>${esc(a.t)}</i>, ${esc(vol)}<span style="font-variant:small-caps">${esc(ab)}</span> ${a.fp ? a.fp + ' ' : ''}${a.y ? '(' + a.y + ')' : ''}.`;
   }
-  const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
   // an article as its small file holds it
   function shardArticle(r) {
     const a = Object.assign({ a: [], tp: [], kw: [] }, r);
@@ -302,7 +301,6 @@
   ];
   const topPct = m => { const v = Math.max(.01, (1 - m[1]) * 100); return v < 0.1 ? v.toFixed(2) : v.toFixed(1); };
   const impactTitle = m => m[3] ? `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'} (CourtListener citation data; decided after the Caselaw Access Project's data ends, so no PageRank)` : `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'}; citation PageRank in the top ${topPct(m)}% of American cases (Caselaw Access Project)`;
-  const caseShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
   function casePreviewHtml(id, c0, tab) {
     const c = Object.assign({ id }, c0), m = c.m;
     if (c.s === 1) scdbLinks({ cases: [c] });
@@ -356,8 +354,8 @@
       let html = null;
       if (r && r.kind === 'home') html = homeHtml(recentItems());
       else if (r) {
-        const D = window[(r.kind === 'case' ? 'CASE_S_' : 'ART_S_') + caseShard(r.id)], x = D && D[r.id];
-        if (!D && own && !own.done) return;   // its load event comes here again
+        const D = window[own.holds], x = D && D[r.id];
+        if (!D && !own.done) return;   // its load event comes here again
         if (x && r.kind === 'article') html = articleHtml(shardArticle(x), true, []);
         else if (x && x.dec) html = casePreviewHtml(r.id, x, r.tab);
       }
@@ -373,7 +371,7 @@
     window.lcRest();
   }
   // the last button pressed: app.js presses it again once it can answer
-  function press(e) { const b = e.target.closest('#app button, .topbar button'); F.pressed = b && b.type !== 'submit' ? b : null; }
+  function press(e) { const b = e.target.closest('#app button, .topbar button'); F.pressed = b && !b.form ? b : null; }
   addEventListener('hashchange', moved);
   document.addEventListener('click', press, true);
   if (own) for (const t of ['load', 'error']) own.addEventListener(t, draw);

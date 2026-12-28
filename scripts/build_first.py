@@ -45,8 +45,8 @@ AFTER = '''
       let html = null;
       if (r && r.kind === 'home') html = homeHtml(recentItems());
       else if (r) {
-        const D = window[(r.kind === 'case' ? 'CASE_S_' : 'ART_S_') + caseShard(r.id)], x = D && D[r.id];
-        if (!D && own && !own.done) return;   // its load event comes here again
+        const D = window[own.holds], x = D && D[r.id];
+        if (!D && !own.done) return;   // its load event comes here again
         if (x && r.kind === 'article') html = articleHtml(shardArticle(x), true, []);
         else if (x && x.dec) html = casePreviewHtml(r.id, x, r.tab);
       }
@@ -62,7 +62,7 @@ AFTER = '''
     window.lcRest();
   }
   // the last button pressed: app.js presses it again once it can answer
-  function press(e) { const b = e.target.closest('#app button, .topbar button'); F.pressed = b && b.type !== 'submit' ? b : null; }
+  function press(e) { const b = e.target.closest('#app button, .topbar button'); F.pressed = b && !b.form ? b : null; }
   addEventListener('hashchange', moved);
   document.addEventListener('click', press, true);
   if (own) for (const t of ['load', 'error']) own.addEventListener(t, draw);
