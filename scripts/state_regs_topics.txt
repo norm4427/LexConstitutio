@@ -5,6 +5,7 @@
 # states' own headings. Leave a state out when its code has no rule on the topic.
 
 [foster] Foster homes and child placing | Children and schools
+ar: 9 CAR pt. 30
 de: 14 DE Admin. Code 936
 ia: 441-113; 441-108; 441-117
 in: 465 IAC 2@^465 IAC 2-1\.5-
@@ -41,6 +42,7 @@ ut: R381-100; R381-60; R381-70
 wv: 78-1
 
 [immunize] School immunization | Children and schools
+ar: 6 CAR pt. 153; 6 CAR pt. 520
 de: 14 DE Admin. Code 804
 ia: 641-7
 in: 410 IAC 1@^410 IAC 1-1-
@@ -79,6 +81,7 @@ ut: R277-75[0-2]
 wv: 126-16
 
 [teachers] Teacher licensing | Children and schools
+ar: 6 CAR pt. 180
 de: 14 DE Admin. Code 1510; 14 DE Admin. Code 1511; 14 DE Admin. Code 1512
 ia: 282-13; 282-27
 in: 511 IAC 14; 511 IAC 15; 511 IAC 16; 511 IAC 17
@@ -98,6 +101,7 @@ ut: R277-30[1-9]
 wv: 126-136
 
 [hospitals] Hospital licensing | Health and food
+ar: 20 CAR pt. 41; 20 CAR pt. 43
 de: 16 DE Admin. Code 3370
 ia: 481-51
 in: 410 IAC 15
@@ -117,6 +121,7 @@ ut: R432-100
 wv: 71-12
 
 [nursinghomes] Nursing homes | Health and food
+ar: 20 CAR pt. 400
 de: 16 DE Admin. Code 3201; 16 DE Admin. Code 3210
 ia: 481-58; 481-61
 in: 410 IAC 16.2
@@ -136,6 +141,7 @@ ut: R432-150
 wv: 71-15
 
 [food] Restaurants and retail food | Health and food
+ar: 20 CAR pt. 192
 de: 16 DE Admin. Code 4458
 ia: 481-31
 in: 410 IAC 7@^410 IAC 7-2[46]-
@@ -154,6 +160,7 @@ ut: R392-100; R392-102
 wv: 64-17
 
 [tattoo] Tattooing and body piercing | Health and food
+ar: 17 CAR pt. 54
 de: 16 DE Admin. Code 4451
 ia: 481-492
 in: 410 IAC 1@^410 IAC 1-5-
@@ -172,6 +179,7 @@ ut: R392-701
 wv: 64-80
 
 [pharmacy] Pharmacies and pharmacists | Licensed work
+ar: 17 CAR pt. 160
 de: 24 DE Admin. Code 2500
 ia: 481-552
 in: 856 IAC 1
@@ -191,6 +199,7 @@ ut: R156-17B
 wv: 15-1
 
 [cosmetology] Cosmetologists and barbers | Licensed work
+ar: 17 CAR pt. 54; 17 CAR pt. 275
 de: 24 DE Admin. Code 5100; 16 DE Admin. Code 4453
 ia: 481-940; 481-941; 481-943
 in: 820 IAC 2; 820 IAC 3; 820 IAC 4; 820 IAC 7
@@ -210,6 +219,7 @@ ut: R156-11A
 wv: 3-*
 
 [realestate] Real estate brokers and agents | Licensed work
+ar: 17 CAR pt. 220
 de: 24 DE Admin. Code 2900
 in: 876 IAC 5; 876 IAC 6; 876 IAC 7; 876 IAC 8
 ky: 201 KAR 11
@@ -227,6 +237,7 @@ ut: R162-2F
 wv: 174-1
 
 [funeral] Funeral homes and embalmers | Licensed work
+ar: 17 CAR pt. 30
 de: 24 DE Admin. Code 3100
 ia: 481-900; 481-901
 in: 832 IAC *
@@ -245,6 +256,7 @@ ut: R156-9
 wv: 6-*
 
 [air] Air quality permits and limits | Environment
+ar: 8 CAR pt. 40; 8 CAR pt. 42
 de: 7 DE Admin. Code 1102; 7 DE Admin. Code 1103; 7 DE Admin. Code 1130
 ia: 567-2[1-4]; 567-3[013]
 in: 326 IAC 2; 326 IAC 1
@@ -264,6 +276,7 @@ ut: R307-401; R307-403; R307-405; R307-415
 wv: 45-*
 
 [solidwaste] Landfills and solid waste | Environment
+ar: 8 CAR pt. 60
 de: 7 DE Admin. Code 1301
 ia: 567-102
 in: 329 IAC 10
@@ -283,6 +296,7 @@ ut: R315-30*; R315-31*
 wv: 33-1
 
 [water] Surface water quality standards | Environment
+ar: 8 CAR pt. 21
 de: 7 DE Admin. Code 7401
 ia: 567-61
 in: 327 IAC 2
@@ -302,6 +316,7 @@ ut: R317-2
 wv: 47-2
 
 [drinking] Drinking water systems | Environment
+ar: 20 CAR pt. 140
 de: 16 DE Admin. Code 4462
 ia: 567-4*
 in: 327 IAC 8
@@ -321,6 +336,7 @@ ut: R309-*
 wv: 64-3
 
 [tanks] Underground storage tanks | Environment
+ar: 8 CAR pt. 80
 de: 7 DE Admin. Code 1351; 7 DE Admin. Code 1352
 ia: 567-135; 567-134; 567-136
 in: 329 IAC 9
@@ -376,6 +392,7 @@ ut: R657-5; R657-6; R657-9; R657-10; R657-33
 wv: 58-4[5-9]; 58-5[0-7]
 
 [alcohol] Alcohol sales licenses | Outdoors and commerce
+ar: 3 CAR pt. 1; 3 CAR pt. 3
 de: 4 DE Admin. Code 50[1-7]; 4 DE Admin. Code 70[1-4]
 ia: 701-10[0-9][0-9]
 in: 905 IAC 1
@@ -395,6 +412,7 @@ ut: R82-*
 wv: 175-2; 175-5; 176-1
 
 [securities] Securities, brokers and advisers | Outdoors and commerce
+ar: 23 CAR pt. 300
 de: 6 DE Admin. Code Rules
 ia: 191-50
 in: 710 IAC 4
@@ -413,6 +431,7 @@ ut: R164-*
 wv: 111-1
 
 [claims] Insurance claim handling | Outdoors and commerce
+ar: 23 CAR pt. 15
 de: 18 DE Admin. Code 902; 18 DE Admin. Code 903
 ia: 191-15@laim
 ky: 806 KAR 12@claims settlement
@@ -425,6 +444,7 @@ ut: R590-190; R590-191; R590-192
 wv: 114-14
 
 [elevators] Elevator safety | Outdoors and commerce
+ar: 20 CAR pt. 881
 ia: 481-365; 481-37[123]
 in: 675 IAC 21
 ky: 815 KAR 4
@@ -453,6 +473,7 @@ ri: 220-RICR-50-10-2
 wv: 1-2
 
 [ethics] Government ethics, gifts and lobbying | Government
+ar: 21 CAR pt. 1; 21 CAR pt. 3; 21 CAR pt. 4
 ia: 351-6; 351-7; 351-8
 in: 42 IAC 1; 40 IAC 2; 25 IAC 6
 ky: 9 KAR 1; 2 KAR 2
