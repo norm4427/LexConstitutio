@@ -281,7 +281,7 @@
           <p class="m">Proposals the Congressional Research Service marks as related or identical to the bill that became this law, which did not become law themselves.</p>
           <ul class="mini-list">${top.map(r => `<li><a class="t" href="${billHref(r[0], r[1])}">${esc(billCite(r[0], r[1]))}${r[0] !== c ? ` (${ord(r[0])})` : ''}: ${esc(r[2])}</a><div class="m">${esc(r[3] || 'related')} · ${STAGE_TAG[r[4]] || ''}</div></li>`).join('')}</ul>
           ${rows.length > top.length ? `<details class="lh-more"><summary>All ${fmt(rows.length)}</summary><ul class="mini-list">${rows.slice(top.length).map(r => `<li><a class="t" href="${billHref(r[0], r[1])}">${esc(billCite(r[0], r[1]))}: ${esc(r[2])}</a><div class="m">${esc(r[3] || 'related')} · ${STAGE_TAG[r[4]] || ''}</div></li>`).join('')}</ul></details>` : ''}
-          <p class="m"><a href="#/bills">All bills that did not become law →</a></p></div>`;
+          <p class="m"><a href="#/bills">All bills that did not become law</a></p></div>`;
       });
     }).catch(() => {});
   }

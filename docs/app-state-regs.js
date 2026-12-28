@@ -128,14 +128,14 @@
       const all = T.flatMap(g => g[1]).filter(r => r[2]), at = all.findIndex(r => r[0] === c), prev = all[at - 1], next = at >= 0 ? all[at + 1] : null;
       const here = M.s.filter(x => x[2] === pg), live = M.s.filter(x => !x[3]).length;
       const to = n => `${href(st, c)}${n ? '?c=' + n : ''}`;
-      const pager = M.n > 1 ? `<div class="code-pager"><span>${pg ? `<a class="btn btn-ghost" href="${to(pg - 1)}">← Earlier sections</a>` : ''}</span><span>${esc(here[0][0])}–${esc(here[here.length - 1][0])} · page ${pg + 1} of ${M.n}</span><span>${pg < M.n - 1 ? `<a class="btn btn-ghost" href="${to(pg + 1)}">Later sections →</a>` : ''}</span></div>` : '';
+      const pager = M.n > 1 ? `<div class="code-pager"><span>${pg ? `<a class="btn btn-ghost" href="${to(pg - 1)}">Earlier sections</a>` : ''}</span><span>${esc(here[0][0])}–${esc(here[here.length - 1][0])} · page ${pg + 1} of ${M.n}</span><span>${pg < M.n - 1 ? `<a class="btn btn-ghost" href="${to(pg + 1)}">Later sections</a>` : ''}</span></div>` : '';
       app.innerHTML = `<div class="fade-in code-sec">${head(crumbs(`<a href="${ROOT}">State regulations</a>`, `<a href="${ROOT}/${st}">${esc(I.state)}</a>`, `<span>${esc(I.ch)} ${esc(c)}</span>`),
           `<span class="code-cite">${esc(I.cite)} ${esc(I.ch.toLowerCase())} ${esc(c)}</span>${esc(M.h)}`, '')}
         <section class="section" style="padding-top:20px">
           <p class="muted-line"><span>${M.g ? esc(M.g) + ' · ' : ''}${M.d === 'scan' ? 'Scanned copy only' : `${fmt(live)} section${live === 1 ? '' : 's'} in force`}${month(M.d) ? ` · chapter revised ${month(M.d)}` : ''} · <a href="${esc(official(I, c))}" target="_blank" rel="noopener">Official text ↗</a></span></p>
           ${M.s.length > 1 ? `<details class="code-node cfr-toc"><summary><span class="k">Sections</span> <span class="h">${fmt(M.s.length)} in this chapter</span></summary><div class="code-kids"><ul class="code-leaves" id="sr-secs"></ul></div></details>` : ''}${pager}
           <div class="usc-text" id="sr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>${pager}
-          <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${href(st, prev[0])}">← ${esc(I.ch)} ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${href(st, next[0])}">${esc(I.ch)} ${esc(next[0])} →</a>` : '<span></span>'}</div>
+          <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${href(st, prev[0])}">← ${esc(I.ch)} ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${href(st, next[0])}">${esc(I.ch)} ${esc(next[0])}</a>` : '<span></span>'}</div>
           ${credit(I)}
         </section></div>`;
       const toc = app.querySelector('.cfr-toc');

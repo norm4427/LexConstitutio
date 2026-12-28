@@ -116,7 +116,7 @@
       document.querySelectorAll('#an-acts [data-k]').forEach(li => {
         const ex = X[li.dataset.k] || [], el = li.querySelector('.an-ex');
         if (!el) return;
-        el.innerHTML = ex.length ? ex.map(([p, sec, t]) => `<li><blockquote><p>${esc(t)}</p></blockquote><a class="link-arrow" href="${actHref(li.dataset.k, p)}">${sec ? esc(sec) + ', ' : ''}read it in the act →</a></li>`).join('')
+        el.innerHTML = ex.length ? ex.map(([p, sec, t]) => `<li><blockquote><p>${esc(t)}</p></blockquote><a class="link-arrow" href="${actHref(li.dataset.k, p)}">${sec ? esc(sec) + ', ' : ''}read it in the act</a></li>`).join('')
           : '<li class="muted-line">Listed for its title.</li>';
       });
     }).catch(() => document.querySelectorAll('#an-acts .an-ex').forEach(el => { el.innerHTML = '<li class="muted-line">Excerpts couldn’t be loaded; open the act to read it.</li>'; }));
@@ -128,7 +128,7 @@
       <a class="an-act-t" href="${actHref(k)}">${esc(a.t)}</a>
       <div class="an-act-m">${actMeta(a)}${n ? ` · ${n} matching ${n === 1 ? 'section' : 'sections'}` : ''}</div>
       <ul class="an-ex"><li class="muted-line">Loading excerpts…</li></ul>
-      ${n > 3 ? `<p class="an-more"><a href="${actHref(k)}">${n - 3} more matching ${n - 3 === 1 ? 'section' : 'sections'} in the act →</a></p>` : ''}
+      ${n > 3 ? `<p class="an-more"><a href="${actHref(k)}">${n - 3} more matching ${n - 3 === 1 ? 'section' : 'sections'} in the act</a></p>` : ''}
       ${also.length ? `<p class="an-also">Also under: ${also.map(x => `<a class="chip" href="${hashFor(ROOT, { s: x })}">${esc(subName(x))}</a>`).join('')}</p>` : ''}
       ${a.ct ? `<p class="an-also">Quoted in Originalist’s Corner: ${a.ct.map(t => `<a href="#/corner/${esc(t)}">${esc(t.replace(/-/g, ' '))}</a>`).join(' · ')}</p>` : ''}
     </li>`;
@@ -160,8 +160,8 @@
       el.innerHTML = `<div class="toolbar"><div class="count"><b>${fmt(paras)}</b> ${paras === 1 ? 'paragraph' : 'paragraphs'} in <b>${fmt(res.length)}</b> ${res.length === 1 ? 'act' : 'acts'}</div></div>
         ${res.length ? `<ol class="an-acts">${res.slice(0, 150).map(([k, hit]) => { const a = meta(k) || { t: k }; return `<li class="an-act">
           <a class="an-act-t" href="${actHref(k)}">${esc(a.t)}</a><div class="an-act-m">${a.c || a.k ? actMeta(a) : ''}</div>
-          <ul class="an-ex">${hit.slice(0, 3).map(i => `<li><blockquote><p>${mark(cut(textOf(k, i)))}</p></blockquote><a class="link-arrow" href="${actHref(k, i)}">Read it in the act →</a></li>`).join('')}</ul>
-          ${hit.length > 3 ? `<p class="an-more"><a href="${actHref(k)}">${hit.length - 3} more in the act →</a></p>` : ''}</li>`; }).join('')}</ol>${res.length > 150 ? `<p class="muted-line">Showing the first 150 acts. Add a word to narrow the search.</p>` : ''}`
+          <ul class="an-ex">${hit.slice(0, 3).map(i => `<li><blockquote><p>${mark(cut(textOf(k, i)))}</p></blockquote><a class="link-arrow" href="${actHref(k, i)}">Read it in the act</a></li>`).join('')}</ul>
+          ${hit.length > 3 ? `<p class="an-more"><a href="${actHref(k)}">${hit.length - 3} more in the act</a></p>` : ''}</li>`; }).join('')}</ol>${res.length > 150 ? `<p class="muted-line">Showing the first 150 acts. Add a word to narrow the search.</p>` : ''}`
           : '<p class="an-empty">No paragraph of the early enactments contains all of these words.</p>'}`;
     }).catch(() => { const el = document.getElementById('an-res'); if (el && still()) el.innerHTML = '<p>The texts couldn’t be loaded. Please try again later.</p>'; });
   }

@@ -66,9 +66,9 @@
     const main = P.d.filter(r => !(P.docs[r[0]] || [])[3]), minor = P.d.filter(r => (P.docs[r[0]] || [])[3]);
     const anyCamp = P.d.some(r => Array.isArray(r[9]) && r[9].reduce((a, b) => a + b, 0) >= 3);
     const bar = (r, meta) => {
-      if (!Array.isArray(r[9]) || meta[2].length !== 2) return '<span class="muted-line" style="font-size:12px">–</span>';
+      if (!Array.isArray(r[9]) || meta[2].length !== 2) return '<span class="muted-line" style="font-size:12.5px">–</span>';
       const t = r[9][0] + r[9][1];
-      if (t < 3) return `<span class="muted-line" style="font-size:12px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : 'no sorted votes'}</span>`;
+      if (t < 3) return `<span class="muted-line" style="font-size:12.5px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : 'no sorted votes'}</span>`;
       return `<span class="dj-bar-w"><span class="dj-bar" role="img" aria-label="${esc(meta[2].map((c, k) => `${c}: ${r[9][k]}`).join(', '))}">${meta[2].map((c, k) => `<i style="flex:${r[9][k]};background:${HUE[k]}"></i>`).join('')}</span><small>${meta[2].map((c, k) => `<span class="jp-camp"><i style="background:${HUE[k]}"></i>${esc(c)} ${r[9][k]}</span>`).join(' ')}</small></span>`;
     };
     const row = (r, extra) => {
@@ -81,7 +81,7 @@
           ${topc.length ? `<h4>Concurring</h4><ul class="mini-list">${topc.map(c => caseLi(c)).join('')}</ul>` : ''}
           ${topd.length ? `<h4>Dissenting</h4><ul class="mini-list">${topd.map(c => caseLi(c)).join('')}</ul>` : ''}
           ${!top.length && !topc.length && !topd.length ? `<p class="muted-line">${esc(name)} wrote no opinion in this doctrine's cases; the votes joined others' opinions.</p>` : ''}
-          <p><a href="#/doctrines/${esc(id)}">${esc(meta[0])} doctrine page →</a> · <a href="${esc(hashFor('doctrines/' + id, { by: 'justices' }))}">Every justice's votes on ${esc(meta[0])} →</a></p>
+          <p><a href="#/doctrines/${esc(id)}">${esc(meta[0])} doctrine page</a> · <a href="${esc(hashFor('doctrines/' + id, { by: 'justices' }))}">Every justice's votes on ${esc(meta[0])}</a></p>
         </div></details>`;
     };
     const head = `<div class="dj-row dj-head" role="row"><span role="columnheader">Doctrine</span><span role="columnheader">Votes</span><span role="columnheader">In dissent</span><span role="columnheader">Wrote</span>${anyCamp ? `<span role="columnheader">Camp ${AI}</span>` : ''}</div>`;

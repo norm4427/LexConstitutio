@@ -86,7 +86,7 @@
     C.withData([['scholar-debates', 'SCHOLAR_DEBATES']], S => {
       if (!seg[1]) return index(S);
       const d = S.d.find(x => x.id === seg[1]);
-      if (!d) { app.innerHTML = '<div class="prose"><h1>Question not found</h1><p><a href="#/debates">All questions →</a></p></div>'; return; }
+      if (!d) { app.innerHTML = '<div class="prose"><h1>Question not found</h1><p><a href="#/debates">All questions</a></p></div>'; return; }
       one(S, d, params);
     });
   }

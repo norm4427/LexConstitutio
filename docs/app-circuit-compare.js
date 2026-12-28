@@ -44,7 +44,7 @@
       const url = hashFor(path, { tab: 'opinion', op: oi, para: pi });
       found.push(`<div class="cmp-passage">
         <blockquote>${start ? '…' : ''}${esc(text.slice(start, from))}<mark>${esc(text.slice(from, to))}</mark>${esc(text.slice(to, end < 0 ? undefined : end))}${end < 0 ? '' : '…'}</blockquote>
-        <a href="${esc(url)}">${KINDS[op.k] || 'Opinion text'} · Read paragraph ${pi + 1} →</a>
+        <a href="${esc(url)}">${KINDS[op.k] || 'Opinion text'} · Read paragraph ${pi + 1}</a>
       </div>`);
     }));
     if (!found.length) return '<p class="cmp-note">The index records a citation, but no matching paragraph was found in the opinion body. Check the full text and footnotes.</p>';
@@ -59,7 +59,7 @@
       const reports = [];
       for (const x of data.s) {
         const row = x.ds.find(r => String(r[0]) === ref.id && r[1] === ref.court && r[6]);
-        if (row) reports.push(`<blockquote class="sp-quote">${esc(row[6])}</blockquote><a href="#/split/${esc(x.id)}">Check the split record →</a>`);
+        if (row) reports.push(`<blockquote class="sp-quote">${esc(row[6])}</blockquote><a href="#/split/${esc(x.id)}">Check the split record</a>`);
       }
       if (reports.length) el.innerHTML = `<h4>Discussion of a split</h4><p>This decision also discusses a split. It may involve other circuits or a different issue.</p>${reports.join('')}`;
     }).catch(() => { if (el.isConnected) el.textContent = 'The circuit splits index could not be loaded.'; });
@@ -80,7 +80,7 @@
         ${e.u && /^https?:\/\//.test(e.u) ? ` · <a href="${esc(e.u)}" target="_blank" rel="noopener">Court’s copy ↗</a>` : ''}
       </div><div class="cmp-text">${loading}</div><div class="cmp-split"></div>`;
     } catch {
-      el.innerHTML = `<p>Couldn’t load this decision. <a href="#/circuit/${court}?y=${year}">Browse the court’s ${year} decisions →</a></p>`;
+      el.innerHTML = `<p>Couldn’t load this decision. <a href="#/circuit/${court}?y=${year}">Browse the court’s ${year} decisions</a></p>`;
       return;
     }
     splitReport(el.querySelector('.cmp-split'), ref);
@@ -181,7 +181,7 @@
       <div class="wrap cc-body cmp"><div class="cmp-search"><input type="search" class="input" aria-label="Find a Supreme Court precedent" placeholder="Search Supreme Court cases by name or citation">
         <div class="cmp-examples">${examples.map(([id, name]) => `<a class="tag" href="${esc(href(id))}">${name}</a>`).join('')}</div></div>
         <div class="cmp-results" aria-live="polite" hidden></div><div class="cmp-view">${loading}</div>
-        <p class="cmp-source">Public-domain opinions from <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project) and the courts’ own feeds. Passages can include arguments or separate opinions. Check the full text for context. <a href="#/splits">Browse reported splits →</a></p>
+        <p class="cmp-source">Public-domain opinions from <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project) and the courts’ own feeds. Passages can include arguments or separate opinions. Check the full text for context. <a href="#/splits">Browse reported splits</a></p>
       </div></div>`;
     const root = app.querySelector('.cmp'), target = root.querySelector('.cmp-view');
     try {

@@ -53,7 +53,7 @@
     const read = `<a href="${esc(out)}" target="_blank" rel="noopener">Read it on CourtListener ↗</a>`;
     if (!L.length) return { found: false, html: `<b>${esc(citeOf(k))}</b><div class="m">This decision isn’t on the site.</div>${read}` };
     return { found: true, html: L.slice(0, 2).map((r, i) => `<b>${esc(r[0])}</b><div class="m">${esc(r[1])} · ${esc(citeOf(k))} · ${r[2].slice(0, 4)}</div>
-      ${r[5][0] ? `<p>${esc(short(r[5][0][0]))} <span class="m">(${esc([r[5][0][2][0][0], r[5][0][2][0][1]].filter(Boolean).join(' '))})</span></p>` : ''}<a href="${esc(href(k, i))}">${r[5][0] ? 'How later courts describe it' : 'About this decision'} →</a>`).join('<hr>') + `<br>${read}` };
+      ${r[5][0] ? `<p>${esc(short(r[5][0][0]))} <span class="m">(${esc([r[5][0][2][0][0], r[5][0][2][0][1]].filter(Boolean).join(' '))})</span></p>` : ''}<a href="${esc(href(k, i))}">${r[5][0] ? 'How later courts describe it' : 'About this decision'}</a>`).join('<hr>') + `<br>${read}` };
   }
 
   const day = d => C.fmtDate ? C.fmtDate(d) : d;

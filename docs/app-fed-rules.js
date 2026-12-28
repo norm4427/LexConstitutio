@@ -84,7 +84,7 @@
     const say = linker(links);
     return blocks.map(b => b.startsWith('# ') ? headTag(b.slice(2)) : b.startsWith('> ') ? `<p class="usc-b sr-d1">${say(b.slice(2))}</p>` : `<p class="usc-b">${say(b)}</p>`).join('');
   };
-  const pager = (prev, next) => `<div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${next[0]}">${next[1]} →</a>` : '<span></span>'}</div>`;
+  const pager = (prev, next) => `<div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${next[0]}">${next[1]}</a>` : '<span></span>'}</div>`;
 
   /* ------------------------------------------------------------ #/code/local-rules/<circuit>[/<n>] */
   const rulesOf = (X, c) => c === 'ca11' ? X.ca11.rules : X[c];
