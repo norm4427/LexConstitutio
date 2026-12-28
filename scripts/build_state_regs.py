@@ -2426,7 +2426,7 @@ def granite(codes, listed, problems):
 
 
 # ---------------------------------------------------------------- Rhode Island: one page for each part, its Word styles kept as classes
-RI_LINK = re.compile(r'(?<![\w-])(\d{3}-RICR-\d\d-\d\d-\d+[A-Z]?(?:\.\d+)?)|(?<![\w.-])(\d+[A-Z]?(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?)(?![\w-])|§+\s?(\d+\.\d+)(?![\w-])')
+RI_LINK = re.compile(r'(?<![\w-])(\d{3}-RICR-\d{2,3}-\d\d-\d+[A-Z]?(?:\.\d+)?)|(?<![\w.-])(\d+[A-Z]?(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?)(?![\w-])|§+\s?(\d+\.\d+)(?![\w-])')
 
 
 def ri_links(t, codes, here):

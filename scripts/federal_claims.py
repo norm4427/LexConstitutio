@@ -92,21 +92,23 @@ def ocr(path, out):
 def unread(items):
     """0 for a readable text, else its share of odd words (100 for none)"""
     t = ' '.join(plain(x[1]) for x in items if x[0] != 'row')
+    if len(re.findall(r'[\x80-\x9f\ue000-\uf8ff\ufffd]', t)) > 100:      # a font whose letters can't be read
+        return 100
     q = measure(t[:20000]) if len(t) > 900 else {'rate': 100}
     return q['rate'] if q['rate'] > 5 else 0
 
 
-def fetch(limit=330 * 60):
+def fetch(limit=330 * 60, court='cofc', least=4000):
     """Only what changed since the last run: a case's record and opinions are read again when GovInfo changed the case. pdf/, if it
-    is there, is read before the network."""
+    is there, is read before the network. scripts/trade_court.py calls this for its own court."""
     os.makedirs(os.path.join(RAW, 'read'), exist_ok=True)
     end = time.time() + limit
     listed = {}
-    for u in re.findall(r'https://www\.govinfo\.gov/sitemap/USCOURTS/USCOURTS_cofc_\d{4}_sitemap\.xml', (get(GOV + 'sitemap/USCOURTS_sitemap_index.xml') or b'').decode()):
-        for k, d in re.findall(r'<loc>[^<]*/(USCOURTS-cofc-[\w-]+)</loc>\s*<lastmod>([^<]+)', (get(u) or b'').decode()):
+    for u in re.findall(rf'https://www\.govinfo\.gov/sitemap/USCOURTS/USCOURTS_{court}_\d{{4}}_sitemap\.xml', (get(GOV + 'sitemap/USCOURTS_sitemap_index.xml') or b'').decode()):
+        for k, d in re.findall(rf'<loc>[^<]*/(USCOURTS-{court}-[\w-]+)</loc>\s*<lastmod>([^<]+)', (get(u) or b'').decode()):
             if '-vv-' not in k:
                 listed[k] = d
-    if len(listed) < 4000:
+    if len(listed) < least:
         raise SystemExit(f'GovInfo lists only {len(listed)} cases: stopping')
     recs, lock, bad = load('records.json', {}), threading.Lock(), []
     want = [k for k in sorted(listed) if recs.get(k, [''])[0] != listed[k]]
@@ -140,7 +142,7 @@ def fetch(limit=330 * 60):
                             again = parse(os.path.join(t, 'read.pdf'), 1, False, HEAD)
                         if unread(again[0]) < unread(items):
                             items, notes, scan = again[0], again[1], [1]
-                except (subprocess.SubprocessError, OSError, ValueError, IndexError) as e:
+                except (subprocess.SubprocessError, OSError, ValueError, IndexError, KeyError) as e:
                     print('  unreadable:', k, p[0], type(e).__name__, e, flush=True)
                     items, notes, scan = [], [], []
             with gzip.open(q + '.tmp', 'wt', encoding='utf-8') as f:
@@ -164,11 +166,11 @@ def fetch(limit=330 * 60):
         raise SystemExit('too many failures')
 
 
-def circuit():
-    """The Federal Circuit's decisions on this site since 2010 with the United States as a party."""
+def circuit(since='2010'):
+    """The Federal Circuit's decisions on this site since then with the United States as a party."""
     out = []
-    for p in sorted(glob.glob(os.path.join(ROOT, 'docs', 'data', 'circuit-index', 'cafc-20[12]*.js'))):
-        if p[-7:-3] < '2010':
+    for p in sorted(glob.glob(os.path.join(ROOT, 'docs', 'data', 'circuit-index', 'cafc-[12]*.js'))):
+        if p[-7:-3] < since:
             continue
         with open(p, encoding='utf-8') as f:
             s = f.read()
@@ -179,11 +181,11 @@ def circuit():
 END = re.compile(r'\b(AFFIRMED|REVERSED|VACATED|DISMISSED|REMANDED)\b')
 
 
-def appeals():
+def appeals(court=r'Court\s+of\s+Federal\s+Claims', rep=r'(?<![\d-])(\d{1,3})\s*(Fed\.\s?Cl\.)\s*(\d{1,4})(?!\d)', since='2010'):
     """What each of those decisions says it reviews ("Appeal from the United States Court of Federal Claims in No. 1:18-cv-00178-PEC")
     and the ending printed in capitals after its last paragraph."""
     got = load('appealed.json', {})
-    todo = [r for r in circuit() if str(r['i']) not in got]
+    todo = [r for r in circuit(since) if str(r['i']) not in got]
 
     def one(r):
         d = get(f"{R2}{r['d'][:4]}/{r['i']}.js")
@@ -193,13 +195,13 @@ def appeals():
         s = s[s.index(']=') + 2:].rstrip().rstrip(';')
         ops = json.loads(s)['ops']
         text = [p[0] for p in ops[0]['p']] if ops else []
-        m = re.search(r'Court\s+of\s+Federal\s+Claims\s+in\s+Nos?\.\s*([^·]{5,900}?)(?:,?\s+(?:Senior |Chief )*Judge|$)', ' '.join(text[:14]))
+        m = re.search(court + r'\s+in\s+(?:[Cc]ase\s+)?[Nn]os?\.\s*([^·]{5,900}?)(?:,?\s+(?:Senior |Chief )*Judge|$)', ' '.join(text[:14]))
         dk = sorted({f'{int(a):02d}-{int(b)}' for a, b in re.findall(r'\b(\d\d)-[a-z]{2}-(\d{1,5})', m.group(1), re.I)}) if m else []
         loud = [t for t in text[-12:] if t.upper() == t and re.search('[A-Z]{3}', t) and len(t) < 160 and not re.search(r'\bCOSTS?\b', t)]
         how = ' '.join(loud) if any(END.search(t) for t in loud) and len(loud) < 4 else ''
         k = END.search(how)
         whole = ' '.join(text)
-        below = sorted({squash(f'{a} Fed. Cl. {b}') for a, b in re.findall(r'(?<![\d-])(\d{1,3})\s*Fed\.\s?Cl\.\s*(\d{1,4})(?!\d)', whole)}) if re.search(r'Court\s+of\s+Federal\s+Claims', whole[:5000]) else []
+        below = sorted({squash(f'{a} {b} {c}') for a, b, c in re.findall(rep, whole)}) if re.search(court, whole[:5000]) else []
         return str(r['i']), [dk, squash(how[k.start():].split('APPENDIX')[0].replace('·', ' ')).rstrip('.') if k else '', below]
     with ThreadPoolExecutor(8) as ex:
         for x in ex.map(one, todo):

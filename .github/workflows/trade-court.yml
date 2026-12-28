@@ -1,0 +1,54 @@
+# Opinions of the Court of International Trade (#/trade-court) from GovInfo, with the Federal Circuit's decisions on them, then the
+# reader files to R2 (bucket "opinions", trade/). Weekly, or by hand. The first run reads about 4,000 PDFs; later ones only what
+# GovInfo changed. The opinions before 2007 are not on the page yet: PLANS/duet-specialty-courts.md says what is left to do. Only the text is kept in the cache, never the
+# PDFs. This log is public: the script prints counts only, never a passage. scripts/trade_court.py explains the steps.
+name: Trade court opinions
+on:
+  schedule:
+    - cron: '35 10 * * 4'
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Send the opinions to R2'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: trade-court
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js\n/docs/data/circuit-index/cafc-*", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/trade
+          key: trade-${{ github.run_id }}
+          restore-keys: trade-
+      - run: sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+      - name: Download and read
+        run: python -u scripts/trade_court.py --fetch
+      - name: Federal Circuit decisions
+        run: python -u scripts/trade_court.py --appeals
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted read goes on from here
+        with:
+          path: data/raw/trade
+          key: trade-${{ github.run_id }}
+      - run: pip install -q boto3
+      - name: Build
+        run: python -u scripts/trade_court.py
+      - name: Look for private details that are left
+        run: python -u scripts/trade_court.py --scan
+      - name: Upload
+        if: github.event_name == 'schedule' || inputs.upload
+        run: python -u scripts/trade_court.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
