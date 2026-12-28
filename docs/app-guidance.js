@@ -1,8 +1,11 @@
 /* Statutes > Agency guidance (#/code/guidance), called by app-code.js: documents in which federal agencies say how they read
    or enforce the law, each labelled by what it says about its own force. Built by scripts/build_guidance.py from the
    Federal Register API (public domain).
-   Route: #/code/guidance[?q=<words>&a=<agency>&k=<kind>&f=<force>&s=<stage>&y=<year>&c=<title>:<part>&u=<title>:<section>&d=<document>]
-   Data: data/guidance/index.js (GD_INDEX), <year>.js (GD_TEXT), refs.js (GD_REFS).
+   Routes: #/code/guidance/court[?q=<words>&o=<outcome>&w=<why>]: court decisions that set guidance aside, a hand-read list
+   (scripts/guidance_court.py, data/guidance_court.json); each also shows on its document, Code sections and CFR parts.
+   #/code/guidance[?q=<words>&a=<agency>&k=<kind>&f=<force>&s=<stage>&y=<year>&c=<title>:<part>&u=<title>:<section>&d=<document>]
+   Data: data/guidance/index.js (GD_INDEX), <year>.js (GD_TEXT), refs.js (GD_REFS);
+   data/guidance-court.js (GD_COURT.rows [document, agency, issued, FR number, [refs], outcome, why, court, address, date, name, citation, quotation, note, later]).
    LexGuidance.forRef('c:21:10') lists the documents that name a CFR part or Code section. */
 (function () {
   'use strict';
@@ -15,6 +18,7 @@
   const year = y => load(y, () => (window.GD_TEXT || {})[y]);
   const fmtDate = d => (d ? C.fmtDate(d) : '');
   const frLink = doc => `https://www.federalregister.gov/d/${encodeURIComponent(doc)}`;
+  const court = () => { const v = window.GD_COURT; return v ? Promise.resolve(v) : C.loadScriptOnce(window.lcUrl('data/guidance-court.js')).then(() => window.GD_COURT); };
   const PEREZ = '#/case/2014/13-1041';
 
   const CHIP = { n: ['Not binding', ''], p: ['Partly binding', 'part'], s: ['Binds agency staff', 'staff'], t: ['Not binding by type', ''], u: ['Force not stated', 'none'] };
@@ -30,12 +34,62 @@
   };
   const refLink = ([k, t, s]) => k === 'c' ? `<a class="tag" href="#/code/cfr/${esc(t)}/${esc(s)}">${esc(t)} CFR part ${esc(s)}</a>` : `<a class="tag" href="#/code/${esc(t)}/${esc(s)}">${esc(t)} U.S.C. § ${esc(s)}</a>`;
 
-  function row(r, I) {
+  /* ---- court decisions that set guidance aside ---- */
+  const OUT = { v: ['Set aside', 'rt-v', 'The court vacated it or affirmed an order that did'], p: ['Set aside in part', 'rt-p', 'The court set aside some of it and left the rest'],
+    b: ['Held unlawful', 'rt-v', 'The court held it unlawful, but its order covered only the parties or left the remedy to the trial court'] };
+  const WHY = { p: 'No public comment', s: 'Against the statute', r: 'Against the agency’s own regulation', a: 'Arbitrary and capricious' };
+  const COURT = { sc: 'Supreme Court', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', dcd: 'D.D.C.', nysd: 'S.D.N.Y.' };
+  const courtName = c => COURT[c] || c.slice(2) + 'th Cir.';
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const issued = d => !d ? '' : 'issued ' + (d.length === 10 ? fmtDate(d) : d.length === 7 ? `${MONTHS[+d.slice(5) - 1]} ${d.slice(0, 4)}` : d);
+  const AI = '<span class="dc-ai" title="Written by AI from the opinion; may contain errors. The quotation is the court’s own words.">AI</span>';
+  function courtRow(r) {
+    const [doc, agency, when, fr, refs, o, why, c, at, date, name, cite, quote, note, later] = r;
+    return `<li class="fr-row"><div class="fr-h">${fr ? `<a href="${href({ d: fr })}">${esc(doc)}</a>` : esc(doc)}</div>
+      <div class="fr-meta">${[agency, issued(when)].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="gd-chips"><span class="fr-chip ${OUT[o][1]}" title="${esc(OUT[o][2])}">${OUT[o][0]}</span>${[...why].map(w => `<span class="fr-chip">${WHY[w]}</span>`).join('')}</div>
+      <p class="ag-dig adm-snip">“${esc(quote)}”</p>
+      <div class="fr-meta gd-case"><a href="#/${esc(at)}"><i>${esc(name)}</i></a>${[cite, courtName(c), fmtDate(date)].map(x => ', ' + esc(x)).join('')}</div>
+      ${note || later ? `<div class="gd-note">${AI} ${esc(note)}${later ? `${note ? ' ' : ''}<b>Later:</b> ${esc(later)}` : ''}</div>` : ''}
+      ${refs.length ? `<div class="ag-links">${refs.map(x => refLink(x.split(':'))).join(' ')}</div>` : ''}</li>`;
+  }
+  const caution = 'Each ruling is about the document as it stood then. The agency may have replaced it or won a later case, and other decisions may not be listed.';
+
+  function courtView(head) {
+    const params = new URLSearchParams(location.hash.split('?')[1] || ''), st = { q: params.get('q') || '', o: params.get('o') || '', w: params.get('w') || '' }, here = location.hash;
+    return court().then(D => {
+      if (location.hash !== here) return;
+      const R = D.rows, n = (i, k) => R.filter(r => r[i].includes(k)).length;
+      const opts = (list, i, cur, all) => `<option value="">${all}</option>` + Object.entries(list).map(([k, v]) => `<option value="${k}"${cur === k ? ' selected' : ''}>${Array.isArray(v) ? v[0] : v} (${fmt(n(i, k))})</option>`).join('');
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><a href="${ROOT}">Agency guidance</a><span>/</span><span>Set aside in court</span>`, 'Guidance set aside in court',
+        `${fmt(R.length)} rulings in which a federal court set aside an agency’s guidance or held it unlawful, each in the court’s own words.`)}
+        <section class="section fr-wrap"><div class="code-tools fr-tools">
+          <input type="search" class="input" id="gc-q" placeholder="Document, agency or case" aria-label="Filter the rulings" value="${esc(st.q)}">
+          <select class="input" id="gc-w" aria-label="Why">${opts(WHY, 6, st.w, 'Every reason')}</select>
+          <select class="input" id="gc-o" aria-label="Outcome">${opts(OUT, 5, st.o, 'Every outcome')}</select></div>
+          <p class="muted-line" id="gc-n" role="status"></p><ul class="fr-list" id="gc-l"></ul>
+          <p class="attrib">Read from the opinions on this site, as of ${esc(fmtDate(D.built))}. “Held unlawful” means the order covered only the parties, or left the remedy to the trial court. Orders that only pause guidance while a case goes on aren’t listed. ${caution} Notes marked AI are AI-written.</p></section></div>`;
+      const draw = () => {
+        const w = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+        const L = R.filter(r => (!st.o || r[5] === st.o) && (!st.w || r[6].includes(st.w)) && w.every(x => `${r[0]} ${r[1]} ${r[10]} ${r[11]} ${courtName(r[7])} ${r[9].slice(0, 4)}`.toLowerCase().includes(x)));
+        document.getElementById('gc-n').textContent = `${fmt(L.length)} ruling${L.length === 1 ? '' : 's'}, newest first.`;
+        document.getElementById('gc-l').innerHTML = L.map(courtRow).join('') || '<li class="muted-line">Nothing matches.</li>';
+        const q = new URLSearchParams(Object.entries(st).filter(([, v]) => v)).toString();
+        history.replaceState(history.state, '', ROOT + '/court' + (q ? '?' + q : ''));
+      };
+      for (const k of ['q', 'w', 'o']) document.getElementById('gc-' + k).addEventListener('input', e => { st[k] = e.target.value; draw(); });
+      draw();
+    });
+  }
+
+  function row(r, I, K) {
     const [doc, title, a, date, k, s, f, cite, later] = r;
+    const held = K ? K.rows.filter(x => x[3] === doc) : [];
     const L = later != null && I.rows[later];
     const gone = s === 'w' ? '<span class="fr-chip end">Withdrawal notice</span>' : s === 'd' ? '<span class="fr-chip prop">Draft or proposed</span>' : '';
     return `<li class="fr-row" id="gd-${esc(doc)}"><div class="fr-h"><a href="${frLink(doc)}" target="_blank" rel="noopener">${esc(title)}</a></div>
-      <div class="gd-chips">${CHIP[f] ? `<span class="fr-chip gd-f ${CHIP[f][1]}" title="${esc(TIP[f])}">${CHIP[f][0]}</span>` : ''}${gone}</div>
+      <div class="gd-chips">${CHIP[f] ? `<span class="fr-chip gd-f ${CHIP[f][1]}" title="${esc(TIP[f])}">${CHIP[f][0]}</span>` : ''}${gone}${held.map(x => `<a class="fr-chip ${OUT[x[5]][1]}" href="#/${esc(x[8])}" title="${esc(x[10])} (${esc(courtName(x[7]))} ${x[9].slice(0, 4)})">${OUT[x[5]][0]} by a court (${x[9].slice(0, 4)})</a>`).join('')}</div>
+      ${held.map(x => `<p class="gd-q"><b><i>${esc(x[10])}</i>:</b> “${esc(x[12])}”</p>`).join('')}
       <div class="fr-meta">${[esc(I.agencies[a][0]), esc(I.kinds[k]), esc(fmtDate(date)), esc(cite)].filter(Boolean).join(' · ')}${L ? ` · <a href="${href({ d: L[0] })}">Issued ${esc(fmtDate(L[3]))}</a>` : ''}<span data-cites="fr/${esc(doc)}"></span></div>
       <div class="gd-more" data-doc="${esc(doc)}" data-y="${date.slice(0, 4)}"></div></li>`;
   }
@@ -55,14 +109,15 @@
       <li><b>Binds agency staff.</b> The agency’s own employees and judges must follow it, as with Social Security Rulings. Courts are not bound by it.</li>
       <li><b>Partly binding.</b> The document says some of its provisions are requirements, usually because a statute lets the agency set them this way.</li>
       <li><b>Force not stated.</b> The Federal Register notice doesn’t say. The document itself may.</li>
-    </ul><p>A label reports the document’s words or type. Courts sometimes find that a document called guidance works as a binding rule and set it aside.</p></details>`;
+    </ul><p>A label reports the document’s words or type. Courts sometimes find that a document called guidance works as a binding rule and set it aside: <a href="${ROOT}/court">see the rulings</a>.</p></details>`;
 
   function view(seg, head) {
+    if ((seg[2] || '').split('?')[0] === 'court') return courtView(head);
     const params = new URLSearchParams((location.hash.split('?')[1] || ''));
     const here = location.hash;
     const P = Object.fromEntries(['q', 'a', 'k', 'f', 's', 'y', 'c', 'u', 'd'].map(k => [k, (params.get(k) || '').trim()]));
     const refKey = P.c ? 'c:' + P.c : P.u ? 'u:' + P.u : '';
-    return Promise.all([index(), refKey ? refsMap() : null]).then(([I, R]) => {
+    return Promise.all([index(), refKey ? refsMap() : null, court().catch(() => null)]).then(([I, R, K]) => {
       if (location.hash !== here) return;
       const opts = (list, cur, all) => `<option value="">${all}</option>` + list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
       const tally = (i, key) => I.rows.reduce((n, r) => n + (r[i] === key), 0);
@@ -70,6 +125,7 @@
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>Agency guidance</span>`, 'Agency guidance',
         `How federal agencies say they read and enforce the law: ${fmt(I.rows.length)} guidance documents, policy statements, interpretive rules and rulings announced in the Federal Register since ${esc(I.first)}, labelled by whether they bind anyone.`)}
         <section class="section fr-wrap">${legend}
+          ${K ? `<p class="gd-court"><a href="${ROOT}/court">Guidance set aside in court: ${fmt(K.rows.length)} rulings →</a></p>` : ''}
           <form class="code-tools fr-tools" id="gd-f">
             <input type="search" class="input" name="q" placeholder="Words in the title" aria-label="Words in the title" value="${esc(P.q)}">
             <select class="input" name="a" aria-label="Agency">${opts(I.agencies.map(([n, c], i) => [i, `${n} (${fmt(c)})`]), P.a, 'Any agency')}</select>
@@ -98,7 +154,7 @@
       const more = () => {
         const b = document.getElementById('gd-more');
         if (b) b.parentNode.remove();
-        el.insertAdjacentHTML('beforeend', rows.slice(shown, shown + 50).map(r => row(r, I)).join(''));
+        el.insertAdjacentHTML('beforeend', rows.slice(shown, shown + 50).map(r => row(r, I, K)).join(''));
         shown = Math.min(shown + 50, rows.length);
         if (shown < rows.length) {
           el.insertAdjacentHTML('beforeend', `<li><button class="btn btn-ghost" id="gd-more">Show ${fmt(Math.min(50, rows.length - shown))} more</button></li>`);
@@ -110,16 +166,20 @@
       if (rows.length) more(); else el.innerHTML = '<li class="muted-line">Nothing matches. Try fewer words or another agency.</li>';
     });
   }
-  /* a short list for a regulation's or statute's page: the newest documents that name it */
+  /* a short list for a regulation's or statute's page: the rulings on guidance about it, then the newest documents that name it */
   function mountRef(el, key) {
     if (!el) return Promise.resolve();
-    return refsMap().then(R => R[key] && load('top', () => window.GD_TOP).then(T => {
+    const put = (at, html) => { if (el.isConnected) { el.hidden = false; el.insertAdjacentHTML(at, html); } };
+    const ruled = court().then(D => {
+      const L = D.rows.filter(r => r[4].includes(key));
+      if (L.length) put('afterbegin', `<details class="ag-cov"><summary>Guidance set aside in court (${fmt(L.length)})</summary><ul class="fr-list">${L.map(courtRow).join('')}</ul><p class="fr-meta">${caution} <a href="${ROOT}/court">All rulings →</a></p></details>`);
+    }).catch(() => {});
+    const named = refsMap().then(R => R[key] && load('top', () => window.GD_TOP).then(T => {
       const list = R[key];
-      if (!el.isConnected) return;
       const [k, t, s] = key.split(':');
-      el.hidden = false;
-      el.innerHTML = `<details class="ag-cov"><summary>Agency guidance (${fmt(list.length)})</summary><ul class="fr-mini">${list.slice(0, 6).map(i => T[i]).map(r => `<li><a href="${href({ d: r[0] })}">${esc(r[1])}</a> <em>${CHIP[r[6]] ? CHIP[r[6]][0] : 'Withdrawal notice'}${r[5] === 'd' ? ', draft or proposed' : ''} · ${esc(fmtDate(r[3]))}</em></li>`).join('')}</ul>${list.length > 6 ? `<p><a href="${href({ [k]: `${t}:${s}` })}">All ${fmt(list.length)}</a></p>` : ''}</details>`;
+      put('beforeend', `<details class="ag-cov"><summary>Agency guidance (${fmt(list.length)})</summary><ul class="fr-mini">${list.slice(0, 6).map(i => T[i]).map(r => `<li><a href="${href({ d: r[0] })}">${esc(r[1])}</a> <em>${CHIP[r[6]] ? CHIP[r[6]][0] : 'Withdrawal notice'}${r[5] === 'd' ? ', draft or proposed' : ''} · ${esc(fmtDate(r[3]))}</em></li>`).join('')}</ul>${list.length > 6 ? `<p><a href="${href({ [k]: `${t}:${s}` })}">All ${fmt(list.length)}</a></p>` : ''}</details>`);
     })).catch(() => {});
+    return Promise.all([ruled, named]);
   }
-  window.LexGuidance = { view, mountRef };
+  window.LexGuidance = { view, mountRef, _test: { row, courtRow, courtName, issued } };
 })();
