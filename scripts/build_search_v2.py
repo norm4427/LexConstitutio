@@ -124,7 +124,7 @@ F_NAME, F_PARTY2, F_ALT, F_PEOPLE, F_KEY = 0, 1, 2, 3, 7
 # links are stored without these prefixes (app-search.js puts them back)
 HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'judge': '#/circuits/judge/', 'statute': '#/statutes/',
         'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/',
-        'doctrine': '#/doctrines/', 'issue': '#/issue/', 'split': '#/split/', 'stateconst': '#/state-constitution/',
+        'doctrine': '#/doctrines/', 'issue': '#/issue/i', 'split': '#/split/', 'stateconst': '#/state-constitution/',
         'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'ruling': '#/ruling/', 'author': '#/author/', 'article': '#/article/'}
 TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
          'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling']
@@ -628,7 +628,7 @@ def main():
             meta = ' · '.join(x for x in [aname, '%d case%s' % (n_c, '' if n_c == 1 else 's') if n_c else ''] if x)
             recs.append({'t': 'issue', 'prior': min(0.8, 0.48 + n_c / 800),
                          'f': {F_NAME: [label], F_ALT: [aname] if aname else []}, 'k': set(),
-                         'show': [label, meta, '#/issue/' + str(code), 0], 'sort': -n_c})
+                         'show': [label, meta, '#/issue/i' + str(code), 0], 'sort': -n_c})
             added['issue'] += 1
 
     # ---- circuit splits (docs/data/splits.js)

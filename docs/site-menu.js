@@ -78,14 +78,14 @@
         ['asof', '#/asof', 'The law on a date', 'What a statute said, and which cases were good law, on any day', { on: /^#\/asof/, words: 'as of effective in force then point in time' }]] },
       { label: 'Court rules', pages: [
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }],
-        ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh tenth' }],
+        ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh tenth sixth' }],
         ['jury', '#/code/jury', 'Federal jury instructions', 'Pattern instructions for civil and criminal trials', { tab: 'Jury instructions', on: /^#\/code\/jury/, words: 'pattern model charge eleventh circuit' }]] },
       { label: 'Federal agencies', pages: [
         ['admin', '#/code/admin', 'Search administrative law', 'Regulations, rules, guidance and agency decisions in one search', { tab: 'Search all', on: /^#\/code\/admin/, words: 'agency regulation rulemaking decisions cited by' }],
         ['cfr', '#/code/cfr', 'Regulations (CFR)', 'The Code of Federal Regulations', { on: /^#\/code\/cfr/, words: 'federal regulations' }],
         ['fedreg', '#/code/fedreg', 'Federal Register', 'Presidential documents, rules and notices', { on: /^#\/code\/fedreg/, words: 'executive orders' }],
         ['agency', '#/code/agency', 'Agency decisions', 'Decisions of federal agencies', { on: /^#\/code\/agency/, words: 'gao immigration bia labor nlrb' }],
-        ['guidance', '#/code/guidance', 'Agency guidance', 'How agencies read the law, marked binding or not', { tab: 'Guidance', on: /^#\/code\/guidance/, words: 'policy statement interpretive rule circular bulletin social security ruling fda' }]] },
+        ['guidance', '#/code/guidance', 'Agency guidance', 'How agencies read the law, marked binding or not', { tab: 'Guidance', on: /^#\/code\/guidance/, words: 'policy statement interpretive rule circular bulletin social security ruling fda vacated set aside in court' }]] },
       { label: 'State law', pages: [
         ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs|local-rules|jury|state-agency|constitutions)[a-z]{2})|state-(laws?|constitution))/ }],
         ['constsearch', '#/code/constitutions', 'Search state constitutions', 'What each state’s constitution says on a subject', { tab: 'Constitution search', on: /^#\/code\/constitutions/, words: 'privacy arms education environment bill of rights compare' }],
