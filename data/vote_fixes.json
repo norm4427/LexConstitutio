@@ -1,5 +1,5 @@
 {
- "about": "Corrections to docs/data/votes.js, applied by scripts/vote_fixes.py (build_votes.py runs it). Each one rests on the headings of the opinions, quoted in \"says\"; \"1\" marks a justice who wrote separately.",
+ "about": "Corrections to docs/data/votes.js, applied by scripts/vote_fixes.py (build_votes.py runs it). Each one rests on the headings of the opinions, quoted in \"says\"; \"1\" marks a justice who wrote separately. \"judgment\" names those moved to the majority who agreed with the result only, which the Statistics tab counts apart.",
  "cases": {
   "1789-1850/31us515": {
    "case": "Worcester v. Georgia",
@@ -39,7 +39,10 @@
     "John Marshall Harlan II": 1
    },
    "says": "Mr. Justice Harlan concurring in the result in No. 61, and dissenting in No. 582. | in the judgment of the Court in No. 61, Alberts v. California. | Mr. Justice Douglas, with whom Mr. Justice Black concurs, dissenting.",
-   "now": "7-2"
+   "now": "7-2",
+   "judgment": [
+    "John Marshall Harlan II"
+   ]
   },
   "1958/66": {
    "case": "San Diego Building Trades Council v. Garmon",
@@ -133,7 +136,10 @@
     "William J. Brennan Jr.": 1
    },
    "says": "Mr. Justice Brennan, concurring in the result. | Mr. Justice Douglas, dissenting. | Mr. Justice Harlan, dissenting. | Mr. Justice Marshall, dissenting.",
-   "now": "6-3"
+   "now": "6-3",
+   "judgment": [
+    "William J. Brennan Jr."
+   ]
   },
   "1971/70-5058": {
    "case": "Lynch v. Household Finance Corporation",
@@ -166,7 +172,12 @@
     "William O. Douglas": 0
    },
    "says": "Mr. Justice Brennan, concurring in the judgment. | Mr. Justice White, concurring in the judgment. | Mr. Justice Marshall, concurring in part and dissenting in part. | as would my Brothers White and Douglas",
-   "now": "8-1"
+   "now": "8-1",
+   "judgment": [
+    "Byron White",
+    "William J. Brennan Jr.",
+    "William O. Douglas"
+   ]
   },
   "1973/72-617": {
    "case": "Gertz v. Robert Welch Inc.",
@@ -205,7 +216,12 @@
     "William Rehnquist": 1
    },
    "says": "Mr. Justice Stewart, concurring in the result. | Mr. Justice Rehnquist, with whom Mr. Justice Stevens joins, concurring in the judgment. | Mr. Justice Stevens, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "John Paul Stevens",
+    "Potter Stewart",
+    "William Rehnquist"
+   ]
   },
   "1978/78-349": {
    "case": "United States v. Helstoski",
@@ -256,7 +272,13 @@
     "William J. Brennan Jr.": 1
    },
    "says": "Justice Brennan, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "John Paul Stevens",
+    "Sandra Day O'Connor",
+    "Thurgood Marshall",
+    "William J. Brennan Jr."
+   ]
   },
   "1983/82-1766": {
    "case": "Securities Industry Association v. Board of Governors of the Federal Reserve System",
@@ -298,7 +320,13 @@
     "Thurgood Marshall": 0
    },
    "says": "Justice White, with whom Justice Marshall, Justice Blackmun, and Justice Stevens join, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "Byron White",
+    "Harry Blackmun",
+    "John Paul Stevens",
+    "Thurgood Marshall"
+   ]
   },
   "1991/90-1361": {
    "case": "Holywell Corporation v. Smith",
@@ -314,7 +342,10 @@
     "John Paul Stevens": 1
    },
    "says": "Justice Stevens, concurring in the judgment. | Justice Blackmun, with whom Justice O’Connor joins, dissenting..",
-   "now": "7-2"
+   "now": "7-2",
+   "judgment": [
+    "John Paul Stevens"
+   ]
   },
   "1991/91-716": {
    "case": "In re Blodgett",
@@ -324,7 +355,11 @@
     "John Paul Stevens": 1
    },
    "says": "Justice Stevens, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "Harry Blackmun",
+    "John Paul Stevens"
+   ]
   },
   "1993/92-8788": {
    "case": "Day v. Day",
@@ -345,7 +380,13 @@
     "William Rehnquist": 1
    },
    "says": "Chief Justice Rehnquist, with whom Justice Scalia, Justice Kennedy, and Justice Thomas join, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "Anthony Kennedy",
+    "Antonin Scalia",
+    "Clarence Thomas",
+    "William Rehnquist"
+   ]
   },
   "1995/95-719": {
    "case": "Gasperini v. Center for Humanities Inc.",
@@ -417,7 +458,11 @@
     "Stephen Breyer": 1
    },
    "says": "Justice Breyer, with whom Justice Stevens joins, concurring in the judgment.",
-   "now": "9-0"
+   "now": "9-0",
+   "judgment": [
+    "John Paul Stevens",
+    "Stephen Breyer"
+   ]
   },
   "2001/00-1250": {
    "case": "US Airways, Inc. v. Barnett",
@@ -487,7 +532,10 @@
     "Stephen Breyer": 1
    },
    "says": "Justice Breyer, concurring in the judgment. | Justice Alito, with whom Justice Stevens joins, and with whom Justice Breyer joins as to Parts I, II, and III, dissenting.",
-   "now": "7-2"
+   "now": "7-2",
+   "judgment": [
+    "Stephen Breyer"
+   ]
   },
   "scdb/1825-006": {
    "case": "Wayman and Another v. Southard and Another",
@@ -715,7 +763,10 @@
     "Stanley Forman Reed": 0
    },
    "says": "Mr. Justice Reed concurs in the result. | I think the judgment of the Circuit Court of Appeals should be affirmed.",
-   "now": "8-1"
+   "now": "8-1",
+   "judgment": [
+    "Stanley Forman Reed"
+   ]
   },
   "scdb/1944-039": {
    "case": "Screws et al. v. United States",

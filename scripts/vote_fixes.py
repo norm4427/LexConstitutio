@@ -2,8 +2,8 @@
 counted in the majority, one who concurred counted as dissenting, or the wrong author of the opinion of the Court.
 
 data/vote_fixes.json: {cases: {id: {case, was, author?, dissent?: {justice: 1 when that justice wrote, else 0}, majority?: {justice: 1 when that justice
-wrote separately, else 0}, absent?: [justices who took no part], now: the corrected vote, says: the headings in the opinions that show it}}}. Names are spelled as in votes.js. Safe to run again.
-build_votes.py runs this at its end. After it: build_page_picks.py (justice pages), build_justice_profiles.py, flashcard_fixes.py.
+wrote separately, else 0}, judgment?: [those of them who agreed with the result only], absent?: [justices who took no part], now: the corrected vote, says: the headings in the opinions that show it}}}. Names are spelled as in votes.js. Safe to run again.
+build_votes.py runs this at its end. After it: build_stats.py, build_analytics.py, build_page_picks.py (justice pages), build_justice_profiles.py, flashcard_fixes.py.
     python scripts/vote_fixes.py            apply
     python scripts/vote_fixes.py --scan DIR list contradictions between votes.js and the opinion files in DIR (docs/data/op, data/raw/op_lookup)
 """
@@ -40,7 +40,7 @@ def corrected(r, fix, idx):
     if fix.get('author'):
         for x in maj:
             x[1] = 1 if x[0] == idx[fix['author']] else 0 if x[1] == 1 else x[1]
-    return n + [maj, mino] + r[4:]
+    return n + [maj, mino, 1] + r[5:]   # 1: the case page credits the Court's opinion, not the database
 
 
 def main():
