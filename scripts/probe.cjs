@@ -5,12 +5,12 @@ const serve = root => new Promise(ok => { const s = http.createServer((q, r) => 
 (async () => {
   const S = [['main', await serve(process.argv[2])], ['branch', await serve(process.argv[3])]], b = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
   let ref = null;
-  for (let i = 0; i < 3; i++) for (const [name, base] of S) {
+  for (let i = 0; i < 6; i++) for (const [name, base] of S) {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), p = await c.newPage();
     await p.goto(base + process.argv[4]); await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(1500);
     const L = await p.evaluate(() => [...document.querySelectorAll('#app *')].map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.tagName + '.' + (e.className.baseVal ?? e.className) + '#' + e.id, Math.round(r.top + scrollY), Math.round(r.height), Math.round(r.width), s.fontSize + s.color + s.backgroundColor + s.padding + s.margin, (e.textContent || '').slice(0, 50)]; }));
     const H = await p.evaluate(() => document.documentElement.scrollHeight); 
-    console.log('SHOT flags', name, i, JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#app a[href^="#/case/"]')].map(a => (a.dataset.lcf ? 'M' : '-') + a.getAttribute('href').slice(7) + ' ' + a.className + ' ' + (a.closest('[id]')?.id) + ' p:' + (a.parentElement.tagName + '.' + a.parentElement.className) + ' ' + a.textContent.slice(0, 30)))));
+    console.log('SHOT flags', name, i, JSON.stringify(await p.evaluate(() => [document.querySelectorAll('#app .lcf').length, document.querySelectorAll('#app a[data-lcf]').length])));
     await c.close(); ref ||= L; { const k = x => x[0] + '|' + x[5].replace(/\s+/g, ' '), M = new Map(); for (const x of ref) M.set(k(x), (M.get(k(x)) || 0) + 1); for (const x of L) M.set(k(x), (M.get(k(x)) || 0) - 1); console.log('SHOT counts', name, i, JSON.stringify([...M].filter(([, n]) => n)).slice(0, 1500)); }
     const d = L.findIndex((x, j) => !ref[j] || x.some((v, k) => v !== ref[j][k]));
     let leaf = -1; for (let j = 0; j < L.length; j++) if (ref[j] && (L[j][2] !== ref[j][2] || L[j][4] !== ref[j][4] || L[j][0] !== ref[j][0])) leaf = j;
