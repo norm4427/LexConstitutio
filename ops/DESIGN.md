@@ -36,8 +36,9 @@ The home page's doctrine tiles keep a colour for each group: Jack asked for them
 **The home page is an exception** (Jack, December 28, 2026). He found the plain version too simple and asked for more of the
 old look, so it has a tinted top with a faint grid, large counts, boxed sections with icons
 and button-like links, and boxed doctrine groups, topics, articles and journals. Its styles all start with `.home`; the
-lists below do not apply to those pieces, and those pieces do not spread to other pages. Keep its full contents (search,
-sections with their pages, doctrine tiles, On this day, influential and new articles, topics, journals, coming arguments)
+lists below do not apply to those pieces, and those pieces do not spread to other pages. Keep its order: next
+arguments at the Court (always there; "Nothing upcoming" when none is scheduled), On this day (one short fact), search,
+counts, sections with their pages, doctrine tiles, topics, new articles, journals. He had the influential articles removed. Keep it that way,
 and do not add a headline, a slogan or sentences that explain them: he had those removed. He looks at it on a phone first, so check it there before the desktop.
 
 **Layout.** One left edge. A list is rows with a rule above each; the citation, court and date sit in the margin column

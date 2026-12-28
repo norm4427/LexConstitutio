@@ -523,25 +523,15 @@
       <a class="hc-all" href="#/saved?tab=recent">All recent pages</a>
     </div></section>`;
   }
-  /* "On this day": the most-cited decisions handed down on today's date (scripts/build_on_day.py). The Court rests on many
-     days, so a day with none shows the three days either side. */
+  // "On this day": one fact of Supreme Court history for today's date (data/court_history.txt, scripts/build_on_day.py)
   function mountOnDay(el) {
-    const tk = routeToken, today = new Date(), two = n => String(n).padStart(2, '0');
-    const around = [0, -1, 1, -2, 2, -3, 3].map(n => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + n); return [two(d.getMonth() + 1), two(d.getDate())]; });
-    const months = [...new Set(around.map(x => x[0]))];
-    Promise.all(months.map(m => loadScriptOnce(`data/on-day/${m}.js`))).then(() => {
-      if (tk !== routeToken || !el.isConnected) return;
-      const on = ([m, d]) => ((window.ON_DAY[m] || {})[d] || []).map(r => [...r, m, d]);
-      let list = on(around[0]);
-      const exact = list.length > 0;
-      if (!exact) list = around.flatMap(on).sort((a, b) => b[3] - a[3]);
-      list = list.slice(0, 3);
-      if (!list.length) return;
-      const date = (m, d) => new Date(2000, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-      el.hidden = false;
-      el.innerHTML = `<div class="section-head"><h2>${exact ? 'On this day' : 'Around this day'}</h2></div>
-        <div class="cards">${list.map(([id, name, year, n, m, d]) => `<article class="card case-card"><div class="card-meta"><span>${date(m, d)}, ${year}</span><span>Cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</span></div><h3><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></h3></article>`).join('')}</div>`;
-    }).catch(() => {});
+    const today = new Date(), two = n => String(n).padStart(2, '0'), m = two(today.getMonth() + 1);
+    loadScriptOnce(`data/on-day/${m}.js`).then(() => {
+      const f = el.isConnected && window.ON_DAY[m][two(today.getDate())];
+      if (!f) return el.remove();
+      const [year, fact, src, url] = f, linked = esc(fact).replace(/\[([^\]]+)\]\(((?:case|justice)\/[^)]+)\)/g, '<a href="#/$2">$1</a>');
+      el.innerHTML = `<h2>On this day in ${year}</h2><p>${linked} <span class="home-src"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(src)}</a> <span class="dc-ai" title="Written by AI from the linked source. It may contain errors.">AI</span></span></p>`;
+    }).catch(() => el.remove());
   }
   function viewHome() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
@@ -558,8 +548,10 @@
       <div class="home-top">
         <svg class="home-grid" aria-hidden="true"><defs><pattern id="home-grid-p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#home-grid-p)"/></svg>
         <div class="home-top-in">
+          <h1 class="vh">Lex Constitutio</h1>
+          <section class="home-court" id="home-court"><h2>Next arguments at the Court</h2></section>
+          <section class="home-day" id="home-day"><h2>On this day</h2></section>
           <div class="home-main">
-            <h1 class="vh">Lex Constitutio</h1>
             <form class="bigsearch" id="bigsearch" role="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
@@ -567,7 +559,6 @@
             </form>
             <div class="suggest"><span>Popular</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="home-ask" href="#/ask">Ask the research assistant</a></div>
           </div>
-          <aside class="home-side"><div id="home-court"></div></aside>
           <div class="home-counts">${count(preview.count, 'Articles')}${count(stat('cases', 29000), 'Supreme Court cases')}${count(stat('libraryWorks', 0), 'Full texts in the library')}${count(journals.length, 'Law reviews')}</div>
         </div>
       </div>
@@ -579,13 +570,6 @@
         <div class="home-links">${links.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div></section>`).join('')}</div>
 
       <section class="section" id="home-doctrines"></section>
-
-      <section class="section" id="home-onday" hidden></section>
-
-      <section class="section">
-        <div class="section-head"><h2>Most influential articles</h2><a class="link-arrow" href="#/impact">Full rankings</a></div>
-        <div class="cards">${preview.ranked.map(a => card(a)).join('')}</div>
-      </section>
 
       <section class="section">
         <div class="section-head"><h2>Topics</h2><a class="link-arrow" href="#/topics">All topics</a></div>
@@ -603,20 +587,21 @@
       </section>
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
-    { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
-    mountOnDay(document.getElementById('home-onday'));
+    { const el = document.getElementById('home-court'); loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K), () => mountHomeCourt(el, null)); }
+    mountOnDay(document.getElementById('home-day'));
     const f = document.getElementById('bigsearch'), inp = document.getElementById('bigsearch-input');
     f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: inp.value.trim() }); });
     if (window.LexSmart?.attachTypeahead) LexSmart.attachTypeahead(inp, f, 'sx-dd-home');
   }
 
-  // the next argument days on the Court's calendar (data/home-court.js, scripts/build_home_court.py); nothing is shown between Terms
+  /* The next argument days on the Court's calendar (data/home-court.js, scripts/build_home_court.py). The section always stays:
+     between Terms it says that nothing is coming up. K is null when the calendar did not load. */
   function mountHomeCourt(el, K) {
     if (!el.isConnected) return;
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), days = K.days.filter(d => d[0] >= today).slice(0, 4);
-    if (!days.length) return el.remove();
-    el.innerHTML = `<h2>Next arguments at the Court</h2><dl>${days.map(([date, cases]) => `<dt>${esc(fmtDate(date))}</dt>${cases.map(([id, n]) => `<dd><a href="#/case/${esc(id)}">${esc(n)}</a></dd>`).join('')}`).join('')}</dl>
-      <p><a class="link-arrow" href="#/docket">All ${K.n} cases awaiting decision</a></p>`;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), days = K ? K.days.filter(d => d[0] >= today).slice(0, 4) : [];
+    el.innerHTML = `<div class="home-court-h"><h2>Next arguments at the Court</h2><a class="link-arrow" href="#/docket">${K ? `All ${K.n} pending cases` : 'Docket'}</a></div>${days.length
+      ? `<dl>${days.map(([date, cases]) => `<div><dt>${esc(fmtDate(date))}</dt>${cases.map(([id, n]) => `<dd><a href="#/case/${esc(id)}">${esc(n)}</a></dd>`).join('')}</div>`).join('')}</dl>`
+      : `<p>${K ? 'Nothing upcoming' : 'The calendar didn’t load. Try again in a moment.'}</p>`}`;
   }
 
   function viewTopics() {
