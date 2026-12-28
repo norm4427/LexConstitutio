@@ -168,7 +168,7 @@
     const pages = Math.ceil(list.length / PAGE);
     el.innerHTML = `${st.work != null ? `<p class="fw-filter">Showing ${fmt(list.length)} use${list.length === 1 ? '' : 's'} in <b>${esc(M.works[st.work].t)}</b>. <a href="#" id="fw-all">Show all works</a></p>` : ''}
       <ol class="fw-kwic" start="${st.page * PAGE + 1}">${page.map(h => kwic(h, texts.get(h.ci), st.words.length)).join('')}</ol>
-      ${pages > 1 ? `<div class="fw-pager">${st.page > 0 ? '<button class="btn btn-ghost btn-sm" data-pg="-1">← Earlier</button>' : '<span></span>'}<span class="muted-line">${st.page + 1} of ${fmt(pages)}</span>${st.page < pages - 1 ? '<button class="btn btn-ghost btn-sm" data-pg="1">Later →</button>' : '<span></span>'}</div>` : ''}`;
+      ${pages > 1 ? `<div class="fw-pager">${st.page > 0 ? '<button class="btn btn-ghost btn-sm" data-pg="-1">Earlier</button>' : '<span></span>'}<span class="muted-line">${st.page + 1} of ${fmt(pages)}</span>${st.page < pages - 1 ? '<button class="btn btn-ghost btn-sm" data-pg="1">Later</button>' : '<span></span>'}</div>` : ''}`;
     el.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { st.page += +b.dataset.pg; uses(st, still); document.getElementById('fw-uses-h').scrollIntoView({ block: 'start' }); });
     const all = document.getElementById('fw-all'); if (all) all.onclick = e => { e.preventDefault(); st.work = null; st.page = 0; document.querySelectorAll('[data-work]').forEach(b => b.classList.remove('on')); uses(st, still); };
   }

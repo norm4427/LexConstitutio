@@ -369,10 +369,9 @@
     if (a.v) parts.push(`Vol. ${a.v}${a.i ? `, No. ${a.i}` : ''}`);
     if (a.y) parts.push(a.y);
     const il = impactLabel(a);
-    const cites = a.c != null ? `<span class="cites" title="Citations recorded by OpenAlex${il ? ' · ' + il + ' of its decade' : ''}">${citeIcon}${fmt(a.c)}${il ? ` <b>${il}</b>` : ''}</span>` : '';
+    const cites = a.c != null ? `<span class="cites" title="Citations recorded by OpenAlex${il ? ' · ' + il + ' of its decade' : ''}">${fmt(a.c)} citation${a.c === 1 ? '' : 's'}${il ? ` <b>${il}</b>` : ''}</span>` : '';
     return `<a class="jn" href="${hashFor('search', { j: a.j })}">${esc(j ? j.name : a.j)}</a>` + parts.map(p => `<span>${esc(p)}</span>`).join('') + cites + (a.rv ? '<span class="rv">Book review</span>' : '');
   }
-  const citeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zM14 7h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z"/></svg>';
 
   /* ------------------------------------------------------------ search */
   /* Query syntax: words must all match; "quoted phrases" match exactly; a OR b matches either; -word, -"phrase" or
@@ -487,11 +486,11 @@
       ${tags ? `<div class="tags">${tags}</div>` : ''}
     </article>`;
   }
-  function topicCard(p, maxChild) {
+  function topicCard(p, maxChild, brief) {
     const kids = childrenOf(p.id).sort((x, y) => (topicCount[y.id] || 0) - (topicCount[x.id] || 0));
     return `<section class="topic-card">
       <header><h3><a href="${hashFor('search', { topic: p.id })}">${esc(p.name)}</a></h3><span class="count">${fmt(topicCount[p.id] || 0)} articles</span></header>
-      <p>${esc(p.desc || '')}</p>
+      ${brief ? '' : `<p>${esc(p.desc || '')}</p>`}
       <ul class="subtopics">${kids.map(k => `<li><a href="${hashFor('search', { topic: k.id })}"><span style="flex:1">${esc(k.name)}<div class="bar"><i style="width:${Math.round(100 * (topicCount[k.id] || 0) / maxChild)}%"></i></div></span><span class="n">${fmt(topicCount[k.id] || 0)}</span></a></li>`).join('')}</ul>
     </section>`;
   }
@@ -519,9 +518,9 @@
     } catch (e) {}
     if (!items.length) return '';
     return `<section class="section home-continue" aria-label="Recently viewed"><div class="hc-inner">
-      <span class="hc-label">Continue reading</span>
+      <span class="hc-label">Recently viewed</span>
       <div class="hc-links">${items.map(x => `<a class="hc-link" href="${esc(x.h)}" title="${esc(x.t)}">${esc(x.t)}</a>`).join('')}</div>
-      <a class="hc-all" href="#/saved?tab=recent">All recent →</a>
+      <a class="hc-all" href="#/saved?tab=recent">All recent pages</a>
     </div></section>`;
   }
   /* "On this day": the most-cited decisions handed down on today's date (scripts/build_on_day.py). The Court rests on many
@@ -540,100 +539,87 @@
       if (!list.length) return;
       const date = (m, d) => new Date(2000, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
       el.hidden = false;
-      el.innerHTML = `<div class="section-head"><div><h2>${exact ? 'On this day' : 'Around this day'}</h2><p>${exact ? `Supreme Court decisions handed down on ${date(...around[0])}` : `Supreme Court decisions handed down within three days of ${date(...around[0])}`}, the most cited first.</p></div></div>
+      el.innerHTML = `<div class="section-head"><h2>${exact ? 'On this day' : 'Around this day'}</h2></div>
         <div class="cards">${list.map(([id, name, year, n, m, d]) => `<article class="card case-card"><div class="card-meta"><span>${date(m, d)}, ${year}</span><span>Cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</span></div><h3><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></h3></article>`).join('')}</div>`;
     }).catch(() => {});
   }
   function viewHome() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
-    const recent = preview.recent;
-    const specialists = journals.filter(j => j.specialist);
-    const general = journals.filter(j => !j.specialist);
-    const portal = (icon, href, title, desc, cta, links) => `<article class="feature feature-portal">
-      <a class="feature-head" href="${href}"><span class="f-icon" aria-hidden="true">${icon}</span><b>${title}</b><p>${desc}</p><em>${cta} →</em></a>
-      <div class="feature-links">${links.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
-    </article>`;
-    app.innerHTML = `<div class="fade-in">
-      <section class="hero"><div class="hero-inner">
-        <span class="eyebrow">Constitutional law, from the founding to today</span>
-        <h1>The Constitution, its cases and its scholars, <em>in one place.</em></h1>
-        <p class="lede">Search ${fmt(preview.count)} law review articles from ${journals.length} journals, read ${fmt(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
+    const sections = [
+      ['#/search', 'Scholarship', [['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']]],
+      ['#/scotus', 'Cases', [['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']]],
+      ['#/code', 'Statutes', [['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']]],
+      ['#/corner', 'Originalist’s Corner', [['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']]],
+      ['#/learn', 'Learning', [['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']]],
+      ['#/ask', 'Tools', [['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']]]
+    ];
+    const count = (n, what) => `<div><b>${fmt(n)}</b> ${what}</div>`;
+    app.innerHTML = `<div>
+      <div class="page-head home-head">
+        <h1>Constitutional law research</h1>
         <form class="bigsearch" id="bigsearch" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="bigsearch-input" type="search" placeholder='Try "unitary executive", Roe v. Wade, or 42 U.S.C. 1983' autocomplete="off" aria-label="Search Lex Constitutio">
+          <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        <div class="suggest"><span>Popular:</span>${SUGGESTIONS.map(s => `<a class="chip" href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="chip hero-ask-link" href="#/ask">Ask the research assistant →</a></div>
-        <div class="stats">
-          <div class="stat"><b>${fmt(preview.count)}</b><span>Articles</span></div>
-          <div class="stat"><b>${fmt(stat('cases', 0))}</b><span>Supreme Court cases</span></div>
-          <div class="stat"><b>${fmt(stat('libraryWorks', 0))}</b><span>Full texts in the library</span></div>
-          <div class="stat"><b>${journals.length}</b><span>Law reviews</span></div>
-        </div>
-      </div></section>
+        <div class="suggest"><span>Popular</span>${SUGGESTIONS.map(s => `<a href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="home-ask" href="#/ask">Ask the research assistant</a></div>
+        <div class="home-counts">${count(preview.count, 'articles')}${count(stat('cases', 29000), 'Supreme Court cases')}${count(stat('libraryWorks', 0), 'full texts in the library')}${count(journals.length, 'law reviews')}</div>
+      </div>
 
       ${homeContinueHtml()}
 
-      <section class="section">
-        <div class="features">
-          ${portal('⌕', '#/search', 'Scholarship', `${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and clause, and ${fmt(stat('books', 290))} books on constitutional law, history, and the Court.`, 'Search articles', [
-            ['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']
-          ])}
-          ${portal('⚖', '#/scotus', 'Cases', `${fmt(stat('cases', 29000))} Supreme Court decisions since ${stat('firstYear', 1791)}, plus circuit and state courts, oral arguments, briefs, and forecasts.`, 'Browse cases', [
-            ['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']
-          ])}
-          ${portal('§', '#/code', 'Statutes', 'The U.S. Code, state codes, federal court rules, regulations, and the Federal Register—linked to the decisions that cite them.', 'Browse statutes', [
-            ['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']
-          ])}
-          ${portal('❦', '#/corner', "Originalist's Corner", 'Founding-era sources on every part of the Constitution: Convention debates, <i>The Federalist</i>, early statutes, and treatises side by side.', 'Read the sources', [
-            ['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']
-          ])}
-          ${portal('✎', '#/learn', 'Learning', `A plain-English guide (${stat('guideTopics', 20)} topics), ${stat('doctrineSections', 50)} advanced doctrine sections, week-by-week course outlines, syllabi, and flashcards.`, 'Start studying', [
-            ['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']
-          ])}
-          ${portal('⚒', '#/ask', 'Tools', 'Ask a question, search the full text of opinions, find cases by vote or outcome, draft an article, and check the cases a brief cites.', 'Ask a question', [
-            ['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']
-          ])}
-        </div>
-      </section>
+      <div class="wrap home-cols">
+        <div class="home-secs">${sections.map(([href, name, links]) => `<section><h2><a href="${href}">${name}</a></h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`).join('')}</div>
+        <aside class="home-side"><div id="home-court"></div></aside>
+      </div>
 
       <section class="section" id="home-doctrines"></section>
 
       <section class="section" id="home-onday" hidden></section>
 
       <section class="section">
-        <div class="section-head"><div><h2>Most influential</h2><p>The most-cited articles in the index.</p></div><a class="link-arrow" href="#/impact">Full rankings →</a></div>
+        <div class="section-head"><h2>Most influential articles</h2><a class="link-arrow" href="#/impact">Full rankings</a></div>
         <div class="cards">${preview.ranked.map(a => card(a)).join('')}</div>
       </section>
 
       <section class="section">
-        <div class="section-head"><div><h2>Browse by topic</h2><p>A taxonomy of constitutional law. Each article is tagged with up to four topics.</p></div><a class="link-arrow" href="#/topics">All topics →</a></div>
-        <div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div>
+        <div class="section-head"><h2>Topics</h2><a class="link-arrow" href="#/topics">All topics</a></div>
+        <div class="topic-grid">${parents.map(p => topicCard(p, maxChild, true)).join('')}</div>
       </section>
 
       <section class="section">
-        <div class="section-head"><div><h2>Recently published</h2><p>The newest articles in the index.</p></div><a class="link-arrow" href="${hashFor('search', { sort: 'newest' })}">See all →</a></div>
-        <div class="cards">${recent.map(a => card(a)).join('')}</div>
+        <div class="section-head"><h2>Recently published articles</h2><a class="link-arrow" href="${hashFor('search', { sort: 'newest' })}">All articles, newest first</a></div>
+        <div class="cards">${preview.recent.map(a => card(a)).join('')}</div>
       </section>
 
       <section class="section">
-        <div class="section-head"><div><h2>Journals</h2><p>General law reviews and specialist constitutional law journals.</p></div><a class="link-arrow" href="#/journals">Journal directory →</a></div>
-        <div class="journal-strip">${[...specialists, ...general].map(j => `<a href="${hashFor('search', { j: j.id })}">${esc(j.name)}<small>${fmt(j.count)}</small></a>`).join('')}</div>
+        <div class="section-head"><h2>Journals</h2><a class="link-arrow" href="#/journals">Journal directory</a></div>
+        <div class="journal-strip">${[...journals.filter(j => j.specialist), ...journals.filter(j => !j.specialist)].map(j => `<a href="${hashFor('search', { j: j.id })}">${esc(j.name)}<small>${fmt(j.count)}</small></a>`).join('')}</div>
       </section>
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
+    { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
     mountOnDay(document.getElementById('home-onday'));
     const f = document.getElementById('bigsearch'), inp = document.getElementById('bigsearch-input');
     f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: inp.value.trim() }); });
     if (window.LexSmart?.attachTypeahead) LexSmart.attachTypeahead(inp, f, 'sx-dd-home');
   }
 
+  // the next argument days on the Court's calendar (data/home-court.js, scripts/build_home_court.py); nothing is shown between Terms
+  function mountHomeCourt(el, K) {
+    if (!el.isConnected) return;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), days = K.days.filter(d => d[0] >= today).slice(0, 4);
+    if (!days.length) return el.remove();
+    el.innerHTML = `<h2>Next arguments at the Court</h2><dl>${days.map(([date, cases]) => `<dt>${esc(fmtDate(date))}</dt>${cases.map(([id, n]) => `<dd><a href="#/case/${esc(id)}">${esc(n)}</a></dd>`).join('')}`).join('')}</dl>
+      <p><a class="link-arrow" href="#/docket">All ${K.n} cases awaiting decision</a></p>`;
+  }
+
   function viewTopics() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Topics</span></div>
-        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one. Also see <a href="#/working-papers">new SSRN working papers →</a></p>${articleTabs('topics')}</div>
-      <section class="section" style="padding-top:28px"><div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div></section>
+        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. An article can appear under more than one. New papers on SSRN are listed under <a href="#/working-papers">Working papers</a>.</p>${articleTabs('topics')}</div>
+      <section class="section" ><div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div></section>
     </div>`;
   }
 
@@ -707,7 +693,7 @@
     const ssLabel = [st.q ? `“${st.q}”` : '', clauseName, t ? t.name : '', ...st.j.map(j => journalById[j]?.name || j),
       st.from || st.to ? `${st.from || '…'}–${st.to || '…'}` : '', st.unread ? 'unread only' : ''].filter(Boolean).join(' · ');
     const ssOn = loadSearches().some(x => x.h === ssHash);
-    const ssButton = `<button class="chip ss-save${ssOn ? ' on' : ''}" id="ss-save" aria-pressed="${ssOn}" title="${ssOn ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list'}">${ssOn ? '★ Search saved' : '☆ Save this search'}</button>`;
+    const ssButton = `<button class="chip ss-save${ssOn ? ' on' : ''}" id="ss-save" aria-pressed="${ssOn}" title="${ssOn ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list'}">${ssOn ? '★ Search saved' : 'Save this search'}</button>`;
 
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${articleTabs('all', st.topic)}${st.topic ? `<div data-also="topic:${esc(st.topic)}"></div>` : ''}</div>
@@ -779,7 +765,7 @@
       storeSearches(l);
       const on = i < 0;
       ssb.classList.toggle('on', on); ssb.setAttribute('aria-pressed', on);
-      ssb.textContent = on ? '★ Search saved' : '☆ Save this search';
+      ssb.textContent = on ? '★ Search saved' : 'Save this search';
       ssb.title = on ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list';
     });
     app.querySelectorAll('[data-years]').forEach(b => b.addEventListener('click', () => { const [f, t2] = b.dataset.years.split('-'); go({ from: +f || 0, to: +t2 || 0 }); }));
@@ -871,7 +857,7 @@
   function relatedFromShard(rel) {
     if (!rel.length) return '';
     return `<h2>Related articles</h2><ul class="mini-list rc-rel">${rel.map(([id, t, au, j, y, c, why]) => `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(t)}</a><div class="m">${esc(au || 'Author not listed')} · ${esc(journalById[j]?.name || '')}${y ? ' · ' + y : ''}${c != null ? ' · ' + fmt(c) + ' citations' : ''}</div><div class="m rc-why">${esc(why)}</div></li>`).join('')}</ul>
-        <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
+        <p class="muted-line" style="font-size:12.5px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
   }
   // records replaced under a new id (Dec 21 2026), so old links still open
   const MOVED_ARTICLES = {'ct-93b7bf89': 'conlj-o1064', 'ct-01d2e265': 'mercerlr-o1093', 'ct-12d2e8b7': 'denvlr-o1451', 'ct-bde7627b': 'luclj-o2816', 'ct-bf322b54': 'stjohnlr-o6793', 'ct-2a071f6b': 'clevlr-o3912', 'ct-4db33817': 'clevlr-o1001', 'ct-0e89bb54': 'urichlr-o2876', 'ct-8992270b': 'sclaralr-o1038', 'ct-9c49d529': 'mcgeorgelr-o1205', 'ct-4482d9e0': 'oklr-o1168', 'ct-2bc365e0': 'sdlr-o2759', 'ct-d1330eda': 'mcgeorgelr-o1204', 'ct-ffa4da82': 'stjohnlr-o1206', 'ct-bfa8052c': 'urichlr-o2555', 'ct-f870f0ad': 'valpolr-o1375', 'ct-c16b8600': 'akronlr-o1349', 'ct-b26261f7': 'duqlr-o3330', 'ct-cab555d0': 'sclr-o3500', 'ct-28fa43fa': 'sclaralr-o1300', 'ct-9f976d8a': 'duqlr-o3283', 'ct-2951a775': 'seattlelr-o1640', 'ct-91de5a9f': 'sdlr-o3261', 'ct-294c6fda': 'jmarlr-o1553', 'ct-574de115': 'conlj-o1158', 'ct-dfa35067': 'conlj-o1114', 'ct-5bdd2824': 'seattlelr-o1444', 'ct-06d0a999': 'jmarlr-o1855', 'ct-9760a1a8': 'denvlr-o2371', 'ct-0dd0306c': 'wnelr-o1336', 'ct-da76f439': 'camplr-o1169', 'ct-1e0f3abb': 'camplr-o1112', 'ct-9a044b1d': 'clevlr-o1973', 'ct-8d8cc68a': 'duqlr-o2509', 'ct-4af83792': 'seattlelr-o1197', 'ct-5e244521': 'stmarylj-o1842', 'ct-99607505': 'duqlr-o2230', 'ct-c2a37ff5': 'clevlr-o2206', 'ct-dea661ac': 'urichlr-o1351', 'ct-5e83c4bc': 'clevlr-o2595', 'ct-f613a780': 'nblj-15491', 'ct-0f4e3949': 'duqlr-o1364', 'ct-1543f41f': 'dicklr-o2241', 'ct-91346d17': 'dicklr-o2192', 'ct-6eafff25': 'wvlr-1924', 'ct-fd2c9e7b': 'bclr-1222', 'ct-4cb132c9': 'gwlr-14045', 'ct-f13a7b88': 'gwlr-14058', 'ct-084a3c13': 'gwlr-14085', 'ct-a2f5edcf': 'bclr-1218', 'ct-3fa1e6e1': 'gwlr-14102', 'ct-1255729b': 'bclr-1217', 'ct-2fd7ef31': 'gwlr-14111', 'ct-676ed4be': 'buflr-515', 'ct-bb7b76a4': 'villlr-1585', 'ct-65caab33': 'arklr-2162', 'ct-e24f30c8': 'bulr-0', 'ct-e89b76f7': 'hastlj-190', 'ct-7f9277dc': 'depaullr-692', 'ct-a12ec05b': 'depaullr-709', 'ct-94e8f018': 'neblr-902', 'ct-a4ccc1b7': 'hastlj-38', 'ct-3545764e': 'neblr-957', 'ct-318c9c81': 'hastlj-184', 'ct-9fb24ec5': 'depaullr-589'};
@@ -896,7 +882,7 @@
           ${!a.pdf && a.oa ? `<a class="btn btn-primary" href="${esc(a.oa)}" target="_blank" rel="noopener" title="${a.oav === 'publishedVersion' ? 'The published version' : 'An author\'s version (manuscript), which may differ from the published text'}">Free copy at ${esc(a.oa.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}${a.oav && a.oav !== 'publishedVersion' ? ' (author\'s version)' : ''} ↗</a>` : ''}
           ${/scholar\.google\./.test(a.u || '') ? '' : `<a class="btn ${a.pdf || a.oa ? 'btn-ghost' : 'btn-primary'}" href="${esc(a.u)}" target="_blank" rel="noopener">${/doi\.org\/10\.2307/.test(a.u) ? 'View on JSTOR' : /doi\.org/.test(a.u) ? 'View via DOI' : 'View at ' + esc(j?.name || 'publisher')} ↗</a>`}
           ${a.pub ? `<a class="btn btn-ghost" href="${esc(a.pub)}" target="_blank" rel="noopener">View at ${esc(j?.name || 'the publisher')} ↗</a>` : ''}
-          <button class="btn btn-ghost" id="save-article">${saved.has(a.id) ? '★ Saved' : '☆ Save to my list'}</button>
+          <button class="btn btn-ghost" id="save-article">${saved.has(a.id) ? '★ Saved' : 'Save to my list'}</button>
           <button class="btn btn-ghost" id="read-article">${readSet.has(a.id) ? '✓ Read' : 'Mark as read'}</button>
           <a class="btn btn-ghost" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"' + (a.tf || a.t) + '"')}" target="_blank" rel="noopener">Google Scholar ↗</a>
         </div>
@@ -942,7 +928,7 @@
           <button class="btn btn-ghost btn-sm" id="article-csl">Download CSL-JSON</button>
         </div>
         ${moreBy.length ? `<div class="panel"><h4>More by ${esc(a.a[0])}</h4><ul class="mini-list">${moreBy.map(b => `<li><a class="t" href="${articleHref(b)}">${esc(b.t)}</a><div class="m">${esc(journalById[b.j]?.name)}${b.y ? ' · ' + b.y : ''}</div></li>`).join('')}</ul>
-          <div style="margin-top:12px"><a class="link-arrow" href="${authorHref(a.a[0])}">All articles →</a></div></div>` : ''}
+          <div style="margin-top:12px"><a class="link-arrow" href="${authorHref(a.a[0])}">All articles</a></div></div>` : ''}
       </aside>
     </div></div>`;
 
@@ -968,7 +954,7 @@
       // Bluebook copies as rich text too (italic title, small-caps journal) where the browser allows it
       (mode === 'bb' && window.LexCite ? LexCite.copy({ text: plainCite(a), html: bluebook(a) }) : navigator.clipboard.writeText(mode === 'bb' ? plainCite(a) : bibtex(a))).then(() => toast('Citation copied'));
     });
-    document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
+    document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : 'Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
     app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
@@ -1038,7 +1024,7 @@
   /* A list of article cards on the Citations tab: the first six, and a button for the rest. The cards' files
      (ensureCards) are loaded for the articles shown. xs: [article, times cited]. */
   const CIT_SHOWN = 6;
-  const citCards = xs => xs.map(([b, n]) => n > 1 ? `<div>${card(b)}<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times</div></div>` : card(b)).join('');
+  const citCards = xs => xs.map(([b, n]) => n > 1 ? `<div>${card(b)}<div class="muted-line" style="font-size:12.5px;margin:4px 2px 0">Cited ${n} times</div></div>` : card(b)).join('');
   const citList = (xs, id) => `<div class="cards">${citCards(xs.slice(0, CIT_SHOWN))}</div><div class="cards" id="${id}-rest" hidden></div>`
     + (xs.length > CIT_SHOWN ? `<p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(xs.length - CIT_SHOWN)} more</button></p>` : '');
   const citReady = (...lists) => haveArticles ? null : ensureCards(lists.flatMap(xs => xs.slice(0, CIT_SHOWN).map(([b]) => b)));
@@ -1077,7 +1063,7 @@
         + `<p class="attrib">From the free full texts linked on this site, including footnotes and reference lists.</p>`;
       bindCitMore(el, { 'ft-cited': cited, 'ft-by': byRows });
       if (a.y && !a.rv && !a.cx && by.some(b => b.y >= a.y && !b.rv && !b.cx)) {
-        el.insertAdjacentHTML('afterbegin', `<p><a class="link-arrow" href="${hashFor('impact', { view: 'trends', paper: a.id })}">Citations by year →</a></p>`);
+        el.insertAdjacentHTML('afterbegin', `<p><a class="link-arrow" href="${hashFor('impact', { view: 'trends', paper: a.id })}">Citations by year</a></p>`);
       }
       // "Also consider": cases often cited with the ones this article cites (app-research.js)
       if (cases.length && window.LexResearch && LexResearch.alsoForArticle) {
@@ -1165,10 +1151,10 @@
       const el = document.getElementById('art-mentions');
       if (!el || (!cases.size && !arts.size && !court.length)) return;
       el.hidden = false;
-      el.querySelector('.art-mentions-body').innerHTML = (court.length ? `<div class="prec-h">Cited by the Supreme Court</div><ul class="mini-list">${court.map(([c, k]) => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${c.cit ? esc(c.cit) + ' · ' : ''}${c.y || ''}${OPINION_KIND[k] ? ' · ' + OPINION_KIND[k] : ''}</div></li>`).join('')}</ul><p class="muted-line" style="font-size:12px;margin:4px 0 10px">Law review citations in the opinions (Caselaw Access Project, to about 2020).</p>` : '')
+      el.querySelector('.art-mentions-body').innerHTML = (court.length ? `<div class="prec-h">Cited by the Supreme Court</div><ul class="mini-list">${court.map(([c, k]) => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${c.cit ? esc(c.cit) + ' · ' : ''}${c.y || ''}${OPINION_KIND[k] ? ' · ' + OPINION_KIND[k] : ''}</div></li>`).join('')}</ul><p class="muted-line" style="font-size:12.5px;margin:4px 0 10px">Law review citations in the opinions (Caselaw Access Project, to about 2020).</p>` : '')
         + (cases.size ? `<div class="prec-h">Supreme Court cases</div><ul class="mini-list">${[...cases.values()].map(precedentItem).join('')}</ul>` : '')
         + (arts.size ? `<div class="prec-h" style="margin-top:10px">Law review articles</div><ul class="mini-list">${[...arts.values()].map(b => `<li><a class="t" href="${articleHref(b)}">${esc(b.t)}</a><div class="m">${esc(journalById[b.j]?.name || '')}${b.y ? ' · ' + b.y : ''}</div></li>`).join('')}</ul>` : '')
-        + (cases.size || arts.size ? `<p class="muted-line" style="font-size:12px;margin:10px 0 0">Found in the ${XA ? 'title, abstract and keywords, strongest first' : 'title and abstract'}.</p>` : '');
+        + (cases.size || arts.size ? `<p class="muted-line" style="font-size:12.5px;margin:10px 0 0">Found in the ${XA ? 'title, abstract and keywords, strongest first' : 'title and abstract'}.</p>` : '');
     }).catch(() => {});
   }
 
@@ -1207,7 +1193,7 @@
             <div class="publine" style="margin:4px 0 0">${items.length} article${items.length === 1 ? '' : 's'} in the index${years.length ? ` · ${Math.min(...years)}–${Math.max(...years)}` : ''}${citeTotal ? ` · ${fmt(citeTotal)} citation${citeTotal === 1 ? '' : 's'} to these articles` : ''}</div></div></div>
           ${topT.length ? `<div class="ac-row"><span class="ac-k">Focus areas</span><div class="tags">${topT.map(([t, n]) => `<a class="tag" href="${hashFor('search', { topic: t, q: '"' + entry.name + '"' })}" title="${n} of ${items.length} article${items.length === 1 ? '' : 's'} on the site">${esc(topicById[t]?.name)} · ${n}</a>`).join('')}</div></div>` : ''}
           <div class="ac-row" id="author-oa-topics" hidden></div>
-          <div class="ac-row"><a class="link-arrow" href="#/scholarship?f=${encodeURIComponent('s:' + normName(entry.name))}">Scholarship map: who this scholar cites and who cites them →</a></div>
+          <div class="ac-row"><a class="link-arrow" href="#/scholarship?f=${encodeURIComponent('s:' + normName(entry.name))}">Scholarship map: who this scholar cites and who cites them</a></div>
         </div>
         <div id="author-amicus"></div>
         <h2>Articles</h2>
@@ -1228,7 +1214,7 @@
       if (!e) return;
       const aff = document.getElementById('author-aff');
       if (aff && e.s) aff.innerHTML = `<span class="aff-name">${esc(e.s)}</span> <span class="aff-src">per <a href="https://openalex.org/${esc(e.o)}" target="_blank" rel="noopener">OpenAlex</a>, ${e.sy}</span>`;
-      if (aff && e.o) aff.insertAdjacentHTML('afterend', `<a class="link-arrow" href="${hashFor('impact', { view: 'trends', scholar: e.o })}">Explore scholar citations →</a>`);
+      if (aff && e.o) aff.insertAdjacentHTML('afterend', `<a class="link-arrow" href="${hashFor('impact', { view: 'trends', scholar: e.o })}">Citation trends for this scholar</a>`);
       const ot = document.getElementById('author-oa-topics');
       if (ot && e.ot && e.ot.length) { ot.hidden = false; ot.innerHTML = `<span class="ac-k">Topics per OpenAlex</span><div class="tags">${e.ot.map(t => `<span class="tag tag-oa">${esc(t)}</span>`).join('')}</div>`; }
       const am = document.getElementById('author-amicus');
@@ -1406,7 +1392,7 @@
       .then(ds => { if (token === routeToken) { fn(...ds); if (pendingScroll != null) { const yy = pendingScroll; pendingScroll = null; requestAnimationFrame(() => window.scrollTo({ top: Math.min(yy, document.documentElement.scrollHeight - innerHeight) })); } } })
       .catch(e => {
         if (token !== routeToken) return;
-        app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}. This is usually a temporary network or hosting hiccup.</p><p><button class="btn btn-primary" id="retry-load">Try again</button></p></div>`;
+        app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}. This is usually a brief network problem.</p><p><button class="btn btn-primary" id="retry-load">Try again</button></p></div>`;
         document.getElementById('retry-load').addEventListener('click', route);
       });
   }
@@ -1627,10 +1613,10 @@
     if (c.ru) return window.LexRulings.card(c.ru);
     const summary = c.ds || c.h || c.q || '';
     return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(c) : ''}
-      <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
+      <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">cited in ${fmt(m[2])} later decision${m[2] === 1 ? '' : 's'}</span>` : ''}</div>
       <h3><a href="#/case/${esc(c.id)}">${esc(c.n)}</a></h3>
       ${summary ? `<p class="abs">${esc(summary)}</p>` : ''}
-      <div class="tags">${hasArgAudio(c) ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${c.pdf ? '<span class="tag">Opinion PDF</span>' : ''}${c.tr ? '<span class="tag">Transcript PDF</span>' : ''}${(c.tg || []).slice(0, 3).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join('')}</div>
+      <div class="tags">${hasArgAudio(c) ? '<span class="tag tag-audio">Argument audio</span>' : ''}${c.pdf ? '<span class="tag">Opinion PDF</span>' : ''}${c.tr ? '<span class="tag">Transcript PDF</span>' : ''}${(c.tg || []).slice(0, 3).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join('')}</div>
     </article>`;
   }
   /* ---- current docket */
@@ -1674,7 +1660,7 @@
         <h1>The current docket</h1>
         <p>October Term ${K.term}: ${K.cases.length} cases awaiting decision, with the questions presented, the briefs, and argument audio and transcripts once a case has been argued. Updated ${esc(fmtDate(K.updated))}.</p>${scotusTabs('docket')}</div>
       <section class="section" style="padding-top:26px">
-        <div class="section-head" style="flex-wrap:wrap"><div><h2 style="font-size:26px">Argument calendar</h2><p>The Court's published sittings for the Term. ${nextDay ? `Next argument day: <b>${esc(fmtDate(nextDay))}</b>.` : ''}</p></div>${K.cases.some(isUp) ? '<button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" id="cal-ics" title="Downloads a file your calendar app can open, with a day for each case still to be argued">Add to my calendar</button>' : ''}</div>
+        <div class="section-head"><div><h2>Argument calendar</h2><p>The Court's published sittings for the Term. ${nextDay ? `Next argument day: <b>${esc(fmtDate(nextDay))}</b>.` : ''}</p></div>${K.cases.some(isUp) ? '<button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" id="cal-ics" title="Downloads a file your calendar app can open, with a day for each case still to be argued">Add to my calendar</button>' : ''}</div>
         <div class="cal">${K.sittings.map(s => `<div class="cal-sitting">
           <div class="cal-h">${esc(s.label)} sitting</div>
           <div class="cal-days">${s.days.map(d => { const df = dayFmt(d.date); const cls = d.date < today ? 'past' : d.date === nextDay ? 'next' : ''; return `<div class="cal-day ${cls}">
@@ -1685,13 +1671,13 @@
       </section>
       <section class="section" style="padding-top:30px" id="oa-assignments"></section>
       <section class="section" style="padding-top:36px">
-        <div class="section-head"><div><h2 style="font-size:26px">Cases</h2></div></div>
+        <div class="section-head"><div><h2>Cases</h2></div></div>
         <div class="suggest" style="margin:0 0 18px">${filters.map(([k, label, p]) => `<a class="chip ${f === k ? 'on' : ''}" href="${hashFor('docket', { f: k })}">${label} · ${K.cases.filter(p).length}</a>`).join('')}</div>
         <div class="cards">${list.map(e => { const st = docketStatus(e); const merits = e.briefs.filter(b => ['petitioner', 'respondent', 'united-states', 'reply'].includes(b.k)).length; return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(e) : ''}
           <div class="card-meta"><span class="status status-${st.k}">${esc(st.label)}</span><span>No. ${esc(e.d)}</span>${e.lower ? `<span>${esc(e.lower)}</span>` : ''}</div>
           <h3><a href="#/case/${esc(e.id)}">${esc(e.n)}</a></h3>
           ${e.q || e.ds ? `<p class="abs">${esc(e.q || e.ds)}</p>` : ''}
-          <div class="tags">${e.argued ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${e.qp ? '<span class="tag">Questions presented</span>' : ''}${merits ? `<span class="tag">${merits} merits brief${merits === 1 ? '' : 's'}</span>` : ''}${e.amici.length ? `<span class="tag">${e.amici.length} amicus brief${e.amici.length === 1 ? '' : 's'}</span>` : ''}</div>
+          <div class="tags">${e.argued ? '<span class="tag tag-audio">Argument audio</span>' : ''}${e.qp ? '<span class="tag">Questions presented</span>' : ''}${merits ? `<span class="tag">${merits} merits brief${merits === 1 ? '' : 's'}</span>` : ''}${e.amici.length ? `<span class="tag">${e.amici.length} amicus brief${e.amici.length === 1 ? '' : 's'}</span>` : ''}</div>
         </article>`; }).join('') || '<div class="empty"><h3>No cases in this group</h3></div>'}</div>
       </section>
     </div>`;
@@ -1717,7 +1703,7 @@
   }
   function mountOpinionAssignments(el, K, today) {
     if (!el || !K || !K.sittings || !K.sittings.length) return;
-    el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
+    el.innerHTML = `<div class="section-head"><div><h2>Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
     loadData('term-opinions', 'TERM_OPINIONS').then(({ S, V, J }) => {   // scripts/build_page_picks.py
       if (!el.isConnected) return;
       const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
@@ -1752,9 +1738,9 @@
             <span style="font-size:13px;color:var(--ink-3)">${esc(badge)}</span>
           </div>
           ${started ? `<div style="display:grid;gap:8px;margin-bottom:12px">
-            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Majority authors so far</div>
+            <div><div style="font-size:12.5px;color:var(--ink-3);margin-bottom:4px">Majority authors so far</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">${authorsList.length ? authorsList.map(a => `<a class="chip on" href="#/justice/${encodeURIComponent(a.slug)}" style="white-space:normal">${esc(a.last)} · ${a.n}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">None decided yet</span>'}</div></div>
-            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;letter-spacing:0">(inference)</span></div>
+            <div><div style="font-size:12.5px;color:var(--ink-3);margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;">(inference)</span></div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">${noMaj.length ? noMaj.map(j => `<a class="chip" href="#/justice/${encodeURIComponent(j.id)}" style="white-space:normal">${esc(j.last || j.name)}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">All sitting justices have written a majority opinion</span>'}</div></div>
           </div>` : ''}
           <div class="st-scroll"><table class="st-table">
@@ -1766,7 +1752,7 @@
                 ? `Decided ${esc(fmtDate(r.dec.dec))}${r.au ? ` · <a href="#/justice/${encodeURIComponent(r.au.slug)}">${esc(r.au.name)}</a>${r.au.vote ? ` (${esc(r.au.vote)})` : ''}` : ' · per curiam / author not listed'}`
                 : (r.argued ? 'Awaiting opinion' : 'Scheduled');
               return `<tr>
-                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
+                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12.5px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
                 <td style="white-space:nowrap">${esc(fmtDate(r.date))}</td>
                 <td style="text-align:left">${st}</td>
               </tr>`;
@@ -1774,8 +1760,8 @@
           </table></div>
         </div>`;
       }).join('');
-      el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority opinions and active justices without one yet.</p></div></div>
-        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
+      el.innerHTML = `<div class="section-head"><div><h2>Who may be writing each opinion</h2><p>Per-sitting tally of decided majority opinions and active justices without one yet.</p></div></div>
+        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
         ${cards}`;
     }).catch(() => {
       if (el.isConnected) el.innerHTML = `<div class="empty"><h3>Opinion assignments unavailable</h3><p>Could not load decided cases and votes right now.</p></div>`;
@@ -1945,7 +1931,7 @@
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           <dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>
-          ${m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''}
+          ${m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12.5px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12.5px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl></div>
       </aside>
@@ -2171,7 +2157,7 @@
         : `<p class="muted-line">${pend && !pend.argued ? 'Not yet argued.' : 'No record of the advocates for this case in the sources used here.'}</p>`}
       ${counsel.length ? `<h2>Counsel on the briefs</h2>
         <div class="pa-cols">${['pet', 'res'].map(k => bySide(k).length ? `<div><h3>${SIDE[k]}</h3><ul class="pa-counsel">${bySide(k).map(person).join('')}</ul></div>` : '').join('')}</div>
-        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><p style="margin:.4rem 0 .6rem;font-size:.86rem"><a class="link-arrow" href="#/amici">Browse frequent amicus filers →</a></p><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
+        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><p style="margin:.4rem 0 .6rem;font-size:.86rem"><a class="link-arrow" href="#/amici">Browse frequent amicus filers</a></p><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
         <p class="attrib">Counsel listed on the <a href="${esc(P.docket)}" target="_blank" rel="noopener">Supreme Court docket for No. ${esc(P.d)}</a>${P.also ? ` (and No. ${P.also.map(esc).join(', ')})` : ''}, with the firm or office the docket gives. Contact details are left out.</p>` : ''}
     </section>`;
     if (bySide('other').length) {
@@ -2342,7 +2328,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Overruled precedents</span></div>
         <h1>Overruled precedents</h1>
-        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled. <a href="#/survival">How long precedents stand before they are overruled →</a></p>${scotusTabs('overruled')}</div>
+        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled. <a href="#/survival">How long precedents stand before they are overruled</a></p>${scotusTabs('overruled')}</div>
       <section class="section" style="padding-top:18px">
         <form class="stat-search" data-ov-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a case, e.g. Plessy or Commerce Clause" aria-label="Find an overruled or overruling case"></form>
         <div class="ov-filters">
@@ -2410,7 +2396,7 @@
     return (F.edu ? `<dt>Education</dt><dd>${list(F.edu.map(([s, d, y]) => [s, d, y].filter(Boolean).join(', ')), 6)}</dd>` : '')
       + (F.other ? `<dt>Other federal judicial service</dt><dd>${list(F.other, 4)}</dd>` : '')
       + (F.career ? `<dt>Career</dt><dd>${list(F.career, 5)}</dd>` : '')
-      + (F.url ? `<dt>Source</dt><dd><a href="${esc(F.url)}" target="_blank" rel="noopener">Federal Judicial Center biography ↗</a><br><span class="muted-line" style="font-size:12px">Senate votes from senate.gov</span></dd>` : '');
+      + (F.url ? `<dt>Source</dt><dd><a href="${esc(F.url)}" target="_blank" rel="noopener">Federal Judicial Center biography ↗</a><br><span class="muted-line" style="font-size:12.5px">Senate votes from senate.gov</span></dd>` : '');
   }
   function renderJustice(J, V, S, I, id) {
     const j = J.justices.find(x => x.id === id);
@@ -2438,7 +2424,7 @@
           <h1>${esc(j.name)}</h1>
           <p class="justice-years">${esc(j.born || '')}${j.died ? '–' + esc(j.died) : j.born ? ' (born)' : ''}</p>
           <dl class="kv">${j.roles.map(r => `<dt>${esc(r.pos)}</dt><dd>${esc(r.start || '')} – ${esc(r.end || 'present')}${r.appointer ? `<br><span class="muted-line" style="font-size:13px">Appointed by ${esc(r.appointer)}</span>` : ''}${apptLine(r)}</dd>`).join('')}${fjcRows(j)}
-            <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12px">Among the cases indexed on this site</span></dd></dl>
+            <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12.5px">Among the cases indexed on this site</span></dd></dl>
           <div id="j-hearing" hidden></div>
           ${j.bio ? `<div class="prose-sm"><p>${esc(j.bio)}</p></div><p class="attrib">From Wikipedia${j.wiki ? ` (<a href="${esc(j.wiki)}" target="_blank" rel="noopener">full article</a>)` : ''}, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>` : ''}
         </div>
@@ -2467,11 +2453,11 @@
         majHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         disHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         if (!majHits.length && !disHits.length) return;
-        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(cnt)}</span></a>`).join('')}</div>`;
+        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12.5px">${fmt(cnt)}</span></a>`).join('')}</div>`;
         del.innerHTML = `<div class="panel"><h4>Opinions by doctrine</h4>
           ${majHits.length ? `<div style="margin-bottom:${disHits.length ? '14px' : '0'}"><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote for the Court (${fmt(majHits.length)} doctrine${majHits.length === 1 ? '' : 's'})</div>${chips(majHits)}</div>` : ''}
           ${disHits.length ? `<div><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote in dissent (${fmt(disHits.length)} doctrine${disHits.length === 1 ? '' : 's'})</div>${chips(disHits)}</div>` : ''}
-          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Select a doctrine to explore its leading cases, scholarship, and competing viewpoints.</p>
+          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Each doctrine page has its leading cases, scholarship and competing views.</p>
         </div>`;
       }).catch(() => {});
     }
@@ -2480,7 +2466,7 @@
       const slot = document.getElementById('j-hearing');
       const list = H && H.justices && H.justices[j.id];
       if (tk !== routeToken || !slot || !list || !list.length) return;
-      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
+      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12.5px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
       slot.hidden = false;
     }).catch(() => {});
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
@@ -2669,14 +2655,14 @@
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
-          ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
+          ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12.5px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12.5px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel lrn-panel" id="case-doctrines" hidden></div>
         <div class="panel lrn-panel" id="case-learn" hidden></div>
         <div class="panel" id="case-papers" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
-        <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
+        <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case</a></div>
         <div class="panel lrn-panel" id="case-analogues" hidden></div>
       </aside>
     </div></div>`;
@@ -2689,7 +2675,7 @@
         if (!ids || tk !== routeToken || !el || !el.isConnected) return;
         el.innerHTML = `<h4 title="Subjects of the historical analogue finder that list this case as a leading case">Historical laws</h4>
           <ul class="mini-list">${ids.filter(k => X.s[k]).map(k => `<li><a class="t" href="${hashFor('analogues', { s: k })}">${esc(X.s[k][0])}</a><div class="m">${fmt(X.s[k][1])} founding-era enactment${X.s[k][1] === 1 ? '' : 's'}</div></li>`).join('')}</ul>
-          <p class="muted-line" style="font-size:12px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
+          <p class="muted-line" style="font-size:12.5px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
         el.hidden = false;
       }).catch(() => {});
     }
@@ -2730,9 +2716,9 @@
         const inBlackmun = +c.t >= 1986 && +c.t <= 1993 && JP.blackmun && JP.blackmun.url;
         if (!hit && !inBlackmun) return;
         const links = [];
-        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
-        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
-        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:11.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
+        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12.5px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
+        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12.5px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
+        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:12.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
         slot.hidden = false;
       }).catch(() => {});
     }
@@ -2766,7 +2752,7 @@
         el.querySelectorAll('.subj').forEach(o => o.setAttribute('aria-expanded', 'false'));
         if (open) { why.hidden = true; return; }
         b.setAttribute('aria-expanded', 'true');
-        why.innerHTML = `Picked because the summary says “${esc(x[1])}”. <a href="${hashFor('scotus', { sub: x[0] })}">More cases tagged ${esc(x[0])} →</a>`;
+        why.innerHTML = `Picked because the summary says “${esc(x[1])}”. <a href="${hashFor('scotus', { sub: x[0] })}">More cases tagged ${esc(x[0])}</a>`;
         why.hidden = false;
       }));
       el.querySelectorAll('.subj').forEach((b, i) => b.title = `The summary says: “${r[i][1]}”`);
@@ -2788,7 +2774,7 @@
           const cited = (x.ct || []).map(([aid, k]) => [byId.get(aid), k]).filter(([b]) => b);
           const groups = {}; for (const [b, k] of cited) (groups[k] = groups[k] || []).push(b);
           el.innerHTML = (cited.length ? `<h2>Law review articles cited by the Court</h2>${['majority', 'opinion', 'concurrence', 'separate', 'dissent'].filter(k => groups[k]).map(k => `<div class="prec-h" style="margin:10px 0 6px">${OPINION_KIND[k]}</div><div class="cards">${groups[k].map(b => card(b)).join('')}</div>`).join('')}<p class="attrib">Citations in the text of the opinions (Caselaw Access Project, Harvard Law School Library).</p>` : '')
-            + (named.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all →</a></p>` : ''}` : el.innerHTML);
+            + (named.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all</a></p>` : ''}` : el.innerHTML);
         }).catch(() => {});
         loadFT('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(FC => {
           const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
@@ -2824,17 +2810,17 @@
       }).catch(() => {});
       if (!flag || token !== routeToken || !OVX) return;
       const { ob, ov } = ovPairs();
-      const more = ' <a class="ov-all" href="#/overruled">All overruled precedents →</a>';
+      const more = ' <a class="ov-all" href="#/overruled">All overruled precedents</a>';
       flag.innerHTML = (ob.length ? `<div class="pending-banner overruled${ob.every(p => p.p) ? ' inpart' : ''}"><b>${ob.every(p => p.p) ? 'Overruled in part' : 'Overruled'}</b><span>Overruled ${ob.map(p => (p.p ? 'in part by ' : 'by ') + ovCase(p.g) + ovMark(p) + (p.via ? `, as ${ovCase(p.via)} states: <q>${esc(p.q)}</q>` : '')).join('; ')}.${more}</span></div>` : '')
         + (ov.length ? `<div class="pending-banner overrules"><b>Overrules</b><span>This decision overruled ${ov.map(p => ovCase(p.o) + (p.p ? ' (in part)' : '') + ovMark(p)).join('; ')}.${ob.length ? '' : more}</span></div>` : '')
-        + (OVX.rep || []).filter(r => r.c[0] === c.id).map(r => `<div class="pending-banner repud"><b title="${esc(OV_DOT.d[1])}">Repudiated</b><span>${r.s ? `Repudiated by ${r.by.map(ovCase).join('; ')}, which says so in its own words; never expressly overruled.` : `Repudiated (per Constitution Annotated): ${esc(r.k.toLowerCase())}${r.by.length ? ' by ' + r.by.map(ovCase).join('; ') : ''}.`} <q>${esc(r.q)}</q> <a class="ov-all" href="#/overruled">Details →</a></span></div>`).join('')
+        + (OVX.rep || []).filter(r => r.c[0] === c.id).map(r => `<div class="pending-banner repud"><b title="${esc(OV_DOT.d[1])}">Repudiated</b><span>${r.s ? `Repudiated by ${r.by.map(ovCase).join('; ')}, which says so in its own words; never expressly overruled.` : `Repudiated (per Constitution Annotated): ${esc(r.k.toLowerCase())}${r.by.length ? ' by ' + r.by.map(ovCase).join('; ') : ''}.`} <q>${esc(r.q)}</q> <a class="ov-all" href="#/overruled">Details</a></span></div>`).join('')
         + (!ob.length && !ov.length && OVX.flag.includes(c.id) ? `<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent, though no specific overruled case is named in the source tables.${more}</span></div>` : '');
     }
     function drawPrecedents() {
       const el = document.getElementById('prec-body');
       if (!el || token !== routeToken || !precLoaded) return;
       const r = precRec || {}, ids = xs => (xs || []).map(i => caseById.get(i)).filter(Boolean);
-      const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
+      const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12.5px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
       const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
       const discussed = oyezCited.filter(x => !seen.has(x.id));
       // ranking related decisions by their words needs the full list; on the lite list it is fetched once the reader comes
@@ -2854,7 +2840,7 @@
         group('Later decisions citing it', ids(r.b).map(precedentItem), r.bn > (r.b || []).length ? `${fmt(r.bn)} later Supreme Court decisions in all; those most closely related to this case shown.` : ''),
         group('Related decisions', related.slice(0, 6).map(precedentItem))
       ].join('') + (wait && !precFull ? '<p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Finding related decisions…</p>' : '') || '<p class="muted-line" style="font-size:13px">No related decisions found.</p>';
-      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
+      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:12.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
     }
     {
       const decade = parseInt(String(c.y || '').slice(0, 4), 10);   // one file per year
@@ -2940,7 +2926,7 @@
     if (!pend && adk) loadAuth(adk).then(A => {
       const el = document.getElementById('case-briefs');
       if (token !== routeToken || !el || !A.briefs.length) return;
-      el.innerHTML = `<h2>Merits briefs</h2>${briefTiles(A.briefs)}<p class="attrib">From ${briefSource(A)}. What the briefs cite, and the cases and statutes that matter most: <a href="${esc(tabHref('authorities'))}" data-goto-tab="authorities" style="color:var(--accent)">Authorities →</a></p>`;
+      el.innerHTML = `<h2>Merits briefs</h2>${briefTiles(A.briefs)}<p class="attrib">From ${briefSource(A)}. What the briefs cite, and the cases and statutes that matter most: <a href="${esc(tabHref('authorities'))}" data-goto-tab="authorities" style="color:var(--accent)">Authorities</a></p>`;
       el.querySelector('[data-goto-tab]').addEventListener('click', e => { e.preventDefault(); app.querySelector('.case-tabs [data-tab="authorities"]').click(); window.scrollTo({ top: 0 }); });
     }).catch(() => {});
     if (c.s === 1) {   // not in Oyez: listed from the Supreme Court Database or, for the newest Terms, the Court's own list of opinions
@@ -3140,9 +3126,7 @@
     return s.trim();
   };
   function videoThumb(v, iconKey, big) {
-    const icon = GUIDE_ICONS[iconKey] || '<path d="M9 7.5v9l7.5-4.5z"/><circle cx="12" cy="12" r="9"/>';
     return `<span class="vthumb vthumb-gen${big ? ' big' : ''}">
-      <span class="vg-top"><span class="vg-icon"><svg viewBox="0 0 24 24">${icon}</svg></span><span class="vg-brand">Lex <em>Constitutio</em></span></span>
       <span class="vg-title">${esc(cleanTitle(v.t))}</span>
       <span class="vg-ch">${esc(v.ch)}</span>
       ${v.len ? `<span class="vlen">${esc(v.len)}</span>` : ''}<span class="vplay">▶</span>
@@ -3231,47 +3215,9 @@
     money: 'Money & Banking', indians: 'Indian Tribes', territories: 'Territories', guarantee: 'Republican Government'
   };
   // Line icons for the beginner topics (24×24 grid, drawn with the shared stroke style)
-  const GUIDE_ICONS = {
-    'judicial-review': '<path d="M14.5 3.5l6 6M12 6l6 6M10.5 7.5l6 6"/><path d="M13 4.5l-4 4 6.5 6.5 4-4z"/><path d="M11.2 12.8L4 20"/><path d="M3 21h9"/>',
-    'interpretation': '<path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5v13"/><circle cx="17" cy="11" r="2.6"/><path d="M18.9 12.9l2.1 2.1"/>',
-    'incorporation': '<path d="M7 3h7l4 4v8"/><path d="M14 3v4h4"/><path d="M9.5 9h5M9.5 12h3"/><path d="M7 3v12"/><path d="M4 21h16"/><path d="M6 21v-4h12v4"/><path d="M12 15v2"/>',
-    'separation-of-powers': '<path d="M3 9l9-5 9 5"/><path d="M4 21h16"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8"/><path d="M4 18h16"/>',
-    'executive-power': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2l1.45 2.95 3.25.47-2.35 2.29.56 3.24L12 14.6l-2.91 1.55.56-3.24L7.3 10.62l3.25-.47z"/>',
-    'federalism': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M12 15v5.5M3.5 12H9M15 12h5.5"/>',
-    'commerce-clause': '<path d="M3 7.5l4-2.5 4 2.5v5l-4 2.5-4-2.5z"/><path d="M3 7.5l4 2.5 4-2.5M7 10v5"/><path d="M13.5 9.5h6m-2-2l2 2-2 2"/><path d="M20.5 16.5h-6m2 2l-2-2 2-2"/>',
-    'standing': '<circle cx="9" cy="5.5" r="2.2"/><path d="M5.5 21v-6.5L4.5 11c0-1.5 1.5-2.6 3-2.6h3c1.5 0 3 1.1 3 2.6l-1 3.5V21"/><path d="M9 14.5V21"/><path d="M15.5 12l2 2 3.5-4"/>',
-    'administrative-state': '<path d="M3 21h11"/><path d="M4 21V8l5-4 5 4v13"/><path d="M7 11h4M7 14.5h4M7 18h4"/><circle cx="18" cy="15" r="2.3"/><path d="M18 10.7v1.5M18 17.8v1.5M13.7 15h1.5M20.8 15h1.5M15 12l1 1M20 17l1 1M21 12l-1 1M16 17l-1 1"/>',
-    'free-speech': '<path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
-    'religion': '<path d="M12 3c-2.5 3-4 5.2-4 7.6a4 4 0 0 0 8 0C16 8.2 14.5 6 12 3z"/><path d="M12 9.5c-.9 1.1-1.4 2-1.4 2.9a1.4 1.4 0 0 0 2.8 0c0-.9-.5-1.8-1.4-2.9z"/><path d="M6.5 21h11M8.5 21l1-6.4M15.5 21l-1-6.4"/>',
-    'second-amendment': '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 7.5v9M8.2 10.5h7.6"/>',
-    'equal-protection': '<circle cx="6.5" cy="6.5" r="2.2"/><circle cx="17.5" cy="6.5" r="2.2"/><path d="M3 15c0-2.6 1.6-4.4 3.5-4.4S10 12.4 10 15M14 15c0-2.6 1.6-4.4 3.5-4.4S21 12.4 21 15"/><path d="M8 18.5h8M8 21h8"/>',
-    'due-process': '<path d="M12 3v18M7.5 21h9"/><path d="M4.5 7h15"/><path d="M4.5 7L2 13a2.5 2.5 0 0 0 5 0zM19.5 7L17 13a2.5 2.5 0 0 0 5 0z"/><circle cx="12" cy="4.5" r="1.3"/>',
-    'fourth-amendment': '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><rect x="9.5" y="13" width="5" height="4.5" rx=".8"/><path d="M10.5 13v-1.3a1.5 1.5 0 0 1 3 0V13"/>',
-    'trial-rights': '<circle cx="6" cy="8" r="1.9"/><circle cx="12" cy="6.5" r="1.9"/><circle cx="18" cy="8" r="1.9"/><path d="M3 15c.3-2 1.6-3.3 3-3.3s2.7 1.3 3 3.3M9 13.5c.3-2 1.6-3.3 3-3.3s2.7 1.3 3 3.3M15 15c.3-2 1.6-3.3 3-3.3s2.7 1.3 3 3.3"/><path d="M2.5 17.5h19v3.5h-19z"/>',
-    'punishment': '<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8.5 3.5v17M12 3.5v17M15.5 3.5v17"/><path d="M4 9.5h16"/>',
-    'takings': '<path d="M2.5 12L10 5.5l7.5 6.5"/><path d="M4.5 10.5V20h11v-9.5"/><path d="M8.5 20v-5h3v5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M18.5 15.6v3.8M17.4 16.4c.3-.4 2.2-.5 2.2.4s-2.2.6-2.2 1.5 1.9.8 2.2.4"/>',
-    'voting': '<path d="M4 12h16v8.5H4z"/><path d="M8.5 15.5h7"/><path d="M8 12V3.5h8V12"/><path d="M10 8l1.6 1.6L14.5 6.5"/>',
-    'war-powers': '<path d="M5 21V3.5"/><path d="M5 4.5c4.5-2 7.5 2.5 14 0v8.5c-6.5 2.5-9.5-2-14 0"/><path d="M8.5 7.5l.5 1 1 .2-.75.7.2 1.1-.95-.5-.95.5.2-1.1-.75-.7 1-.2z"/>',
-  };
-  const guideIcon = id => `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${GUIDE_ICONS[id] || '<circle cx="12" cy="12" r="8"/>'}</svg></span>`;
   /* ------------------------------------------------------------ Learning (#/learn): a landing page for the Guide, the course outlines and the flashcards */
   const SYL_DONE = 'cl-syl-done', SYL_LAST = 'cl-syl-last';
   const lsJson = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  // generated covers in the style of the video thumbnails: a dark field, an icon, the title, and a hue of its own
-  const LEARN_SVG = {
-    syllabi: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/>',
-    cards: '<rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/>',
-    classsyl: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'
-  };
-  const COURSE_LOOK = {
-    conlaw1: ['separation-of-powers', '194 86 47', '64 92 140'], conlaw2: ['due-process', '46 150 125', '120 70 150'],
-    firstam: ['free-speech', '222 158 52', '150 60 60'], crimpro: ['fourth-amendment', '214 92 150', '50 70 120'],
-    fedcourts: ['judicial-review', '96 118 214', '160 120 60'], eqprot: ['equal-protection', '156 96 210', '60 130 150'],
-    admin: ['administrative-state', '58 156 196', '110 100 130'], election: ['voting', '226 88 80', '74 116 222'],
-    comparative: ['interpretation', '62 170 116', '70 90 170'], history: ['incorporation', '200 146 72', '120 70 50'],
-    philosophy: ['executive-power', '196 140 56', '66 84 140'],
-    compsys: ['federalism', '70 140 170', '170 90 80']
-  };
   // the clauses a primary source informed (course outlines that tie readings to the Constitution): site clause links, the
   // Founders' Constitution page for each clause (linked out, never copied: all rights reserved), and the basis of the tie
   const sylClauses = x => {
@@ -3280,44 +3226,36 @@
     return `<p class="syl-pn-cl"><span>Informs</span> ${x.cl.map(c => `<a href="#/corner/constitution?c=${esc(c[0])}">${esc(c[1])}</a>`).join(' · ')}${fc.length ? ` <span class="syl-fcl">${fc.map(c => `<a href="${esc(c[2])}" target="_blank" rel="noopener">Founders’ Constitution: ${esc(c[1].replace(/ Clauses?$/, ''))} ↗</a>`).join(' · ')}</span>` : ''}${x.bs ? `<em>Basis: ${esc(x.bs)}</em>` : ''}</p>`;
   };
   function coverArt(o) {
-    const icon = LEARN_SVG[o.icon] || GUIDE_ICONS[o.icon] || '<circle cx="12" cy="12" r="8"/>';
-    return `<span class="lcover${o.big ? ' big' : ''}" style="--ca:${o.a};--cb:${o.b}" aria-hidden="true">
-      <span class="vg-top"><span class="vg-icon"><svg viewBox="0 0 24 24">${icon}</svg></span><span class="vg-brand">Lex <em>Constitutio</em> · ${esc(o.kicker)}</span></span>
+    return `<span class="lcover${o.big ? ' big' : ''}" aria-hidden="true">
       <span class="lc-title">${esc(o.title)}</span>${o.sub ? `<span class="vg-ch">${esc(o.sub)}</span>` : ''}</span>`;
   }
   const LEVEL = { '1L': 'First year', '1L/2L': 'First or second year', upper: 'Upper level' };
   const levelName = l => LEVEL[l] || l;
   function courseCover(c, big) {
-    const L = COURSE_LOOK[c.id] || ['judicial-review', '194 86 47', '64 92 140'];
     const [main, rest] = c.title.split(/:\s*/);
-    return coverArt({ icon: L[0], a: L[1], b: L[2], kicker: 'Course outline', title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
+    return coverArt({ title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
   }
   function viewLearn() {
     withData([['syllabi', 'SYLLABI'], ['class-syllabi', 'CLASS_SYLLABI']], (Y, CS) => {
       const csSchools = new Set(CS.items.map(r => r[1])).size;
       const last = lsJson(SYL_LAST), lc = last && Y.courses.find(c => c.id === last.c), lw = lc && lc.weeks[last.w - 1];
       const weeks = Y.courses.reduce((n, c) => n + c.weeks.length, 0);
-      const opt = (href, art, h, p, meta, cta) => `<a class="learn-opt" href="${href}">${art}<span class="lo-body"><span class="lo-meta">${meta}</span><b>${h}</b><span class="lo-p">${p}</span><em>${cta} <span aria-hidden="true">→</span></em></span></a>`;
+      const opt = (href, h, p) => `<div><dt><a href="${href}">${h}</a></dt><dd><p>${p}</p></dd></div>`;
       app.innerHTML = `<div class="fade-in"><div class="page-head learn-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Learning</span></div>
-        <h1>Learn constitutional law, <em>your way.</em></h1>
-        <p>Read the Guide topic by topic, follow a structured course week by week, browse real syllabi from law schools, practice with spaced-repetition flashcards, or explore everyday questions about your rights.</p>
-        ${lw ? `<a class="learn-resume" href="#/syllabi/${esc(lc.id)}/${last.w}"><span class="lr-k">Continue</span><span class="lr-t"><b>${esc(lc.title.split(':')[0])}</b> · Week ${last.w}: ${esc(lw.t)}</span><span aria-hidden="true">→</span></a>` : ''}
+        <h1>Learning</h1>
+        <p>For students, and for anyone reading constitutional law for the first time. If you are new to it, start with the Guide.</p>
+        ${lw ? `<a class="learn-resume" href="#/syllabi/${esc(lc.id)}/${last.w}"><span class="lr-k">Continue</span><span class="lr-t"><b>${esc(lc.title.split(':')[0])}</b> · Week ${last.w}: ${esc(lw.t)}</span></a>` : ''}
       </div>
-      <section class="learn-opts">
-        ${opt('#/doctrines', coverArt({ icon: 'equal-protection', a: '37 125 224', b: '106 76 226', kicker: 'Doctrines', title: 'Doctrine map', sub: 'Cases, tests and camps' }), 'Doctrines',
-          'Major constitutional doctrines mapped by group, each linking its leading cases, articles, foundational texts, timelines, and competing viewpoints.', 'Explore by topic', 'Browse doctrines')}
-        ${opt('#/guide', coverArt({ icon: 'judicial-review', a: '194 86 47', b: '64 92 140', kicker: 'Guide', title: "The beginner's guide", sub: 'Topics and advanced doctrine' }), 'Guide',
-          `${stat('guideTopics', 20)} core topics in plain English, each with explainer videos, landmark cases and readings, then ${stat('doctrineSections', 50)} sections of advanced doctrine.`, 'Read at your own pace', 'Open the Guide')}
-        ${opt('#/syllabi', coverArt({ icon: 'syllabi', a: '46 150 125', b: '120 70 150', kicker: 'Course outlines', title: 'Law school courses', sub: `${Y.courses.length} courses · ${weeks} weeks` }), 'Course outlines',
-          `${Y.courses.length} structured courses laid out week by week: the cases, articles, videos, Guide topics and textbook chapters for each week.`, 'One week at a time', 'Browse courses')}
-        ${opt('#/class-syllabi', coverArt({ icon: 'classsyl', a: '96 118 214', b: '160 120 60', kicker: 'Class syllabi', title: 'Real course syllabi', sub: `${CS.items.length} syllabi · ${csSchools} schools` }), 'Class syllabi',
-          `${CS.items.length} syllabi that professors at ${csSchools} schools have posted publicly, from Con Law I to Federal Courts, linked to the school's own copy.`, 'See how it is taught', 'Browse syllabi')}
-        ${opt('#/quiz', coverArt({ icon: 'cards', a: '222 158 52', b: '150 60 60', kicker: 'Flashcards', title: 'Flashcards and games', sub: 'Spaced repetition' }), 'Flashcards',
-          `Cards on ${fmt(stat('flashcards', 1700))} cases and terms that come back just before you would forget them, with games, decks and settings, and your stats.`, 'Study daily', 'Start studying')}
-        ${opt('#/rights', coverArt({ icon: 'search', a: '60 120 160', b: '170 80 70', kicker: 'Your rights', title: 'In the Court’s words', sub: 'Everyday questions' }), 'Your rights',
-          'Can the police search my phone? Can my school punish me for what I say? Everyday questions answered with the Supreme Court’s own words, with a link to each passage.', 'Know where you stand', 'Read the questions')}
-      </section></div>`;
+      <section class="section"><dl class="ix">
+        ${opt('#/guide', 'Guide', `${stat('guideTopics', 20)} topics in plain English, each with the landmark cases, videos and readings, followed by ${stat('doctrineSections', 50)} sections of advanced doctrine.`)}
+        ${opt('#/doctrines', 'Doctrines', 'Each major doctrine with its leading cases, the articles about it, the founding-era texts, a timeline and the competing views.')}
+        ${opt('#/elements', 'Elements &amp; standards', 'What each legal test requires, in the Court’s words.')}
+        ${opt('#/rights', 'Your rights', 'Can the police search my phone? Can my school punish me for what I say? Everyday questions answered in the Supreme Court’s own words, with a link to each passage.')}
+        ${opt('#/syllabi', 'Course outlines', `${Y.courses.length} courses, ${weeks} weeks in all. Each week lists its cases, articles, videos, Guide topics and textbook chapters.`)}
+        ${opt('#/class-syllabi', 'Class syllabi', `${CS.items.length} syllabi that professors at ${csSchools} schools have posted, from Con Law I to Federal Courts, linked to each school’s own copy.`)}
+        ${opt('#/quiz', 'Flashcards', `Cards on ${fmt(stat('flashcards', 1700))} cases and terms. A card you find hard comes back sooner. There are games too.`)}
+      </dl></section></div>`;
     });
   }
   function learnTabs(active) {
@@ -3383,7 +3321,7 @@
     if (which === 'review') {
       const all = F.dcards['ol-' + course.id];
       host.innerHTML = `<section class="syl-sec"><h2>Review all</h2><p class="syl-note">${counts(all)} across ${course.weeks.length} weeks.</p>
-        <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}">Study all ${all.length} cards <span aria-hidden="true">→</span></a></div></section>
+        <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}">Study all ${all.length} cards</a></div></section>
         <section class="syl-sec"><h2>By week</h2><ol class="syl-weeks">${course.weeks.map((w, i) => { const wk = F.dcards[`ol-${course.id}-${i + 1}`]; return `<li><a href="${wk.length ? `#/quiz/study/ol-${esc(course.id)}-${i + 1}` : `#/syllabi/${esc(course.id)}/${i + 1}`}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${wk.length ? counts(wk) : 'No flashcards this week'}</span></a></li>`; }).join('')}</ol></section>
         <section class="syl-sec"><h2>Games</h2><p class="syl-note">The games below use this course’s cases and Guide topics. Choose the Ruling, Match-up and Timeline draw on the case cards; the Guide Quiz draws on the Guide.</p>${gameLinks('ol-' + course.id)}</section>`;
       return;
@@ -3392,7 +3330,7 @@
     if (!deck.length) { host.innerHTML = `<h2>Flashcards for this week</h2><p class="syl-note">No flashcards cover this week’s cases or Guide topics yet.</p>`; return; }
     const gs = deck.filter(c => c.g), cs = deck.filter(c => !c.g);
     host.innerHTML = `<h2>Flashcards for this week</h2><p class="syl-note">${counts(deck)}: the case cards for the cases this week cites, and the Guide cards for its Guide topics. Tap a card to see its answer.</p>
-      <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}-${which}">Study these ${deck.length} cards <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#/syllabi/${esc(course.id)}/review">All flashcards for this course</a></div>
+      <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}-${which}">Study these ${deck.length} cards</a><a class="btn btn-ghost" href="#/syllabi/${esc(course.id)}/review">All flashcards for this course</a></div>
       <details class="fc-peeks"><summary>Preview the cards</summary>${gs.length ? `<h3>Guide cards</h3>${gs.map(cardHtml).join('')}` : ''}${cs.length ? `<h3>Case cards</h3>${cs.map(cardHtml).join('')}` : ''}</details>`;
   }
   function viewSyllabi(cid, wk) {
@@ -3423,15 +3361,15 @@
       const crumbs = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/syllabi">Course outlines</a>${n ? `<span>/</span><a href="#/syllabi/${id}">${esc(short)}</a>` : ''}</div>`;
       let main;
       if (rev) {
-        main = `${crumbs}<span class="eyebrow">${esc(levelName(course.level))} · ${N} weeks</span><h1 class="syl-h1">Flashcard review</h1><p class="syl-lede">Every flashcard from ${esc(course.title)} in one place: the case cards for the cases the weeks cite, and the Guide cards for the Guide topics they cover.</p>
+        main = `${crumbs}<h1 class="syl-h1">Flashcard review</h1><p class="syl-lede">Every flashcard from ${esc(course.title)}: the case cards for the cases the weeks cite, and the Guide cards for the Guide topics they cover.</p>
           <div class="syl-fc" data-fc="review"><p class="syl-note">Loading the cards…</p></div>`;
       } else if (!n) {
         const bks = course.books.map(b => B.books.find(x => x.id === b)).filter(Boolean);
         const tot = k => course.weeks.reduce((s, w) => s + w[k].length, 0);
         const next = course.weeks.findIndex((_, i) => !dn.has(i + 1)) + 1;
-        main = `${crumbs}<div class="syl-banner">${courseCover(course, true)}</div>
-          <span class="eyebrow">${esc(levelName(course.level))} · ${N} weeks</span><h1 class="syl-h1">${esc(course.title)}</h1><p class="syl-lede">${esc(course.blurb)}</p>
-          <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'} <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#/syllabi/${id}/review">Flashcard review</a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
+        main = `${crumbs}
+          <h1 class="syl-h1">${esc(course.title)}</h1><p class="syl-lede">${esc(course.blurb)}</p><p class="syl-sum">${esc(levelName(course.level))}, ${N} weeks</p>
+          <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'}</a><a class="btn btn-ghost" href="#/syllabi/${id}/review">Flashcard review</a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
           <div class="syl-stats"><div><b>${tot('c')}</b><span>cases</span></div><div><b>${tot('a')}</b><span>articles</span></div><div><b>${tot('v')}</b><span>videos</span></div>${bks.length ? `<div><b>${bks.length}</b><span>textbook${bks.length === 1 ? '' : 's'}</span></div>` : ''}</div>
           <section class="syl-sec"><h2>Course outline</h2><ol class="syl-weeks">${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${cnt(w)}</span>${dn.has(i + 1) ? '<span class="syl-chk">✓ Done</span>' : ''}</a></li>`).join('')}</ol></section>
           ${bks.length ? `<section class="syl-sec"><h2>Textbooks</h2><p class="syl-note">Each week names the chapters to read in ${bks.length === 1 ? 'this book' : 'these books'}.</p><div class="syl-books">${bks.map(b => `<a class="syl-book" href="#/book/${esc(b.id)}">${bookCover(b, 'sm')}<span><b>${esc(b.title)}</b><span>${esc(b.authors.join(', '))}</span></span></a>`).join('')}</div></section>` : ''}
@@ -3442,9 +3380,9 @@
         const guides = w.g.map(g => G.topics.find(t => t.id === g)).filter(Boolean);
         const reads = (w.r || []).map(r => ({ b: B.books.find(b => b.id === r.b), ch: r.ch })).filter(r => r.b);
         try { localStorage.setItem(SYL_LAST, JSON.stringify({ c: course.id, w: n })); } catch (e) {}
-        main = `${crumbs}<span class="eyebrow">Week ${n} of ${N}</span><h1 class="syl-h1">${esc(w.t)}</h1>
+        main = `${crumbs}<h1 class="syl-h1">Week ${n}. ${esc(w.t)}</h1>
           <p class="syl-sum">${[cnt(w), reads.length && plural(reads.length, 'textbook reading'), guides.length && plural(guides.length, 'Guide topic')].filter(Boolean).join(' · ')}</p>
-          ${guides.length ? `<section class="syl-sec"><h2>In the Guide</h2><div class="syl-guides">${guides.map(t => `<a class="guide-card" href="#/guide/${esc(t.id)}">${guideIcon(t.id)}<span class="guide-body"><b>${esc(t.title)}</b><span>${esc(t.tagline)}</span></span></a>`).join('')}</div></section>` : ''}
+          ${guides.length ? `<section class="syl-sec"><h2>In the Guide</h2><div class="syl-guides">${guides.map(t => `<a class="guide-card" href="#/guide/${esc(t.id)}"><span class="guide-body"><b>${esc(t.title)}</b><span>${esc(t.tagline)}</span></span></a>`).join('')}</div></section>` : ''}
           ${w.v.length ? `<section class="syl-sec"><h2>Watch</h2><div class="vgrid syl-vgrid">${w.v.map(v => `<button class="vtile" data-video="${esc(v.id)}" data-title="${esc(v.t)}" data-ch="${esc(v.ch || '')}" aria-label="Play ${esc(cleanTitle(v.t))}">${videoThumb({ t: v.t, ch: v.ch || '', len: v.len || '' }, icon)}</button>`).join('')}</div></section>` : ''}
           ${reads.length ? `<section class="syl-sec"><h2>Textbook</h2><ul class="syl-reads">${reads.map(r => `<li><a class="syl-rc" href="#/book/${esc(r.b.id)}" tabindex="-1" aria-hidden="true">${bookCover(r.b, 'sm')}</a><div><span class="syl-rk">Read</span><p class="syl-ch">${esc(r.ch)}</p><a class="syl-rb" href="#/book/${esc(r.b.id)}">${esc(r.b.title)}</a><span class="syl-ra">${esc(r.b.authors.join(', '))}</span></div></li>`).join('')}</ul></section>` : ''}
           ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}${sylClauses(x)}</li>`).join('')}</ol>${w.p.some(x => x.cl) ? `<p class="attrib">Clause links: “Informs” names the clauses of the Constitution a text is tied to, each with its basis. The tie is drawn from the document listings in <i>The Founders’ Constitution</i> (Philip B. Kurland and Ralph Lerner, eds., University of Chicago Press and Liberty Fund), which is not free to reuse, so it is linked, not copied, and from the public-domain <i>Constitution Annotated</i> (Congressional Research Service).</p>` : ''}</section>` : ''}
@@ -3453,7 +3391,7 @@
           ${arts.length ? `<section class="syl-sec"><h2>${classics.length ? 'More articles' : 'Articles'}</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
           <section class="syl-sec syl-fc" data-fc="${n}"><h2>Flashcards for this week</h2><p class="syl-note">Loading the cards…</p></section>
           <div class="syl-foot"><button class="btn ${dn.has(n) ? 'btn-ghost syl-isdone' : 'btn-ghost'}" data-done aria-pressed="${dn.has(n)}">${dn.has(n) ? '✓ Week completed' : 'Mark week as complete'}</button>
-            <div class="syl-pn">${n > 1 ? `<a class="btn btn-ghost" href="#/syllabi/${id}/${n - 1}"><span aria-hidden="true">←</span> Week ${n - 1}</a>` : `<a class="btn btn-ghost" href="#/syllabi/${id}"><span aria-hidden="true">←</span> Overview</a>`}${n < N ? `<a class="btn btn-primary" href="#/syllabi/${id}/${n + 1}">Week ${n + 1} <span aria-hidden="true">→</span></a>` : `<a class="btn btn-primary" href="#/syllabi/${id}">Course overview</a>`}</div></div>`;
+            <div class="syl-pn">${n > 1 ? `<a class="btn btn-ghost" href="#/syllabi/${id}/${n - 1}"><span aria-hidden="true">←</span> Week ${n - 1}</a>` : `<a class="btn btn-ghost" href="#/syllabi/${id}"><span aria-hidden="true">←</span> Overview</a>`}${n < N ? `<a class="btn btn-primary" href="#/syllabi/${id}/${n + 1}">Week ${n + 1}</a>` : `<a class="btn btn-primary" href="#/syllabi/${id}">Course overview</a>`}</div></div>`;
       }
       app.innerHTML = `<div class="fade-in">${top}<div class="syl-layout">${nav}<div class="syl-main">${main}</div></div></div>`;
       const fcHost = app.querySelector('.syl-fc');
@@ -3475,26 +3413,22 @@
     const groups = [...new Set(G.topics.map(t => t.group))];
     app.innerHTML = `<div class="fade-in">
       <div class="learn-top">${quizTabs('guide')}</div>
-      <section class="hero guide-hero"><div class="hero-inner" style="padding:64px 24px 54px">
-        <span class="eyebrow">Beginner's Guide</span>
-        <h1 style="max-width:18ch">The essential guide to <em>constitutional law.</em></h1>
-        <p class="lede">Start with ${G.topics.length} core topics, each with a plain-English overview, short explainer videos and longer lectures from law schools, the landmark cases, and readable articles. Then go deeper in the <a href="#/guide" data-jump="advanced" style="color:var(--accent)">advanced doctrine</a> below: every major doctrine, test and case, with excerpts from the opinions themselves.</p>
-        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/guide" data-jump="beginner">Beginner topics</a><a class="chip" href="#/guide" data-jump="advanced">Advanced doctrine</a><a class="chip" href="#/research-guides">Research guides</a><a class="chip" href="#/corner">Originalist's Corner</a></div>
-      </div></section>
+      <div class="page-head">
+        <h1>Guide to constitutional law</h1>
+        <p>${G.topics.length} topics in plain English. Each has an overview, the landmark cases, short videos and longer lectures from law schools, and a few articles that a newcomer can follow. <a href="#/guide" data-jump="advanced">Advanced doctrine</a>, further down, takes every major doctrine and test in detail, with excerpts from the opinions. For bringing a claim, exhaustion, preserving issues and appeals, see the <a href="#/research-guides">Research guides</a>.</p>
+      </div>
       <div id="beginner"></div>
-      ${groups.map(g => `<section class="section" style="padding-top:44px">
+      ${groups.map(g => `<section class="section">
         <div class="section-head"><div><h2>${esc(g)}</h2></div></div>
         <div class="guide-grid">${G.topics.filter(t => t.group === g).map((t, i) => `<a class="guide-card" href="#/guide/${t.id}">
-          ${guideIcon(t.id)}
           <span class="guide-body"><b>${esc(t.title)}</b><span>${esc(t.tagline)}</span>
           <span class="guide-meta">${t.videos.length + (t.lectures || []).length} videos · ${t.cases.length} cases · ${(t.books || []).length} book${(t.books || []).length === 1 ? '' : 's'} · ${t.articles.length} readings</span></span>
         </a>`).join('')}</div>
       </section>`).join('')}
-      <section class="section advanced-intro" id="advanced" style="padding-top:70px">
+      <section class="section advanced-intro" id="advanced">
         <div class="adv-banner">
-          <span class="eyebrow">Advanced</span>
-          <h2>Constitutional law in depth</h2>
-          <p>A doctrine-by-doctrine treatment of American constitutional law in ${A.parts.length} parts, organized after the chapter structure of Chemerinsky's <em>Constitutional Law: Principles and Policies</em>. Each section explains the doctrine and sets out the black-letter tests. It links the controlling cases, quotes key passages from the opinions, and includes in-depth commentary from the Library of Congress&rsquo;s <em>Constitution Annotated</em> on how each doctrine developed and has been applied, along with related scholarship and founding-era sources.</p>
+          <h2>Advanced doctrine</h2>
+          <p>American constitutional law, doctrine by doctrine, in ${A.parts.length} parts that follow the chapters of Chemerinsky's <em>Constitutional Law: Principles and Policies</em>. Each section explains the doctrine, sets out the black-letter tests, links the controlling cases and quotes from them. Commentary from the Library of Congress&rsquo;s <em>Constitution Annotated</em> covers how the doctrine developed and has been applied, and related scholarship and founding-era sources are listed at the end.</p>
         </div>
         <div class="adv-grid">${A.parts.map((p, i) => `<a class="adv-card" href="#/doctrine/${p.id}">
           <span class="adv-num">${esc(p.title.split('.')[0])}</span>
@@ -3570,8 +3504,8 @@
         ${quizHtml('doctrine:' + p.id, Q && Q.doctrine[p.id], 'Socratic review: ' + p.title.replace(/^[IVXL]+\.\s*/, ''), 'Questions in the style of a law school cold call: the facts, holdings and reasoning of the key cases, and how the rules apply to new hypotheticals.')}
         <p class="attrib" style="margin-top:28px">Doctrinal summaries written for Lex Constitutio, following the organization of Erwin Chemerinsky, <i>Constitutional Law: Principles and Policies</i> (7th ed. 2023). They are a study aid, not legal advice, and doctrine changes; check the current Term. Opinion excerpts are public-domain text from the <i>United States Reports</i> (Library of Congress), supremecourt.gov slip opinions, and Wikisource transcriptions. Open casebooks for edited cases and notes: <i>Constitutional Structures</i> (N. Gomez-Velez), <i>Constitutional Law II</i>, and other H2O casebooks at opencasebook.org (CC BY-NC-SA).</p>
         <div class="guide-nav">
-          ${prev ? `<a href="#/doctrine/${prev.id}"><small>← Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
-          ${next ? `<a href="#/doctrine/${next.id}" style="text-align:right"><small>Next →</small>${esc(next.title)}</a>` : '<span></span>'}
+          ${prev ? `<a href="#/doctrine/${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
+          ${next ? `<a href="#/doctrine/${next.id}" style="text-align:right"><small>Next</small>${esc(next.title)}</a>` : '<span></span>'}
         </div>
       </article>
     </div></div>`;
@@ -3627,8 +3561,8 @@
     const [main, ...more] = t.videos;
     app.innerHTML = `<div class="fade-in"><div class="article guide-page">
       <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><span>${esc(t.group)}</span></div>
-        <div class="guide-title">${guideIcon(t.id)}<h1>${esc(t.title)}</h1></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/guide">Guide</a><span>/</span><span>${esc(t.group)}</span></div>
+        <div class="guide-title"><h1>${esc(t.title)}</h1></div>
         <p class="guide-tagline">${esc(t.tagline)}</p>
         ${(() => {
           const f = F && F.topics[t.id];
@@ -3642,10 +3576,10 @@
           return `<section class="found glossable">
             ${f.basics.length ? `<h2>The basics</h2>${f.basics.map(sec => `${sec.h ? `<h3>${esc(sec.h)}</h3>` : ''}${sec.paras.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}
             <p class="attrib">Adapted from OpenStax, <i>American Government 3e</i>: ${f.src.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('; ')}. Licensed CC BY 4.0; access for free at openstax.org.</p>` : ''}
-            ${cls.length ? `<h2>In the Constitution</h2><div class="found-clauses">${cls.map(c => `<a class="found-clause" href="#/corner/constitution?c=${esc(c.id)}"><span>${esc(c.loc)} · ${esc(c.name)}</span><q>${esc(clip(c.hl))}</q><em>Open the annotation →</em></a>`).join('')}</div>` : ''}
+            ${cls.length ? `<h2>In the Constitution</h2><div class="found-clauses">${cls.map(c => `<a class="found-clause" href="#/corner/constitution?c=${esc(c.id)}"><span>${esc(c.loc)} · ${esc(c.name)}</span><q>${esc(clip(c.hl))}</q><em>Open the annotation</em></a>`).join('')}</div>` : ''}
             ${ov ? `<h2>How the Court has read it</h2>${ov.paras.slice(0, 3).map(p => `<p>${p}</p>`).join('')}
-            <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service), “${esc(ov.title)}”; public domain. <a href="#/corner/constitution?c=${esc(ovClause.id)}">Read the full annotation, the leading cases and founding-era commentary →</a></p>` : ''}
-            ${adv.length ? `<div class="found-next"><span class="f-icon">§</span><div><b>Ready for more? Continue in the advanced section</b><ul>${adv.map(x => `<li><a href="${x.href}">${esc(x.title)}</a> <span>${esc(x.part || '')}</span></li>`).join('')}</ul></div></div>` : ''}
+            <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service), “${esc(ov.title)}”; public domain. <a href="#/corner/constitution?c=${esc(ovClause.id)}">Read the full annotation, the leading cases and founding-era commentary</a></p>` : ''}
+            ${adv.length ? `<div class="found-next"><div><b>The same subject in Advanced doctrine</b><ul>${adv.map(x => `<li><a href="${x.href}">${esc(x.title)}</a> <span>${esc(x.part || '')}</span></li>`).join('')}</ul></div></div>` : ''}
           </section>`;
         })()}
         ${main ? `<h2>Watch</h2>
@@ -3655,42 +3589,42 @@
           </div>
           <div class="vc-foot"><div class="embed-cap vc-cap"></div>${t.videos.length > 1 ? `<div class="vc-dots">${t.videos.map((_, i) => `<button data-vi="${i}" aria-label="Video ${i + 1}"></button>`).join('')}</div>` : ''}</div>` : ''}
         ${(t.lectures || []).length ? `<h2>Lectures and debates</h2>
-          <p class="muted-line" style="margin-top:-4px">Longer talks, debates and panels on this topic from law schools, universities and civic institutions.</p>
+          <p class="muted-line" style="margin-top:-4px">Talks, debates and panels at law schools, universities and civic institutions.</p>
           <div class="vgrid guide-lectures">${t.lectures.map(v => videoTile(v, t.id)).join('')}</div>` : ''}
-        ${(t.books || []).length ? `<h2>Start with a book</h2>
+        ${(t.books || []).length ? `<h2>Books</h2>
         <div class="guide-books">${t.books.map(bid => P.b.find(x => x.id === bid)).filter(Boolean).map(b => `<a class="guide-book" href="#/book/${esc(b.id)}">
           ${bookCover(b, 'sm')}
           <span><b>${esc(b.title.split(':')[0])}</b><em>${esc(b.authors.join(', '))} · ${b.year}</em><span>${esc(b.note)}</span>
           ${b.gr ? `<small>${stars(b.gr.rating)} ${b.gr.rating.toFixed(2)} on Goodreads</small>` : ''}</span>
         </a>`).join('')}</div>` : ''}
-        <h2>Essential cases</h2>
+        <h2>Leading cases</h2>
         <div class="cards">${t.cases.map(x => {
           const c = x.id && cases.get(x.id);
           return c ? caseCard(c) : `<article class="card"><h3>${esc(x.n)}</h3><div class="card-meta"><span>${x.y}</span></div></article>`;
         }).join('')}</div>
-        <h2>Start reading</h2>
-        <p class="muted-line" style="margin-top:-4px">Widely cited, accessible articles from the index on this topic.</p>
+        <h2>Articles</h2>
+        <p class="muted-line" style="margin-top:-4px">Widely cited articles from the index that a newcomer can follow.</p>
         <div class="cards">${arts.map(a => card(a)).join('')}</div>
         ${(() => {
           const [cornerIds, secIds] = GUIDE_LINKS[t.id] || [[], []];
           const secs = secIds.map(s => doctrineHref(A, s)).filter(Boolean);
           if (!cornerIds.length && !secs.length) return '';
-          return `<h2>Go deeper</h2>
+          return `<h2>Further sources</h2>
           <div class="deeper">
-            ${cornerIds.length ? `<div class="deeper-col"><div class="deeper-h"><span class="f-icon">❦</span><div><b>Originalist's Corner</b><span>What Blackstone, The Federalist, Story, the Convention debates and early statutes said.</span></div></div>
-              <ul class="mini-list">${cornerIds.map(c => `<li><a class="t" href="#/corner/${c}">${esc(CORNER_NAMES[c] || c)}</a><div class="m">Founding-era sources →</div></li>`).join('')}</ul></div>` : ''}
-            ${secs.length ? `<div class="deeper-col"><div class="deeper-h"><span class="f-icon">§</span><div><b>Advanced doctrine</b><span>The black-letter tests, the full case law, and excerpts from the opinions.</span></div></div>
+            ${cornerIds.length ? `<div class="deeper-col"><div class="deeper-h"><div><b>Originalist's Corner</b><span>Blackstone, The Federalist, Story, the Convention debates and early statutes.</span></div></div>
+              <ul class="mini-list">${cornerIds.map(c => `<li><a class="t" href="#/corner/${c}">${esc(CORNER_NAMES[c] || c)}</a><div class="m">Founding-era sources</div></li>`).join('')}</ul></div>` : ''}
+            ${secs.length ? `<div class="deeper-col"><div class="deeper-h"><div><b>Advanced doctrine</b><span>The tests, the case law and excerpts from the opinions.</span></div></div>
               <ul class="mini-list">${secs.map(s => `<li><a class="t" href="${s.href}">${esc(s.title)}</a><div class="m">${esc(s.part)}</div></li>`).join('')}</ul></div>` : ''}
           </div>`;
         })()}
         ${quizHtml('guide:' + t.id, Q && Q.guide[t.id], 'Quiz: ' + t.title, 'Five questions on this page: the overview, the key ideas, and the landmark cases.')}
         <div class="guide-nav">
-          ${prev ? `<a href="#/guide/${prev.id}"><small>← Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
-          ${next ? `<a href="#/guide/${next.id}" style="text-align:right"><small>Next →</small>${esc(next.title)}</a>` : '<span></span>'}
+          ${prev ? `<a href="#/guide/${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
+          ${next ? `<a href="#/guide/${next.id}" style="text-align:right"><small>Next</small>${esc(next.title)}</a>` : '<span></span>'}
         </div>
       </div>
       <aside>
-        <div class="panel"><h4>Go deeper</h4><ul class="mini-list">
+        <div class="panel"><h4>More on this subject</h4><ul class="mini-list">
           ${t.topics.map(tp => topicById[tp] ? `<li><a class="t" href="${hashFor('search', { topic: tp })}">${esc(topicById[tp].name)}</a><div class="m">${fmt(topicCount[tp] || 0)} articles in the index</div></li>` : '').join('')}
           <li><a class="t" href="${hashFor('impact', { topic: t.topics[0] })}">Most cited in this area</a><div class="m">Ranked by citations</div></li>
           ${t.wex ? `<li><a class="t" href="${esc(t.wex)}" target="_blank" rel="noopener">Cornell LII Wex entry ↗</a><div class="m">Legal encyclopedia</div></li>` : ''}
@@ -3892,14 +3826,14 @@
       const rec = host && LH && LH.statutes && LH.statutes[s.id];
       if (!rec) return;
       const items = [];
-      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
-      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
-      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
-      items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
+      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
+      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
+      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12.5px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
+      items.push(`<div style="margin:6px 0"><div style="font-size:12.5px;color:var(--ink-3);">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
       host.innerHTML = `<div class="panel" style="margin:12px 0 18px">
         <h3 style="margin-top:0">Pre-1994 official sources <span style="font-weight:400;font-size:13px;color:var(--ink-3)">(enacted ${rec.yr})</span></h3>
         ${items.join('')}
-        <p style="display:block;color:var(--ink-3);font-size:12px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
+        <p style="display:block;color:var(--ink-3);font-size:12.5px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
       </div>`;
     }).catch(() => {});
   }
@@ -3948,7 +3882,7 @@
         const s = ST.statutes.find(x => x.id === el.dataset.s);
         if (!s) return;
         clearTimeout(hideT);
-        tip.innerHTML = `<b style="text-transform:none">${esc(s.n)}</b><p>${esc(s.blurb)}</p><a href="#/statutes/${esc(s.id)}">Read more and see ${fmt(s.nc)} cases →</a><small>Summary from Wikipedia (CC BY-SA 4.0)</small>`;
+        tip.innerHTML = `<b style="text-transform:none">${esc(s.n)}</b><p>${esc(s.blurb)}</p><a href="#/statutes/${esc(s.id)}">Read more and see ${fmt(s.nc)} cases</a><small>Summary from Wikipedia (CC BY-SA 4.0)</small>`;
         tip.hidden = false;
         const r = el.getBoundingClientRect();
         tip.style.left = Math.min(Math.max(10, r.left + scrollX), document.documentElement.clientWidth - tip.offsetWidth - 10) + 'px';
@@ -4126,7 +4060,7 @@
       <span class="bt">${esc(b.title.split(':')[0])}</span>
       <span class="ba">${esc(b.authors.join(', '))} · ${b.year}</span>
       <span class="bm">${b.gr ? `${stars(b.gr.rating)} <b>${b.gr.rating.toFixed(2)}</b>` : ''}${b.nr ? `<span class="brev">${b.nr} review${b.nr === 1 ? '' : 's'}</span>` : ''}</span>
-      ${b.cites ? `<span class="bcite" title="Scholarly citations (${esc(b.cites.src)})">${citeIcon}${fmt(b.cites.n)} citations</span>` : ''}
+      ${b.cites ? `<span class="bcite" title="Scholarly citations (${esc(b.cites.src)})">${fmt(b.cites.n)} citation${b.cites.n === 1 ? '' : 's'}</span>` : ''}
     </a>`;
   }
   function viewBooks(params) { withData([['books-list', 'BOOKS_LIST']], B => renderBooks(B, params)); }
@@ -4148,13 +4082,13 @@
     const nEss = B.books.filter(b => b.essential !== false).length;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Books</span></div>
-        <h1>${st.set === 'all' ? 'Books' : 'Essential books'}</h1>
-        <p>${st.set === 'all' ? `${fmt(B.books.length)} influential books on American constitutional law, including the ${nEss} essentials.` : `${nEss} essential books on American constitutional law, from founding-era classics to today's debates.`} Each book page links to law review book reviews, the publisher, and reader ratings.</p>${articleTabs('books')}</div>
+        <h1>${st.set === 'all' ? 'Books' : 'Recommended books'}</h1>
+        <p>${st.set === 'all' ? `${fmt(B.books.length)} books on American constitutional law, ${nEss} of them recommended.` : `${nEss} recommended books on American constitutional law, old and new.`} Each book’s page links to its law review reviews, its publisher and reader ratings.</p>${articleTabs('books')}</div>
       <div class="wrap" style="padding-top:22px">
         <div class="lec-filters">
           <form id="bk-form" class="lec-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bk-q" type="search" placeholder="Search books or authors…" value="${esc(st.q)}"></form>
           <div class="seg" role="group" aria-label="Collection">
-            <button data-set="" class="${st.set !== 'all' ? 'on' : ''}">Essential (${nEss})</button>
+            <button data-set="" class="${st.set !== 'all' ? 'on' : ''}">Recommended (${nEss})</button>
             <button data-set="all" class="${st.set === 'all' ? 'on' : ''}">All books (${fmt(B.books.length)})</button>
           </div>
           <div class="seg" role="group" aria-label="Sort">
@@ -4168,7 +4102,7 @@
         <div class="suggest" style="margin:14px 0 26px"><button class="chip ${!st.cat ? 'on' : ''}" data-cat="">All</button>${B.categories.map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${c === 'Introductions & Primers' ? '★ Good first reads' : esc(c)}</button>`).join('')}</div>
         ${grouped ? B.categories.map(c => {
           const items = list.filter(b => b.cat === c);
-          return items.length ? `<section class="book-sec"><div class="section-head"><div><h2 style="font-size:26px">${esc(c)}</h2></div><a class="link-arrow" data-scroll-top href="${hashFor('books', { cat: c, set: st.set })}">View all ${items.length} →</a></div><div class="bgrid one-row">${items.slice(0, 12).map(bookTile).join('')}</div></section>` : '';
+          return items.length ? `<section class="book-sec"><div class="section-head"><div><h2>${esc(c)}</h2></div><a class="link-arrow" data-scroll-top href="${hashFor('books', { cat: c, set: st.set })}">View all ${items.length}</a></div><div class="bgrid one-row">${items.slice(0, 12).map(bookTile).join('')}</div></section>` : '';
         }).join('') : (list.length ? `<div class="bgrid">${list.map(bookTile).join('')}</div>` : '<div class="empty"><h3>No books match</h3></div>')}
         <p class="attrib" style="margin-top:30px">Covers and metadata from Open Library. Ratings from Goodreads.</p>
       </div></div>`;
@@ -4197,7 +4131,7 @@
             <div class="byline">${authorLinks}</div>
             <div class="publine">${esc(b.publisher)} · ${b.year}${b.pages ? ` · ${b.pages} pages` : ''}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ''}</div>
             ${b.gr ? `<a class="gr-box" href="${esc(b.gr.url)}" target="_blank" rel="noopener">${stars(b.gr.rating)}<b>${b.gr.rating.toFixed(2)}</b><span>${fmt(b.gr.count)} Goodreads ratings · read reviews ↗</span></a>` : ''}
-            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><span class="cites">${citeIcon}</span><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${M.n} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
+            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${M.n} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
             <div class="actions" style="margin-top:18px">
               <a class="btn btn-primary" href="${esc(b.amazon)}" target="_blank" rel="noopener">Amazon ↗</a>
               ${b.pubUrl ? `<a class="btn btn-ghost" href="${esc(b.pubUrl)}" target="_blank" rel="noopener">${b.id === 'federalist' ? 'Free full text (Library of Congress)' : esc(b.publisher)} ↗</a>` : ''}
@@ -4207,7 +4141,7 @@
           </div>
         </div>
         ${b.note ? `<h2>Why it matters</h2>
-        <div class="callout">${esc(b.note)}</div>` : ''}
+        <p>${esc(b.note)}</p>` : ''}
         ${b.blurb ? `<h2>About the book</h2><p class="book-blurb">${esc(b.blurb)}</p><p class="attrib">Description via Goodreads (truncated). <a href="${esc(b.gr.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Full description ↗</a></p>` : ''}
         ${citing.length ? `<h2>Cited on Lex Constitutio <span class="muted-line" style="font-weight:400">· ${citing.length} article${citing.length === 1 ? '' : 's'}</span></h2><ul class="mini-list">${citing.slice(0, 25).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 3).join(', '))}${a.y ? ' · ' + a.y : ''}</div></li>`).join('')}</ul>${citing.length > 25 ? `<p class="attrib">Showing the 25 most recent of ${citing.length}.</p>` : ''}<p class="attrib">Articles in this index that cite the book, matched through OpenAlex's citation links; articles whose references OpenAlex has not recorded are not included.</p>` : ''}
         <h2>Law review book reviews</h2>
@@ -4305,7 +4239,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><span>The Annotated Constitution</span></div>
         <h1>The Annotated Constitution</h1>
-        <p>${mode === 'dict' ? 'Read the Constitution with period dictionaries at hand: tap any word to see what it meant when the text was written, in Johnson (1755), Bailey (1755) and Webster (1828), and in the law dictionaries of Bouvier (1856), Burrill (1860) and Black (1891).' : `Select a highlighted clause to read what it means, how its interpretation has changed, the leading cases and scholarship, and what the founding generation wrote about it. ${K.clauses.length} clauses are annotated. <a href="#/incorporation">Which rights apply to the states? →</a>`}</p>
+        <p>${mode === 'dict' ? 'Read the Constitution with period dictionaries at hand: tap any word to see what it meant when the text was written, in Johnson (1755), Bailey (1755) and Webster (1828), and in the law dictionaries of Bouvier (1856), Burrill (1860) and Black (1891).' : `Select a highlighted clause to read what it means, how its interpretation has changed, the leading cases and scholarship, and what the founding generation wrote about it. ${K.clauses.length} clauses are annotated. <a href="#/incorporation">Which rights apply to the states?</a>`}</p>
         <div class="ac-tools">
           <div class="seg" role="group" aria-label="Mode"><button data-mode="clauses" class="${mode === 'clauses' ? 'on' : ''}">Clauses</button><button data-mode="dict" class="${mode === 'dict' ? 'on' : ''}">Read with period dictionaries</button></div>
           ${mode === 'clauses' ? `<select id="ac-jump" class="input" aria-label="Jump to a clause"><option value="">Jump to a clause…</option>${K.clauses.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
@@ -4358,16 +4292,16 @@
     if (c.wiki) secs.push(['overview', 'Overview', `${c.wiki.paras.map(p => `<p>${esc(p)}</p>`).join('')}<p class="attrib">From Wikipedia, <a href="${esc(c.wiki.url)}" target="_blank" rel="noopener">${esc(c.wiki.title)}</a> (CC BY-SA 4.0).</p>`]);
     if (c.conan && c.conan.overview) secs.push(['commentary', 'Commentary', `<h5>${esc(c.conan.overview.title)}</h5>${c.conan.overview.paras.map(p => `<p>${p}</p>`).join('')}
       ${c.conan.dev.length ? `<h5 style="margin-top:18px">How interpretation has developed</h5><div class="ac-dev">${c.conan.dev.map(d => `<details><summary>${esc(d.title)}</summary><p>${d.p}</p></details>`).join('')}</div>` : ''}
-      <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service, 2022 ed.), essays ${esc(c.conan.overview.id)}${c.conan.dev.length ? ' and following' : ''}; public domain. <a href="#/library/book/conan/e/${encodeURIComponent(c.conan.overview.id)}">Read these essays in full in the library →</a></p>`]);
+      <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service, 2022 ed.), essays ${esc(c.conan.overview.id)}${c.conan.dev.length ? ' and following' : ''}; public domain. <a href="#/library/book/conan/e/${encodeURIComponent(c.conan.overview.id)}">Read these essays in full in the library</a></p>`]);
     if (c.cases.length) secs.push(['cases', `Leading cases <small>${c.nCases > c.cases.length ? `top ${c.cases.length} of ${fmt(c.nCases)}` : ''}</small>`, `<p class="ac-intro">Cases the Supreme Court Database classifies under this provision, ranked by how often later Supreme Court opinions cite them.</p>
       <ol class="mini-list ranked">${c.cr.map(([id, n, cit, y, later]) => { return `<li><a class="t" href="#/case/${esc(id)}">${esc(n)}</a><div class="m">${[cit && esc(cit), y, later && `${fmt(later)} later Supreme Court citations`].filter(Boolean).join(' · ')}</div></li>`; }).join('')}</ol>`]);
     if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = artRec(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
-      ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}
-      <a class="btn btn-ghost btn-sm ac-all" href="#/scholarship?f=${encodeURIComponent('k:' + c.id)}">Scholarship map →</a>`]);
+      ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles</a>` : ''}
+      <a class="btn btn-ghost btn-sm ac-all" href="#/scholarship?f=${encodeURIComponent('k:' + c.id)}">Scholarship map</a>`]);
     if (c.founding.length) secs.push(['founding', 'Founding-era commentary', c.founding.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(SRC_LABEL[p.s] || p.s)}${p.loc ? ', ' + esc(p.loc) : ''}</footer></blockquote>`).join('')]);
-    if (c.statutes.length) secs.push(['statutes', 'Early statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of the first Congresses that put the clause into practice or bear on its early meaning.</p>${c.statutes.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(p.loc || 'Statutes at Large, vol. 1')}</footer></blockquote>`).join('')}<a class="link-arrow" href="#/library/statutes">All early statutes →</a> <a class="link-arrow" href="#/analogues">Early statutes by subject →</a>`]);
+    if (c.statutes.length) secs.push(['statutes', 'Early statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of the first Congresses that put the clause into practice or bear on its early meaning.</p>${c.statutes.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(p.loc || 'Statutes at Large, vol. 1')}</footer></blockquote>`).join('')}<a class="link-arrow" href="#/library/statutes">All early statutes</a> <a class="link-arrow" href="#/analogues">Early statutes by subject</a>`]);
     if ((c.usc || []).length) secs.push(['usc', 'Federal statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of Congress that implement the clause or that the Supreme Court has tested under it.</p><ul>${c.usc.map(s => `<li><a href="#/statutes/${esc(s.id)}">${esc(s.n)}</a></li>`).join('')}</ul>`]);
-    return `<div class="ac-panel-head"><div><span class="eyebrow">${esc(c.loc)}</span><h2>${esc(c.name)}</h2></div><button class="icon-btn" id="ac-close" aria-label="Close" title="Close">✕</button></div>
+    return `<div class="ac-panel-head"><div><span class="ac-loc">${esc(c.loc)}</span><h2>${esc(c.name)}</h2></div><button class="icon-btn" id="ac-close" aria-label="Close" title="Close">✕</button></div>
       <blockquote class="ac-clause">“${esc(c.hl)}”</blockquote>
       ${c.lii ? `<a class="ac-lii" href="${esc(c.lii)}" target="_blank" rel="noopener">Read the full Constitution Annotated for this clause at Cornell LII ↗</a>` : ''}
       <nav class="ac-nav">${secs.map(([id, h]) => `<a href="#" data-sec="${id}">${h.replace(/<small>.*<\/small>/, '').trim()}</a>`).join('')}</nav>
@@ -4422,21 +4356,19 @@
     if (!window.LIB_INDEX) { loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'corner') renderCorner(C); }).catch(() => { window.LIB_INDEX = []; }); }
     const srcs = SOURCE_ORDER.map(id => C.sources.find(s => s.id === id)).filter(Boolean);
     app.innerHTML = `<div class="fade-in">
-      <section class="hero corner-hero"><div class="hero-inner" style="padding:52px 24px 50px">
+      <div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Originalist's Corner</span></div>
-        <span class="eyebrow">Originalist's Corner</span>
-        <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
-        <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(C.n)} passages are drawn from the full texts of ${fmt(C.sources.length)} sources.</p>
-        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a><a class="chip" href="#/words">Search founding-era words →</a></div>
+        <h1>Originalist's Corner</h1>
+        <p>Founding-era sources by subject: Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke. ${fmt(C.n)} passages from the full texts of ${fmt(C.sources.length)} sources.</p>
         ${cornerTabs('corner')}
-      </div></section>
+      </div>
       <section class="section" style="padding-top:28px">
-        <div class="section-head"><div><h2>Topics</h2><p>Each topic gathers the most relevant passages from every source.</p></div></div>
+        <div class="section-head"><div><h2>Topics</h2></div></div>
         <div class="corner-grid">${C.topics.filter(t => t.n).map(t => `<a class="corner-card" href="#/corner/${t.id}">
           <b>${esc(t.name)}</b><span>${esc(t.desc)}</span><em>${t.n} passages · ${Object.keys(C.index[t.id] || {}).length} sources</em></a>`).join('')}</div>
       </section>
       <section class="section">
-        <div class="section-head"><div><h2>The sources</h2><p>Public-domain texts, quoted from the original editions, grouped by the part they played. Sources marked “indexed” appear on the topic pages; the others can be read in full in the library.</p></div><a class="link-arrow" href="#/library">Full-text library →</a></div>
+        <div class="section-head"><div><h2>The sources</h2><p>Public-domain texts, quoted from the original editions, grouped by the part they played. Sources marked “indexed” appear on the topic pages; the others can be read in full in the library.</p></div><a class="link-arrow" href="#/library">Full-text library</a></div>
         ${SOURCE_SECTIONS.map(([key, name, desc, ids]) => {
           const cards = ids.map(id => {
             if (id.startsWith('lib:')) {
@@ -4445,7 +4377,7 @@
                 <div class="abbr">${esc(b.author)} · ${esc(b.year)}</div>
                 <h3>${esc(b.title)}</h3>
                 <p class="src-desc">${esc(LIB_DESC[b.id] || '')}</p>
-                <div class="foot"><span>Full text · ${fmt(b.chapters)} parts</span><a class="link-arrow" href="#/library/book/${esc(b.id)}">Read →</a></div></div>` : '';
+                <div class="foot"><span>Full text · ${fmt(b.chapters)} parts</span><a class="link-arrow" href="#/library/book/${esc(b.id)}">Read</a></div></div>` : '';
             }
             const s = srcs.find(x => x.id === id);
             return s ? `<div class="jcard src-card">
@@ -4455,14 +4387,14 @@
               <div class="foot"><span>Indexed · ${fmt(s.n)} paragraphs</span>${libraryLink(s.id)}</div></div>` : '';
           }).filter(Boolean);
           return cards.length ? `<div class="src-group" data-sec="${key}">
-            <div class="section-head"><div><h3 class="src-group-h">${esc(name)}</h3><p>${esc(desc)}</p></div>${cards.length > 3 ? `<button class="link-arrow src-more" type="button" data-more="${cards.length}">View all ${cards.length} →</button>` : ''}</div>
+            <div class="section-head"><div><h3 class="src-group-h">${esc(name)}</h3><p>${esc(desc)}</p></div>${cards.length > 3 ? `<button class="link-arrow src-more" type="button" data-more="${cards.length}">View all ${cards.length}</button>` : ''}</div>
             <div class="jgrid${cards.length > 3 ? ' one-row' : ''}">${cards.join('')}</div></div>` : '';
         }).join('')}
       </section>
     </div>`;
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
-      b.textContent = open ? `View all ${b.dataset.more} →` : 'Show fewer ↑';
+      b.textContent = open ? `View all ${b.dataset.more}` : 'Show fewer';
     }));
     trimMoreButtons();
   }
@@ -4606,7 +4538,7 @@
     const fixed = { federalist: '#/library/federalist', documents: '#/library/documents', statutes: '#/library/statutes' }[sid];
     const book = (window.LIB_INDEX || []).find(b => b.corner === sid) || (window.LIB_INDEX || []).find(b => b.id === sid);
     const href = fixed || (book ? `#/library/book/${book.id}` : '');
-    return href ? `<a class="link-arrow" href="${href}">Read →</a>` : '';
+    return href ? `<a class="link-arrow" href="${href}">Read</a>` : '';
   }
   /* ------------------------------------------------------------ book reader (full texts from scripts/library_books.py) */
   const libPosKey = id => 'cl-lib-pos:' + id;
@@ -4646,7 +4578,7 @@
     const pos = libPos(B.id), total = B.toc.reduce((s, c) => s + c[1], 0);
     app.innerHTML = `<div class="fade-in"><div class="bk-cover">
       <div class="crumbs">${libCrumbs(B)}<span>/</span><span>${esc(B.title)}</span></div>
-      <div class="bk-title"><span class="eyebrow">${esc(B.author)} · ${esc(B.year)}</span><h1>${esc(B.title)}</h1>
+      <div class="bk-title"><h1>${esc(B.title)}</h1><p class="bk-by">${esc(B.author)}, ${esc(B.year)}</p>
         <p class="muted-line">${B.toc.length} part${B.toc.length === 1 ? '' : 's'} · ${fmtWords(total)} · about ${readMins(total) < 90 ? readMins(total) + ' minutes' : Math.round(readMins(total) / 60) + ' hours'} of reading</p>
         <div class="bk-actions">${pos ? `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/${pos.n}">Continue reading · ${esc((B.toc[pos.n - 1] || [''])[0])}</a><a class="btn btn-ghost" href="#/library/book/${esc(B.id)}/1">Start from the beginning</a>` : `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/1">Start reading</a>`}</div></div>
       <h2>Contents</h2>
@@ -4684,7 +4616,7 @@
         <div class="bk-chead"><span>Part ${n} of ${N} · ${readMins(words)} min read</span><h1>${esc(C.t)}</h1></div>
         <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}"${x[2] ? ` class="bk-unclear${(C.b[i - 1] || [])[2] ? '' : ' first'}"` : ''}>${esc(x[1])}</p>`).join('')}</div>
         <div id="fc-box" hidden></div>
-        <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>← Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next →</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
+        <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
         <p class="attrib">${esc(B.license)}. Source: ${C.src ? `<a href="${esc(C.src.url)}" target="_blank" rel="noopener">${esc(C.src.name)}</a> (PDF), ` : ''}<a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>
       </article>
     </div>`;
@@ -4738,10 +4670,10 @@
     const idx = C.index[id] || {};
     const srcs = ((C.order && C.order[id]) || SOURCE_ORDER).map(sid => C.sources.find(s => s.id === sid)).filter(s => s && idx[s.id]);
     const shown = only ? srcs.filter(s => s.id === only) : srcs;
-    const readLink = p => p.fed ? `<a href="#/library/federalist/${p.fed}">Read Federalist No. ${p.fed} →</a>`
-      : p.doc ? `<a href="#/library/doc/${esc(p.doc)}">Read the full document →</a>`
-      : p.st ? `<a href="#/library/statute/${esc(p.st)}">Read the full act →</a>`
-      : p.lib ? `<a href="#/library/book/${esc(p.lib)}/${+p.n || 1}">Read in the library →</a>`
+    const readLink = p => p.fed ? `<a href="#/library/federalist/${p.fed}">Read Federalist No. ${p.fed}</a>`
+      : p.doc ? `<a href="#/library/doc/${esc(p.doc)}">Read the full document</a>`
+      : p.st ? `<a href="#/library/statute/${esc(p.st)}">Read the full act</a>`
+      : p.lib ? `<a href="#/library/book/${esc(p.lib)}/${+p.n || 1}">Read in the library</a>`
       : p.u ? `<a href="${esc(p.u)}" target="_blank" rel="noopener">Source text ↗</a>` : '';
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><span>${esc(t.name)}</span></div>
@@ -4811,17 +4743,17 @@
       shelves.hidden = on;
       if (!on) { out.innerHTML = ''; return; }
       const hits = all.filter(x => words.every(w => x.s.includes(w))).sort((x, y) => words.every(w => y.t.includes(w)) - words.every(w => x.t.includes(w)));
-      out.innerHTML = `<p class="muted-line">${hits.length ? `${fmt(hits.length)} work${hits.length === 1 ? '' : 's'}` : 'No work matches.'} <a class="link-arrow" href="#/words?q=${encodeURIComponent(box.value.trim())}">Find the words inside founding-era texts →</a></p>${hits.length ? `<div class="jgrid">${hits.map(x => card(x.b)).join('')}</div>` : ''}`;
+      out.innerHTML = `<p class="muted-line">${hits.length ? `${fmt(hits.length)} work${hits.length === 1 ? '' : 's'}` : 'No work matches.'} <a class="link-arrow" href="#/words?q=${encodeURIComponent(box.value.trim())}">Find the words inside founding-era texts</a></p>${hits.length ? `<div class="jgrid">${hits.map(x => card(x.b)).join('')}</div>` : ''}`;
     };
     box.addEventListener('input', run);
   }
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
-    const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
+    const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read</b></div></a>`;
     const fixed = {
-      framing: '<a class="jcard" href="#/library/federalist"><div class="abbr">Hamilton, Madison & Jay · 1787–88</div><h3>The Federalist</h3><div class="foot"><span>85 essays</span><b>Read →</b></div></a>',
-      precedents: '<a class="jcard" href="#/library/documents"><div class="abbr">1215–1802</div><h3>Founding documents & state constitutions</h3><div class="foot"><span>Magna Carta to the Danbury letter</span><b>Read →</b></div></a>',
-      practice: '<a class="jcard" href="#/library/statutes"><div class="abbr">1789–1799</div><h3>Acts of the First Congresses</h3><div class="foot"><span><i>Statutes at Large</i>, vol. 1</span><b>Read →</b></div></a><a class="jcard" href="#/analogues"><div class="abbr">1689–1799 · by subject</div><h3>Historical analogue finder</h3><div class="foot"><span>Early statutes sorted for history-and-tradition tests</span><b>Open →</b></div></a>',
+      framing: '<a class="jcard" href="#/library/federalist"><div class="abbr">Hamilton, Madison & Jay · 1787–88</div><h3>The Federalist</h3><div class="foot"><span>85 essays</span><b>Read</b></div></a>',
+      precedents: '<a class="jcard" href="#/library/documents"><div class="abbr">1215–1802</div><h3>Founding documents & state constitutions</h3><div class="foot"><span>Magna Carta to the Danbury letter</span><b>Read</b></div></a>',
+      practice: '<a class="jcard" href="#/library/statutes"><div class="abbr">1789–1799</div><h3>Acts of the First Congresses</h3><div class="foot"><span><i>Statutes at Large</i>, vol. 1</span><b>Read</b></div></a><a class="jcard" href="#/analogues"><div class="abbr">1689–1799 · by subject</div><h3>Historical analogue finder</h3><div class="foot"><span>Early statutes sorted for history-and-tradition tests</span><b>Open</b></div></a>',
     };
     const gov = idx.filter(b => b.shelf === 'gov'), court = idx.filter(b => b.shelf === 'court').sort((a, b) => COURT_ORDER.indexOf(a.id) - COURT_ORDER.indexOf(b.id)), later = idx.filter(b => LATER_IDS.includes(b.id)).sort((a, b) => yr(a) - yr(b));
     const placed = new Set([...gov, ...court, ...later].map(b => b.id));
@@ -4834,7 +4766,7 @@
     const rest = idx.filter(b => !placed.has(b.id));
     if (rest.length) groups.push(['other', 'More founding-era texts', '', rest.map(card)]);
     const group = ([key, name, desc, cards]) => cards.length ? `<div class="src-group" data-sec="${key}">
-      <div class="section-head"><div><h3 class="src-group-h">${esc(name)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}</div>${cards.length > 3 ? `<button class="link-arrow src-more" type="button" data-more="${cards.length}">View all ${cards.length} →</button>` : ''}</div>
+      <div class="section-head"><div><h3 class="src-group-h">${esc(name)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}</div>${cards.length > 3 ? `<button class="link-arrow src-more" type="button" data-more="${cards.length}">View all ${cards.length}</button>` : ''}</div>
       <div class="jgrid${cards.length > 3 ? ' one-row' : ''}">${cards.join('')}</div></div>` : '';
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Library</span></div>
@@ -4850,7 +4782,7 @@
     wireLibraryFind(idx, card);
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
-      b.textContent = open ? `View all ${b.dataset.more} →` : 'Show fewer ↑';
+      b.textContent = open ? `View all ${b.dataset.more}` : 'Show fewer';
     }));
     trimMoreButtons();
     if (!window.LIB_INDEX) loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'library') renderLibraryHome(); }).catch(() => { window.LIB_INDEX = []; });
@@ -4871,7 +4803,7 @@
       return;
     }
     const books = idx.filter(b => b.shelf === 'court').sort((a, b) => COURT_ORDER.indexOf(a.id) - COURT_ORDER.indexOf(b.id));
-    const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><p>${COURT_BLURB[b.id] || ''}</p><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? '' : 's'} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
+    const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><p>${COURT_BLURB[b.id] || ''}</p><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? '' : 's'} · ${fmtWords(b.words)}</span><b>Read</b></div></a>`;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Rules &amp; guides</span></div>
         <h1>Rules &amp; guides</h1>
@@ -4892,7 +4824,7 @@
         <h1>${esc(label)}</h1></div>
       <div class="wrap" style="padding-top:20px">
         <form class="lec-search" id="lib-form" style="max-width:520px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lib-q" type="search" placeholder="Filter by title…" value="${esc(q)}"></form>
-        ${kind === 'statutes' ? '<p class="muted-line" style="margin-top:10px"><a class="link-arrow" href="#/analogues">See these acts sorted by subject, for history-and-tradition tests →</a></p>' : ''}
+        ${kind === 'statutes' ? '<p class="muted-line" style="margin-top:10px"><a class="link-arrow" href="#/analogues">See these acts sorted by subject, for history-and-tradition tests</a></p>' : ''}
         <div class="toolbar" style="margin-top:14px"><div class="count"><b>${fmt(list.length)}</b> items</div></div>
         <ul class="lib-list">${list.map(r => `<li><a href="${r.href}"><b>${esc(r.t)}</b><span>${esc(r.m)}</span></a></li>`).join('')}</ul>
       </div></div>`;
@@ -4957,7 +4889,7 @@
     if (!qs || !qs.length) return '';
     const best = localStorage.getItem('cl-quiz-' + key);
     return `<section class="quiz" data-quiz="${esc(key)}">
-      <div class="quiz-h"><div><span class="eyebrow">Check your understanding</span><h2>${esc(title)}</h2><p>${esc(blurb)}</p></div>
+      <div class="quiz-h"><div><h2>${esc(title)}</h2><p>${esc(blurb)}</p></div>
         <div class="quiz-score" aria-live="polite">${best != null ? `Best: ${best}/${qs.length}` : `${qs.length} questions`}</div></div>
       <ol class="quiz-list"></ol>
       <div class="quiz-result" hidden></div>
@@ -5152,11 +5084,6 @@
     return soon;
   }
   const deckTitle = (F, id) => id === 'all' ? 'All decks' : (F.decks.find(d => d.id === id) || {}).title || id;
-  const deckIconHtml = id => id === 'all' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/></svg></span>`
-    : id === 'basics' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>`
-    : id === 'guide' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 8h8M8 12h6"/></svg></span>`
-    : /^ol-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>`
-    : /^ot-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>` : guideIcon(id);
   // the Guide and Course outlines pass their own key; every Flashcards view (study, games, decks, stats) sits under Flashcards
   function quizTabs(active) { return learnTabs(active === 'guide' || active === 'syllabi' ? active : 'flashcards'); }
   function fcTabs(active) {
@@ -5185,16 +5112,15 @@
     const s = fcLoad();
     const total = fcCounts(F, s, 'all');
     const tile = id => { const c = fcCounts(F, s, id); const d = F.decks.find(x => x.id === id); return `<a class="qm-deck" href="#/quiz/study/${id}">
-      ${deckIconHtml(id)}
       <span class="qm-deck-body"><b>${esc(deckTitle(F, id))}</b><span>${id === 'all' ? `${fmt(fcDeckCards(F, 'all').length)} case cards from ${fmt(Object.keys(F.cases).length)} cases` : d.sub || `${d.cards} case cards · ${d.cases} cases`}</span></span>
       <span class="qm-counts"><i class="c-new" title="New">${c.nw}</i><i class="c-learn" title="Learning">${c.learn}</i><i class="c-due" title="Due">${c.due}</i></span>
     </a>`; };
     const groups = [...new Set(F.decks.filter(d => !d.hide).map(d => d.group))];
-    app.innerHTML = `<div class="fade-in">${quizHead('study', `Flashcards for ${fmt(Object.keys(F.cases).length)} essential Supreme Court cases, scheduled with spaced repetition: rate each card Again, Hard, Good or Easy, and the cards you find hard come back sooner.`)}
+    app.innerHTML = `<div class="fade-in">${quizHead('study', `Flashcards for ${fmt(Object.keys(F.cases).length)} leading Supreme Court cases. Rate each card Again, Hard, Good or Easy, and the ones you find hard come back sooner.`)}
       <section class="section" style="padding-top:24px">
         <div class="qm-today"><div><b>${total.nw + total.learn + total.due}</b><span>cards to study today</span></div><div><b>${s.day.revDone + s.day.newDone}</b><span>studied today</span></div><div class="qm-legend"><i class="c-new"></i>New <i class="c-learn"></i>Learning <i class="c-due"></i>Due</div></div>
         <div class="qm-decks">${tile('all')}</div>
-        ${groups.map(g => `<div class="qm-group"><h2>${g === 'The Basics' ? 'Start here: the basics' : esc(g)}</h2><div class="qm-decks">${F.decks.filter(d => d.group === g && !d.hide).map(d => tile(d.id)).join('')}</div></div>`).join('')}
+        ${groups.map(g => `<div class="qm-group"><h2>${g === 'The Basics' ? 'The basics' : esc(g)}</h2><div class="qm-decks">${F.decks.filter(d => d.group === g && !d.hide).map(d => tile(d.id)).join('')}</div></div>`).join('')}
         ${T ? termDeckHtml(T, s) : ''}
       </section></div>`;
   }
@@ -5210,7 +5136,7 @@
       const c = counts();
       if (!card) {
         app.innerHTML = `<div class="fade-in">${quizHead('study', 'Study session')}<div class="qm-study"><div class="qm-done">
-          ${deckIconHtml(deck)}<h2>All done for now</h2><p>You've finished today's cards in <b>${esc(deckTitle(F, deck))}</b>${s.day.newDone + s.day.revDone ? ` (${s.day.newDone + s.day.revDone} studied today)` : ''}. Come back tomorrow, raise your daily limits, or study another deck.</p>
+          <h2>All done for now</h2><p>You've finished today's cards in <b>${esc(deckTitle(F, deck))}</b>${s.day.newDone + s.day.revDone ? ` (${s.day.newDone + s.day.revDone} studied today)` : ''}. Come back tomorrow, raise your daily limits, or study another deck.</p>
           <div class="actions" style="justify-content:center"><a class="btn btn-primary" href="#/quiz">Choose another deck</a><a class="btn btn-ghost" href="#/quiz/stats">See your stats</a><a class="btn btn-ghost" href="#/quiz/decks">Daily limits</a></div></div></div></div>`;
         return;
       }
@@ -5222,12 +5148,12 @@
         <div class="qm-study">
           <div class="qm-bar"><a href="#/quiz" class="link-arrow">← Decks</a><span class="qm-counts big"><i class="c-new" title="New">${c.nw}</i><i class="c-learn" title="Learning">${c.learn}</i><i class="c-due" title="Due">${c.due}</i></span></div>
           <div class="qm-card ${st.q === 'new' ? 'is-new' : ''}${card.g ? ' is-guide' : ''}">
-            <div class="qm-card-top">${deckIconHtml(deckOfCard)}<span><i class="fc-kind ${card.g ? 'gd' : 'cs'}">${card.g ? 'Guide' : 'Case'}</i>${esc(deckTitle(F, deckOfCard))} · ${esc((KIND[card.k] || 'Card').replace(/^(Guide|Case) · /, ''))}</span>${st.q === 'new' ? '<em>New</em>' : ''}</div>
+            <div class="qm-card-top"><span><i class="fc-kind ${card.g ? 'gd' : 'cs'}">${card.g ? 'Guide' : 'Case'}</i>${esc(deckTitle(F, deckOfCard))} · ${esc((KIND[card.k] || 'Card').replace(/^(Guide|Case) · /, ''))}</span>${st.q === 'new' ? '<em>New</em>' : ''}</div>
             <div class="qm-front">${card.f}</div>
             <div class="qm-back" hidden>
               <div class="qm-answer">${card.b}</div>
-              ${card.g ? `<div class="qm-gcases" data-gcard="${esc(card.id)}" hidden></div><a class="qm-case" href="#/guide/${esc(card.t)}"><b>${esc(F0topics(F, card.t))}</b><span>From the Guide · Open this topic →</span></a>`
-                : `<a class="qm-case" href="#/case/${esc(card.c)}"><b>${esc(info.n || '')}</b><span>${esc(info.cit || '')}${info.y ? ' · ' + info.y : ''} · Open the case page →</span></a>`}
+              ${card.g ? `<div class="qm-gcases" data-gcard="${esc(card.id)}" hidden></div><a class="qm-case" href="#/guide/${esc(card.t)}"><b>${esc(F0topics(F, card.t))}</b><span>From the Guide · Open this topic</span></a>`
+                : `<a class="qm-case" href="#/case/${esc(card.c)}"><b>${esc(info.n || '')}</b><span>${esc(info.cit || '')}${info.y ? ' · ' + info.y : ''} · Open the case page</span></a>`}
             </div>
           </div>
           <div class="qm-actions">
@@ -5310,7 +5236,7 @@
     if (p.length >= min) return p;
     gScope.fell = true; return list;
   };
-  const gIntro = t => gScope && gScope.id ? `${t} <b>${esc(gScope.label)}</b>${gScope.fell ? ': this outline has too few cases for this game, so it draws on all essential cases.' : '.'}` : t;
+  const gIntro = t => gScope && gScope.id ? `${t} <b>${esc(gScope.label)}</b>${gScope.fell ? ': this outline has too few cases for this game, so it draws on all the leading cases.' : '.'}` : t;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const gameBest = (g, v) => { let b = {}; try { b = JSON.parse(localStorage.getItem('cl-games') || '{}'); } catch (e) {} if (v != null && v > (b[g] || 0)) { b[g] = v; localStorage.setItem('cl-games', JSON.stringify(b)); } return b[g] || 0; };
   const plainText = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
@@ -5338,13 +5264,13 @@
     const rounds = shuffle(pool).slice(0, 10).map(({ t, q }) => ({
       prompt: `<p class="game-case"><span class="fc-kind gd">Guide</span> ${esc(F.gtopics[t])}</p><p class="game-q">${esc(q.q)}</p>`,
       options: q.o.map((o, i) => ({ html: esc(o), ok: i === q.a })),
-      after: `<p class="muted-line">${esc(q.e)}</p><a class="link-arrow" href="#/guide/${esc(t)}" target="_blank">Read the Guide topic →</a>`,
+      after: `<p class="muted-line">${esc(q.e)}</p><a class="link-arrow" href="#/guide/${esc(t)}" target="_blank">Read the Guide topic</a>`,
     }));
     mcGame('guide', 'Guide Quiz', rounds, gIntro('Questions drawn from the Guide, with its explanation after each answer. Topics from'));
   }
   function renderGameHub() {
-    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games for learning the essential cases and the Guide. The case games draw only on the essential-case decks, not the term-by-term decks.')}
-      <section class="section" style="padding-top:24px"><div class="game-grid">${GAME_LIST.map(([id, name, desc]) => `<a class="game-card" href="#/quiz/games/${id}"><b>${esc(name)}</b><span>${esc(desc)}</span><em>${gameBest(id) ? `Best: ${gameBest(id)}` : 'Play →'}</em></a>`).join('')}</div></section></div>`;
+    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games on the leading cases and the Guide. The case games use only the leading-case decks, not the Term-by-Term decks.')}
+      <section class="section" style="padding-top:24px"><div class="game-grid">${GAME_LIST.map(([id, name, desc]) => `<a class="game-card" href="#/quiz/games/${id}"><b>${esc(name)}</b><span>${esc(desc)}</span><em>${gameBest(id) ? `Best: ${gameBest(id)}` : 'Play'}</em></a>`).join('')}</div></section></div>`;
   }
   // a game of N multiple-choice rounds: round(i) returns {prompt html, options [{html, ok}], after html}
   function mcGame(id, title, rounds, intro) {
@@ -5376,7 +5302,7 @@
     draw();
   }
   const caseLabel = id => { const c = caseById.get(id); return c ? `<i>${esc(c.n.replace(/\s*\(\d\)$/, ''))}</i> (${c.y})` : ''; };
-  const caseLink = id => `<a class="link-arrow" href="#/case/${esc(id)}" target="_blank">Read about ${caseLabel(id)} →</a>`;
+  const caseLink = id => `<a class="link-arrow" href="#/case/${esc(id)}" target="_blank">Read about ${caseLabel(id)}</a>`;
   function gameRuling(F, GM) {
     const rounds = shuffle(gPool(GM.ruling, r => r.c, 4)).slice(0, 10).map(r => ({
       prompt: `<p class="game-case">${caseLabel(r.c)}</p><p class="game-q"><b>The question:</b> ${esc(r.q)}</p><p class="muted-line">What did the Court decide?</p>`,
@@ -5506,7 +5432,7 @@
             <ol class="dd-clues">${clues.slice(0, shown).map(c => `<li>${c}</li>`).join('')}</ol>
             ${!done && shown < 3 ? '<button class="btn btn-ghost btn-sm dd-more">Reveal another clue</button>' : ''}
             <div class="game-opts">${opts.map((o, k) => `<button class="game-opt ${done ? 'done' : ''} ${done && o === e ? 'right' : ''}" data-k="${k}">${esc(o.n)}</button>`).join('')}</div>
-            <div class="game-after" ${done ? '' : 'hidden'}><a class="link-arrow" href="#/case/${esc(e.id)}" target="_blank">Open the case page →</a><button class="btn btn-primary game-next">Next</button></div></div></div></div>`;
+            <div class="game-after" ${done ? '' : 'hidden'}><a class="link-arrow" href="#/case/${esc(e.id)}" target="_blank">Open the case page</a><button class="btn btn-primary game-next">Next</button></div></div></div></div>`;
         const more = app.querySelector('.dd-more'); if (more) more.addEventListener('click', () => { shown++; paint(); });
         app.querySelectorAll('.game-opt').forEach(b => b.addEventListener('click', () => {
           if (done) return; done = true;
@@ -5527,7 +5453,7 @@
       let nw = 0, learn = 0, young = 0, mature = 0;
       for (const c of fcDeckCards(F, id)) { const st = s.cards[c.id]; if (!st || st.q === 'new') nw++; else if (st.q !== 'review') learn++; else if (st.ivl >= 21) mature++; else young++; }
       const c = fcCounts(F, s, id, now);
-      return `<tr><td><a class="qm-row-deck" href="#/quiz/study/${id}">${deckIconHtml(id)}<span>${esc(deckTitle(F, id))}</span></a></td><td>${fmt(nw)}</td><td>${fmt(learn)}</td><td>${fmt(young)}</td><td>${fmt(mature)}</td><td><b>${c.nw + c.learn + c.due}</b></td><td><a class="btn btn-ghost btn-sm" href="#/quiz/study/${id}">Study</a></td></tr>`;
+      return `<tr><td><a class="qm-row-deck" href="#/quiz/study/${id}"><span>${esc(deckTitle(F, id))}</span></a></td><td>${fmt(nw)}</td><td>${fmt(learn)}</td><td>${fmt(young)}</td><td>${fmt(mature)}</td><td><b>${c.nw + c.learn + c.due}</b></td><td><a class="btn btn-ghost btn-sm" href="#/quiz/study/${id}">Study</a></td></tr>`;
     }).join('');
     app.innerHTML = `<div class="fade-in">${quizHead('decks', 'Choose a deck, set your daily limits, and manage study profiles.')}
       <section class="section" style="padding-top:24px">
@@ -5549,7 +5475,7 @@
             </div>
           </div>
         </div>
-        <div class="section-head" style="margin-top:30px"><div><h2 style="font-size:26px">Decks</h2><p>Card counts by stage: new (never seen), learning (in short steps), young (interval under 21 days) and mature (21 days or more).</p></div></div>
+        <div class="section-head" style="margin-top:30px"><div><h2>Decks</h2><p>Card counts by stage: new (never seen), learning (in short steps), young (interval under 21 days) and mature (21 days or more).</p></div></div>
         <div class="qm-table-wrap"><table class="qm-table"><thead><tr><th>Deck</th><th>New</th><th>Learning</th><th>Young</th><th>Mature</th><th>Today</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
       </section></div>`;
     const saveLimits = () => { const s2 = fcLoad(); s2.settings.newPerDay = Math.max(0, +document.getElementById('fc-new').value || 0); s2.settings.reviewsPerDay = Math.max(0, +document.getElementById('fc-rev').value || 0); fcSave(s2); toast('Daily limits saved'); };
@@ -5593,7 +5519,7 @@
     if (horizontal) {
       const mx = max || Math.max(1, ...items.map(i => i.v));
       return `<div class="hbars">${items.map(i => `<div class="hbar" data-tip="${esc(fmtTip ? fmtTip(i) : i.label + ': ' + valueFmt(i.v))}">
-        <span class="hbar-l">${i.icon || ''}${esc(i.label)}</span><span class="hbar-track"><i style="width:${!i.v ? 0 : Math.max(1.5, 100 * i.v / mx)}%"></i></span><span class="hbar-v">${i.v == null ? '—' : valueFmt(i.v)}</span></div>`).join('')}</div>`;
+        <span class="hbar-l">${esc(i.label)}</span><span class="hbar-track"><i style="width:${!i.v ? 0 : Math.max(1.5, 100 * i.v / mx)}%"></i></span><span class="hbar-v">${i.v == null ? '—' : valueFmt(i.v)}</span></div>`).join('')}</div>`;
     }
     const W = 640, padL = 34, padB = 22, padT = 8, n = items.length, mx = max || Math.max(1, ...items.map(i => i.v));
     const step = (W - padL) / n, bw = Math.max(3, Math.min(22, step * 0.62));
@@ -5635,7 +5561,7 @@
     const deckStats = F.decks.map(d => {
       let n = 0, ok = 0; for (const e of s.log) { const c = cardById.get(e[1]); if (c && c.d.includes(d.id)) { n++; if (e[2] > 1) ok++; } }
       let seen = 0; for (const c of fcDeckCards(F, d.id)) if (s.cards[c.id] && s.cards[c.id].q !== 'new') seen++;
-      return { id: d.id, label: d.title, icon: guideIcon(d.id), v: n ? Math.round(100 * ok / n) : null, n, seen, cards: d.cards };
+      return { id: d.id, label: d.title, v: n ? Math.round(100 * ok / n) : null, n, seen, cards: d.cards };
     });
     const forecast = []; for (let i = 0; i < 14; i++) { const a = startOfDay(now) + i * FC.DAY, b = a + FC.DAY; const dd = new Date(a); let n = 0; for (const st of Object.values(s.cards)) if (st.q === 'review' && (i === 0 ? st.due < b : st.due >= a && st.due < b)) n++; forecast.push({ label: i === 0 ? 'Today' : dd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), short: i === 0 ? 'Today' : dd.toLocaleDateString('en-US', { weekday: 'narrow' }), v: n }); }
     const hardest = Object.entries(s.cards).filter(([, st]) => st.lapses).sort((a, b) => b[1].lapses - a[1].lapses || a[1].ease - b[1].ease).slice(0, 8).map(([id, st]) => ({ c: cardById.get(id), st })).filter(x => x.c);
