@@ -35,6 +35,7 @@
 .cit-chip.area { background: var(--ink); color: var(--bg); border-color: var(--ink); } .cit-chip.topic { background: transparent; }
 .cit-chip:hover { border-color: var(--accent); } .cit-chip small { color: var(--ink-2); margin-left: 4px; }
 .cit-subs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.cit-note { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); max-width: 74ch; margin: -6px 0 12px; }
 @media (max-width: 640px) { .cit-flag { font-size: 13px; } .cit-dp { margin-left: 0; } .cit-quote { font-size: 14.5px; } }
 
 /* Inline citator flags, relies on overruled precedent, followed cases, research report (app-flags.js) */

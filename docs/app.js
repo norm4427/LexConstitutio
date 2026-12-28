@@ -2255,6 +2255,7 @@
   const OV_DOT = { r: ['Overruled', 'Overruled by a later Supreme Court decision'], p: ['Overruled in part', 'Overruled in part by a later Supreme Court decision'], d: ['Repudiated, not expressly overruled', 'Later decisions repudiated or abandoned it without expressly overruling it'] };
   const ovDot = k => `<span class="lcf lcf-${k}" role="img" tabindex="0" aria-label="${esc(OV_DOT[k][0])}" title="${esc(OV_DOT[k][1])}"></span>`;
   function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
+    if (/^\d/.test(key)) key = 'i' + key;   // links that search and Compare gave until Dec 28, 2026 had no "i"
     withData([['issues', 'ISSUES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
       caseMap(S);
       if (window.LexCitator) LexCitator.renderIssue(app, key, params, S, I, ISS, caseById); else viewNotFound();

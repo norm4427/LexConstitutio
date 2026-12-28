@@ -80,7 +80,7 @@ start these)
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
-- agency guidance: agencies' own lists, and court decisions that set guidance aside (PLANS/agency-guidance.md).
+- agency guidance: agencies' own lists; more court decisions that set guidance aside (34 live; what is left: PLANS/duet-guidance-court.md) (PLANS/agency-guidance.md).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -174,7 +174,7 @@ In order of value:
 3. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
    labelled binding or not: what is left is in the Claude Code queue.
 4. Court rulings on regulations (#/code/admin/validity, hand-checked, data/reg_treatment.json): more rulings (118 so far).
-5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today), Oregon land use appeals (1979 to today), Connecticut public records (1975 to 1985, 2012 to today). Read but not shown yet: Pennsylvania environmental hearings, California tax appeals, California water board. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
+5. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Live at #/code/state-agency: New York tax appeals, California public employment relations, West Virginia public employee grievances, North Carolina administrative law judges (2001 to today), Oregon land use appeals (1979 to today), Connecticut public records (1975 to 1985, 2012 to today), Pennsylvania environmental hearings (1972 to today). Read but not shown yet: California tax appeals, California water board. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 6. Comparative state regulations: changes between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
