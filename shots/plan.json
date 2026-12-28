@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "a1"
+"label": "a2"
 }
 ],
 "widths": [
@@ -171,6 +171,545 @@
 {
 "name": "browse",
 "url": "browse/",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-impact-view-trends",
+"url": "#/impact?view=trends",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-working-papers",
+"url": "#/working-papers",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-topics",
+"url": "#/topics",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-journals",
+"url": "#/journals",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-rulings",
+"url": "#/rulings",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-survival",
+"url": "#/survival",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-compare",
+"url": "#/compare",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-emergency",
+"url": "#/emergency",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-petitions",
+"url": "#/petitions",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-forecasts",
+"url": "#/forecasts",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-justices",
+"url": "#/justices",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-arguments",
+"url": "#/arguments",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-advocates",
+"url": "#/advocates",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-amici",
+"url": "#/amici",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-library-court",
+"url": "#/library/court",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-circuits-compare",
+"url": "#/circuits/compare",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-circuits-watchlist",
+"url": "#/circuits/watchlist",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-survival-court-ca",
+"url": "#/survival?court=ca",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-military-appeals",
+"url": "#/military-appeals",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-district-courts",
+"url": "#/district-courts",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-federal-claims",
+"url": "#/federal-claims",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-trade-court",
+"url": "#/trade-court",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-fisa-court",
+"url": "#/fisa-court",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-state-courts",
+"url": "#/state-courts",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-acts",
+"url": "#/acts",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-bills",
+"url": "#/bills",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-statutes",
+"url": "#/statutes",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-asof",
+"url": "#/asof",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-28a",
+"url": "#/code/28a",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-local-rules",
+"url": "#/code/local-rules",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-jury",
+"url": "#/code/jury",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-admin",
+"url": "#/code/admin",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-cfr",
+"url": "#/code/cfr",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-fedreg",
+"url": "#/code/fedreg",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-agency",
+"url": "#/code/agency",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-guidance",
+"url": "#/code/guidance",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-states",
+"url": "#/code/states",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-constitutions",
+"url": "#/code/constitutions",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-regs",
+"url": "#/code/regs",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-state-agency",
+"url": "#/code/state-agency",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-code-materials",
+"url": "#/code/materials",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-corner-constitution-mode-dict",
+"url": "#/corner/constitution?mode=dict",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-words",
+"url": "#/words",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-historic",
+"url": "#/historic",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-executive",
+"url": "#/executive",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-incorporation",
+"url": "#/incorporation",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-elements",
+"url": "#/elements",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-research-guides",
+"url": "#/research-guides",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-class-syllabi",
+"url": "#/class-syllabi",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-quiz-games",
+"url": "#/quiz/games",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-spotter",
+"url": "#/spotter",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-search-type-mention-court-scotus",
+"url": "#/search?type=mention&court=scotus",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-authority",
+"url": "#/authority",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-defined",
+"url": "#/defined",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-finder",
+"url": "#/finder",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-data",
+"url": "#/data",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-saved-tab-read",
+"url": "#/saved?tab=read",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-saved-tab-recent",
+"url": "#/saved?tab=recent",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-saved-tab-projects",
+"url": "#/saved?tab=projects",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-casebooks",
+"url": "#/casebooks",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-notes",
+"url": "#/notes",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-following",
+"url": "#/following",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-saved-alerts-1",
+"url": "#/saved?alerts=1",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-saved-tab-trail",
+"url": "#/saved?tab=trail",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-case-2021-19-1392-tab-opinion",
+"url": "#/case/2021/19-1392?tab=opinion",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-case-2021-19-1392-tab-network",
+"url": "#/case/2021/19-1392?tab=network",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-case-2021-19-1392-tab-argument",
+"url": "#/case/2021/19-1392?tab=argument",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-guide-free-speech",
+"url": "#/guide/free-speech",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-doctrine-commerce",
+"url": "#/doctrine/commerce",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-syllabi-conlaw1",
+"url": "#/syllabi/conlaw1",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-syllabi-conlaw1-1",
+"url": "#/syllabi/conlaw1/1",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-doctrines-commerce-clause-by-timeline",
+"url": "#/doctrines/commerce-clause?by=timeline",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-doctrines-commerce-clause-by-argmap",
+"url": "#/doctrines/commerce-clause?by=argmap",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-quiz-study",
+"url": "#/quiz/study",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-games",
+"url": "#/games",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-authors",
+"url": "#/authors",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-nope",
+"url": "#/nope",
 "themes": [
 "light"
 ]
