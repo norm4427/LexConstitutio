@@ -43,6 +43,8 @@
 .dc-study:hover { border-color: var(--hue); }
 .dc-study small { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-study b { font: 500 14px/1.25 var(--serif); }
+.dc-debates { padding: 14px 0 2px; } .dc-debates h2 { font: 500 16px/1.3 var(--serif); margin: 0 0 4px; }
+.dc-debates ul { list-style: none; margin: 0; padding: 0; } .dc-debates li { font-size: 14.5px; line-height: 1.45; padding: 2px 0; } .dc-debates a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .dc-by { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
 .dc-by > span { font-size: 13px; color: var(--ink-3); }
 .dc-by .seg { flex-wrap: wrap; }
