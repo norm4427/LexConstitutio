@@ -338,7 +338,6 @@
 
   // #/issue/i<code> or #/issue/a<area>: cases coded with that issue, most-cited first
   function renderIssue(app, key, params, S, I, ISS, byId) {
-    if (/^\d/.test(key)) key = 'i' + key;   // search results and Compare two cases link to the bare code
     const kind = key[0], code = key.slice(1);
     const note = kind === 'i' && ISS.n && ISS.n[code];   // the Database's note on what the code covers (build_issues.py)
     const label = kind === 'a' ? ISS.a[code] : cap1(ISS.i[code]);
