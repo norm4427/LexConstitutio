@@ -10,7 +10,11 @@ a worker said went on the site until the lead had read it and a script had found
 | One-line summaries from Oyez, top of a case page | all 1,777 | 408 that misstated the ruling, were garbled or never said what was decided, and 15 misprints |
 | Questions presented (Oyez) | all 1,769 with a summary or holding | 99 misprints, 36 that asked about the wrong law, court or issue |
 | Flashcards: Ruling | all 560 cards | 138 sentences on 127 cards: leftovers such as "Unanswered.", wrong law or vote, misquotations |
-| Flashcards: vote and author | all, by script against votes.js | 27 |
+| Flashcards: vote and author | all, by script against votes.js | 28 |
+| Flashcards: Background (the facts) | all 556 | 171 sentences on 119 cards |
+| Flashcards: "Every case, term by term", which show the start of Oyez's account | all 2,078 | 399 sentences on 391 cards; also a stray "Yes." or "No and yes." at the start of about 1,570 and endings cut off at "v." |
+| The same sentences where the site repeats them | by script | case summaries (24 decades), 178 files of research passages, the brief authorities |
+| Votes and authors (votes.js) | about 10,000 opinions, by script: every case from 1946 on that has opinion text, and the older ones already fetched | 58 cases: 5 wrong authors, 53 with a justice on the wrong side |
 | Flashcards: Importance | all 342 | 84 cut off, about another case, or with stray footnote numbers |
 | Quizzes | all 184 questions | 3 (Humphrey's Executor after Trump v. Slaughter; 303 Creative; a wrong quotation in the McDonald one) |
 | Advanced outline | all | 14 places brought up to the 2025 Term |
@@ -24,7 +28,15 @@ How a summary is corrected (`data/summary_fixes.json`, `scripts/summary_fixes.py
 Every copy changed too: case pages, hover cards, the research assistant's passages, briefs' authorities, flashcards, statute pages,
 timelines. The ruling game shows no sources, so the 105 rounds about corrected cases were taken out (399 are left).
 
+Votes (`data/vote_fixes.json`, `scripts/vote_fixes.py`): the Supreme Court Database's record contradicted the headings of the opinions themselves. Gertz is 5-4,
+not 7-2; US Airways v. Barnett 5-4, not 7-2; Lonchar v. Thomas and Wilson v. Seiter 9-0, not 5-4; Justice Ginsburg wrote El Al v. Tseng, Black & Decker v. Nord and
+Florida v. Nixon. Each correction keeps the headings that show it. `build_votes.py` runs the script at its end. The case pages, justice pages, advocates,
+amici, case list and flashcards follow. The Statistics tab and the vote models still use the Database's own coding.
+
 ## Checks
+
+- 328 rewritten flashcard sentences went to a second reader with 15 bad ones planted: all 15 caught, 1 real one improved.
+- 68 vote records went to a second reader, 6 of them planted: all 6 caught. For most of the corrected votes the site's own text already gave the right count.
 
 - All 320 quotations are word for word in the opinion of the Court or lead opinion: `python scripts/summary_fixes.py --quotes`.
 - A second reader tested all 320 against the opinions, with 18 bad ones planted. It caught all 18 and improved 8 real ones.
@@ -41,6 +53,10 @@ timelines. The ruling game shows no sources, so the 105 rounds about corrected c
 | importance-judge | a sample | 81 findings, all used | none planted | keep |
 | quiz-key-checker | a sample | 184 questions, 3 findings | 9 of 9 | keep; run after big decisions |
 | currency-checker | a sample | whole outline, 6 findings; nothing at all on 208 short cards | none planted | keep for long text only |
+| background-checker | | 2 runs, 556 cards, 153 findings | 10 of 10 | keep |
+| conclusion-checker | | 7 runs, 2,078 cards, 411 findings after the planted ones | 33 of 35 | keep |
+| sentence-verifier | | 3 runs, 328 sentences | 15 of 15 | keep |
+| vote-verifier | | 2 runs, 103 records | 6 of 6 | keep |
 | game-checker | 45 rounds | its errors all came from the summaries | 4 of 4 | dropped, folded into summary-checker |
 | scripts (no model) | | votes, authors, citations, quotation marks | | first choice whenever a rule can be written |
 
@@ -53,20 +69,30 @@ a planted case. About 150 rulings or 350 questions fit one worker.
 ## Rebuild and publish
 
 1. After a merge conflict in a data file, take main's copy of `docs/data` and `site-data` and run, in this order:
-   `python scripts/guide_cases.py`, `python scripts/summary_fixes.py`, `python scripts/flashcard_fixes.py`, `perl scripts/build_quizzes.pl`,
-   `python scripts/sync_case_cites.py`, `python scripts/build_page_picks.py`, `python scripts/build_timelines.py`. For `advanced.js` keep this branch's copy.
+   `python scripts/guide_cases.py`, `python scripts/vote_fixes.py`, `python scripts/summary_fixes.py`, `python scripts/flashcard_fixes.py`, `perl scripts/build_quizzes.pl`,
+   `python scripts/sync_case_cites.py`, `python scripts/build_case_extras.py`, `python scripts/build_page_picks.py`, `python scripts/build_timelines.py`, `python scripts/fix_text.py`. For `advanced.js` keep this branch's copy.
 2. `sh scripts/stamp.sh` (not run here: the page versions in index.html are left to the merge).
 3. The brief authorities (`site-data/auth/`) go to R2 through the site-data workflow.
 4. On the PC, `build_extras.pl` brings Oyez's old lines back from the raw files: run `summary_fixes.py` after it, and `flashcard_fixes.py`
    after `build_flashcards.pl`. `build_research_index.py` refreshes the word index of the research assistant (its passages are already right).
 
+5. On the PC, `python scripts/build_justice_profiles.py` (needs the opinion cache). Here only its table of positions by doctrine was refreshed, for the justices whose votes changed.
+   Consider rebuilding the vote models and the Statistics tab from the corrected votes; they were left alone.
+
 ## Not settled
+
+- **Votes that look wrong but can't be proved from the opinion files here** (a joiner's name is missing from the heading; check the U.S. Reports): Mireles v. Waco (shown 7-1),
+  Penn-Olin (7-2), Zatko (8-0), Seven-Up Bottling (8-1), Mitchell v. Forsyth (4-3), Humphrey v. Moore (5-4), Halbert v. Michigan, Collector v. Day, Lone Wolf v. Hitchcock.
+- **Votes that depend on how a partial dissent is counted, left as the Database has them:** Reese, New Jersey v. Delaware (2008), Ford v. Wainwright, Time v. Hill, Woodard, Lucas,
+  Davis v. Bandemer, Fulminante, Curtis v. Butts, Carter Coal, Mincey, Texas v. White, Lockheed v. Spink, Wolens, Bray, Green Tree v. Randolph.
+- **Not read:** the headings of about 19,500 opinions before 1946 (the opinion host allows about ten files a second, so it is an hour's run: `python scripts/vote_fixes.py --scan DIR`).
+- **Wong Kim Ark:** the stored text runs the dissent on as part of the opinion of the Court, from "I cannot concur in the opinion and judgment".
 
 - **No opinion text or holding to check against, so the line stays:** Gloucester County v. G.G., Carnahan v. Maloney, MHN v. Zaborowski,
   Duncan v. Owens, Pivotal v. Tran, DHS v. New York, Department of Education v. Career Colleges, AMA v. Cochran, Ivy v. Morath,
   Mayorkas v. Innovation Law Lab, Servotronics v. Rolls-Royce, Cochran v. Gresham, Trump v. Sierra Club, DOJ v. House Judiciary Committee,
   Arizona v. Mayorkas, Cox v. United States (2018). Most still say the Court "will decide" a case that was dismissed or vacated.
-- **Votes where sources differ, left alone:** Marbury (card 4-0, site 6-0), Gibbons, Barron, Hamdi (6-3 or 8-1), Cooper v. Harris (5-3 or 8-0),
+- **Votes where sources differ, left alone:** Marbury (card 4-0, site 6-0), Gibbons, Barron, Cooper v. Harris (5-3 or 8-0),
   Vuitch, Birchfield, Sheehan.
 - **"How the test changed" pages** still carry about 25 of the old lines (`docs/data/doctrine-evolution.js`, left to its own branch).
 - **Wrong opinion text stored:** Montanile (2015/14-723) and Chiafalo (2019/19-465, holds the short Baca order).

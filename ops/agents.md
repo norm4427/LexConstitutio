@@ -11,7 +11,9 @@ checks every claim before anything changes. A role whose claims mostly fail is d
 | `.claude/agents/text-spotter.md` | Misprints and garbled words in page text | Find the quote in the data; compare with the source |
 | `.claude/agents/ui-fixer.md` | Fixes layout faults the sweep located | Read the diff, rerun the sweep |
 | `.claude/agents/summary-checker.md`, `ruling-checker.md`, `question-checker.md` | Case summaries, flashcard rulings and questions presented, read against the opinion | Score it on the planted errors, read every finding, check quotations by script |
-| `.claude/agents/fix-verifier.md` | Second reader for text another worker wrote | Read every change it asks for |
+| `.claude/agents/background-checker.md`, `conclusion-checker.md` | The facts on flashcards, and the "Every case, term by term" cards, read against the opinion | As above |
+| `.claude/agents/fix-verifier.md`, `sentence-verifier.md`, `vote-verifier.md` | Second readers: summaries, flashcard sentences, vote records another worker or a script proposed | Read every change it asks for |
+| `scripts/vote_fixes.py --scan DIR` (no model) | Opinions whose headings contradict the site's vote or author record | Give the list to a `vote-verifier` |
 | `.claude/agents/quiz-key-checker.md`, `currency-checker.md`, `importance-judge.md` | Quiz answers; outline passages a later decision overtook; flashcard "Importance" texts | Read every finding |
 
 ## How to run a sweep
@@ -23,10 +25,10 @@ checks every claim before anything changes. A role whose claims mostly fail is d
 
 ## How to run a case-text round
 
-1. `python scripts/worker_batches.py summaries|questions|rulings /tmp/round` writes batches with a few errors planted in each.
+1. `python scripts/worker_batches.py summaries|questions|rulings|backgrounds|terms /tmp/round` writes batches with a few errors planted in each.
 2. One worker per batch (about 150 rulings or 350 questions). It looks cases up with `scripts/case_lookup.py`.
-3. `python scripts/worker_batches.py --score /tmp/round`. Never apply a "fix" for a planted case. Then a `fix-verifier` on any new wording.
-4. Corrections go in `data/summary_fixes.json` or `data/flashcard_fixes.json`. Method and full record: PLANS/duet-worker-team.md.
+3. `python scripts/worker_batches.py --score /tmp/round`. Never apply a "fix" for a planted case. Then a `fix-verifier` or `sentence-verifier` on any new wording.
+4. Corrections go in `data/summary_fixes.json` or `data/flashcard_fixes.json`, votes in `data/vote_fixes.json`. Method and full record: PLANS/duet-worker-team.md.
 
 ## Scorecard
 
@@ -42,6 +44,10 @@ checks every claim before anything changes. A role whose claims mostly fail is d
 | Dec 28 | question-checker (Opus, 5 runs, 1,769 questions) | 128 slips, all held; 13 of 14 planted | keep |
 | Dec 28 | fix-verifier (Opus, 3 runs, 320 fixes) | 18 of 18 planted, and 8 fixes made better | keep |
 | Dec 28 | quiz-key-checker, importance-judge, currency-checker (Opus) | 3, 81 and 6 findings, all held; currency-checker found nothing on short cards | keep; currency-checker for long text only |
+| Dec 28 | background-checker, conclusion-checker (Opus, 9 runs, 2,634 cards) | 564 bad sentences, all held on reading; 43 of 45 planted | keep |
+| Dec 28 | sentence-verifier (Opus, 3 runs, 328 sentences) | 15 of 15 planted, 1 real slip | keep |
+| Dec 28 | vote scan (script, about 10,000 opinions) | 85 mismatches, 54 real errors; most of the rest are split votes | keep |
+| Dec 28 | vote-verifier (Opus, 2 runs, 103 records) | 6 of 6 planted; it marks what it can't settle | keep |
 | Dec 28 | game-checker (Opus, 1 run) | every error it found came from the summaries | dropped |
 
 Not tried: cheap models writing or judging legal content. Earlier local-model content had high error rates

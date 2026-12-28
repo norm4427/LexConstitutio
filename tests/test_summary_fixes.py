@@ -1,11 +1,13 @@
-"""The checked corrections to Oyez's case lines, questions and flashcards (data/summary_fixes.json, data/flashcard_fixes.json) are on
+"""The checked corrections to Oyez's case lines, questions and flashcards and votes (data/summary_fixes.json, data/flashcard_fixes.json, data/vote_fixes.json) are on
 the site, in every copy, and every quotation in them is word for word in the opinion where the repo holds it."""
-import glob, json, os, re, sys, unittest
+import glob, html, json, os, re, sys, unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 os.chdir(ROOT)
 sys.path.insert(0, 'scripts')
 import summary_fixes as sf
+import vote_fixes as vf
+from build_flashcards_terms import mask, tidy
 
 J = json.load(open('data/summary_fixes.json', encoding='utf-8'))
 F = json.load(open('data/flashcard_fixes.json', encoding='utf-8'))
@@ -55,7 +57,50 @@ class SummaryFixes(unittest.TestCase):
             for e in F['rulings'].get(c['c'], {}).get('edits', []):
                 if e['says'] not in e['to']:
                     self.assertNotIn(e['says'], c['b'], c['id'])
-            self.assertNotRegex(c['b'], r'<h4>Ruling</h4><p>\s*<', c['id'])
+            for e in F['backgrounds'].get(c['c'], {}).get('edits', []):
+                if e['says'] not in e['to']:
+                    self.assertNotIn(e['says'], c['b'], c['id'])
+            self.assertNotRegex(c['b'], r'<h4>(Ruling|Background)</h4><p>\s*<', c['id'])
+
+    def test_term_cards(self):
+        for p in glob.glob('docs/data/fc-court-*.js'):
+            D = sf.load(os.path.basename(p))[1]
+            which = {c['c']: c['f'] for c in D['cards'] if c['k'] == 'which'}
+            for c in D['cards']:
+                if c['k'] != 'held':
+                    continue
+                text = re.split(r'<span class="fc-(?:sub|vote)|<p class="fc-src', c['b'])[0]
+                self.assertEqual(text, tidy(text), c['c'])   # no bare "Yes." at the start, no ending cut off at "v."
+                self.assertGreater(len(text), 25, c['c'])
+                if c['c'] in which:
+                    self.assertEqual(which[c['c']], 'Which case? ' + mask(text, D['cases'][c['c']]['n']), c['c'])
+                u = F['terms'].get(c['c'], {})
+                for e in u.get('edits', []):
+                    if e['says'] not in e['to']:
+                        self.assertNotIn(e['says'], c['b'], c['c'])
+                if u.get('reworded'):
+                    self.assertIn('Corrected by AI.', c['b'], c['c'])
+
+    def test_votes(self):
+        V, X = vf.read(vf.PATH)[1], json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
+        for i, f in X.items():
+            r = V['c'][i]
+            self.assertEqual(f'{r[0]}-{r[1]}', f['now'], i)
+            self.assertEqual([len(r[2]), len(r[3])], r[:2], i)
+            if f.get('author'):
+                self.assertEqual([V['j'][j][0] for j, k in r[2] if k == 1], [f['author']], i)
+
+    def test_term_card_copies(self):
+        """the sentences corrected on the term cards are corrected in the case summaries too"""
+        for p in glob.glob('docs/data/casesum/*.js'):
+            s = open(p, encoding='utf-8').read()
+            D = json.JSONDecoder().raw_decode(s, s.index('Object.assign(window.CASESUM,') + 29)[0]
+            for i, blocks in D.items():
+                for b in blocks:
+                    if b[0] == 'Ruling' and b[1] == 'Oyez':
+                        for e in F['terms'].get(i, {}).get('edits', []):
+                            if e['says'] not in e['to'] and e['to']:
+                                self.assertNotIn(html.unescape(e['says']), b[2], i)
 
 
 if __name__ == '__main__':
