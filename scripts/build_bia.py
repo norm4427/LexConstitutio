@@ -88,7 +88,7 @@ def read(path):
             for i in its:
                 t = i[5]
                 if re.fullmatch(r'\s*\d{1,2}\s*', t) and i[4] < L.size - 2 and len(its) > 1:
-                    t = ''.join(SUP[c] for c in t.strip())
+                    t = ''.join(SUP.get(c, c) for c in t.strip())
                 gap = i[1] - end if end is not None else 0
                 L.runs.append([t, i[6], gap])
                 end = i[1] + i[2]

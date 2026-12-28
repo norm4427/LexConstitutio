@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["cand-1890"]=[{"i":"8873383","n":"In re Tsu Tse Mee","c":"81 F. 562","d":"1897-05-10","no":"11,338","j":"Morrow","k":["am4","am8","am14s1"],"sc":["scdb/1884-024","scdb/1884-238","scdb/1892-256"],"dk":"66139536"}];

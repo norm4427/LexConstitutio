@@ -37,7 +37,7 @@ West Virginia (Dec 22): one search lists the active rules; each rule's page list
 
 Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.
 
-Montana (Dec 24): lists of titles, chapters and subchapters, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. The reader's chapter is the state's (20.13), with subchapters as headings. Repealed and transferred rules are listed without text. Its Disclaimer PDF answers 403; Jack cleared publishing on Dec 24, the state's own rule text only.
+Montana (Dec 24): lists of titles, chapters and subchapters, then a record and an HTML text for each rule; the text's address is its checksum, so a refresh downloads only changed ones. Citations are marked by the site itself and become links. The reader's chapter is the state's (20.13), with subchapters as headings. Repealed and transferred rules are listed without text. Its Disclaimer PDF answers 403; Jack cleared publishing on Dec 24, the state's own rule text only. The site then refused: after about 380 chapters it answered HTTP 405 to three sections in a row (Dec 24), so Montana is left out. Try again only if the state agrees.
 
 Kansas (Dec 24): not used. Same system as Montana, but the site shows a captcha to GitHub's machines.
 

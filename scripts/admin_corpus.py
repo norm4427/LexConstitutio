@@ -25,7 +25,7 @@ OPS, STAT = 'https://opinions.lexconstitutio.com/', 'https://statutes.lexconstit
 API = 'https://www.federalregister.gov/api/v1/documents.json'
 UA = {'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'}
 SETS = ['bia', 'mspb', 'oshrc', 'eab', 'ptab']
-STATE_SETS = ['wvgb', 'nytax', 'caperb', 'ncoah', 'orluba']       # state boards, in the same files; one not on R2 yet is left out
+STATE_SETS = ['wvgb', 'nytax', 'caperb', 'ncoah', 'orluba', 'ctfoi']       # state boards, in the same files; one not on R2 yet is left out
 FIRST = 1994
 FR_FIELDS = ['document_number', 'type', 'title', 'abstract', 'action', 'publication_date', 'effective_on', 'citation', 'start_page',
              'end_page', 'agencies', 'cfr_references', 'regulation_id_numbers', 'docket_ids', 'significant']
