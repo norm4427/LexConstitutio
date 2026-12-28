@@ -223,7 +223,7 @@ SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z]
 
 def left(t):
     """What still looks like an address after quiet(): stops the job until a person has read it."""
-    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE, None, SUSPECT)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group())]
+    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, ZIP, PHONE, None, SUSPECT)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group()) and not luba.YEARS.match(m.group())]
 
 
 # ---------------------------------------------------------------- build
