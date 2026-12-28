@@ -116,7 +116,7 @@
     if (v[5]) return `<p><b>${v[0]}–${v[1]}</b>, evenly divided</p>`;
     return `<p><b>${v[0]}–${v[1]}</b></p>${v[2].length ? `<p class="cmp2-sit"><b>Majority</b> ${v[2].map(([j, f]) => seat(g, j, f)).join(', ')}</p>` : ''}${v[3].length ? `<p class="cmp2-sit"><b>Dissent</b> ${v[3].map(([j, f]) => seat(g, j, f)).join(', ')}</p>` : ''}`;
   };
-  const issue = g => { const code = g.i && g.i[1]; return code && g.I.i[code] ? `<p><a href="#/issue/${esc(code)}">${esc(g.I.i[code].replace(/ \(.*$/, ''))}</a></p>` : ''; };
+  const issue = g => { const code = g.i && g.i[1]; return code && g.I.i[code] ? `<p><a href="#/issue/i${esc(code)}">${esc(g.I.i[code].replace(/ \(.*$/, ''))}</a></p>` : ''; };
   const below = g => { const r = g.l; const d = r && g.L.disp[r[3]]; return d ? `<p>${esc(d[0].toUpperCase() + d.slice(1))}</p>` : ''; };
 
   // justices who sat in both, and whether each was on the same side

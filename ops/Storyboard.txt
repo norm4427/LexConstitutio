@@ -73,7 +73,7 @@ start these)
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
-- agency guidance: agencies' own lists, and court decisions that set guidance aside (PLANS/agency-guidance.md).
+- agency guidance: agencies' own lists; more court decisions that set guidance aside (34 live; what is left: PLANS/duet-guidance-court.md) (PLANS/agency-guidance.md).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
