@@ -2213,19 +2213,24 @@ E['equal-protection'] = dict(
           quotes=[Q(KOREMATSU, 'all legal restrictions which curtail the civil rights of a single racial group are immediately '
                                'suspect.'),
                   Q(TRUMP_HAWAII, 'Korematsu was gravely wrong the day it was decided')]),
-        S('heightened', '1976 to today', 'Strict scrutiny for race, intermediate scrutiny for sex (Craig, Adarand, Virginia, B.P.J.)',
+        S('race', '1995 to today', 'Strict scrutiny for every racial classification (Adarand, Students for Fair Admissions)',
           'current',
+          'Adarand Constructors v. Pena (1995), five to four, held that every racial classification, federal or state, gets '
+          'strict scrutiny, overruled Metro Broadcasting\'s lighter test for benign federal preferences and sent the case back; '
+          'Justice Stevens, dissenting, said the Court ignored the difference between oppression and assistance. Students for Fair Admissions (2023), six to three in '
+          'the North Carolina case and six to two in Harvard\'s, where Justice Jackson took no part, applied that test to '
+          'strike down race-conscious admissions at both schools; Justices Sotomayor, Kagan and Jackson dissented.',
+          cases=[ADARAND, SFFA_H],
+          quotes=[Q(ADARAND, 'all racial classifications, imposed by whatever federal, state, or local governmental actor, must '
+                  'be analyzed by a reviewing court under strict scrutiny.')]),
+        S('sex', '1976 to today', 'Intermediate scrutiny for sex (Craig, Virginia, B.P.J.)', 'current',
           'Craig v. Boren (1976), seven to two, struck down an Oklahoma law that barred selling 3.2 percent beer to men under '
           '21 but to women only under 18, and set the intermediate standard for sex classifications. United States v. Virginia (1996), seven '
           'to one, held that Virginia Military Institute\'s exclusion of women lacked an exceedingly persuasive justification '
           'and that a separate program for women at Mary Baldwin College did not cure it; Chief Justice Rehnquist concurred '
           'only in the judgment, and Justice Scalia, dissenting alone, said the Court had in effect made intermediate scrutiny '
           'strict. '
-          'Adarand Constructors v. Pena (1995), five to four, held that every racial classification, federal or state, gets '
-          'strict scrutiny, overruled Metro Broadcasting\'s lighter test for benign federal preferences and sent the case back; '
-          'Justice Stevens, dissenting, said the Court ignored the difference between oppression and assistance. Students for Fair Admissions (2023), six to three in '
-          'the North Carolina case and six to two in Harvard\'s, where Justice Jackson took no part, applied that test to '
-          'strike down race-conscious admissions at both schools; Justices Sotomayor, Kagan and Jackson dissented. United States v. Skrmetti (2025), six to three, '
+          'United States v. Skrmetti (2025), six to three, '
           'upheld Tennessee\'s ban on certain medical treatments for transgender minors under rational-basis review, '
           'holding that the law classifies by age and medical use, not by sex or transgender status; Justice Sotomayor, '
           'dissenting with Justice Jackson and in part Justice Kagan, said the law plainly classifies by sex and by '
@@ -2237,16 +2242,14 @@ E['equal-protection'] = dict(
           'required for transgender athletes who had taken puberty blockers or hormones; it left open which level of review '
           'applies to classifications by transgender status. Justice Sotomayor, for three Justices, said the majority had weakened '
           'heightened scrutiny and should have let the trial court resolve the disputed facts first.',
-          cases=[CRAIG, VMI, ADARAND, SFFA_H, SKRMETTI, BPJ],
+          cases=[CRAIG, VMI, SKRMETTI, BPJ],
           quotes=[Q(CRAIG, 'classifications by gender must serve important governmental objectives and must be substantially '
-                           'related to achievement of those objectives.'),
-                  Q(ADARAND, 'all racial classifications, imposed by whatever federal, state, or local governmental actor, must '
-                             'be analyzed by a reviewing court under strict scrutiny.'),
+                  'related to achievement of those objectives.'),
                   Q(SKRMETTI, 'SB1 does not classify on any bases that warrant heightened review.'),
                   Q(BPJ, 'as long as the relationship is sufficient as a general matter, the State is not constitutionally '
-                         'required to grant individualized exemptions to specific athletes or subclasses.'),
+                  'required to grant individualized exemptions to specific athletes or subclasses.'),
                   Q(BPJ, 'the Equal Protection Clause demands much more when a State deploys a sex classification to achieve '
-                         'legislative aims.', 'part:Sotomayor')]),
+                  'legislative aims.', 'part:Sotomayor')]),
         S('tiers', '1970s to today', 'Tiers of review, with rational basis for most laws (Beach Communications)', 'current',
           'Beach Communications (1993) reversed a ruling against the Cable Act\'s exemption for cable systems serving buildings '
           'under common ownership, holding that a federal classification that neither burdens a fundamental right nor '
