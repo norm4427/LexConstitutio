@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "fnt"
+"label": "deb"
 }
 ],
 "widths": [
@@ -15,45 +15,32 @@
 ],
 "routes": [
 {
-"name": "home",
-"url": "#/"
+"name": "deb",
+"url": "#/debates"
 },
 {
-"name": "case",
-"url": "#/case/2021/19-1392",
-"wait": ".article h1"
-},
-{
-"name": "article",
-"url": "#/article/pennlr-21449",
-"wait": ".article h1"
-},
-{
-"name": "justice",
-"url": "#/justice/clarence-thomas"
-},
-{
-"name": "corner",
-"url": "#/corner"
-},
-{
-"name": "mc",
-"url": "#/article/pennlr-21449",
-"widths": [
-1280
-],
+"name": "deb1",
+"url": "#/debates",
 "themes": [
 "light"
 ],
 "do": [
 {
-"eval": "getComputedStyle(document.querySelector('[style*=small-caps]')).fontFamily"
+"click": ".sd-list h2 a",
+"ms": 2500
 }
 ]
 },
 {
-"name": "acc",
-"url": "#/search?q=Hern%C3%A1ndez",
+"name": "doctrine",
+"url": "#/doctrines/standing",
+"themes": [
+"light"
+]
+},
+{
+"name": "evo",
+"url": "#/doctrines/judicial-review",
 "themes": [
 "light"
 ]
