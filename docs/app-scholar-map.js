@@ -368,7 +368,7 @@
       const e = [...g.edges.values()].find(e => (e[0] === focus && e[1] === n.key) || (e[1] === focus && e[0] === n.key));
       return e && e[3] ? ` <span class="sm-src src-${e[3]}" title="Where this link comes from">${SRC[e[3]]}</span>` : '';
     };
-    return ['s', 'a', 'c', 'k'].filter(t => groups[t] && shownKinds.has(t)).map(t => `<section class="sm-group"><h3><i class="sm-key sm-${t}"></i>${KINDS[t]} <small>${groups[t].length}</small></h3><ul class="mini-list">${groups[t].sort((p, q) => (p.ring || 0) - (q.ring || 0) || (q.w || 0) - (p.w || 0)).map(n => `<li><a class="t" href="${esc(n.href)}">${esc(n.label)}</a><div class="m">${esc(n.rel.join(' · '))}${n.sub ? ' · ' + esc(n.sub) : ''}${focus ? srcOf(n) : ''} · <a class="sm-centre" href="${mapHref(n.t + ':' + n.id)}">Map →</a></div></li>`).join('')}</ul></section>`).join('');
+    return ['s', 'a', 'c', 'k'].filter(t => groups[t] && shownKinds.has(t)).map(t => `<section class="sm-group"><h3><i class="sm-key sm-${t}"></i>${KINDS[t]} <small>${groups[t].length}</small></h3><ul class="mini-list">${groups[t].sort((p, q) => (p.ring || 0) - (q.ring || 0) || (q.w || 0) - (p.w || 0)).map(n => `<li><a class="t" href="${esc(n.href)}">${esc(n.label)}</a><div class="m">${esc(n.rel.join(' · '))}${n.sub ? ' · ' + esc(n.sub) : ''}${focus ? srcOf(n) : ''} · <a class="sm-centre" href="${mapHref(n.t + ':' + n.id)}">Map</a></div></li>`).join('')}</ul></section>`).join('');
   }
 
   // article cards: the site's own card where the full record is loaded (article pages), a compact line otherwise (the map
@@ -377,7 +377,7 @@
     xs = xs.filter(([b]) => b);
     if (!xs.length) return '';
     if (xs.every(([b]) => Array.isArray(b.tp))) return `<div class="cards">${xs.map(([b, note]) => `<div>${L().card(b)}<div class="muted-line" style="font-size:12px;margin:4px 2px 0">${esc(note)}</div></div>`).join('')}</div>`;
-    return `<ul class="mini-list sm-items">${xs.map(([b, note]) => `<li><a class="t" href="${esc(L().articleHref(b))}">${esc(b.t)}</a><div class="m">${esc([(b.a || []).slice(0, 2).join(', ') + ((b.a || []).length > 2 ? ' et al.' : ''), L().journalName(b.j), b.y, b.c ? fmt(b.c) + ' citations' : ''].filter(Boolean).join(' · '))}<br>${esc(note)} · <a class="sm-centre" href="${mapHref('a:' + b.id)}">Map →</a></div></li>`).join('')}</ul>`;
+    return `<ul class="mini-list sm-items">${xs.map(([b, note]) => `<li><a class="t" href="${esc(L().articleHref(b))}">${esc(b.t)}</a><div class="m">${esc([(b.a || []).slice(0, 2).join(', ') + ((b.a || []).length > 2 ? ' et al.' : ''), L().journalName(b.j), b.y, b.c ? fmt(b.c) + ' citations' : ''].filter(Boolean).join(' · '))}<br>${esc(note)} · <a class="sm-centre" href="${mapHref('a:' + b.id)}">Map</a></div></li>`).join('')}</ul>`;
   }
   function suggestionsHtml(K, list, note) {
     return itemsHtml(list.map(([x, n]) => [K.byId.get(x), note(n)]));
@@ -406,7 +406,7 @@
       res = t === 'a' ? await buildArticle(K, id) : t === 'c' ? await buildCase(K, id) : t === 's' ? await buildScholar(K, id) : t === 'k' ? await buildClause(K, id) : t === 'list' ? await buildList(K) : null;
     } catch (e) { res = null; }
     if (location.hash !== hash) return;
-    if (!res) { body.innerHTML = `<p>That item isn't in the index. <a class="link-arrow" href="#/scholarship">Start again →</a></p>`; return; }
+    if (!res) { body.innerHTML = `<p>That item isn't in the index. <a class="link-arrow" href="#/scholarship">Start again</a></p>`; return; }
     if (res.empty) { body.innerHTML = `<p>Your list is empty. Save articles with ☆ Save to my list, and the map shows them with what their neighbours cite.</p>`; return; }
     render(body, K, res);
   }
@@ -450,7 +450,7 @@
     const topArt = [...K.byId.values()].filter(a => (K.O[a.id] || []).length || K.oaBy.has(a.id)).sort((p, q) => (q.c || 0) - (p.c || 0))[0];
     const ex = [topArt && ['a:' + topArt.id, clip(topArt.t, 60)], topScholar && ['s:' + topScholar[0], topScholar[1].name], topClause && ['k:' + topClause[0], K.KC[topClause[0]] ? K.KC[topClause[0]][0] : topClause[0]], ['c:1789-1850/5us137', 'Marbury v. Madison']].filter(Boolean);
     body.innerHTML = `<div class="sm-start">
-      ${saved.length ? `<a class="sm-mine" href="${mapHref('list')}"><b>Your saved articles</b><span>${fmt(saved.length)} article${saved.length === 1 ? '' : 's'}, with the articles their neighbours cite that aren't on your list →</span></a>` : ''}
+      ${saved.length ? `<a class="sm-mine" href="${mapHref('list')}"><b>Your saved articles</b><span>${fmt(saved.length)} article${saved.length === 1 ? '' : 's'}, with the articles their neighbours cite that aren't on your list</span></a>` : ''}
       <div class="sm-try"><span>Try:</span>${ex.map(([f, l]) => `<a class="tag" href="${mapHref(f)}">${esc(l)}</a>`).join('')}</div>
     </div>`;
   }
@@ -492,7 +492,7 @@
       let h = '';
       if (r && r.r && r.r.length) h += `<h2>Articles its neighbours cite</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Its neighbours are the ${ix.k || 15} articles that cite the most of the same works. Each article below is cited by at least two of them, and this article doesn't cite it.</p>` + list(r.r, n => `Cited by ${n} of its neighbours`);
       if (!inMap && r && r.n && r.n.length) h += `<h2>Neighbours <small>(cite the same works)</small></h2>` + list(r.n.slice(0, 4), n => `${n} works in common`);
-      if (!inMap) h += `<p><a class="link-arrow" href="${mapHref('a:' + a.id)}">Open in the scholarship map →</a></p>`;
+      if (!inMap) h += `<p><a class="link-arrow" href="${mapHref('a:' + a.id)}">Open in the scholarship map</a></p>`;
       if (h && (r || !inMap)) h += r ? `<p class="attrib">Worked out from the citations in the footnotes and the OpenAlex reference lists${ix.asof ? ', as of ' + esc(ix.asof) : ''}; rare works count for more than often-cited ones.</p>` : '';
       el.innerHTML = h; el.hidden = !h;
     };

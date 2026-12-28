@@ -1,7 +1,7 @@
 /* Cases > Supreme Court | Circuit courts switch, and the circuit pages (app-circuits.js) */
 .cc-body { padding-bottom: 40px; }
-.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 18px 0 28px; }
-.cc-court { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--ink); }
+.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 36px; margin: 18px 0 28px; }
+.cc-court { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; padding: 12px 0; color: var(--ink); }
 a.cc-court:hover { border-color: var(--accent); }
 .cc-court b { font-size: 15px; }
 .cc-court span { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
@@ -12,7 +12,7 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-search { flex: 1 1 220px; max-width: 360px; }
 .cc-search .input { width: 100%; }
 .cc-clauses { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-.cc-clauses .tag.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cc-clauses .tag.on { color: var(--ink); font-weight: 600; }
 .cc-clauses .tag .n { opacity: .9; margin-left: 2px; }
 .cc-meta { margin: 18px 0; }
 .cc-sclist { list-style: none; padding: 0; margin: 10px 0; }
@@ -25,16 +25,16 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-jcourt { margin: 26px 0 8px; }
 .cc-jcourt h2 { font-size: 20px; margin: 0 0 2px; }
 .cc-jcourt h2 a { color: inherit; }
-.cc-jgroup { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 12px 0 6px; }
-.cc-jgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.cc-judge { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elev); color: var(--ink); }
+.cc-jgroup { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 6px; }
+.cc-jgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 36px; }
+.cc-judge { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; padding: 9px 0; color: var(--ink); }
 .cc-judge:hover { border-color: var(--accent); }
 .cc-judge b { font-size: 14.5px; font-weight: 600; }
 .cc-judge span { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
 .cc-jhead { max-width: 820px; }
 .cc-jhead h1 { margin: 6px 0 2px; }
-.cc-jstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 18px 0; }
-.cc-jstats div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elev); }
+.cc-jstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 36px; margin: 18px 0; }
+.cc-jstats div { border-top: 1px solid var(--line); padding: 10px 0; }
 .cc-jstats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
 .cc-jstats span { font-size: 12.5px; color: var(--ink-3); }
 .cc-more { margin: 14px 0; }
@@ -44,35 +44,32 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-audio .muted { color: var(--ink-3); font-size: 13px; }
 
 /* Circuit splits (#/splits, #/split/<id>) */
-.sp-notice { font-size: 13.5px; color: var(--ink-2); background: var(--bg-sunk); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 16px 0; line-height: 1.5; }
+.sp-notice { border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2);-sunk); padding: 10px 0; margin: 16px 0; line-height: 1.5; }
 .sp-court { max-width: 220px; }
-.sp-list { display: flex; flex-direction: column; gap: 10px; }
-.sp-row { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--ink); }
+.sp-list { display: block; }
+.sp-row { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; padding: 12px 0; color: var(--ink); }
 a.sp-row:hover { border-color: var(--accent); }
-.sp-row b { font-size: 15px; line-height: 1.4; font-weight: 600; }
+.sp-row b { font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--accent); }
 .sp-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
 .sp-row-top .muted, .sp-q .muted { color: var(--ink-3); font-size: 13px; }
-.sp-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, #d97706 16%, transparent); border: 1px solid #d97706; white-space: nowrap; }
-.sp-badge.res { background: color-mix(in srgb, #15803d 14%, transparent); border-color: #15803d; }
-.sp-badge.pend { background: color-mix(in srgb, #2563eb 14%, transparent); border-color: #2563eb; }
-.sp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sp-side { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.sp-vs { font-size: 12px; color: var(--ink-3); }
-.sp-chip { --c: var(--sp0); font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--ink); white-space: nowrap; }
+.sp-badge { display: inline-block; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sp-chips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 14px; }
+.sp-side { display: inline-flex; flex-wrap: wrap; gap: 0 10px; }
+.sp-vs { font-size: 14px; color: var(--ink-3); }
+.sp-chip { --c: var(--sp0); font-size: 14px; color: var(--ink-2); border-bottom: 2px solid var(--c); white-space: nowrap; }
 .sp-s0, .sp-c0 { --c: var(--sp0); } .sp-s1, .sp-c1 { --c: var(--sp1); } .sp-s2, .sp-c2 { --c: var(--sp2); } .sp-s3, .sp-c3 { --c: var(--sp3); }
-:root { --sp0: #2563eb; --sp1: #c2410c; --sp2: #15803d; --sp3: #7c3aed; }
-[data-theme="dark"] { --sp0: #7aa2f7; --sp1: #f08a5d; --sp2: #4ade80; --sp3: #c4a7ff; }
-.sp-q { font-family: var(--serif); font-size: 19px; line-height: 1.45; margin: 12px 0 18px; }
-.sp-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-.sp-col { border: 2px solid var(--c); border-radius: 10px; padding: 12px 14px; background: var(--bg-elev); }
-.sp-col h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 0 0 4px; }
+:root { --sp0: #17508c; --sp1: #a4520f; --sp2: #3d6b57; --sp3: #64437f; }
+[data-theme="dark"] { --sp0: #8fbdec; --sp1: #e0a26d; --sp2: #8fc4ab; --sp3: #c4a9dd; }
+.sp-q { font-family: var(--sans); font-size: 17px; line-height: 1.45; margin: 12px 0 18px; }
+.sp-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 36px; }
+.sp-col { border-top: 3px solid var(--c); padding: 10px 0; }
+.sp-col h3 { font-size: 13px; color: var(--ink-3); margin: 0 0 4px; }
 .sp-pos { font-weight: 600; margin: 0 0 10px; line-height: 1.45; }
-.sp-quote { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--line-2); font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.sp-quote { margin: 6px 0 0;  font-size: 13.5px; color: var(--ink-2); line-height: 1.5; padding: 0 0 0 24px; }
 .sp-on-case { margin: 14px 0; }
 .sp-on-case p { margin: 6px 0; }
 .sp-on-case .muted { color: var(--ink-3); font-size: 13px; }
 @media (max-width: 640px) { .sp-sides { grid-template-columns: 1fr; } .sp-court { max-width: none; flex: 1 1 100%; } }
-.sp-detail .page-head h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; }
 .sp-note { font-size: 13px; margin: 8px 0 16px; }
 
 /* Side-by-side citations (#/circuits/compare) */
@@ -86,29 +83,29 @@ a.sp-row:hover { border-color: var(--accent); }
 .cmp-results { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .cmp-results a, .cmp-results p { display: block; padding: 9px 14px; margin: 0; }
 .cmp-results a:hover, .cmp-results a:focus { background: var(--bg-sunk); }
-.cmp h2 { font: 400 27px/1.2 var(--serif); margin: 22px 0 6px; }
+.cmp h2 { font: 600 21px/1.2 var(--sans); margin: 22px 0 6px; }
 .cmp h2 span { font: 14px var(--sans); color: var(--ink-2); }
 .cmp-note, .cmp-source, .cmp-case p, .cmp-split, .cmp-pager { color: var(--ink-2); font-size: 13px; margin: 0; }
 .cmp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
-.cmp-pair section { padding: 18px; background: var(--bg-elev); border-radius: var(--radius); border: 1px solid var(--line); }
+.cmp-pair section { border-top: 1px solid var(--line); padding: 18px 0; }
 .cmp-tools { justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
 .cmp-tools select { flex: 1 1 160px; width: auto; font-weight: 600; min-width: 0; max-width: 100%; }
 .cmp-pager { font-variant-numeric: tabular-nums; }
 .cmp-pager button { font: 20px/1 var(--sans); min-width: 36px; }
 .cmp-pager button:disabled { opacity: .35; cursor: default; }
 .cmp-case { margin: 16px 0; font-size: 13px; }
-.cmp-case h3 { margin: 4px 0; font: 400 23px/1.2 var(--serif); }
+.cmp-case h3 { margin: 4px 0; font: 400 20.5px/1.2 var(--serif); }
 .cmp a:hover, .cmp summary:hover { text-decoration: underline; }
 .cmp-case > a, .cmp-passage a, .cmp-source a, .cmp-split a, .cmp summary { color: var(--accent); font-weight: 500; }
 .cmp-passage, .cmp summary { font-size: 13px; margin-top: 12px; }
 .cmp summary { cursor: pointer; }
-.cmp-passage blockquote { font: 18px/1.55 var(--serif); margin: 0 0 8px; border-left: 3px solid var(--accent); padding-left: 14px; }
+.cmp-passage blockquote { font: 400 17px/1.55 var(--serif); margin: 0 0 8px; padding: 0 0 0 24px; }
 .cmp-passage mark { background: var(--accent-soft); color: var(--ink); }
 .cmp-source, .cmp-split:not(:empty) { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; }
 .cmp-split h4, .cmp-split p { margin: 0 0 5px; }
 @media (max-width: 760px) {
   .cmp-pair { grid-template-columns: 1fr; }
-  .cmp-pair section { min-width: 0; padding: 14px; }
+  .cmp-pair section { border-top: 1px solid var(--line); min-width: 0; padding: 14px 0; }
   .cmp-search .input { max-width: none; }
 }
 @media (max-width: 540px) {
@@ -126,7 +123,7 @@ a.sp-row:hover { border-color: var(--accent); }
 .cc-status .cit-why-h .lcf { margin: 0 4px 0 0; }
 .cit-lab.cc-lab-r { background: #b3261e1a; color: #a3221b; } .cit-lab.cc-lab-o { background: #d9730d1f; color: #a85509; } .cit-lab.cc-lab-g { background: #2e7d3220; color: #2e7d32; }
 [data-theme="dark"] .cit-lab.cc-lab-r { color: #f2a59f; } [data-theme="dark"] .cit-lab.cc-lab-o { color: #f0b37a; } [data-theme="dark"] .cit-lab.cc-lab-g { color: #8fd694; }
-.cc-ai { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.cc-ai { border-top: 1px solid var(--line); display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 0;-sunk); color: var(--ink-2); white-space: nowrap; }
 .cit-lab.cc-lab-y { background: #c9a4002b; color: #7d6500; } [data-theme="dark"] .cit-lab.cc-lab-y { color: #e6cf62; }
 @media (max-width: 640px) { .cc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cc-tabs a { white-space: nowrap; flex: none; } }
 /* phase 4 (PLANS/duet-circuit-phase4.md): unpublished and en banc labels, each side's test, signals for Supreme Court review */
@@ -134,24 +131,24 @@ a.sp-row:hover { border-color: var(--accent); }
 .tag.tag-eb { background: color-mix(in srgb, #0e7490 14%, transparent); border-color: #0e7490; color: var(--ink); }
 .cc-flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 .sp-dflags { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
-.sp-dflags .tag { font-size: 11px; padding: 1px 7px; }
-.sp-test { margin: 0 0 12px; padding: 8px 10px; border-radius: 8px; background: var(--bg-sunk); }
-.sp-test-h { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); font-weight: 600; }
-.sp-test blockquote { margin: 4px 0; font: 15.5px/1.5 var(--serif); color: var(--ink); }
+.sp-dflags .tag { font-size: 12.5px; padding: 1px 7px; }
+.sp-test { margin: 0 0 12px; padding: 8px 10px; border-radius: var(--r); background: var(--bg-sunk); }
+.sp-test-h { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+.sp-test blockquote { margin: 4px 0; font: 400 15px/1.5 var(--serif); color: var(--ink); }
 .sp-test-src { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
 
 /* the clauses and doctrines a split is about (data/split-links.js), on the split page and as a filter on the list */
 .sp-about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; font-size: 13px; }
 .sp-about-h { font-weight: 600; color: var(--ink-2); margin-right: 2px; }
 .sp-about .tag + .sp-about-h { margin-left: 10px; }
-.sp-about-src { color: var(--ink-3); font-size: 12px; margin-left: auto; }
+.sp-about-src { color: var(--ink-3); font-size: 12.5px; margin-left: auto; }
 .sp-filter .tag.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 @media (max-width: 640px) { .sp-about-src { margin-left: 0; flex-basis: 100%; } }
 /* Likely to reach the Supreme Court (watchlist, case-page panel) */
 .cs-line { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
 .cs-mult { font-variant-numeric: tabular-nums; color: var(--ink); }
 .cs-whys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tag.cs-why { font-size: 12px; cursor: default; }
+.tag.cs-why { font-size: 12.5px; cursor: default; }
 .cs-method { margin: 20px 0 8px; }
 .cs-method summary { cursor: pointer; list-style: none; }
 .cs-method summary h4 { display: inline; }

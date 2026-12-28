@@ -169,7 +169,7 @@
           </dl>
           ${review(e)}${appeals(e)}
           <div class="briefs">
-            <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
+            <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion</em></a>
             <a class="brief" href="https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/" target="_blank" rel="noopener"><b>CourtListener</b><span>Citing opinions and the court's own copy where there is one</span><em>courtlistener.com ↗</em></a>
             ${e.dk ? `<a class="brief" href="https://www.courtlistener.com/docket/${encodeURIComponent(e.dk)}/x/" target="_blank" rel="noopener"><b>The case's docket</b><span>Other rulings and filings in the case, where CourtListener has them</span><em>courtlistener.com ↗</em></a>` : ''}
           </div>
@@ -216,7 +216,7 @@
     }).catch(() => viewNF());
   }
   function viewNF() {
-    app.innerHTML = `<div class="fade-in">${head('<a href="#/district-courts">District courts</a>', 'Decision not found', 'This decision is not in the list. <a href="#/district-courts">Browse district court decisions →</a>')}</div>`;
+    app.innerHTML = `<div class="fade-in">${head('<a href="#/district-courts">District courts</a>', 'Decision not found', 'This decision is not in the list. <a href="#/district-courts">Browse district court decisions</a>')}</div>`;
   }
   window.LexDistrict = {
     _test: { clause, printed, bench, authority, appeals, review, noOf },

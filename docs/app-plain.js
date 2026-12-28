@@ -57,7 +57,7 @@
       <h2><a href="${at}">${esc(t.t)}</a></h2>
       ${k ? `<blockquote class="sx-lawq">${esc(k[2])}</blockquote><p class="sx-bm">U.S. Constitution, ${esc(k[1])}</p>` : `<p class="sx-bm">${esc(d[2])}</p>`}
       <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>
-      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${at}">${k ? 'Read about the clause' : 'Open ' + esc(d[1])} →</a>${more.join('')}</div></div></section>`;
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${at}">${k ? 'Read about the clause' : 'Open ' + esc(d[1])}</a>${more.join('')}</div></div></section>`;
   }
   /* An issue under a statute with notes of decisions by issue ("class arbitration", "hostile work environment"), from
      data/issue-index.js (scripts/build_issue_index.py): the same matching rule. */
@@ -71,7 +71,7 @@
       <h2><a href="${esc(issueHref(t))}">${esc(t.t)}</a></h2>
       <h3 class="sx-lead">Supreme Court decisions on this issue</h3>
       <ul class="sx-leadl">${t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>
-      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(issueHref(t))}">${t.n > t.c.length ? `All ${t.n} decisions, quoted` : 'Read the notes'} →</a><a class="chip" href="#/code/${esc(t.k)}">Text of ${esc(secName(t.k))}</a></div></div></section>`;
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(issueHref(t))}">${t.n > t.c.length ? `All ${t.n} decisions, quoted` : 'Read the notes'}</a><a class="chip" href="#/code/${esc(t.k)}">Text of ${esc(secName(t.k))}</a></div></div></section>`;
   }
   /* for the research assistant: the issue a question means, with the Court's sentences on it from the notes of decisions */
   const issueBox = q => issue(q).then(t => t && window.LexCore.loadScriptOnce(`data/usc-issues/${t.k.replace('/', '_')}.js`).then(() => {
@@ -80,7 +80,7 @@
     return `<section class="fap-box" aria-label="Notes of decisions"><h2>${esc(window.ISSUE_INDEX.s[t.k])}: ${esc(t.t)}</h2>
       <ul class="usc-ilist">${rows.map(r => `<li><a href="#/case/${esc(r[0])}"><b>${esc(r[1])}</b></a> <span class="m">${[r[3], r[2]].filter(Boolean).map(esc).join(' · ')}</span>
         <blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote></li>`).join('')}</ul>
-      <p><a class="link-arrow" href="${esc(issueHref(t))}">${t.n > 3 ? `All ${t.n} decisions on this issue` : 'Notes of decisions'} under ${esc(secName(t.k))} →</a></p></section>`;
+      <p><a class="link-arrow" href="${esc(issueHref(t))}">${t.n > 3 ? `All ${t.n} decisions on this issue` : 'Notes of decisions'} under ${esc(secName(t.k))}</a></p></section>`;
   })).then(h => h || '').catch(() => '');
   /* the federal law an everyday question asks about ("what law lets me see government records"), with the Code's own words:
      data/plain-laws.js (scripts/build_plain_laws.py) */
@@ -93,7 +93,7 @@
     return `<section class="sx-best sx-start sx-law" aria-label="Federal law"><div class="sx-bt"><div class="sx-bk">Federal law</div>
       <h2><a href="#/code/${esc(key + at)}">${esc(t.t)}</a></h2>
       <blockquote class="sx-lawq">${esc(t.q)}</blockquote><p class="sx-bm">${esc(cite + sub)} · ${esc(head)}</p>
-      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/code/${esc(key)}">Read the section →</a>${t.k.slice(1).map(k => `<a class="chip" href="#/code/${esc(k[0])}" title="${esc(k[2])}">${esc(k[1])}</a>`).join('')}</div></div></section>`;
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/code/${esc(key)}">Read the section</a>${t.k.slice(1).map(k => `<a class="chip" href="#/code/${esc(k[0])}" title="${esc(k[2])}">${esc(k[1])}</a>`).join('')}</div></div></section>`;
   }
   window.LexPlain = { law, asksLaw, lawCard, issueBox, match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
 })();

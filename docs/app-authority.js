@@ -91,7 +91,7 @@
       if (!L.length) return '';
       const h = exact ? 'Cases courts cite for this point' : 'Cases courts cite on this subject';
       return `<section class="fap-box" aria-label="${h}"><h2>${h}</h2><ol class="fap-list">${L.map(g => row(g, R.words, fate)).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(hashFor('authority', { q }))}">More cases, and what courts say of them →</a></p></section>`;
+        <p><a class="link-arrow" href="${esc(hashFor('authority', { q }))}">More cases, and what courts say of them</a></p></section>`;
     }).catch(() => '');
   }
   window.LexAuthority = { view, find, box, source, _leading: leading, _cited: cited, fates };

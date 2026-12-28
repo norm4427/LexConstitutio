@@ -50,7 +50,7 @@
         url = books[r.book]+'#page='+page;
         kind = page === start ? 'Opening page' : 'Volume page';
         const jump = (p,t) => `<a href="${root}/${r.id}?page=${p}">${t}</a>`;
-        nav = `<p>${page > 1 ? jump(page-1,'← Previous') : ''} · PDF page ${page} of ${chunk.total} · ${page < chunk.total ? jump(page+1,'Next →') : ''}</p>
+        nav = `<p>${page > 1 ? jump(page-1,'Previous') : ''} · PDF page ${page} of ${chunk.total} · ${page < chunk.total ? jump(page+1,'Next') : ''}</p>
           <p>Navigation covers the whole volume and can cross opinion boundaries. ${jump(start,'Return to opening page')}</p>`;
       }
       if (hash !== location.hash) return;

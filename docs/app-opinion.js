@@ -365,7 +365,7 @@
             const pp = [...root.querySelectorAll(`#op${cur} p`)].find(el => r2.intersectsNode(el));
             const full = !hit.error && hit.oi === cur ? passageHref(window.lcRoute().split('?')[0], hit) : pp ? linkWith('para', pp.id.split('-p')[1]) : window.lcRoute();
             const h = String(full).replace(location.origin + location.pathname, '');
-            if (!P.length) { showPop(b, 'You have no research projects yet. <a href="#/saved?tab=projects">Create one in My list →</a>'); return; }
+            if (!P.length) { showPop(b, 'You have no research projects yet. <a href="#/saved?tab=projects">Create one in My list</a>'); return; }
             showPop(b, `<b>Add this quotation to</b><div class="op-projs">${P.slice(0, 12).map((x, i) => `<button type="button" data-addq="${i}">${esc(x.name)}</button>`).join('')}</div>`);
             pop.querySelectorAll('[data-addq]').forEach(btn => btn.addEventListener('click', () => {
               let G; try { G = JSON.parse(localStorage.getItem(FK)) || {}; } catch (err) { G = {}; }
@@ -418,14 +418,14 @@
       const t = a.dataset.t, g = a.dataset.g;
       if (t === 'c') {
         const k = caseOf(g); if (!k) return '';
-        return `<b>${esc(k.n)}</b><div class="m">${esc([k.cit, year(k)].filter(Boolean).join(' · '))}</div>${k.ds ? `<p>${esc(k.ds.length > 220 ? k.ds.slice(0, 217).replace(/\s\S*$/, '') + '…' : k.ds)}</p>` : ''}<a href="#/case/${esc(g)}">Open the case →</a>`;
+        return `<b>${esc(k.n)}</b><div class="m">${esc([k.cit, year(k)].filter(Boolean).join(' · '))}</div>${k.ds ? `<p>${esc(k.ds.length > 220 ? k.ds.slice(0, 217).replace(/\s\S*$/, '') + '…' : k.ds)}</p>` : ''}<a href="#/case/${esc(g)}">Open the case</a>`;
       }
       if (t === 'a') {
         const x = artById(g); if (!x) return '';
-        return `<b>${esc(x.t)}</b><div class="m">${esc([(x.a || []).slice(0, 2).join(', '), x.y].filter(Boolean).join(' · '))}</div><a href="#/article/${encodeURIComponent(g)}">Open the article →</a>`;
+        return `<b>${esc(x.t)}</b><div class="m">${esc([(x.a || []).slice(0, 2).join(', '), x.y].filter(Boolean).join(' · '))}</div><a href="#/article/${encodeURIComponent(g)}">Open the article</a>`;
       }
-      if (t === 's') return `<b>${esc(statName(g))}</b><div class="m">Statute page</div><a href="#/statutes/${esc(g)}">Open the statute →</a>`;
-      if (t === 'k') return `<b>${esc(unitLabel(g))}</b><div class="m">The Annotated Constitution</div><a href="${esc(hashFor('corner/constitution', { c: g }))}">Open the clause →</a>`;
+      if (t === 's') return `<b>${esc(statName(g))}</b><div class="m">Statute page</div><a href="#/statutes/${esc(g)}">Open the statute</a>`;
+      if (t === 'k') return `<b>${esc(unitLabel(g))}</b><div class="m">The Annotated Constitution</div><a href="${esc(hashFor('corner/constitution', { c: g }))}">Open the clause</a>`;
       return '';
     }
     const canHover = matchMedia('(hover: hover)').matches;

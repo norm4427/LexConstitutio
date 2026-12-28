@@ -100,7 +100,7 @@
       if (!CI || !CI.total) return notYet('Federal courts of appeals');
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
-        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> <a href="#/circuits/watchlist">Supreme Court decision watchlist →</a>`)}
+        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges</a> <a href="#/circuits/watchlist">Supreme Court decision watchlist</a>`)}
         <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'No decisions indexed'}</em></a>`; }).join('')}</div>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       const el = document.getElementById('cc-latest');
@@ -122,7 +122,7 @@
       const q = (params.get('q') || '').trim(), kf = params.get('k') || '', con = params.get('con') === '1', rvOnly = params.get('rv') === '1';
       const here = over => hashFor('circuit/' + court, Object.assign({ y: y === ys[0] ? undefined : y, q: q || undefined, k: kf || undefined, con: con ? '1' : undefined, rv: rvOnly ? '1' : undefined }, over));
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><span>${esc(courtName(court))}</span>`,
-        `Court of Appeals for the ${esc(courtName(court))}`, `${esc(COURTS[court][1])}. ${blurbCounts(CI, court)} <a href="${hashFor('circuits/judges', { c: court })}">Judges of this court →</a> ${SRC}`)}
+        `Court of Appeals for the ${esc(courtName(court))}`, `${esc(COURTS[court][1])}. ${blurbCounts(CI, court)} <a href="${hashFor('circuits/judges', { c: court })}">Judges of this court</a> ${SRC}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Year" data-keep-scroll>${ys.map(v => `<a href="${hashFor('circuit/' + court, { y: v === ys[0] ? undefined : v, q: q || undefined, con: con ? '1' : undefined, rv: rvOnly ? '1' : undefined })}" class="${v === y ? 'on' : ''}">${v}</a>`).join('')}</div>
           <form id="cc-form" class="cc-search"><input class="input" id="cc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, docket…" aria-label="Search this year"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="cc-con" ${con ? 'checked' : ''}> Constitutional only</label><label class="check"><input type="checkbox" id="cc-rv" ${rvOnly ? 'checked' : ''}> Reviewed by the Supreme Court</label></div></div>
@@ -287,7 +287,7 @@
           <div id="cc-articles" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
-            <a class="brief" href="${esc(href('opinion'))}"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
+            <a class="brief" href="${esc(href('opinion'))}"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion</em></a>
             ${e.u ? `<a class="brief" href="${esc(e.u)}" target="_blank" rel="noopener"><b>Court's copy</b><span>The opinion as the court published it</span><em>PDF ↗</em></a>` : ''}
             ${e.src === 'court' ? '' : `<a class="brief" href="${esc(cl)}" target="_blank" rel="noopener"><b>CourtListener</b><span>Docket, citing opinions and related filings</span><em>courtlistener.com ↗</em></a>`}
           </div>
@@ -436,7 +436,7 @@
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
       const sc = { open: 0, petition: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
-      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open + sc.petition)} still open${sc.petition ? ` (${fmt(sc.petition)} with a petition pending)` : ''}, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court. <a href="#/search?type=mention&by=circuit${q ? `&q=${encodeURIComponent(q)}` : ''}">Compare every circuit on your own question →</a>`)}
+      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open + sc.petition)} still open${sc.petition ? ` (${fmt(sc.petition)} with a petition pending)` : ''}, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court. <a href="#/search?type=mention&by=circuit${q ? `&q=${encodeURIComponent(q)}` : ''}">Compare every circuit on your own question</a>`)}
         <div class="wrap cc-body">${NOTICE}
           <div class="cc-tools"><form id="sp-form" class="cc-search"><input class="input" id="sp-q" type="search" value="${esc(q)}" placeholder="Search the questions, sides and cases…" aria-label="Search the splits"></form>
             <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['petition', 'Petition pending'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
@@ -547,7 +547,7 @@
     el.hidden = false;
     el.innerHTML = `<h2 class="cc-h2">Scholarship</h2>
       ${hits.length ? `<ul class="cc-sclist">${hits.map(a => `<li><a href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a> <span class="muted">${esc((a.a || []).slice(0, 2).join(', '))}${a.y ? ' · ' + esc(a.y) : ''}</span></li>`).join('')}</ul>` : ''}
-      <p class="muted-line" style="font-size:13.5px;margin:4px 0 0"><a class="link-arrow" style="white-space:normal" href="${esc(hashFor('search', { q, type: 'articles' }))}">Search law review articles for “${esc(q)}” →</a></p>`;
+      <p class="muted-line" style="font-size:13.5px;margin:4px 0 0"><a class="link-arrow" style="white-space:normal" href="${esc(hashFor('search', { q, type: 'articles' }))}">Search law review articles for “${esc(q)}”</a></p>`;
   }
 
   function mountCert(el, id) {
@@ -761,7 +761,7 @@
   }
 
   function viewNF() {
-    app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page was not found. <a href="#/circuits">All circuit courts →</a></p></div>`;
+    app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page was not found. <a href="#/circuits">All circuit courts</a></p></div>`;
   }
 
   /* Supreme Court case page, Citations tab: published constitutional decisions of the courts of appeals that cite the case */
@@ -775,7 +775,7 @@
         if (!rows.length || !el.isConnected) return;
         const li = ([court, e]) => `<li><a href="${caseHref(court, e)}"><i>${esc(e.n)}</i></a> <span class="muted">${esc([courtName(court), e.c, (e.d || '').slice(0, 4)].filter(Boolean).join(' · '))}</span></li>`;
         el.innerHTML = `<div class="panel cc-cited"><h4>Cited by the federal courts of appeals</h4>
-          <p class="muted-line">Published decisions since 2010 that cite this case${refs.length >= 40 ? ' (the 40 most recent)' : ''}. <a href="#/circuits">Circuit courts →</a></p>
+          <p class="muted-line">Published decisions since 2010 that cite this case${refs.length >= 40 ? ' (the 40 most recent)' : ''}. <a href="#/circuits">Circuit courts</a></p>
           <ul class="cc-sclist">${rows.slice(0, 10).map(li).join('')}</ul>
           ${rows.length > 10 ? `<details><summary>${rows.length - 10} more</summary><ul class="cc-sclist">${rows.slice(10).map(li).join('')}</ul></details>` : ''}</div>`;
       });

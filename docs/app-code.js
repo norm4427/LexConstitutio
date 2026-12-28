@@ -539,7 +539,7 @@
       heads.sort((a, b) => score(b) - score(a));
       const row = r => { const c = cc[`${r[1]}/${r[2]}`]; return `<li><a href="${secHref(r[1], r[2])}"><b>${esc(cite(r[1], r[2]))}</b> <span>${esc(r[0])}</span></a>${c ? `<em>cited by ${fmt(c[0] + c[1])}</em>` : ''}</li>`; };
       const acRows = AC.filter(a => a.exact || a.score >= 55);
-      host.innerHTML = (acRows.length ? `<h3>Acts of Congress <small>(${fmt(acRows.length)})</small></h3><p class="muted-line">By short title, popular name or initials; the act's page shows every section it put in the Code. <a href="#/acts?q=${encodeURIComponent(q)}">More acts →</a></p><ul class="code-hits">${acRows.slice(0, 8).map(a => `<li><a href="${a.href}"><b>${esc(a.name)}</b> <span>${esc(a.meta)}</span></a></li>`).join('')}</ul>` : '')
+      host.innerHTML = (acRows.length ? `<h3>Acts of Congress <small>(${fmt(acRows.length)})</small></h3><p class="muted-line">By short title, popular name or initials; the act's page shows every section it put in the Code. <a href="#/acts?q=${encodeURIComponent(q)}">More acts</a></p><ul class="code-hits">${acRows.slice(0, 8).map(a => `<li><a href="${a.href}"><b>${esc(a.name)}</b> <span>${esc(a.meta)}</span></a></li>`).join('')}</ul>` : '')
         + (nums.length ? `<h3>Sections numbered ${esc(bare[1])}</h3><ul class="code-hits">${nums.slice(0, 60).map(row).join('')}</ul>` : '')
         + (names.length ? `<h3>Acts by name <small>(${fmt(names.length)})</small></h3><p class="muted-line">From the Code's "Short title" notes; the link goes to the section where the note sits, usually the act's first section.</p><ul class="code-hits">${names.slice(0, 40).map(row).join('')}</ul>` : '')
         + (heads.length ? `<h3>Section headings <small>(${fmt(heads.length)})</small></h3><ul class="code-hits">${heads.slice(0, 100).map(row).join('')}</ul>${heads.length > 100 ? '<p class="muted-line">Showing the 100 most cited; add a word to narrow the search.</p>' : ''}` : '')
@@ -578,7 +578,7 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
-          <p><a class="link-arrow" href="#/code/constitutions">Search all 50 state constitutions →</a></p>
+          <p><a class="link-arrow" href="#/code/constitutions">Search all 50 state constitutions</a></p>
           ${stateMap(ST)}
           <div class="code-states"><h2>All state codes, A to Z</h2><div class="code-titles">${E.slice().sort((a, b) => (STATE_NAME[a[0]] || a[1].name).localeCompare(STATE_NAME[b[0]] || b[1].name)).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">Historical editions are dated. Check the state publication for later changes.</p></div>
         </section></div>`;
@@ -748,7 +748,7 @@
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         ${J || cr || tab !== 'text' ? '' : '<section id="code-connected" hidden></section><div id="code-guidance" hidden></div>'}
-        <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
+        <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))}</a>` : ''}</div>
       </div>
       <aside>
         <div class="panel"><h4>Details</h4><dl class="kv">
@@ -758,7 +758,7 @@
           ${s.st ? `<dt>Status</dt><dd>${esc(s.st)}</dd>` : ''}
           ${enacted ? `<dt>${meta.jur ? 'Earliest source' : 'Enacted'}</dt><dd>${enacted[3] ? `<a href="${esc(enacted[3])}" target="_blank" rel="noopener">${esc(enacted[0])}</a>` : esc(enacted[0])}${enacted[1] ? `, ${esc(hDate(enacted[1]))}` : ''}</dd>` : ''}
           ${lastAm ? `<dt>${HL ? 'Latest action' : 'Last amended'}</dt><dd>${lastAm[3] ? `<a href="${esc(lastAm[3])}" target="_blank" rel="noopener">${esc(lastAm[0])}</a>` : esc(lastAm[0])}${lastAm[1] ? `, ${esc(hDate(lastAm[1]))}` : ''}</dd>` : ''}
-          ${hist.length > 1 && !HL ? `<dt>Amendments</dt><dd>${hist.length - 1} <a href="${secHref(t, k, '', 'history')}">history →</a></dd>` : ''}
+          ${hist.length > 1 && !HL ? `<dt>Amendments</dt><dd>${hist.length - 1} <a href="${secHref(t, k, '', 'history')}">history</a></dd>` : ''}
           <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : s._st ? '' : 'No decision on this site'}${s._st ? `${ncite ? '<br>' : ''}<a href="${secHref(t, k, '', 'state-decisions')}">${fmt(s._st.n)} decision${s._st.n === 1 ? '' : 's'} of the ${esc(s._st.court)}</a>` : ''}${s._arts.length ? `<br><a href="${secHref(t, k, '', 'articles')}">${fmt(s._arts.length)} law review article${s._arts.length === 1 ? '' : 's'}</a>` : ''}</dd>
           ${meta.pos !== undefined && !cr && !J ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
         </dl></div>
@@ -858,7 +858,7 @@
       if (!rows.length || !el.isConnected) return;
       const why = r => (r[6] || []).includes(key) ? '' : ` · about the ${esc(L.acts[(r[7] || []).find(a => acts.includes(a))][0])}`;
       el.innerHTML = `<h4>Circuit splits</h4><ul class="mini-list">${rows.slice(0, 5).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${why(r)}</div></li>`).join('')}</ul>
-        ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)} →</a>` : ''}
+        ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)}</a>` : ''}
         <p class="muted-line code-splits-src">Courts of appeals that disagree on a question ${acts.length ? 'citing this section or about the Act it begins' : 'citing this section'}, from their published opinions; questions summarized by AI.</p>`;
       el.hidden = false;
     }).catch(() => {});
@@ -877,8 +877,8 @@
         host.innerHTML = `<section class="code-curated panel" aria-label="Curated statute overview">
           <h2>${esc(sp.n)} · Overview &amp; landmark cases</h2>
           ${sp.blurb ? `<p class="code-curated-blurb">${esc(sp.blurb)}</p>` : ''}
-          ${rows.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(rows.length)})</summary><ul>${top}</ul>${rows.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(rows.length)} cases →</a></p>` : ''}</details>` : ''}
-          <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page →</a></p>
+          ${rows.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(rows.length)})</summary><ul>${top}</ul>${rows.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(rows.length)} cases</a></p>` : ''}</details>` : ''}
+          <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page</a></p>
         </section>`;
       });
     }).catch(() => {});
@@ -1059,7 +1059,7 @@
         pane.innerHTML = '<p class="muted-line">Loading quotations…</p>';
         return loadChunks(need).then(ch => {
           pane.innerHTML = `${BY_ISSUE.includes(`${t}/${k}`) ? issueSeg(t, k, false) : ''}${filters}<p class="muted-line">Decisions on this site that discuss ${esc(cite(t, k))} at some length (they cite it three or more times), grouped by the subsection they cite, Supreme Court first, then by how often the opinion cites it. Each note quotes the sentence where the opinion first cites the section; nothing is paraphrased. ${fmt(disc.length)} of ${fmt(rows.length)} citing decisions.</p>`
-            + (order.length ? order.map(g => `<section class="usc-nod"><h3>${g ? `${esc(label(t, k))}(${esc(g)})` : 'The section as a whole'} <small>${fmt(groups[g].length)}</small></h3>${citeList(shownBy(g), null, t, k, ch)}${groups[g].length > 6 && open !== g ? `<a class="link-arrow" href="${H({ g })}">All ${fmt(groups[g].length)} →</a>` : ''}</section>`).join('') : '<p class="muted-line">No decision here cites this section three or more times. See all citing references.</p>');
+            + (order.length ? order.map(g => `<section class="usc-nod"><h3>${g ? `${esc(label(t, k))}(${esc(g)})` : 'The section as a whole'} <small>${fmt(groups[g].length)}</small></h3>${citeList(shownBy(g), null, t, k, ch)}${groups[g].length > 6 && open !== g ? `<a class="link-arrow" href="${H({ g })}">All ${fmt(groups[g].length)}</a>` : ''}</section>`).join('') : '<p class="muted-line">No decision here cites this section three or more times. See all citing references.</p>');
           wire(pane, H);
         });
       }
@@ -1072,7 +1072,7 @@
       loadChunks(need).then(ch => {
         pane.innerHTML = `${filters}<p class="muted-line">${fmt(rows.length)} decision${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''}. The bars show how much the opinion relies on the section (how often it cites it: once, 2–3, 4–9, 10 or more times). Subsections listed are the ones the opinion cites.</p>
           ${citeList(shown, null, t, k, ch)}
-          ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">← Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next →</a>` : ''}</div>` : ''}
+          ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next</a>` : ''}</div>` : ''}
           <p class="attrib">Found by reading the opinions on this site for citations of this section ("${esc(cite(t, k))}", and the short form "${esc(label(t, k))}" in an opinion that also gives the full citation). Supreme Court opinions: Caselaw Access Project and supremecourt.gov; circuit opinions: CourtListener bulk data (Free Law Project). Public domain.</p>`;
         wire(pane, H);
       });
@@ -1102,7 +1102,7 @@
           <form data-cq><input type="search" class="input" name="q" value="${esc(q)}" placeholder="Filter by case name" aria-label="Filter by case name"></form></div></div>
         <p class="muted-line">${fmt(rows.length)} decision${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''} of the ${esc(s._st.court)}. The bars show how often the opinion cites the section.${s._st.cut ? ` Decisions before ${esc(s._st.cut.slice(0, 4))} are left out, because this section had another number or wording until shortly before then.` : s._st.und ? ` Decisions before ${esc(s._st.und.slice(0, 4))} are listed only if they name the ${esc(s._st.year)} constitution.` : ''}</p>
         ${rows.length ? stateList(t, rows.slice(pg * PER, pg * PER + PER)) : '<p class="muted-line">No case name matches.</p>'}
-        ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">← Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next →</a>` : ''}</div>` : ''}
+        ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next</a>` : ''}</div>` : ''}
         <p class="attrib">Found by a word search of the court's constitutional decisions, so some citations may be missed. Opinions: CourtListener (Free Law Project), public domain.</p>`;
       wire(pane, H);
     }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
@@ -1123,7 +1123,7 @@
       ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${jur(t) ? SL(t, s.src) : !window.LexActs ? s.src : LexActs.linkLaws(s.src)}</p>` : ''}
       ${jur(t) && window.LexStateLaws ? `<p class="muted-line"><span>Each session law in the line links to a page of the sections it changed (<a href="#/state-laws/${esc(jur(t).key)}">all ${esc(jur(t).short || '')} session laws</a>).</span></p>` : ''}
       ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${jur(t) || !window.LexActs ? n[2] : LexActs.linkLaws(n[2])}</div></details>`).join('')}` : ''}
-      ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare →</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law →</a></p>` : ''}
+      ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law</a></p>` : ''}
       <p class="attrib">${jur(t) ? esc(jur(t).src) : 'Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.'}</p>`;
   }
 
@@ -1154,7 +1154,7 @@
         <p class="muted-line">${fmt(rows.length)} article${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''} on this site that cite${rows.length === 1 ? 's' : ''} ${esc(cite(t, k))}, the ones that cite it most first. The bars show how often each article cites it (once, 2–3, 4–9, 10 or more times).</p>
         <ul class="usc-cites">${shown.map(([id, n, subs]) => { const a = byId.get(id); return `<li><span class="usc-depth d${depth(n)}" title="Cited ${n} time${n === 1 ? '' : 's'} in the article">${'<i></i>'.repeat(4)}</span><div><a href="#/article/${encodeURIComponent(id)}"><b>${esc(a.t)}</b></a> <span class="m">${esc((a.a || []).slice(0, 3).join(', ') + ((a.a || []).length > 3 ? ' et al.' : ''))}${a.a && a.a.length ? ' · ' : ''}${esc(C.journalName(a.j) || '')}${a.y ? ' · ' + a.y : ''}</span>
           <div class="m2">Cited ${n} time${n === 1 ? '' : 's'}${subs.length ? ' · ' + subs.map(p => `<a href="${secHref(t, k, p)}">${esc(subLabel(p))}</a>`).join(', ') : ''}</div></div></li>`; }).join('')}</ul>
-        ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">← Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next →</a>` : ''}</div>` : ''}
+        ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next</a>` : ''}</div>` : ''}
         <p class="attrib">Found by reading the free full texts of the articles on this site (from CORE) for citations of this section, with the same rules as for the opinions ("${esc(cite(t, k))}", and the short form "${esc(label(t, k))}" in an article that also gives the full citation). Articles with no free full text are not included.</p>`;
     }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }

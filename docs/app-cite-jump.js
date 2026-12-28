@@ -74,7 +74,7 @@
     return `<section class="sx-best sx-start sx-law" aria-label="The provision you cited"><div class="sx-bt"><div class="sx-bk">${esc(c.kicker)}</div>
       <h2><a href="${esc(c.href)}">${esc(c.h2)}</a></h2>${c.meta ? `<p class="sx-bm">${esc(c.meta)}</p>` : ''}
       ${c.text ? `<blockquote class="sx-lawq">${esc(c.text)}</blockquote>` : ''}${c.note ? `<p class="sx-bm"><b>${esc(c.note)}</b></p>` : ''}
-      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(c.href)}">Read it →</a>${(c.more || []).map(o => `<a class="chip" href="${esc(o.href)}" title="${esc(o.m)}">${esc(o.t)}</a>`).join('')}${c.rel || ''}</div></div></section>`;
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(c.href)}">Read it</a>${(c.more || []).map(o => `<a class="chip" href="${esc(o.href)}" title="${esc(o.m)}">${esc(o.t)}</a>`).join('')}${c.rel || ''}</div></div></section>`;
   }
   window.LexCiteJump = { find, card, readings, passage };
 })();
