@@ -100,6 +100,12 @@ ND, NC, OK, TN; restrictive terms: CA, DE, HI.
   https://www.leg.state.nv.us/general/feedback.html, which is a contact/feedback page with no
   reuse terms; no terms-of-use or copyright policy page is linked. Deciding words: none on
   reuse (the page carries only contact numbers and addresses).
+- **Review (Claude Code, Dec 28, 2026): built on kiro/rules-nv, not published.** The footer is settled: the
+  Legislature's own pages say only "© Legislative Counsel Bureau."; the "All Rights Reserved" line belongs to
+  nv.gov and ag.nv.gov, other hosts. The hold is about access. From the cloud, www.leg.state.nv.us refused an
+  address on Dec 24 (403), and on Dec 28 refused its robots.txt to Python's default agent (401 or 403) while
+  opening it for a browser-style one. A refusal means stop, so the 182 rules were not compared with the source
+  and wait for the owner's decision.
 - **Footer copyright wording (home/footer):** "© Legislative Counsel Bureau." — no "All Rights
   Reserved."
 - **Verdict:** candidate. 3 of the 4 standard sets (civil, criminal, appellate) as one HTML
