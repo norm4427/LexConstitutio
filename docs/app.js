@@ -14,7 +14,24 @@
     return;
   }
 
+  /* What app-first.js (made from the "first view" parts of this file by scripts/build_first.py) has already drawn of this address:
+     its markup, or null. put() leaves it on the screen when the page's own markup is the same, with the reader's place and
+     typing, and the page is wired as usual. */
+  let first = window.LexFirst?.stop() ? window.LexFirst : null;
+  function put(html) {
+    const kept = first && first.html === html, old = first && document.getElementById('bigsearch-input');
+    first = null;
+    if (kept) return;
+    const typed = old && [old.value, old === document.activeElement, old.selectionStart, old.selectionEnd];
+    app.innerHTML = html;
+    const box = typed && document.getElementById('bigsearch-input');
+    if (!box) return;
+    box.value = typed[0];
+    if (typed[1]) { box.focus({ preventScroll: true }); box.setSelectionRange(typed[2], typed[3]); }
+  }
+
   /* ------------------------------------------------------------ reference data */
+  // first view: copy
   const ABBR = {
     mlr_mich: 'Mich. L. Rev.', uclrev: 'U. Chi. L. Rev.', clr: 'Cornell L. Rev.', dlj: 'Duke L.J.',
     ndlr: 'Notre Dame L. Rev.', vlr: 'Vand. L. Rev.', mlr_minn: 'Minn. L. Rev.', flr: 'Fordham L. Rev.',
@@ -35,11 +52,13 @@
     hjlpp: 'Harv. J.L. & Pub. Pol\'y', uwlr: 'Wash. L. Rev.', utahlr: 'Utah L. Rev.', smulr: 'SMU L. Rev.',
     lcp: 'Law & Contemp. Probs.', jclc: 'J. Crim. L. & Criminology'
   };
-  const OPENALEX_JOURNALS = new Set(['hlr', 'ylj', 'colr', 'valr', 'calr', 'pennlr', 'slr', 'glj']);
   const SUGGESTIONS = ['originalism', 'nondelegation', 'qualified immunity', 'Bruen', 'shadow docket', 'Dobbs', 'free exercise', 'Article III standing'];
+  // first view: end
+  const OPENALEX_JOURNALS = new Set(['hlr', 'ylj', 'colr', 'valr', 'calr', 'pennlr', 'slr', 'glj']);
   const PAGE_SIZE = 20;
   const STOP = new Set('a an and are as at be by for from has have in is it its of on or that the this to was were with v vs law legal constitutional constitution article essay note review court courts rights right state states united american toward towards new after against between over under how why what'.split(' '));
 
+  // first view: copy
   const journals = preview.journals.filter(j => j.count > 0);
   const journalById = Object.fromEntries(preview.journals.map(j => [j.id, j]));
   const topics = preview.topics;
@@ -49,12 +68,15 @@
 
   /* ------------------------------------------------------------ indexes */
   const topicCount = preview.topicCount;
+  // first view: end
   const byDecade = {};
   let articles = [], minYear = 9999, maxYear = 0;
   const byId = new Map(), authorIndex = new Map();
   // big folders of public-domain files that are too large for GitHub Pages (site-data/ in the repo, scripts/r2_site_data.py)
   const bulkUrl = path => 'https://opinions.lexconstitutio.com/site/' + path;
+  // first view: copy
   const normName = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
+  // first view: end
   let haveRefs = false, haveArticles = false;
 
   // A split reader shares the outer page's in-flight script and data, even if both start on non-article pages.
@@ -249,15 +271,19 @@
       list.forEach((a, i) => { a._pct = list.length > 1 ? Math.round(100 * i / (list.length - 1)) : 50; });
     }
   }
+  // first view: copy
   function impactLabel(a) {
     if (a._pct == null) return '';
     const top = 100 - a._pct;
     return top <= 1 ? 'Top 1%' : top <= 5 ? 'Top 5%' : top <= 10 ? 'Top 10%' : top <= 25 ? 'Top 25%' : '';
   }
+  // first view: end
 
   /* ------------------------------------------------------------ saved list */
+  // first view: copy
   const SAVE_KEY = 'cl-saved';
   let saved = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'));
+  // first view: end
   // saved searches: [{h: hash, t: label, d: ISO date}], newest first
   const SS_KEY = 'cl-searches';
   const loadSearches = () => { try { return JSON.parse(localStorage.getItem(SS_KEY) || '[]'); } catch (e) { return []; } };
@@ -312,9 +338,11 @@
   }
 
   /* ------------------------------------------------------------ read articles (newest first, in this browser) */
+  // first view: copy
   const READ_KEY = 'cl-read';
   let readList = []; try { readList = JSON.parse(localStorage.getItem(READ_KEY) || '[]'); } catch (e) {}
   let readSet = new Set(readList);
+  // first view: end
   function persistRead() {
     localStorage.setItem(READ_KEY, JSON.stringify(readList));
     readSet = new Set(readList);
@@ -336,6 +364,7 @@
   }
 
   /* ------------------------------------------------------------ helpers */
+  // first view: copy
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => n.toLocaleString('en-US');
   // counts quoted in the site's descriptions (data/site-stats.js, written by scripts/site_stats.py)
@@ -344,21 +373,25 @@
   const about = n => n >= 1000 ? fmt(Math.floor(n / 100) * 100) : fmt(n);
   const authorHref = n => '#/author/' + encodeURIComponent(normName(n));
   const articleHref = a => '#/article/' + encodeURIComponent(a.id);
+  // first view: end
   function toast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
   }
+  // first view: copy
   function hashFor(path, params) {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(params || {})) if (v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)) p.set(k, Array.isArray(v) ? v.join(',') : v);
     const s = p.toString();
     return '#/' + path + (s ? '?' + s : '');
   }
+  // first view: end
   function initials(name) {
     const parts = name.replace(/,.*$/, '').split(/\s+/).filter(Boolean);
     return ((parts[0] || '')[0] || '') + ((parts[parts.length - 1] || '')[0] || '');
   }
+  // first view: copy
   function authorList(a, link = true) {
     if (!a.a.length) return '<span class="muted">Author not listed</span>';
     return a.a.map(n => link ? `<a href="${authorHref(n)}">${esc(n)}</a>` : esc(n)).join(', ');
@@ -372,6 +405,7 @@
     const cites = a.c != null ? `<span class="cites" title="Citations recorded by OpenAlex${il ? ' · ' + il + ' of its decade' : ''}">${fmt(a.c)} citation${a.c === 1 ? '' : 's'}${il ? ` <b>${il}</b>` : ''}</span>` : '';
     return `<a class="jn" href="${hashFor('search', { j: a.j })}">${esc(j ? j.name : a.j)}</a>` + parts.map(p => `<span>${esc(p)}</span>`).join('') + cites + (a.rv ? '<span class="rv">Book review</span>' : '');
   }
+  // first view: end
 
   /* ------------------------------------------------------------ search */
   /* Query syntax: words must all match; "quoted phrases" match exactly; a OR b matches either; -word, -"phrase" or
@@ -470,6 +504,7 @@
   }
 
   /* ------------------------------------------------------------ components */
+  // first view: copy
   const bookmarkSvg = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
   const checkSvg = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   function card(a, pq) {
@@ -494,6 +529,7 @@
       <ul class="subtopics">${kids.map(k => `<li><a href="${hashFor('search', { topic: k.id })}"><span style="flex:1">${esc(k.name)}<div class="bar"><i style="width:${Math.round(100 * (topicCount[k.id] || 0) / maxChild)}%"></i></div></span><span class="n">${fmt(topicCount[k.id] || 0)}</span></a></li>`).join('')}</ul>
     </section>`;
   }
+  // first view: end
   function pager(total, page, mk, size = PAGE_SIZE) {
     const pages = Math.ceil(total / size);
     if (pages <= 1) return '';
@@ -511,11 +547,9 @@
   }
 
   /* ------------------------------------------------------------ views */
-  function homeContinueHtml() {
-    let items = [];
-    try {
-      if (window.LexResearch?.recentItems) items = LexResearch.recentItems().slice(0, 4);
-    } catch (e) {}
+  // first view: copy
+  function homeContinueHtml(items) {
+    items = items.slice(0, 4);
     if (!items.length) return '';
     return `<section class="section home-continue" aria-label="Recently viewed"><div class="hc-inner">
       <span class="hc-label">Recently viewed</span>
@@ -523,6 +557,7 @@
       <a class="hc-all" href="#/saved?tab=recent">All recent pages</a>
     </div></section>`;
   }
+  // first view: end
   /* "On this day": the most-cited decisions handed down on today's date (scripts/build_on_day.py). The Court rests on many
      days, so a day with none shows the three days either side. */
   function mountOnDay(el) {
@@ -543,7 +578,9 @@
         <div class="cards">${list.map(([id, name, year, n, m, d]) => `<article class="card case-card"><div class="card-meta"><span>${date(m, d)}, ${year}</span><span>Cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</span></div><h3><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></h3></article>`).join('')}</div>`;
     }).catch(() => {});
   }
-  function viewHome() {
+  // first view: copy
+  // the home page, with the pages the reader opened lately (LexResearch.recentItems)
+  function homeHtml(recent) {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     const sections = [
       ['#/search', 'Scholarship', 'Search articles', '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.500V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.500V19"/>', [['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']]],
@@ -554,7 +591,7 @@
       ['#/ask', 'Tools', 'Ask a question', '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.500M8 10.500h5M10.5 8v5"/>', [['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']]]
     ];
     const count = (n, what) => `<div><b>${fmt(n)}</b><span>${what}</span></div>`;
-    app.innerHTML = `<div class="home">
+    return `<div class="home">
       <div class="home-top">
         <svg class="home-grid" aria-hidden="true"><defs><pattern id="home-grid-p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#home-grid-p)"/></svg>
         <div class="home-top-in">
@@ -572,7 +609,7 @@
         </div>
       </div>
 
-      ${homeContinueHtml()}
+      ${homeContinueHtml(recent)}
 
       <div class="section home-secs">${sections.map(([href, name, act, icon, links]) => `<section>
         <a class="home-sec-h" href="${href}"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span><h2>${name}</h2><em>${act}</em></a>
@@ -602,6 +639,12 @@
         <div class="journal-strip">${[...journals.filter(j => j.specialist), ...journals.filter(j => !j.specialist)].map(j => `<a href="${hashFor('search', { j: j.id })}">${esc(j.name)}<small>${fmt(j.count)}</small></a>`).join('')}</div>
       </section>
     </div>`;
+  }
+  // first view: end
+  function viewHome() {
+    let recent = [];
+    try { recent = window.LexResearch?.recentItems?.() || []; } catch (e) {}
+    put(homeHtml(recent));
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
     { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
     mountOnDay(document.getElementById('home-onday'));
@@ -801,12 +844,14 @@
     }
     return scored.sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]);
   }
+  // first view: copy
   function bluebook(a) {
     const au = a.a.length > 2 ? `${a.a[0]} et al.` : a.a.join(' & ');
     const vol = a.v ? a.v + ' ' : '';
     const ab = ABBR[a.j] || journalById[a.j]?.name || '';
     return `${au ? esc(au) + ', ' : ''}<i>${esc(a.t)}</i>, ${esc(vol)}<span style="font-variant:small-caps">${esc(ab)}</span> ${a.fp ? a.fp + ' ' : ''}${a.y ? '(' + a.y + ')' : ''}.`;
   }
+  // first view: end
   function bibtex(a) {
     const last = (a.a[0] || 'anon').split(/\s+/).pop().toLowerCase().replace(/[^a-z]/g, '');
     const word = (a._t.split(/[^a-z]+/).find(w => w.length > 3 && !STOP.has(w)) || 'article');
@@ -844,19 +889,27 @@
       el.hidden = false;
     }).catch(() => {});
   }
+  // first view: copy
   const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  // first view: end
   // resolves true once the page is drawn from the small file; false sends the router to the full list
   function articlePreview(id, token) {
-    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
+    if (!first) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
     const k = articleShard(id);
     return loadData('art/' + k, 'ART_S_' + k).then(D => {
       const r = D && D[id];
       if (!r || token !== routeToken || haveArticles) return !!r && token !== routeToken;
-      const a = Object.assign({ a: [], tp: [], kw: [] }, r);
-      a._t = a.t.toLowerCase();
+      const a = shardArticle(r);
       viewArticle(id, a);
       return !!a._x;   // an older file without related articles: draw again in full when the list arrives
     }).catch(() => false);
+  }
+  // first view: copy
+  // an article as its small file holds it
+  function shardArticle(r) {
+    const a = Object.assign({ a: [], tp: [], kw: [] }, r);
+    a._t = a.t.toLowerCase();
+    return a;
   }
   // the related articles worked out ahead of time (scripts/article_related.py), drawn as LexResearch.relatedArticles does
   function relatedFromShard(rel) {
@@ -864,19 +917,17 @@
     return `<h2>Related articles</h2><ul class="mini-list rc-rel">${rel.map(([id, t, au, j, y, c, why]) => `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(t)}</a><div class="m">${esc(au || 'Author not listed')} · ${esc(journalById[j]?.name || '')}${y ? ' · ' + y : ''}${c != null ? ' · ' + fmt(c) + ' citations' : ''}</div><div class="m rc-why">${esc(why)}</div></li>`).join('')}</ul>
         <p class="muted-line" style="font-size:12.5px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
   }
+  // first view: end
   // records replaced under a new id (Dec 21 2026), so old links still open
   const MOVED_ARTICLES = {'ct-93b7bf89': 'conlj-o1064', 'ct-01d2e265': 'mercerlr-o1093', 'ct-12d2e8b7': 'denvlr-o1451', 'ct-bde7627b': 'luclj-o2816', 'ct-bf322b54': 'stjohnlr-o6793', 'ct-2a071f6b': 'clevlr-o3912', 'ct-4db33817': 'clevlr-o1001', 'ct-0e89bb54': 'urichlr-o2876', 'ct-8992270b': 'sclaralr-o1038', 'ct-9c49d529': 'mcgeorgelr-o1205', 'ct-4482d9e0': 'oklr-o1168', 'ct-2bc365e0': 'sdlr-o2759', 'ct-d1330eda': 'mcgeorgelr-o1204', 'ct-ffa4da82': 'stjohnlr-o1206', 'ct-bfa8052c': 'urichlr-o2555', 'ct-f870f0ad': 'valpolr-o1375', 'ct-c16b8600': 'akronlr-o1349', 'ct-b26261f7': 'duqlr-o3330', 'ct-cab555d0': 'sclr-o3500', 'ct-28fa43fa': 'sclaralr-o1300', 'ct-9f976d8a': 'duqlr-o3283', 'ct-2951a775': 'seattlelr-o1640', 'ct-91de5a9f': 'sdlr-o3261', 'ct-294c6fda': 'jmarlr-o1553', 'ct-574de115': 'conlj-o1158', 'ct-dfa35067': 'conlj-o1114', 'ct-5bdd2824': 'seattlelr-o1444', 'ct-06d0a999': 'jmarlr-o1855', 'ct-9760a1a8': 'denvlr-o2371', 'ct-0dd0306c': 'wnelr-o1336', 'ct-da76f439': 'camplr-o1169', 'ct-1e0f3abb': 'camplr-o1112', 'ct-9a044b1d': 'clevlr-o1973', 'ct-8d8cc68a': 'duqlr-o2509', 'ct-4af83792': 'seattlelr-o1197', 'ct-5e244521': 'stmarylj-o1842', 'ct-99607505': 'duqlr-o2230', 'ct-c2a37ff5': 'clevlr-o2206', 'ct-dea661ac': 'urichlr-o1351', 'ct-5e83c4bc': 'clevlr-o2595', 'ct-f613a780': 'nblj-15491', 'ct-0f4e3949': 'duqlr-o1364', 'ct-1543f41f': 'dicklr-o2241', 'ct-91346d17': 'dicklr-o2192', 'ct-6eafff25': 'wvlr-1924', 'ct-fd2c9e7b': 'bclr-1222', 'ct-4cb132c9': 'gwlr-14045', 'ct-f13a7b88': 'gwlr-14058', 'ct-084a3c13': 'gwlr-14085', 'ct-a2f5edcf': 'bclr-1218', 'ct-3fa1e6e1': 'gwlr-14102', 'ct-1255729b': 'bclr-1217', 'ct-2fd7ef31': 'gwlr-14111', 'ct-676ed4be': 'buflr-515', 'ct-bb7b76a4': 'villlr-1585', 'ct-65caab33': 'arklr-2162', 'ct-e24f30c8': 'bulr-0', 'ct-e89b76f7': 'hastlj-190', 'ct-7f9277dc': 'depaullr-692', 'ct-a12ec05b': 'depaullr-709', 'ct-94e8f018': 'neblr-902', 'ct-a4ccc1b7': 'hastlj-38', 'ct-3545764e': 'neblr-957', 'ct-318c9c81': 'hastlj-184', 'ct-9fb24ec5': 'depaullr-589'};
   // the record a page shows, for its title and for reference managers (zoteroMeta in app-research.js)
   function show(k, rec) { window.LexCore.shown = { k, rec }; window.dispatchEvent(new Event('lc:shown')); }
-  function viewArticle(id, pre) {
-    const a = pre || byId.get(id);
-    if (!a) return viewNotFound();
-    show('article', a);
+  // first view: copy
+  // an article's page; pre: drawn from its small file, which names more by its first author (_mb) and the related articles (_rel)
+  function articleHtml(a, pre, rel, moreBy) {
     const j = journalById[a.j];
-    const rel = pre || a._rel ? [] : related(a);
-    const moreBy = pre ? (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }))
-      : a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
-    app.innerHTML = `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ` id="art-preview"${a._x ? '' : ' aria-busy="true"'}` : ''}>
+    if (pre) moreBy = (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }));
+    return `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ` id="art-preview"${a._x ? '' : ' aria-busy="true"'}` : ''}>
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="${hashFor('search', { j: a.j })}">${esc(j?.name)}</a>${a.y ? `<span>/</span><span>${a.y}</span>` : ''}</div>
         <h1>${esc(a.t)}</h1>
@@ -936,6 +987,15 @@
           <div style="margin-top:12px"><a class="link-arrow" href="${authorHref(a.a[0])}">All articles</a></div></div>` : ''}
       </aside>
     </div></div>`;
+  }
+  // first view: end
+  function viewArticle(id, pre) {
+    const a = pre || byId.get(id);
+    if (!a) return viewNotFound();
+    show('article', a);
+    const rel = pre || a._rel ? [] : related(a);
+    const moreBy = a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
+    put(articleHtml(a, pre, rel, moreBy));
 
     mountArticleDoctrines(document.getElementById('article-doctrines'), a);
     // the questions on "Where scholars disagree" this article answers (scripts/build_scholar_debates.py)
@@ -1361,11 +1421,14 @@
   }
   // the cases for a page that only names and cites them: the full list if it is here, else the lighter one
   // how a case is cited: the U.S. Reports page when it is known (citUS, scripts/us_cites.py), or both that and the S. Ct. one
+  // first view: copy
   const usCit = c => /^\d+ U\.S\. \d+$/.test(c.citUS || '') ? c.citUS : c.cit || '';
   const bothCits = c => [...new Set([usCit(c), c.cit])].filter(Boolean).join(', ');
+  // first view: end
   const caseNames = () => window.SCOTUS ? loadData('scotus', 'SCOTUS') : loadData('scotus-lite', 'SCOTUS_LITE');
   /* Cases added from the Supreme Court Database (s: 1, scripts/add_scdb_cases.py) carry only the citation; the
      Library of Congress U.S. Reports PDF (vols. 1-576) and Justia links follow from it, as in build_extras.pl. */
+  // first view: copy
   function scdbLinks(S) {
     for (const c of (S && S.cases) || []) {
       if (c.s !== 1 || !c.cit) continue;
@@ -1377,6 +1440,7 @@
     }
     return S;
   }
+  // first view: end
   /* Ratings, vote models and the Statistics tab live in app-stats.js, loaded on first use. */
   let extLoading = null;
   function ext() {
@@ -1408,7 +1472,9 @@
     const ps = [...doc.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean);
     return (ps.length ? ps : [doc.body.textContent.trim()]).map(t => `<p>${esc(t)}</p>`).join('');
   }
+  // first view: copy
   const fmtDate = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+  // first view: end
   const fmtTime = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
   function topicOptions(selected) {
     return `<option value="">All topics</option>` + parents.map(p => `<optgroup label="${esc(p.name)}"><option value="${p.id}" ${selected === p.id ? 'selected' : ''}>All of ${esc(p.name)}</option>${childrenOf(p.id).map(c => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
@@ -1484,6 +1550,7 @@
   }
 
   /* ------------------------------------------------------------ supreme court */
+  // first view: copy
   const ERAS = [
     { id: 'roberts', name: 'Roberts Court', from: 2005, to: 9999 },
     { id: 'rehnquist', name: 'Rehnquist Court', from: 1986, to: 2005 },
@@ -1495,6 +1562,7 @@
     { id: 'marshall', name: 'Jay through Marshall Courts', from: 0, to: 1836 },
     { id: 'early', name: 'Before 1953', from: 0, to: 1953, hide: true }   // kept for older links
   ];
+  // first view: end
   /* caseById: every case by id, from the list the page has (the full scotus.js, or scotus-lite.js on a case page opened
      first); built again when a page brings a different list. */
   let caseById = null, caseByIdOf = null;
@@ -1612,8 +1680,10 @@
     app.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => go({ sort: b.dataset.sort })));
     bindPager(n => go({ page: n }));
   }
+  // first view: copy
   const topPct = m => { const v = Math.max(.01, (1 - m[1]) * 100); return v < 0.1 ? v.toFixed(2) : v.toFixed(1); };
   const impactTitle = m => m[3] ? `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'} (CourtListener citation data; decided after the Caselaw Access Project's data ends, so no PageRank)` : `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'}; citation PageRank in the top ${topPct(m)}% of American cases (Caselaw Access Project)`;
+  // first view: end
   function caseCard(c, m) {
     if (c.ru) return window.LexRulings.card(c.ru);
     const summary = c.ds || c.h || c.q || '';
@@ -1850,7 +1920,7 @@
      needs it (related decisions for a case the citation graph has none for), or by the next page that uses it. */
   function viewCaseLite(id, params) {
     const tk = routeToken, k = caseShard(id);
-    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!first) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     casePreview(id, params);
     const opt = (n, g) => loadData(n, g).catch(() => null);
     Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
@@ -1876,7 +1946,9 @@
      the Details box show, so that part is drawn at once. renderCase replaces it when the case list arrives and adds the
      tabs, Precedents, citing decisions and lists. The file is picked by the FNV-1a hash of the case id, as in the build
      script and the preload in index.html. Cases only on the current docket have no entry and keep the spinner. */
+  // first view: copy
   const caseShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  // first view: end
   /* One case's row of a site-wide file (votes, case-tags, sc-lower, issues, syllabi) in the shape of that file, from the
      case's own small file data/casex/<xx>.js (scripts/build_case_extras.py). The whole file is used when it is already
      loaded or when the small one can't be. */
@@ -1904,17 +1976,12 @@
     const k = caseShard(id);
     return loadData('circuit-sc/' + k, 'CSC_' + k).then(X => !X[id] ? [] : X[id].split(';').flatMap(g => { const [c, ids] = g.split(':'); return ids.split(',').map(i => [c, i]); }));
   }
-  function casePreview(id, params) {
-    const tk = routeToken, k = caseShard(id);
-    loadData('case/' + k, 'CASE_S_' + k).then(D => {
-      const c0 = D && D[id];
-      // stop if the reader moved on, the full page is already drawn, or the case is still pending (its page needs the docket)
-      if (!c0 || !c0.dec || tk !== routeToken || document.getElementById('case-article')) return;
-      const c = Object.assign({ id }, c0);
-      if (c.s === 1) scdbLinks({ cases: [c] });
-      const tab = (params && params.get('tab')) || '', m = c.m;
-      const era = c.y ? (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id : '';
-      app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}" id="case-preview" aria-busy="true">
+  // first view: copy
+  function casePreviewHtml(id, c0, tab) {
+    const c = Object.assign({ id }, c0), m = c.m;
+    if (c.s === 1) scdbLinks({ cases: [c] });
+    const era = c.y ? (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id : '';
+    return `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}" id="case-preview" aria-busy="true">
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${c.y ? `<span>/</span><a href="${hashFor('scotus', { era })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
@@ -1941,6 +2008,15 @@
         </dl></div>
       </aside>
     </div></div>`;
+  }
+  // first view: end
+  function casePreview(id, params) {
+    const tk = routeToken, k = caseShard(id);
+    loadData('case/' + k, 'CASE_S_' + k).then(D => {
+      const c0 = D && D[id];
+      // stop if the reader moved on, the full page is already drawn, or the case is still pending (its page needs the docket)
+      if (!c0 || !c0.dec || tk !== routeToken || document.getElementById('case-article')) return;
+      put(casePreviewHtml(id, c0, (params && params.get('tab')) || ''));
     }).catch(() => {});   // no small file: the spinner stays until the full page is drawn
   }
   /* Authorities tab data: one file per docket (scripts/build_authorities.py) */
@@ -5673,7 +5749,8 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
-    routeToken++;
+    if (routeToken++) first = null;   // only the address the page opened with
+    const drawn = !!first;
     const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', debates: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'district-courts': 'scotus', 'district-court': 'scotus', rulings: 'scotus', ruling: 'scotus', 'federal-claims': 'scotus', 'military-appeals': 'scotus', 'fisa-court': 'scotus', 'trade-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', appeals: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
@@ -5824,7 +5901,8 @@
       case 'about': location.replace('#/'); return;   // About & sources page removed (owner, Dec 6); credits stay on each page
       default: viewNotFound();
     }
-    pendingScroll = keepScroll ? y : null;   // applied again by withData once lazily loaded data has rendered
+    pendingScroll = keepScroll && !drawn ? y : null;   // applied again by withData once lazily loaded data has rendered
+    if (drawn) return;   // the reader may have scrolled the first view
     if (keepScroll) {
       // re-renders replace the page; restore the position now and again once the new content has laid out
       const restore = () => window.scrollTo({ top: Math.min(y, document.documentElement.scrollHeight - innerHeight), behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -6314,4 +6392,6 @@
   persistSaved();
   persistRead();
   route();
+  // a button pressed in the first view, before this file was there to answer it
+  { const b = window.LexFirst?.pressed; if (b) setTimeout(() => { if (b.isConnected) b.click(); }); }
 })();
