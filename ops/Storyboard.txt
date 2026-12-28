@@ -57,7 +57,7 @@ for that site. Change nothing here but the Status of your own items.
   Files: data/opinions_from_print/ only, plus PLANS/codex-opinion-text.md with the source and pages used for each case.
   Check: python scripts/text_check.py on each file; every opinion has the right author and kind. Claude Code publishes them with the
   "Opinion text repair" Action.
-  Status: not started
+  Status: PR #535 open. Eight repairs staged for publication. Long opinions spot-checked, two French passages flagged.
 - [Codex] codex/case-records: the votes and summaries PR 516 could not settle ("Not settled" in PLANS/duet-worker-team.md).
   Votes: settle these nine from the U.S. Reports page that lists who joined: Mireles v. Waco, Penn-Olin, Zatko, Seven-Up Bottling,
   Mitchell v. Forsyth, Humphrey v. Moore, Halbert v. Michigan, Collector v. Day, Lone Wolf v. Hitchcock. Then search the opinions on R2
