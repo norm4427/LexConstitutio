@@ -125,7 +125,6 @@ a.code-act:hover { color: var(--accent); }
 .code-case .tag .n { opacity: .9; font-size: 12.5px; }
 @media (max-width: 900px) { .code-cols { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-  .code-home, .code-body { padding-left: 16px; padding-right: 16px; }
   .usc-text { font-size: 16.5px; }
   .usc-b.d3 { margin-left: 2em; } .usc-b.d4 { margin-left: 2.6em; } .usc-b.d5, .usc-b.d6 { margin-left: 3.2em; }
   .code-hits li { flex-direction: column; gap: 2px; }

@@ -54,7 +54,7 @@
 .sx-row .sx-tx b { font-size: 15px; font-weight: 500; white-space: normal; overflow-wrap: anywhere; }
 .sx-list > li, .sx-row .sx-tx { min-width: 0; }
 @media (max-width: 700px) {
-  .sx-wrap { padding: 12px 14px 50px; }
+  .sx-wrap { padding: 12px 24px 50px; }
   .sx-refine { max-width: none; }
 }
 

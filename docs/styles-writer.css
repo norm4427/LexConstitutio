@@ -1,7 +1,8 @@
 /* Article writer (#/write, app-writer.js). Loaded by the module itself. */
 .wr, .wr-list-page { --wr-warn-bg: #fbecc8; --wr-warn: #7a4a00; --wr-paper: #fff; }
 [data-theme="dark"] .wr, [data-theme="dark"] .wr-list-page { --wr-warn-bg: #3a2c0c; --wr-warn: #f2c66b; --wr-paper: #1b1e25; }
-.wr-list-page { max-width: 900px; margin: 0 auto; padding: 0 0 48px; }
+.wr-list-page { max-width: var(--maxw); margin: 0 auto; padding: 0 24px 48px; }
+.wr-list-page > .page-head { padding-left: 0; padding-right: 0; }
 .wr-list-bar { margin: 4px 0 16px; }
 .wr-drafts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .wr-drafts li { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 12px 0; }

@@ -61,7 +61,7 @@
 .sx-ask.on, .sx-ask:hover { background: var(--bg-sunk); }
 @media (max-width: 640px) {
   .ra-head .ra-sub { font-size: 14px; }
-  .ra-wrap { padding: 12px 16px 50px; }
+  .ra-wrap { padding: 12px 24px 50px; }
   .ra-answer { border-top: 1px solid var(--line); padding: 12px 0 8px; }
   .ra-quotes { padding-left: 18px; }
   .ra-quotes q { font-size: 15px; }

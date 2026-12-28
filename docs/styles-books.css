@@ -49,4 +49,3 @@
 .book-head .gr-box { margin-right: 8px; }
 /* one row per topic on the overview: extra tiles collapse to zero height, so the row adapts to the window width */
 .bgrid.one-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
-.lec-filters .seg + .seg { margin-left: 8px; }
