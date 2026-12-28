@@ -3,7 +3,7 @@ on:
   push:
     branches: [duet/redesign-shots]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: shots
   cancel-in-progress: true
@@ -35,6 +35,10 @@ jobs:
       - run: cd cam/shots && npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
       - run: cd cam/shots && node shoot.mjs ../../site/docs out
         env: { LABEL: '${{ matrix.run.label }}' }
-      - uses: actions/upload-artifact@v4
+      - name: Put the pictures on their own throwaway branch
         if: always()
-        with: { name: 'shots-${{ matrix.run.label }}', path: cam/shots/out, retention-days: 5 }
+        env: { LABEL: '${{ matrix.run.label }}', T: '${{ github.token }}' }
+        run: |
+          cd cam/shots/out && git init -q -b pics && git add -A
+          git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "Scratch pictures: $LABEL"
+          git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "pics:refs/heads/duet/redesign-pics-$LABEL"

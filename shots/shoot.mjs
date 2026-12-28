@@ -49,7 +49,7 @@ const work = async () => {
       const a = await p.evaluate(audit);
       report.push({ name, ...a, cssFontBytes: bytes, errs });
       if (r.view) await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 80 });
-      else await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 78, fullPage: true, clip: { x: 0, y: 0, width: w, height: Math.min(a.h, r.max || (w < 600 ? 2600 : 2400)) } });
+      else await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 70, fullPage: true, clip: { x: 0, y: 0, width: w, height: Math.min(a.h, r.max || (w < 600 ? 2600 : 2400)) } });
     } catch (e) { report.push({ name, fail: String(e).slice(0, 300), errs }); }
     await c.close();
   }
