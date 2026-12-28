@@ -204,7 +204,7 @@ Article III vests judicial power in "one supreme Court" and "such inferior Court
 - Congress may not use jurisdictional rules to dictate the outcome of a particular case under existing law (*United States v. Klein*, 1872). Changing the underlying law and applying it to pending cases is permitted (*Bank Markazi v. Peterson*, 2016; *Patchak v. Zinke*, 2018).
 - Congress may not reopen final judgments (*Plaut*).
 - Jurisdictional restrictions may not themselves violate other provisions: equal protection, due process, or the Suspension Clause (*Boumediene v. Bush*, 2008).
-- Congress may assign some matters to non-Article III tribunals ("public rights"), but private-rights claims of the kind traditionally tried at common law require an Article III court (*Stern v. Marshall*, 2011; *Oil States*, 2018). When such claims seek civil penalties resembling common-law suits, the Seventh Amendment requires a jury (*SEC v. Jarkesy*, 2024).
+- Congress may assign some matters to non-Article III tribunals ("public rights"), but private-rights claims of the kind traditionally tried at common law require an Article III court (*Stern v. Marshall*, 2011; *Oil States*, 2018). When such claims seek civil penalties resembling common-law suits, the Seventh Amendment requires a jury (*SEC v. Jarkesy*, 2024). An agency may still issue a forfeiture order without a jury when the order does not oblige anyone to pay until the government wins an enforcement suit (*FCC v. AT&T*, 2026).
 
 !cases
 Ex parte McCardle | 1869 | Congress may withdraw appellate jurisdiction over a pending appeal.
@@ -349,7 +349,7 @@ Section 5 of the Fourteenth Amendment (with § 2 of the Thirteenth and Fifteenth
 
 **Private conduct.** Section 5 reaches state action, not private conduct (*Civil Rights Cases*, 1883; *United States v. Morrison*, 2000). The Thirteenth Amendment, by contrast, reaches private "badges and incidents of slavery" (*Jones v. Alfred H. Mayer Co.*, 1968).
 
-**Fifteenth Amendment.** *South Carolina v. Katzenbach* (1966) upheld the Voting Rights Act's preclearance regime under a "rational means" standard. *Shelby County v. Holder* (2013) held the coverage formula unconstitutional because it rested on decades-old data, invoking the "equal sovereignty" of the states.
+**Fifteenth Amendment.** *South Carolina v. Katzenbach* (1966) upheld the Voting Rights Act's preclearance regime under a "rational means" standard. *Louisiana v. Callais* (2026) read § 2 of the Act narrowly, applying *Boerne*'s congruence and proportionality to laws enforcing the Fifteenth Amendment too. *Shelby County v. Holder* (2013) held the coverage formula unconstitutional because it rested on decades-old data, invoking the "equal sovereignty" of the states.
 
 **Section 3.** In *Trump v. Anderson* (2024), the Court held that states may not enforce Section 3's insurrection disqualification against federal officeholders and candidates; enforcement rests with Congress.
 
@@ -372,7 +372,7 @@ Jones v. Alfred H. Mayer Co. | 1968 | Thirteenth Amendment reaches private housi
 
 ## other-powers | E. Other powers
 - **Bankruptcy** (uniform laws): includes a limited exception to state sovereign immunity (*Katz*). Uniformity forbids private-debtor-specific laws (*Railway Labor Executives' Ass'n v. Gibbons*, 1982).
-- **Naturalization**: Congress has plenary authority over the rules for citizenship by naturalization, and broad immigration power as an incident of sovereignty (*Chae Chan Ping*, 1889). Birthright citizenship flows from the Fourteenth Amendment's Citizenship Clause (*Wong Kim Ark*, 1898), not Article I.
+- **Naturalization**: Congress has plenary authority over the rules for citizenship by naturalization, and broad immigration power as an incident of sovereignty (*Chae Chan Ping*, 1889). Birthright citizenship flows from the Fourteenth Amendment's Citizenship Clause (*Wong Kim Ark*, 1898), not Article I. It covers children born here to parents who are in the country unlawfully or temporarily (*Trump v. Barbara*, 2026).
 - **Intellectual property**: patents and copyrights "for limited Times" to "promote the Progress of Science and useful Arts." Congress gets wide latitude on duration (*Eldred v. Ashcroft*, 2003, upholding the twenty-year copyright extension).
 - **War and military powers**: declaring war, raising armies, regulating the land and naval forces, calling forth the militia. These support broad wartime economic regulation (*Woods v. Cloyd W. Miller Co.*, 1948, rent control after the war) and military justice systems.
 - **Treaty power**: treaties may address matters beyond Article I, but must be construed to avoid displacing traditional state criminal law absent a clear statement (*Bond v. United States*, 2014). Treaties cannot override constitutional rights (*Reid v. Covert*, 1957).

@@ -56,7 +56,7 @@ Graham v. Richardson | 1971 | State alienage classifications are suspect.
 
 **Nonmarital children** ("illegitimacy"): classifications must be substantially related to an important interest (*Clark v. Jeter*, 1988).
 
-**Transgender status.** *United States v. Skrmetti* (2025) upheld Tennessee's ban on certain medical treatments for transgender minors under rational-basis review. The majority characterized the law as classifying by age and medical use, not by sex or transgender status. The Court did not decide whether transgender status is a quasi-suspect class.
+**Transgender status.** *United States v. Skrmetti* (2025) upheld Tennessee's ban on certain medical treatments for transgender minors under rational-basis review. The majority characterized the law as classifying by age and medical use, not by sex or transgender status. The Court did not decide whether transgender status is a quasi-suspect class. *West Virginia v. B.P.J.* and *Little v. Hecox* (2026), decided together, upheld laws limiting women's and girls' school sports to biological females. The Court treated them as sex classifications that passed intermediate scrutiny, and again left open the level of scrutiny for transgender status.
 
 !cases
 Craig v. Boren | 1976 | Intermediate scrutiny for sex classifications.
@@ -92,7 +92,7 @@ Federal Communications Commission v. Beach Communications, Inc. | 1993 | Any con
 - **Remedial programs** require a strong basis in evidence of specific identified discrimination by the government unit. Societal discrimination does not suffice.
 - **Higher education.** *Bakke* (1978) and *Grutter v. Bollinger* (2003) permitted race as a "plus" factor for diversity. *Students for Fair Admissions v. Harvard* (2023) held that Harvard's and UNC's programs fail strict scrutiny: they lacked measurable objectives, used race negatively and as a stereotype, and had no logical end point. Applicants may still discuss how race affected their lives, so long as the institution treats each as an individual.
 - **K-12 assignment.** *Parents Involved* (2007) struck racial balancing in student assignment.
-- **Districting.** Race may not predominate in drawing districts without satisfying strict scrutiny (*Shaw v. Reno*, 1993; *Miller v. Johnson*, 1995). Compliance with Voting Rights Act § 2 has been assumed to be a compelling interest (*Allen v. Milligan*, 2023, applying *Gingles*). § 2 litigation is evolving; check the current Term.
+- **Districting.** Race may not predominate in drawing districts without satisfying strict scrutiny (*Shaw v. Reno*, 1993; *Miller v. Johnson*, 1995). The Court long assumed that compliance with Voting Rights Act § 2 is a compelling interest. *Louisiana v. Callais* (2026) held that § 2 did not justify Louisiana's race-based district, and that § 2 "imposes liability only when the evidence supports a strong inference that the State intentionally drew its districts to afford minority voters less opportunity because of their race." It also changed the *Gingles* test: a plaintiff's illustrative maps may not use race as a districting criterion and must meet the state's legitimate goals, including political ones, and proof of bloc voting must control for party.
 
 **Sexual orientation.** The Court has not designated it a suspect class. Rights claims have succeeded under due process combined with equal protection (*Lawrence*, 2003; *Obergefell*, 2015).
 
@@ -187,6 +187,8 @@ Dobbs v. Jackson Women's Health Organization | 2022 | No constitutional right to
 - *McDonald* (2010) incorporated it.
 - *New York State Rifle & Pistol Ass'n v. Bruen* (2022) rejected means-end scrutiny and extended the right to public carry. When the text covers conduct, the government must show the regulation is consistent with the nation's historical tradition of firearm regulation, through "relevantly similar" analogues judged by *how* and *why* they burden the right.
 - *United States v. Rahimi* (2024) upheld disarming people subject to domestic-violence restraining orders. The historical inquiry seeks principles, not a "historical twin."
+- *Wolford v. Lopez* (2026) struck down Hawaii's rule that a licensed gun owner may not carry on private property open to the public without the owner's express permission.
+- *United States v. Hemani* (2026) held that 18 U.S.C. § 922(g)(3), the ban on guns for unlawful drug users, could not be applied to a man who kept a gun at home and used marijuana; laws about "habitual drunkards" were not close enough.
 
 !test Second Amendment (Bruen / Rahimi)
 1. Does the plain text cover the individual's conduct? Ask whether the person is among "the people," whether the item is an "arm," and whether the conduct is keeping or bearing.
@@ -246,7 +248,7 @@ Moody v. NetChoice, LLC | 2024 | Platforms' content moderation is protected edit
 ## content | B. Content-based versus content-neutral regulation
 **Content-based** laws target speech based on its communicative content: its topic, idea or message. They are presumptively unconstitutional and must satisfy strict scrutiny, meaning narrow tailoring to a compelling interest by the least restrictive means (*Reed v. Town of Gilbert*, 2015). A law is content-based on its face if it defines regulated speech by subject matter or by function or purpose. A facially neutral law is content-based if it cannot be justified without reference to content or was adopted because of disagreement with the message. Location-based sign rules are content-neutral even if they require reading the sign (*City of Austin v. Reagan National Advertising*, 2022).
 
-**Viewpoint discrimination** is the most egregious form and is nearly always invalid, even in nonpublic forums and for trademarks (*Matal v. Tam*, 2017; *Iancu v. Brunetti*, 2019; *Rosenberger*, 1995).
+**Viewpoint discrimination** is the most egregious form and is nearly always invalid, even in nonpublic forums and for trademarks (*Matal v. Tam*, 2017; *Iancu v. Brunetti*, 2019; *Rosenberger*, 1995). *Chiles v. Salazar* (2026) applied this to licensed professionals: Colorado's ban on conversion therapy for minors, as applied to a counselor's talk therapy, regulates speech by viewpoint and needs rigorous scrutiny.
 
 **Content-neutral** time, place and manner rules are valid if they are narrowly tailored to a significant government interest and leave open ample alternative channels (*Ward v. Rock Against Racism*, 1989). Narrow tailoring here does *not* require the least restrictive means, only that the law not burden substantially more speech than necessary. *McCullen v. Coakley* (2014) struck down a thirty-five-foot abortion-clinic buffer zone as insufficiently tailored.
 
@@ -356,7 +358,7 @@ Central Hudson Gas & Electric Corp. v. Public Service Commission of New York | 1
 
 **Students.** Students do not "shed their constitutional rights… at the schoolhouse gate." Schools may restrict speech that would materially and substantially disrupt (*Tinker v. Des Moines*, 1969). Further allowances cover lewd speech (*Fraser*), school-sponsored expression (*Hazelwood*), and promotion of illegal drugs (*Morse v. Frederick*). Off-campus speech receives more protection (*Mahanoy Area School District v. B.L.*, 2021).
 
-**Campaign finance.** *Buckley v. Valeo* (1976) distinguished contributions, where limits are permissible to prevent quid pro quo corruption or its appearance, from expenditures, where limits get strict scrutiny and generally fail. *Citizens United v. FEC* (2010) struck limits on independent expenditures by corporations and unions. *McCutcheon* (2014) struck aggregate contribution limits, and *FEC v. Cruz* (2022) struck a limit on repaying candidate loans. Disclosure requirements receive "exacting scrutiny" (*Americans for Prosperity Foundation v. Bonta*, 2021, requiring narrow tailoring).
+**Campaign finance.** *Buckley v. Valeo* (1976) distinguished contributions, where limits are permissible to prevent quid pro quo corruption or its appearance, from expenditures, where limits get strict scrutiny and generally fail. *Citizens United v. FEC* (2010) struck limits on independent expenditures by corporations and unions. *McCutcheon* (2014) struck aggregate contribution limits, and *FEC v. Cruz* (2022) struck a limit on repaying candidate loans. *National Republican Senatorial Committee v. FEC* (2026) struck the limits on what parties may spend in coordination with their candidates. Disclosure requirements receive "exacting scrutiny" (*Americans for Prosperity Foundation v. Bonta*, 2021, requiring narrow tailoring).
 
 **Compelled speech and association.** The government may not compel affirmation of beliefs (*West Virginia v. Barnette*, 1943, the flag salute; *Wooley v. Maynard*, 1977), require speakers to host messages (*Hurley*, 1995), or compel the creation of expressive products contrary to the speaker's message (*303 Creative LLC v. Elenis*, 2023). Compelled factual disclosures in commercial advertising get relaxed review (*Zauderer*), but not in other settings (*NIFLA v. Becerra*, 2018). Expressive associations may exclude members when inclusion would significantly burden their message (*Boy Scouts v. Dale*, 2000).
 
@@ -424,7 +426,7 @@ Hosanna-Tabor Evangelical Lutheran Church and School v. EEOC | 2012 | Ministeria
 - **Delegating governmental power** to religious bodies (*Larkin v. Grendel's Den*).
 - Historical **hallmarks of establishment**: government control over doctrine and personnel, mandatory attendance, financial support of a church, using religious bodies for civil functions, punishing dissenters, and restricting worship.
 
-**Funding.** Aid flowing to religious schools through genuine and independent private choice is permitted (*Zelman v. Simmons-Harris*, 2002). Once a state funds private schools, excluding religious ones violates free exercise (*Carson*). Direct aid must be neutral and secular in use (*Mitchell v. Helms*, 2000, plurality).
+**Funding.** Aid flowing to religious schools through genuine and independent private choice is permitted (*Zelman v. Simmons-Harris*, 2002). Once a state funds private schools, excluding religious ones violates free exercise (*Carson*). Direct aid must be neutral and secular in content (*Mitchell v. Helms*, 2000, plurality), and under Justice O'Connor's concurrence, whose vote was needed for the result, it may not actually be diverted to religious use.
 
 !test Establishment Clause after Kennedy v. Bremerton
 1. Does the practice fit within historical practices and understandings at the founding (legislative prayer, ceremonial deism, longstanding monuments)?
@@ -488,7 +490,7 @@ Work every constitutional problem through the same sequence. The early steps eli
 - **Structure protects liberty.** Federalism and separation of powers are not just allocations of authority. They are designed to protect individuals by diffusing power (*Bond v. United States*, 2011: individuals may raise federalism claims; *Free Enterprise Fund*).
 - **Rights generally require state action,** but Congress can reach private conduct through other powers, notably the Commerce Clause and the Thirteenth Amendment.
 - **The level of scrutiny usually decides the case,** so the fight is often over classification and framing. Is the law sex-based or age-based? Is the right "marriage," or a more specific claim?
-- **Facial versus as-applied.** A facial challenge must show the law is unconstitutional in all or a substantial number of its applications. That is the *Salerno* standard; overbreadth applies in speech cases (*Moody v. NetChoice*, 2024). As-applied challenges are narrower and favored.
+- **Facial versus as-applied.** A facial challenge must show the law is unconstitutional in all of its applications. That is the *Salerno* standard. In speech cases, overbreadth asks only whether a substantial number of applications are unconstitutional, judged against the law's plainly legitimate sweep (*Moody v. NetChoice*, 2024). As-applied challenges are narrower and favored.
 - **Remedies are distinct from rights.**
   - *Severability*: courts excise the invalid provision if the rest can function (*Seila Law*; *Barr v. AAPC*, 2020).
   - Universal injunctions are generally unavailable (*Trump v. CASA*, 2025).

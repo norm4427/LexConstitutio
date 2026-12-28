@@ -352,7 +352,8 @@ def main():
     both = sorted(named & alt)
 
     def rec(info, c):
-        r = [c['id'] if c else None, info['name'], info.get('cite') or (norm_cite(c['cit']) if c and c.get('cit') else '') or '',
+        site = next((u for u in (norm_cite((c or {}).get(k) or '') for k in ('citUS', 'cit')) if u), '')   # the site's U.S. cite; Wikipedia's list has slips
+        r = [c['id'] if c else None, info['name'], site or info.get('cite') or '',
              (cyear(c) if c else None) or info.get('year')]
         return r
     stt = open('docs/data/stats.js', encoding='utf-8').read()

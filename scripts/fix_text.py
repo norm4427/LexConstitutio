@@ -227,6 +227,7 @@ TYPOS = {
     'dealers in that ease were independent': 'dealers in that case were independent',
     'CHAKTER OF RHODE': 'CHARTER OF RHODE',
     'Whereas ivee have been': 'Whereas wee have been',
+    'Wisconsin Bell, Inc. cv. United States': 'Wisconsin Bell, Inc. v. United States',
 }
 
 

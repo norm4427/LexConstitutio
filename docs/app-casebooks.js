@@ -328,7 +328,7 @@
     const d = load(), inB = d.books.filter(b => b.items.some(x => x.c === cid));
     return `${d.books.length ? `<div class="cb-pop-h">Your casebooks</div><ul>${d.books.map(b => `<li><label><input type="checkbox" data-b="${esc(b.id)}"${inB.includes(b) ? ' checked' : ''}> <span>${esc(b.name)}</span><em>${casesIn(b).length}</em></label></li>`).join('')}</ul>` : '<p class="cb-pop-empty">You have no casebooks yet.</p>'}
       <form class="cb-pop-new"><input class="input" placeholder="New casebook name" aria-label="New casebook name" maxlength="120"><button class="btn btn-primary btn-sm" type="submit">Create</button></form>
-      <a class="cb-pop-all" href="#/casebooks">Open my casebooks →</a>`;
+      <a class="cb-pop-all" href="#/casebooks">Open my casebooks</a>`;
   }
   const booksWith = cid => load().books.filter(b => b.items.some(x => x.c === cid)).length;
   // wires the checkboxes and the new-casebook form; done() runs after any change
