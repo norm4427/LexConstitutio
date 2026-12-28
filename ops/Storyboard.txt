@@ -68,6 +68,7 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
 - Sixth Circuit local rules (branch duet/federal-rules-ca6, source notes so far; no PR yet).
+- court rulings on regulations, second batch (branch duet/reg-treatment-b2, PLANS/duet-reg-treatment.md; PR open for review).
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
