@@ -1,5 +1,5 @@
 {
- "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py. dec: decision dates that were the argument date, a later decision or a misprint, from the Supreme Court Database. set: other fields of a record corrected by hand (Sharp v. Murphy was argued as Carpenter v. Murphy and still read as undecided).",
+ "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py. dec: decision dates that were the argument date, a later decision or a misprint, from the Supreme Court Database (Regents v. Bakke: the U.S. Reports, 438 U.S. 265). set: other fields of a record corrected by hand (Sharp v. Murphy was argued as Carpenter v. Murphy and still read as undecided).",
  "cit": {
   "1972/71-1476": [
    "412 U.S. 772",
@@ -111,6 +111,7 @@
   ]
  },
  "dec": {
+  "1979/76-811": "1978-06-28",
   "1940-1955/326us501": "1946-01-07",
   "1959/549": "1960-06-20",
   "1960/43": "1960-11-21",

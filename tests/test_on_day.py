@@ -26,7 +26,7 @@ class OnDay(unittest.TestCase):
 
     def test_decision_dates(self):
         """A case decided in the fact's year, in the fact's month, was decided on that day (or the fact is about another step)."""
-        other = {'07-30', '12-17', '05-11', '06-28', '09-11', '11-17', '11-19', '12-11', '07-29'}     # arguments and other steps
+        other = {'07-30', '12-17', '05-11', '09-11', '11-17', '11-19', '12-11', '07-29'}     # arguments and other steps
         for day, (year, fact, *_) in self.facts.items():
             for _, kind, i in B.LINK.findall(fact):
                 dec = self.cases[i].get('dec', '') if kind == 'case' else ''
