@@ -389,7 +389,7 @@
     const hash = location.hash;
     app.innerHTML = `<div class="fade-in"><div class="article article-wide sm-page"><div>
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Scholarship map</span></div>
-      <h1>Scholarship map</h1>
+      <h1 class="own">Scholarship map</h1>
       <p class="sm-intro">One map of the articles, Supreme Court cases, scholars and clauses of the Constitution around whatever you pick. Choose something to centre the map on, then tap any point to move there.</p>
       <div class="sm-pick"><input class="sm-search" type="search" placeholder="Find an article, case, scholar or clause" aria-label="Find an article, case, scholar or clause" autocomplete="off"><ul class="sm-results" hidden></ul></div>
       <div id="sm-body"><p class="muted-line"><span class="spinner sm"></span> Loading the map…</p></div>

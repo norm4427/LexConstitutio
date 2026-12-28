@@ -24,5 +24,6 @@ blockquote, tr, figure, .card, .dc-path li, .cmp2-row, .is-item { break-inside: 
 table { width: 100%; }
 .table-wrap, .usc-table-wrap, .usc-table { overflow: visible !important; }
 #app a { color: inherit; }
+#app .on { background: none !important; font-weight: 700; }
 /* where it came from: app.js puts the address here just before printing */
 #app::after { content: attr(data-print); display: block; margin-top: 22px; padding-top: 8px; border-top: 1px solid #bbb; font: 9pt/1.4 var(--sans); color: #444; overflow-wrap: anywhere; }

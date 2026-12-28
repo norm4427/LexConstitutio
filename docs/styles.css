@@ -86,7 +86,6 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .topsearch kbd { font: 500 11px var(--sans); color: var(--ink-3); border: 1px solid var(--line-2); border-radius: var(--r); padding: 1px 6px; }
 .topnav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .topnav a { padding: 7px 12px; border-radius: var(--r); color: var(--ink-2); font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
-.topnav a:hover { background: var(--bg-sunk); color: var(--ink); }
 .pill { font-size: 12.5px; font-weight: 600; background: var(--accent); color: var(--on-accent); border-radius: var(--r); padding: 0 6px; min-width: 18px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pill[data-zero="1"] { background: var(--line-2); color: var(--ink-2); }
 .icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); border: 1px solid var(--line-2); background: transparent; cursor: pointer; color: var(--ink-2); }
@@ -227,7 +226,9 @@ mark { background: #ffe9a3; color: #1d1a10; padding: 0 1px; }
 /* ------------------------------------------------------------ article page */
 .article { max-width: var(--maxw); margin: 0 auto; padding: 26px 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 52px; align-items: start; }
 .article > * { min-width: 0; }
+.author-card { border-top: 0; padding-top: 0; }
 .article h1 { font: 400 29px/1.25 var(--serif); margin: 4px 0 10px; text-wrap: balance; }
+.article h1.own { font: 600 27px/1.25 var(--sans); }
 .article .byline { font-size: 16px; color: var(--ink-2); margin-bottom: 4px; }
 .article .byline a { color: var(--accent); }
 .article .byline a:hover { text-decoration: underline; }

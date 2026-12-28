@@ -69,7 +69,7 @@ a.done .syl-wn { color: var(--accent); }
 .syl-stats b { font: 600 14.5px/1.5 var(--sans); color: var(--ink); margin-right: 4px; }
 .syl-stats span { font: 400 14.5px/1.5 var(--sans); color: var(--ink-2); }
 .syl-sec { margin-top: 38px; }
-.syl-sec > h2 { font: 600 19.5px/1.2 var(--sans); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.syl-sec > h2 { font: 600 19.5px/1.2 var(--sans); margin: 0 0 14px; }
 .syl-note { color: var(--ink-3); font-size: 14px; margin: -4px 0 14px; }
 .syl-weeks { border-top: 1px solid var(--line); list-style: none; margin: 0; padding: 0 0; overflow: hidden; }
 .syl-weeks li + li { border-top: 1px solid var(--line); }
