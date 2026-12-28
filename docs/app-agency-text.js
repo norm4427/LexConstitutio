@@ -136,7 +136,7 @@
       hint: 'A name, 2023-0465, or words such as police report', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Conn. Freedom of Info. Comm’n',
       no: r => r[4], site: 'portal.ct.gov', file: "Commission's copy", scan: "This text was read from a picture of the pages and has some misread letters, so check a quotation against the Commission's copy.",
       later: "This page doesn't show what a court did next. The decisions of 1986 to 2011 are on the Commission's own site. Private addresses and telephone numbers are left out." },
-    cawater: { tab: 'California water', state: true, dated: true, wait: true, title: 'California water board decisions', years: true, home: 'https://www.waterboards.ca.gov/board_decisions/adopted_orders/', by: 'California State Water Resources Control Board', sum: 'Summary',
+    cawater: { tab: 'California water', state: true, dated: true, title: 'California water board decisions', years: true, home: 'https://www.waterboards.ca.gov/board_decisions/adopted_orders/', by: 'California State Water Resources Control Board', sum: 'Summary',
       intro: n => `Find and read ${n} decisions and orders of California's State Water Resources Control Board and its predecessors on water rights since the 1920s and on water quality since 1970.`,
       hint: 'A name, Decision 1485, WR 95-10, or words such as Mono Lake', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Cal. State Water Res. Control Bd.',
       no: r => r[4], site: 'waterboards.ca.gov', file: "Board's PDF", scan: "This text was read from a picture of typed pages and has some misread letters, so check a quotation against the Board's PDF.",
