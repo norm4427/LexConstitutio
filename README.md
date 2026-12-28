@@ -258,6 +258,10 @@ python scripts/build_opinions.py --syllabi   # syllabus/headnotes from the cache
 python scripts/crs_fetch.py           # caches CRS Legal Sidebars (public domain) from EveryCRSReport in data/raw/crs/
 python scripts/flashcards_fetch.py     # caches Oyez case details (facts, conclusion, vote) in data/raw/oyez/cases/
 perl scripts/build_flashcards.pl       # writes flashcards.js (run after build_extras.pl and build_advanced.pl)
+python scripts/summary_fixes.py [--check|--quotes]   # checked corrections to Oyez's case lines and questions (data/summary_fixes.json), in scotus.js and every copy; run after build_extras.pl
+python scripts/flashcard_fixes.py      # checked corrections to flashcard votes, rulings and "Importance" texts (data/flashcard_fixes.json); run after build_flashcards.pl and summary_fixes.py
+python scripts/sync_case_cites.py      # amicus and overruled lists take each case's U.S. Reports page from scotus.js
+python scripts/worker_batches.py questions /tmp/round   # batches for the checking workers in .claude/agents/, with planted errors to score them (PLANS/duet-worker-team.md); scripts/case_lookup.py is what they look cases up with
 perl scripts/flag_reviews.pl           # confirms book reviews via Open Library so they leave the article rankings
 bash scripts/books_impact.sh && perl scripts/books_impact_merge.pl   # citation counts for books (Books tab only)
 python scripts/books_enrich.py          # fills missing book fields: publisher and cover (Open Library), notes (books_notes.tsv), reviews (index and OpenAlex), citation counts (OpenAlex)

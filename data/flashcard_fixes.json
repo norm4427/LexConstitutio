@@ -1,0 +1,1663 @@
+{
+ "about": "Corrections to docs/data/flashcards.js, applied by scripts/flashcard_fixes.py after build_flashcards.pl. An empty \"to\" takes the line off the card. \"votes\": the vote and author line, from docs/data/votes.js (the opinion PDFs and the Supreme Court Database). \"importance\": what is kept of an \"Importance\" text that was cut off mid-sentence, was about another case, or carried stray footnote numbers. \"rulings\": sentences of the Ruling paragraph (adapted from Oyez) that were wrong, garbled or left over from cutting; an empty \"to\" takes the sentence out.",
+ "votes": {
+  "1900-1940/268us652": {
+   "case": "Gitlow v. New York",
+   "to": "Vote: 7–2"
+  },
+  "1955/701": {
+   "case": "Reid v. Covert",
+   "to": "Vote: 6–2"
+  },
+  "1970/444": {
+   "case": "Moore v. Charlotte-Mecklenburg Board of Education",
+   "to": "Vote: 9–0 · per curiam"
+  },
+  "2003/02-1674": {
+   "case": "McConnell v. Federal Election Commission",
+   "to": "Vote: 5–4 · majority opinion by John Paul Stevens and Sandra Day O’Connor (Titles I and II)"
+  },
+  "2009/08-351": {
+   "case": "Alvarez v. Smith",
+   "to": "Vote: 8–1 · majority opinion by Stephen G. Breyer"
+  },
+  "2010/09-530": {
+   "case": "National Aeronautics and Space Administration v. Nelson",
+   "to": "Vote: 8–0 · majority opinion by Samuel A. Alito, Jr."
+  },
+  "2010/09-5801": {
+   "case": "Flores-Villar v. United States",
+   "to": "Affirmed by an equally divided Court (4–4)"
+  },
+  "2011/11-393": {
+   "case": "National Federation of Independent Business v. Sebelius",
+   "to": "Vote: 5–4 · majority opinion by John G. Roberts, Jr."
+  },
+  "2013/12-315": {
+   "case": "Air Wisconsin Airlines Corp. v. Hoeper",
+   "to": "Vote: 6–3 · majority opinion by Sonia Sotomayor"
+  },
+  "2013/12-536": {
+   "case": "McCutcheon v. Federal Election Commission",
+   "to": "Vote: 5–4 · opinion by John G. Roberts, Jr."
+  },
+  "2013/12-872": {
+   "case": "Madigan v. Levin",
+   "to": ""
+  },
+  "2013/13-551": {
+   "case": "Tolan v. Cotton",
+   "to": "Vote: 9–0 · per curiam"
+  },
+  "2015/14-915": {
+   "case": "Friedrichs v. California Teachers Association",
+   "to": "Affirmed by an equally divided Court (4–4)"
+  },
+  "2015/15-674": {
+   "case": "United States v. Texas",
+   "to": "Affirmed by an equally divided Court (4–4)"
+  },
+  "2016/15-1111": {
+   "case": "Bank of America Corp. v. City of Miami",
+   "to": "Vote: 5–3 · majority opinion by Stephen G. Breyer"
+  },
+  "2016/15-118": {
+   "case": "Hernandez v. Mesa",
+   "to": "Vote: 5–3 · per curiam"
+  },
+  "2016/15-1191": {
+   "case": "Sessions v. Morales-Santana",
+   "to": "Vote: 8–0 · majority opinion by Ruth Bader Ginsburg"
+  },
+  "2016/15-1293": {
+   "case": "Matal v. Tam",
+   "to": "Vote: 8–0 · majority opinion by Samuel A. Alito, Jr."
+  },
+  "2016/16-1023": {
+   "case": "North Carolina v. Covington",
+   "to": "Vote: 9–0 · per curiam"
+  },
+  "2017/16-1423": {
+   "case": "Ortiz v. United States",
+   "to": "Vote: 7–2 · majority opinion by Elena Kagan"
+  },
+  "2018/18-966": {
+   "case": "Department of Commerce v. New York",
+   "to": "Vote: 5–4 · majority opinion by John G. Roberts, Jr."
+  },
+  "2019/19-631": {
+   "case": "Barr v. American Association of Political Consultants Inc.",
+   "to": "Vote: 6–3 · opinion by Brett M. Kavanaugh"
+  },
+  "2019/19-7": {
+   "case": "Seila Law LLC v. Consumer Financial Protection Bureau",
+   "to": "Vote: 5–4 · majority opinion by John G. Roberts, Jr."
+  },
+  "2020/19-422": {
+   "case": "Collins v. Yellen",
+   "to": "Vote: 7–2 · majority opinion by Samuel A. Alito, Jr."
+  },
+  "2020/20-366": {
+   "case": "Trump v. New York",
+   "to": "Vote: 6–3 · per curiam"
+  },
+  "2021/21-463": {
+   "case": "Whole Woman's Health v. Jackson",
+   "to": "Vote: 5–4 · majority opinion by Neil M. Gorsuch"
+  },
+  "2021/21-588": {
+   "case": "United States v. Texas",
+   "to": ""
+  }
+ },
+ "importance": {
+  "1850-1900/60us393": {
+   "case": "Dred Scott v. Sandford",
+   "to": ""
+  },
+  "1900-1940/261us525": {
+   "case": "Adkins v. Children's Hospital of D. C.",
+   "to": "In West Coast Hotel, the Court overruled its 1923 decision in Adkins v. Children's Hospital."
+  },
+  "1900-1940/272us365": {
+   "case": "Village of Euclid v. Ambler Realty Company",
+   "to": ""
+  },
+  "1900-1940/274us357": {
+   "case": "Whitney v. California",
+   "to": ""
+  },
+  "1900-1940/283us697": {
+   "case": "Near v. Minnesota ex rel. Olson",
+   "to": "Known for: Injunction against newspaper publication is an invalid prior restraint."
+  },
+  "1900-1940/299us304": {
+   "case": "United States v. Curtiss-Wright Export Corporation",
+   "to": ""
+  },
+  "1900-1940/307us433": {
+   "case": "Coleman v. Miller",
+   "to": ""
+  },
+  "1940-1955/316us455": {
+   "case": "Betts v. Brady",
+   "to": ""
+  },
+  "1940-1955/333us203": {
+   "case": "Illinois ex rel. McCollum v. Board of Ed. of School Dist. No. 71, Champaign County",
+   "to": ""
+  },
+  "1940-1955/336us106": {
+   "case": "Railway Express Agency, Inc. v. New York",
+   "to": ""
+  },
+  "1957/177": {
+   "case": "Cicenia v. Lagay",
+   "to": ""
+  },
+  "1957/178": {
+   "case": "Crooker v. California",
+   "to": ""
+  },
+  "1960/11": {
+   "case": "Gallagher v. Crown Kosher Super Market of Massachusetts, Inc.",
+   "to": ""
+  },
+  "1960/236": {
+   "case": "Mapp v. Ohio",
+   "to": ""
+  },
+  "1961/554": {
+   "case": "Robinson v. California",
+   "to": ""
+  },
+  "1961/78": {
+   "case": "Goldblatt v. Town of Hempstead",
+   "to": ""
+  },
+  "1962/142": {
+   "case": "School District of Abington Township, Pennsylvania v. Schempp",
+   "to": ""
+  },
+  "1962/155": {
+   "case": "Gideon v. Wainwright",
+   "to": "Two years later, the Court expanded the right to counsel in non-capital cases as well."
+  },
+  "1962/526": {
+   "case": "Sherbert v. Verner",
+   "to": "In the 1990 decision Employment Division v. Smith, the Supreme Court attempted to reconcile its various standards for evaluating Free Exercise Clause challenges, limiting the heightened scrutiny of Sherbert v. Verner to a specific context and outlining a lower level of scrutiny for many other government actions."
+  },
+  "1964/4": {
+   "case": "Garrison v. Louisiana",
+   "to": ""
+  },
+  "1965/759": {
+   "case": "Miranda v. Arizona",
+   "to": ""
+  },
+  "1967/35": {
+   "case": "Katz v. United States",
+   "to": ""
+  },
+  "1971/70-110": {
+   "case": "Wisconsin v. Yoder",
+   "to": "Known for: Amish exempted from compulsory schooling past eighth grade."
+  },
+  "1971/70-85": {
+   "case": "Branzburg v. Hayes",
+   "to": ""
+  },
+  "1972/71-1694": {
+   "case": "Frontiero v. Richardson",
+   "to": "Four Justices in Frontiero v. Richardson, were prepared to find sex a suspect classification."
+  },
+  "1973/72-617": {
+   "case": "Gertz v. Robert Welch Inc.",
+   "to": "Known for: Private-figure defamation standards."
+  },
+  "1977/77-528": {
+   "case": "Federal Communications Commission v. Pacifica Foundation",
+   "to": ""
+  },
+  "1982/81-1020": {
+   "case": "Exxon Corporation v. Eagerton",
+   "to": ""
+  },
+  "1984/83-1035": {
+   "case": "Tennessee v. Garner",
+   "to": ""
+  },
+  "1991/90-6113": {
+   "case": "White v. Illinois",
+   "to": ""
+  },
+  "1996/95-1853": {
+   "case": "Clinton v. Jones",
+   "to": "Known for: No immunity from civil suit over unofficial conduct."
+  },
+  "2001/00-8452": {
+   "case": "Atkins v. Virginia",
+   "to": ""
+  },
+  "2002/02-516": {
+   "case": "Gratz v. Bollinger",
+   "to": ""
+  },
+  "2004/03-633": {
+   "case": "Roper v. Simmons",
+   "to": ""
+  },
+  "2006/05-380": {
+   "case": "Gonzales v. Carhart",
+   "to": ""
+  },
+  "2008/07-1015": {
+   "case": "Ashcroft v. Iqbal",
+   "to": ""
+  },
+  "2008/07-1529": {
+   "case": "Montejo v. Louisiana",
+   "to": ""
+  },
+  "2008/07-513": {
+   "case": "Herring v. United States",
+   "to": ""
+  },
+  "2008/08-205": {
+   "case": "Citizens United v. Federal Election Commission",
+   "to": "Known for: Independent expenditure limits on corporations invalid."
+  },
+  "2008/08-310": {
+   "case": "Polar Tankers, Inc. v. City of Valdez",
+   "to": ""
+  },
+  "2008/08-479": {
+   "case": "Safford Unified School District v. Redding",
+   "to": ""
+  },
+  "2009/08-1151": {
+   "case": "Stop the Beach Renourishment Inc. v. Florida Department of Environmental Protection",
+   "to": ""
+  },
+  "2009/08-1371": {
+   "case": "Christian Legal Society Chapter v. Martinez",
+   "to": ""
+  },
+  "2009/08-1498": {
+   "case": "Holder v. Humanitarian Law Project",
+   "to": ""
+  },
+  "2009/08-1521": {
+   "case": "McDonald v. Chicago",
+   "to": "Known for: Second Amendment incorporated."
+  },
+  "2009/08-861": {
+   "case": "Free Enterprise Fund v. Public Company Oversight Board",
+   "to": ""
+  },
+  "2010/08-1448": {
+   "case": "Brown v. Entertainment Merchants Association",
+   "to": ""
+  },
+  "2010/09-1454": {
+   "case": "Camreta v. Greene",
+   "to": ""
+  },
+  "2010/09-1476": {
+   "case": "Borough of Duryea v. Guarnieri",
+   "to": ""
+  },
+  "2010/09-5801": {
+   "case": "Flores-Villar v. United States",
+   "to": ""
+  },
+  "2011/10-1259": {
+   "case": "United States v. Jones",
+   "to": ""
+  },
+  "2011/10-8505": {
+   "case": "Williams v. Illinois",
+   "to": ""
+  },
+  "2011/10-945": {
+   "case": "Florence v. Board of Chosen Freeholders of the County of Burlington",
+   "to": "The Court, in Florence v. Board of Chosen Freeholders, upheld routine strip searches."
+  },
+  "2011/11-182": {
+   "case": "Arizona v. United States",
+   "to": "Known for: Federal immigration law preempts most of Arizona's S.B. 1070."
+  },
+  "2012/11-1425": {
+   "case": "Missouri v. McNeely",
+   "to": ""
+  },
+  "2012/11-564": {
+   "case": "Florida v. Jardines",
+   "to": ""
+  },
+  "2012/11-597": {
+   "case": "Arkansas Game & Fish Commission v. United States of America",
+   "to": "The three property-rights-related decisions during the Court's 2012-2013 term, all takings cases, began with Arkansas Game &amp; Fish Comm'n v. United States. There, the Court jettisoned its long-standing rule that when a government project induces flooding of private property, only flooding that is continual or at least \"intermittent but inevitably recurring\" can result in takings liability."
+  },
+  "2012/12-10": {
+   "case": "Agency for International Development v. Alliance for Open Society International",
+   "to": ""
+  },
+  "2012/12-144": {
+   "case": "Hollingsworth v. Perry",
+   "to": ""
+  },
+  "2013/12-1281": {
+   "case": "National Labor Relations Board v. Noel Canning",
+   "to": ""
+  },
+  "2013/13-483": {
+   "case": "Lane v. Franks",
+   "to": ""
+  },
+  "2014/13-1175": {
+   "case": "City of Los Angeles v. Patel",
+   "to": "In its 2015 City of Los Angeles v. Patel decision, the Court declined to extend the “more relaxed standard” applying to searches of closely regulated businesses to hotels when it invalidated a Los Angeles ordinance that gave police the ability to inspect hotel registration records without advance notice."
+  },
+  "2014/13-1314": {
+   "case": "Arizona State Legislature v. Arizona Independent Redistricting Commission",
+   "to": ""
+  },
+  "2014/13-1352": {
+   "case": "Ohio v. Clark",
+   "to": ""
+  },
+  "2015/15-274": {
+   "case": "Whole Woman’s Health v. Hellerstedt",
+   "to": ""
+  },
+  "2016/15-537": {
+   "case": "Bravo-Fernandez v. United States",
+   "to": ""
+  },
+  "2017/16-712": {
+   "case": "Oil States Energy Services LLC v. Greene’s Energy Group, LLC",
+   "to": ""
+  },
+  "2017/17-965": {
+   "case": "Trump v. Hawaii",
+   "to": "The Supreme Court reaffirmed that Mandel and its progeny permit courts to conduct only a limited review of Executive decisions to exclude aliens abroad in the 2018 case Trump v. Hawaii."
+  },
+  "2018/17-646": {
+   "case": "Gamble v. United States",
+   "to": ""
+  },
+  "2018/17-8151": {
+   "case": "Bucklew v. Precythe",
+   "to": ""
+  },
+  "2018/18-6210": {
+   "case": "Mitchell v. Wisconsin",
+   "to": ""
+  },
+  "2019/19-465": {
+   "case": "Chiafalo v. Washington",
+   "to": ""
+  },
+  "2019/19-7": {
+   "case": "Seila Law LLC v. Consumer Financial Protection Bureau",
+   "to": "Known for: Single-director agency with removal protection unconstitutional. In its 2020 decision in Seila Law LLC v. Consumer Financial Protection Bureau (CFPB), the Court rejected the proposition that Humphrey’s Executor and Morrison “establish a general rule that Congress may impose ‘modest’ restrictions on the President’s removal power.”"
+  },
+  "2020/19-292": {
+   "case": "Torres v. Madrid",
+   "to": "In Torres, the Court held that a suspect was seized when struck twice by bullets."
+  },
+  "2020/19-5807": {
+   "case": "Edwards v. Vannoy",
+   "to": "In the 2021 case Edwards v. Vannoy, the Court noted that the Teague Court itself had stated it was “unlikely” that new watershed rules would emerge."
+  },
+  "2020/20-366": {
+   "case": "Trump v. New York",
+   "to": ""
+  },
+  "2021/20-1800": {
+   "case": "Shurtleff v. Boston",
+   "to": ""
+  },
+  "2021/20-659": {
+   "case": "Thompson v. Clark",
+   "to": ""
+  },
+  "2021/20-804": {
+   "case": "Houston Community College System v. Wilson",
+   "to": ""
+  },
+  "2023/22-807": {
+   "case": "Alexander v. South Carolina State Conference of the NAACP",
+   "to": ""
+  },
+  "2024/22-7466": {
+   "case": "Glossip v. Oklahoma",
+   "to": "In Glossip v. Oklahoma, the Supreme Court considered whether it had jurisdiction to review a state court's ruling in a capital case and, if so, whether the defendant was entitled to a new trial on account of a prosecutorial failure to correct certain false testimony. The Court asserted jurisdiction and on the merits determined that the defendant's due process rights were violated, entitling him to a new trial."
+  },
+  "2024/24-394": {
+   "case": "Oklahoma Statewide Charter School Board v. Drummond",
+   "to": ""
+  },
+  "2025/24-624": {
+   "case": "Case v. Montana",
+   "to": ""
+  },
+  "2025/25-365": {
+   "case": "Trump v. Barbara",
+   "to": ""
+  }
+ },
+ "rulings": {
+  "1850-1900/157us429": {
+   "case": "Pollock v. Farmers' Loan and Trust Company",
+   "edits": [
+    {
+     "says": "Justices John Marshall Harlan, Howell Edmunds Jackson, Edward Douglass White, and Henry Billings Brown dissented from the majority opinion.",
+     "to": "Justices John Marshall Harlan and Edward Douglass White dissented from the majority opinion."
+    }
+   ],
+   "reworded": 1
+  },
+  "1850-1900/94us113": {
+   "case": "Munn v. Illinois",
+   "edits": [
+    {
+     "says": "No on both counts.",
+     "to": ""
+    }
+   ]
+  },
+  "1900-1940/261us525": {
+   "case": "Adkins v. Children's Hospital of D. C.",
+   "edits": [
+    {
+     "says": "In Adkins, the Court reasoned that the same reasoning extended to a minimum wage law.",
+     "to": ""
+    }
+   ]
+  },
+  "1900-1940/274us200": {
+   "case": "Buck v. Bell",
+   "edits": [
+    {
+     "says": "Since sterilization could not occur until a proper hearing had occurred (at which the patient and a guardian could be present) and after the Circuit Court of the County and the Supreme Court of Appeals had reviewed the case, if so requested by the patient.",
+     "to": ""
+    },
+    {
+     "says": "Justice Holmes made clear that Buck's challenge was not upon the medical procedure involved but on the process of the substantive law.",
+     "to": "Justice Holmes made clear that Buck's challenge was “not upon the procedure but upon the substantive law.”"
+    }
+   ],
+   "reworded": 1
+  },
+  "1940-1955/319us624": {
+   "case": "West Virginia State Board of Education v. Barnette",
+   "edits": [
+    {
+     "says": "The Court found that the First Amendment cannot enforce a unanimity of opinion on any topic, and national symbols like the flag should not receive a level of deference that trumps constitutional protections.",
+     "to": "The Court found that under the First Amendment the government cannot enforce a unanimity of opinion on any topic, and national symbols like the flag should not receive a level of deference that trumps constitutional protections."
+    }
+   ]
+  },
+  "1940-1955/347us497": {
+   "case": "Bolling v. Sharpe",
+   "edits": [
+    {
+     "says": "Noting the legal peculiarities of DC, Justice Warren recognized that the Fifth Amendment (which applied to the District) did not contain an Equal Protection Clause, while the Fourteenth Amendment.",
+     "to": "Noting the legal peculiarities of DC, Justice Warren recognized that the Fifth Amendment (which applied to the District) did not contain an Equal Protection Clause, while the Fourteenth Amendment did."
+    }
+   ]
+  },
+  "1955/701": {
+   "case": "Reid v. Covert",
+   "edits": [
+    {
+     "says": "Citizen spouses of members of the U.S. military abroad are not subject to the U.S. Code of Military Justice but are entitled to Fifth and Sixth Amendment protections U.S. citizen civilians outside of the territorial jurisdiction of the United States cannot be tried by U.S. military tribunal, but instead retain the protections guaranteed by the United States Constitution.",
+     "to": "Citizen spouses of members of the U.S. military abroad are not subject to the U.S. Code of Military Justice but are entitled to Fifth and Sixth Amendment protections. U.S. citizen civilians outside of the territorial jurisdiction of the United States cannot be tried by U.S. military tribunal, but instead retain the protections guaranteed by the United States Constitution."
+    }
+   ]
+  },
+  "1959/54": {
+   "case": "Flemming v. Nestor",
+   "edits": [
+    {
+     "says": "non-contractual government benefit",
+     "to": "noncontractual governmental benefit"
+    }
+   ]
+  },
+  "1960/11": {
+   "case": "Gallagher v. Crown Kosher Super Market of Massachusetts, Inc.",
+   "edits": [
+    {
+     "says": "The Court held that statutes requiring stores to stay closed on Sundays do not violate the Equal Protection Clause of the Fourteenth Amendment In this case, the statute in question does not prohibit the free exercise of religion.",
+     "to": "The Court held that statutes requiring stores to stay closed on Sundays do not violate the Equal Protection Clause of the Fourteenth Amendment. In this case, the statute in question does not prohibit the free exercise of religion."
+    }
+   ]
+  },
+  "1960/6": {
+   "case": "Baker v. Carr",
+   "edits": [
+    {
+     "says": "The Court found that redistricting issues present justiciable questions, and in which the Court reframed its political question doctrine.",
+     "to": "The Court found that redistricting issues present justiciable questions, and reframed its political question doctrine."
+    }
+   ]
+  },
+  "1961/2": {
+   "case": "Kennedy v. Mendoza-Martinez",
+   "edits": [
+    {
+     "says": "The government cannot divest citizenship on the sole basis of draft evasion The Court began by sustaining the validity of the Government's second action against Martinez since it addressed his lost of citizenship rather than revisiting his self-confessed draft evasion.",
+     "to": "The government cannot divest citizenship on the sole basis of draft evasion."
+    },
+    {
+     "says": "The imposition of such a drastic penalty, in the context of a reflexive statutory scheme, violates constitutional due process by denying subjects procedural safeguards such as the opportunity to experience a more incremental penal structure.",
+     "to": "The imposition of such a drastic penalty violates constitutional due process by denying the procedural safeguards guaranteed by the Fifth and Sixth Amendments, such as notice and a jury trial."
+    }
+   ],
+   "reworded": 1
+  },
+  "1961/26": {
+   "case": "Garner v. Louisiana",
+   "edits": [
+    {
+     "says": "The Court found no evidence that defendants' quiet, peaceable sitting at the counter that would have supported a finding that their conduct would have foreseeably disturbed the public.",
+     "to": ""
+    }
+   ]
+  },
+  "1963/615": {
+   "case": "Escobedo v. Illinois",
+   "edits": [
+    {
+     "says": "As soon as someone is in the custody of law enforcement, he or she has a Sixth Amendment right to speak to an attorney.",
+     "to": ""
+    }
+   ]
+  },
+  "1965/22_orig": {
+   "case": "South Carolina v. Katzenbach",
+   "edits": [
+    {
+     "says": "He argued that while he would have upheld most of the Act, he would have struck down certain provisions as beyond the scope of Congress’s power.",
+     "to": ""
+    }
+   ]
+  },
+  "1965/502": {
+   "case": "Dennis v. United States",
+   "edits": [
+    {
+     "says": "Not addressed, and yes.",
+     "to": ""
+    }
+   ]
+  },
+  "1965/759": {
+   "case": "Miranda v. Arizona",
+   "edits": [
+    {
+     "says": "Concluding that defendant’s interrogation violated the Fifth Amendment.",
+     "to": ""
+    }
+   ]
+  },
+  "1967/410": {
+   "case": "Duncan v. Louisiana",
+   "edits": [
+    {
+     "says": "Petty crimes, defined as those punishable by no more than six months in prison and a $500 fine, were not subject to the jury trial provision.",
+     "to": "Petty crimes were not subject to the jury trial provision, but the Court did not settle the exact line between petty offenses and serious crimes."
+    }
+   ],
+   "reworded": 1
+  },
+  "1968/492": {
+   "case": "Brandenburg v. Ohio",
+   "edits": [
+    {
+     "says": "The Court held that a Ku Klux Klan's First Amendment rights were violated by an Ohio criminal syndicalism law.",
+     "to": "The Court held that a Ku Klux Klan leader's First Amendment rights were violated by an Ohio criminal syndicalism law."
+    },
+    {
+     "says": "directed at inciting",
+     "to": "directed to inciting"
+    }
+   ]
+  },
+  "1969/30": {
+   "case": "Carter v. Jury Commission of Greene County",
+   "edits": [
+    {
+     "says": "No.",
+     "to": ""
+    },
+    {
+     "says": "Justice Potter Stewart, writing for a unanimous court, affirmed the district court.",
+     "to": "Justice Potter Stewart, writing for the Court, affirmed the district court."
+    }
+   ],
+   "reworded": 1
+  },
+  "1973/72-617": {
+   "case": "Gertz v. Robert Welch Inc.",
+   "edits": [
+    {
+     "says": "The Court reversed the lower court decision, holding that Gertz's rights had been violated and ordering a new trial.",
+     "to": "The Court reversed the lower court decision and ordered a new trial."
+    }
+   ],
+   "reworded": 1
+  },
+  "1973/73-1766": {
+   "case": "United States v. Nixon",
+   "edits": [
+    {
+     "says": "The Court granted that there was a limited executive privilege in areas of military or diplomatic affairs, but gave preference to \"the fundamental demands of due process of law in the fair administration of justice.\"",
+     "to": "The Court granted that there was a limited executive privilege in areas of military or diplomatic affairs, but gave preference to \"the fundamental demands of due process of law in the fair administration of criminal justice.\""
+    }
+   ],
+   "reworded": 1
+  },
+  "1975/74-730": {
+   "case": "Roemer v. Board of Public Works of Maryland",
+   "edits": [
+    {
+     "says": "Justice Harry A. Blackmun delivered the 5-4 majority opinion.",
+     "to": ""
+    },
+    {
+     "says": "The Court held that the law passed the “Lemon Test” from the Court’s decision in Lemon v. Kurtzman.",
+     "to": "A three-Justice plurality found that the law passed the “Lemon Test” from the Court’s decision in Lemon v. Kurtzman."
+    }
+   ],
+   "reworded": 1
+  },
+  "1975/75-436": {
+   "case": "Buckley v. Valeo",
+   "edits": [
+    {
+     "says": "The Court held that both upheld and struck down portions of the Federal Election Campaign Act of 1971.",
+     "to": "The Court both upheld and struck down portions of the Federal Election Campaign Act of 1971."
+    }
+   ]
+  },
+  "1976/75-1844": {
+   "case": "United States v. Lovasco",
+   "edits": [
+    {
+     "says": "No.",
+     "to": ""
+    }
+   ]
+  },
+  "1977/76-1193": {
+   "case": "United States v. Jacobs",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "1981/80-1538": {
+   "case": "Plyler v. Doe",
+   "edits": [
+    {
+     "says": "ordinary sense of the term",
+     "to": "ordinary sense of that term"
+    }
+   ]
+  },
+  "1983/82-357": {
+   "case": "Michigan v. Clifford",
+   "edits": [
+    {
+     "says": "While the fire department does not need a warrant to fight the fire, any further official presence on the property must have a warrant.",
+     "to": "While the fire department does not need a warrant to fight the fire, a search begun after officials have left a home its owner has secured requires a warrant, consent, or a new exigency."
+    }
+   ],
+   "reworded": 1
+  },
+  "1985/84-780": {
+   "case": "Bowen v. Roy",
+   "edits": [
+    {
+     "says": "The requirement was entirely neutral in religious terms, and was a reasonable means of preventing welfare fraud.",
+     "to": ""
+    }
+   ]
+  },
+  "1986/85-1513": {
+   "case": "Edwards v. Aguillard",
+   "edits": [
+    {
+     "says": "Using the three-pronged test that the Court had developed in Lemon v. Kurtzman (1971) to evaluate potential violations of the Establishment Clause, Justice Brennan argued that Louisiana's law failed on all three prongs of the test.",
+     "to": "Using the three-pronged test that the Court had developed in Lemon v. Kurtzman (1971) to evaluate potential violations of the Establishment Clause, Justice Brennan found that Louisiana's law failed the first prong of the test."
+    }
+   ],
+   "reworded": 1
+  },
+  "1988/87-2050": {
+   "case": "County of Allegheny v. American Civil Liberties Union, Greater Pittsburgh Chapter",
+   "edits": [
+    {
+     "says": "By prominently displaying the words \"Glory to God for the birth of Jesus Christ,\" the county sent a clear message that it supported and promoted Christian orthodoxy.",
+     "to": "By prominently displaying the words \"Gloria in Excelsis Deo!,\" the county sent a clear message that it supported and promoted the Christian praise to God."
+    }
+   ],
+   "reworded": 1
+  },
+  "1989/88-1213": {
+   "case": "Employment Division, Department of Human Resources of Oregon v. Smith",
+   "edits": [
+    {
+     "says": "constitutionally required exemptions",
+     "to": "constitutionally required religious exemptions"
+    }
+   ]
+  },
+  "1989/89-189": {
+   "case": "Lewis v. Jeffers",
+   "edits": [
+    {
+     "says": "The reviewing court should use the “rational factfinder” test, which asks whether a rational trier of fact when viewing the evidence as most favorable to the prosecution could find reasonable doubt.",
+     "to": "The reviewing court should use the “rational factfinder” test, which asks whether a rational trier of fact, viewing the evidence in the light most favorable to the prosecution, could have found the essential elements beyond a reasonable doubt."
+    }
+   ],
+   "reworded": 1
+  },
+  "1989/89-44": {
+   "case": "Burnham v. Superior Court of California, County of Marin",
+   "edits": [
+    {
+     "says": "The Court also held that the addition of a subjective jurisdiction determination to be made by a judge would make the process less fair.",
+     "to": ""
+    }
+   ]
+  },
+  "1992/91-740": {
+   "case": "Nixon v. United States",
+   "edits": [
+    {
+     "says": "Chief Justice William Rehnquist observed that while the Supreme Court was the \"ultimate intrepreter of the Constitution,\" a matter would be deemed nonjusticiable when there was \"a constitutional commitment of the issue to a coordinate political department.\"",
+     "to": "Chief Justice William Rehnquist observed that while the Supreme Court was the \"ultimate interpreter of the Constitution,\" a matter would be deemed nonjusticiable when there was \"a textually demonstrable constitutional commitment of the issue to a coordinate political department.\""
+    },
+    {
+     "says": "Senate shall have sole Power to try any impeachments",
+     "to": "Senate shall have the sole Power to try all Impeachments"
+    }
+   ]
+  },
+  "1994/93-1631": {
+   "case": "Rubin v. Coors Brewing Company",
+   "edits": [
+    {
+     "says": "However, the Court concluded that this interest was not substantial enough, since there was no reason to believe that banning the alcoholic content on beer labels would prevent such social harms.",
+     "to": "However, the Court concluded that the ban did not directly and materially advance this interest, because of “the overall irrationality of the Government’s regulatory scheme.”"
+    }
+   ],
+   "reworded": 1
+  },
+  "1994/93-1841": {
+   "case": "Adarand Constructors, Inc. v. Peña",
+   "edits": [
+    {
+     "says": "serve a compelling government interest",
+     "to": "serve a compelling governmental interest"
+    }
+   ]
+  },
+  "1999/99-5": {
+   "case": "United States v. Morrison",
+   "edits": [
+    {
+     "says": "But under our federal system that remedy must be provided by the Commonwealth of Virginia, and not by the United States.\"",
+     "to": ""
+    }
+   ]
+  },
+  "2003/02-1674": {
+   "case": "McConnell v. Federal Election Commission",
+   "edits": [
+    {
+     "says": "With a few exceptions, the Court answered \"no\" to both questions in a 5-to-4 decision written by Justices Sandra Day O'Connor and John Paul Stevens.",
+     "to": ""
+    }
+   ]
+  },
+  "2006/06-278": {
+   "case": "Morse v. Frederick",
+   "edits": [
+    {
+     "says": "Yes and not reached.",
+     "to": ""
+    }
+   ]
+  },
+  "2007/06-1195": {
+   "case": "Boumediene v. Bush",
+   "edits": [
+    {
+     "says": "A five-justice majority answered yes to each of these questions.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/07-1015": {
+   "case": "Ashcroft v. Iqbal",
+   "edits": [
+    {
+     "says": "Not Answered and No.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/07-1122": {
+   "case": "Arizona v. Johnson",
+   "edits": [
+    {
+     "says": "It held that Mr. Johnson's encounter with police officers was not consensual and therefore did not violate his Fourth Amendment protection against unreasonable search and seizure.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/07-542": {
+   "case": "Arizona v. Gant",
+   "edits": [
+    {
+     "says": "Under the circumstances of this case.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/07-751": {
+   "case": "Pearson, et al. v. Callahan",
+   "edits": [
+    {
+     "says": "Not addressed, no, and yes.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/08-310": {
+   "case": "Polar Tankers, Inc. v. City of Valdez",
+   "edits": [
+    {
+     "says": "Not answered, not answered, yes.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/08-368": {
+   "case": "Al-Marri v. Spagone",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/08-479": {
+   "case": "Safford Unified School District v. Redding",
+   "edits": [
+    {
+     "says": "Sometimes, fact dependent.",
+     "to": ""
+    }
+   ]
+  },
+  "2008/08-598": {
+   "case": "Bobby v. Bies",
+   "edits": [
+    {
+     "says": "Rather, the Court stated that the Ohio courts merely attempted to discern the nature of Mr. Bies mental capacities in order determine whether his death sentence should be mitigated when weighed against other factors.",
+     "to": "Rather, the Court stated that the Ohio courts merely attempted to discern the nature of Mr. Bies' mental capacities in order to determine whether his death sentence should be mitigated when weighed against other factors."
+    }
+   ]
+  },
+  "2008/08-6": {
+   "case": "District Attorney's Office for the Third Judicial District v. Osborne",
+   "edits": [
+    {
+     "says": "Maybe and no.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1151": {
+   "case": "Stop the Beach Renourishment Inc. v. Florida Department of Environmental Protection",
+   "edits": [
+    {
+     "says": "Here, there could be no showing.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1175": {
+   "case": "Florida v. Powell",
+   "edits": [
+    {
+     "says": "No.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1214": {
+   "case": "Granite Rock Co. v. International Brotherhood of Teamsters",
+   "edits": [
+    {
+     "says": "No.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1224": {
+   "case": "United States v. Comstock",
+   "edits": [
+    {
+     "says": "(2) The Court recognized that Congress has long delivered mental health care to federal prisoners.",
+     "to": "The Court recognized that Congress has long delivered mental health care to federal prisoners."
+    }
+   ]
+  },
+  "2009/08-1332": {
+   "case": "City of Ontario v. Quon",
+   "edits": [
+    {
+     "says": "Not answered.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1394": {
+   "case": "Skilling v. United States",
+   "edits": [
+    {
+     "says": "Not answered, Not answered.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1498": {
+   "case": "Holder v. Humanitarian Law Project",
+   "edits": [
+    {
+     "says": "Not as applied to the plaintiffs.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-1521": {
+   "case": "McDonald v. Chicago",
+   "edits": [
+    {
+     "says": "fundamental to the Nation's scheme of ordered liberty",
+     "to": "fundamental to our scheme of ordered liberty"
+    }
+   ]
+  },
+  "2009/08-351": {
+   "case": "Alvarez v. Smith",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-651": {
+   "case": "Padilla v. Kentucky",
+   "edits": [
+    {
+     "says": "Not answered.",
+     "to": ""
+    }
+   ]
+  },
+  "2009/08-861": {
+   "case": "Free Enterprise Fund v. Public Company Oversight Board",
+   "edits": [
+    {
+     "says": "Not answered.",
+     "to": ""
+    }
+   ]
+  },
+  "2010/08-1448": {
+   "case": "Brown v. Entertainment Merchants Association",
+   "edits": [
+    {
+     "says": "\"Like the protected books, plays, and movies that preceded them, video games communicate ideas—and even social messages—through many familiar literary devices (such as characters, dialogue, plot, and music) and through features distinctive to the medium (such as the player's interaction with the virtual world).",
+     "to": "\"Like the protected books, plays, and movies that preceded them, video games communicate ideas—and even social messages—through many familiar literary devices (such as characters, dialogue, plot, and music) and through features distinctive to the medium (such as the player's interaction with the virtual world).\""
+    }
+   ]
+  },
+  "2010/10-238": {
+   "case": "Arizona Free Enterprise Club's Freedom Club PAC v. Bennett",
+   "edits": [
+    {
+     "says": "\"Arizona's matching funds scheme substantially burdens political speech and is not sufficiently justified by a compelling interest to survive First Amendment scrutiny,\" the chief justice writing for the majority, noted that the holding does not contend that the First Amendment forbids all public financing.",
+     "to": ""
+    }
+   ]
+  },
+  "2010/10-779": {
+   "case": "Sorrell v. IMS Health Inc.",
+   "edits": [
+    {
+     "says": "\"Vermont's statute, which imposes content-and speaker-based burdens on protected expression, is subject to heightened judicial scrutiny,\" Kennedy wrote.",
+     "to": ""
+    }
+   ]
+  },
+  "2011/10-1016": {
+   "case": "Coleman v. Maryland Court of Appeals",
+   "edits": [
+    {
+     "says": "In a 5-4 decision.",
+     "to": ""
+    }
+   ]
+  },
+  "2011/10-1104": {
+   "case": "Minneci v. Pollard",
+   "edits": [
+    {
+     "says": "In his concurring opinion the justice emphasized that he believed that the case law in Bivens, creating a cause of action under the Eighth Amendment, should be limited.",
+     "to": "In his concurring opinion Justice Scalia emphasized that he believed that the case law in Bivens, creating a cause of action under the Eighth Amendment, should be limited."
+    },
+    {
+     "says": "She stated that she would not deny Pollard relief merely for the fact that he was placed in a privately operated prison rather than a federal or state operated facility.",
+     "to": "Justice Ginsburg stated in dissent that she would not deny Pollard relief merely for the fact that he was placed in a privately operated prison rather than a federal or state operated facility."
+    }
+   ]
+  },
+  "2011/10-1121": {
+   "case": "Knox v. Service Employees International Union",
+   "edits": [
+    {
+     "says": "No.",
+     "to": ""
+    }
+   ]
+  },
+  "2011/10-1259": {
+   "case": "United States v. Jones",
+   "edits": [
+    {
+     "says": "However, she further reasoned that the Fourth Amendment was not only concerned with trespasses onto property.",
+     "to": ""
+    },
+    {
+     "says": "The Court rejected the government's argument that there is no reasonable expectation of privacy in a person's movement on public thoroughfares and emphasized that the Fourth Amendment provided some protection for trespass onto personal property.",
+     "to": "The Court did not address the government's argument that there is no reasonable expectation of privacy in a person's movement on public thoroughfares and emphasized that the Fourth Amendment provided some protection for trespass onto personal property."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/10-553": {
+   "case": "Hosanna-Tabor Evangelical Lutheran Church and School v. EEOC",
+   "edits": [
+    {
+     "says": "The Court held that Perich was a minister for the purposes of the Civil Rights Act's ministerial exception, dismissing Perich's suit and her claims for damages.",
+     "to": "The Court held that Perich was a minister for the purposes of the First Amendment's ministerial exception, dismissing Perich's suit and her claims for damages."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/10-8505": {
+   "case": "Williams v. Illinois",
+   "edits": [
+    {
+     "says": "The Court held that, because the evidence of the third-party test was not produced to prove the truth of the matter asserted, but merely to provide a basis for the conclusions that the expert reached, the prosecution had not infringed on the defendant's rights.",
+     "to": "The plurality reasoned that, because the evidence of the third-party test was not produced to prove the truth of the matter asserted, but merely to provide a basis for the conclusions that the expert reached, the prosecution had not infringed on the defendant's rights."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/10-8974": {
+   "case": "Perry v. New Hampshire",
+   "edits": [
+    {
+     "says": "The Court further stated that the Constitution does not protect a defendant against a conviction based on questionable evidence by not prohibiting introduction of the evidence, but by allowing a defendant to persuade the jury that the evidence should not be believed.",
+     "to": "The Court further stated that the Constitution protects a defendant against a conviction based on questionable evidence not by prohibiting introduction of the evidence, but by allowing a defendant to persuade the jury that the evidence should not be believed."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/10-9646": {
+   "case": "Miller v. Alabama",
+   "edits": [
+    {
+     "says": "Writing for a 5-4 majority, Justice Elena Kagan reversed the Arkansas and Alabama Supreme Courts' decisions and remanded.",
+     "to": "Writing for a 5-4 majority, Justice Elena Kagan reversed the decisions of the Arkansas Supreme Court and the Alabama Court of Criminal Appeals and remanded."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/11-182": {
+   "case": "Arizona v. United States",
+   "edits": [
+    {
+     "says": "Yes for provisions 1, 2, and 4; No for provision 3.",
+     "to": ""
+    }
+   ]
+  },
+  "2011/11-199": {
+   "case": "Vasquez v. United States",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2011/11-210": {
+   "case": "United States v. Alvarez",
+   "edits": [
+    {
+     "says": "Justice Anthony M. Kennedy, writing for a 6-3 majority, affirmed the Court of Appeals.",
+     "to": "Justice Anthony M. Kennedy, writing for a four-Justice plurality, affirmed the Court of Appeals."
+    }
+   ],
+   "reworded": 1
+  },
+  "2011/11-393": {
+   "case": "National Federation of Independent Business v. Sebelius",
+   "edits": [
+    {
+     "says": "Yes, under the Taxing and Spending Clause; Unanswered; Yes.",
+     "to": ""
+    }
+   ]
+  },
+  "2012/11-597": {
+   "case": "Arkansas Game & Fish Commission v. United States of America",
+   "edits": [
+    {
+     "says": "In some cases.",
+     "to": ""
+    }
+   ]
+  },
+  "2012/12-207": {
+   "case": "Maryland v. King",
+   "edits": [
+    {
+     "says": "The routine administrative procedures that occur during a booking for an arrest do not require the same justification and the search of a location.",
+     "to": "The routine administrative procedures that occur during a booking for an arrest do not require the same justification as the search of a location."
+    }
+   ]
+  },
+  "2012/12-307": {
+   "case": "United States v. Windsor",
+   "edits": [
+    {
+     "says": "Unanswered, yes.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/11-681": {
+   "case": "Harris v. Quinn",
+   "edits": [
+    {
+     "says": "Undecided.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-1168": {
+   "case": "McCullen v. Coakley",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-158": {
+   "case": "Bond v. United States",
+   "edits": [
+    {
+     "says": "Chief Justice John G. Roberts, Jr. delivered the opinion for the 6-3 majority.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-574": {
+   "case": "Walden v. Fiore",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-794": {
+   "case": "White v. Woodall",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-872": {
+   "case": "Madigan v. Levin",
+   "edits": [
+    {
+     "says": "Unanswered.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/12-929": {
+   "case": "Atlantic Marine Construction Company v. U.S. District Court for the Western District of Texas",
+   "edits": [
+    {
+     "says": "The party acting in violation of the forum-selection clause.",
+     "to": ""
+    }
+   ]
+  },
+  "2013/13-551": {
+   "case": "Tolan v. Cotton",
+   "edits": [
+    {
+     "says": "Not answered.",
+     "to": ""
+    }
+   ]
+  },
+  "2014/13-1402": {
+   "case": "Kerry v. Din",
+   "edits": [
+    {
+     "says": "Which held that no Constitutional rights were violated by denying a full explanation of why an alien’s visa was denied.",
+     "to": ""
+    },
+    {
+     "says": "The Due Process Clause of the Fifth Amendment states that no citizen may be deprived of “life, liberty, or property” without due process, but judicial precedent has held that no due process is owed when these interests are not at stake.",
+     "to": "The Due Process Clause of the Fifth Amendment states that no person may be deprived of “life, liberty, or property” without due process, but judicial precedent has held that no due process is owed when these interests are not at stake."
+    }
+   ],
+   "reworded": 1
+  },
+  "2014/13-1412": {
+   "case": "City and County of San Francisco v. Sheehan",
+   "edits": [
+    {
+     "says": "And unanswered (because the oral arguments did not address the Americans with Disabilities Act).",
+     "to": ""
+    }
+   ]
+  },
+  "2015/14-1457": {
+   "case": "Betterman v. Montana",
+   "edits": [
+    {
+     "says": "Which held that, although a defendant may have other recourse for an inordinate delay in sentencing, the Sixth Amendment does not apply to post-conviction, pre-sentencing delays.",
+     "to": ""
+    }
+   ]
+  },
+  "2015/14-1468": {
+   "case": "Birchfield v. North Dakota",
+   "edits": [
+    {
+     "says": "They involve minimal physical intrusion to capture something that is routinely exposed to the public, reveal a limited amount of information, and do not enhance any embarrassment beyond what the arrest itself causes.",
+     "to": "Breath tests involve minimal physical intrusion to capture something that is routinely exposed to the public, reveal a limited amount of information, and do not enhance any embarrassment beyond what the arrest itself causes."
+    }
+   ]
+  },
+  "2015/15-274": {
+   "case": "Whole Woman’s Health v. Hellerstedt",
+   "edits": [
+    {
+     "says": "Which held that the provisions of H.B. 2 at issue do not confer medical benefits that are sufficient to justify the burdens they impose on women seeking to exercise their constitutional right to an abortion.",
+     "to": ""
+    }
+   ]
+  },
+  "2015/15-420": {
+   "case": "United States v. Bryant",
+   "edits": [
+    {
+     "says": "Which held that, although the Sixth Amendment does not apply in tribal court proceedings, ICRA contains procedural safeguards that are similar to those in the Bill of Rights and the Fourteenth Amendment.",
+     "to": "The Court held that, although the Sixth Amendment does not apply in tribal court proceedings, ICRA contains procedural safeguards that are similar to those in the Bill of Rights and the Fourteenth Amendment."
+    }
+   ]
+  },
+  "2015/15-5040": {
+   "case": "Williams v. Pennsylvania",
+   "edits": [
+    {
+     "says": "The Court held that there was an impermissible of risk of bias that violated the Due Process Clause of the Fourteenth Amendment when a judge was previously involved in the case as a prosecutor who participated in crucial decisions about the case.",
+     "to": ""
+    }
+   ]
+  },
+  "2015/15-674": {
+   "case": "United States v. Texas",
+   "edits": [
+    {
+     "says": "The Court the equally divided Court affirmed the lower court's judgment that the Deferred Action for Parents of Americans and Lawful Permanent Residents (DAPA) program was arbitrary and capricious, and failed to undergo notice-and-comment procedures as required by the Administrative Procedure Act.",
+     "to": "The equally divided Court affirmed the lower court's judgment that the Deferred Action for Parents of Americans and Lawful Permanent Residents (DAPA) program was arbitrary and capricious, and failed to undergo notice-and-comment procedures as required by the Administrative Procedure Act."
+    }
+   ]
+  },
+  "2016/15-118": {
+   "case": "Hernandez v. Mesa",
+   "edits": [
+    {
+     "says": "Although this approach is appropriate in many cases, in this case the resolution of the Fourth Amendment question has such potentially far-reaching consequences that it may not be appropriate for the judicial branch to answer.",
+     "to": "Although this approach is appropriate in many cases, in this case the resolution of the Fourth Amendment question has such potentially far-reaching consequences that it would be imprudent to resolve it when doing so may be unnecessary."
+    }
+   ],
+   "reworded": 1
+  },
+  "2018/17-1717": {
+   "case": "The American Legion v. American Humanist Association",
+   "edits": [
+    {
+     "says": "Joined by Chief Justice John Roberts and Justices Stephen Breyer and Brett Kavanaugh.",
+     "to": ""
+    }
+   ]
+  },
+  "2018/18-457": {
+   "case": "North Carolina Department of Revenue v. The Kimberley Rice Kaestner 1992 Family Trust",
+   "edits": [
+    {
+     "says": "definite link, or some minimum",
+     "to": "definite link, some minimum"
+    }
+   ]
+  },
+  "2019/19-177": {
+   "case": "United States Agency for International Development v. Alliance for Open Society International, Inc.",
+   "edits": [
+    {
+     "says": "In Justice Breyer’s view, the question presented is essentially whether American organizations enjoy the same constitutional protection against government-compelled distortion when they speak through clearly identified affiliates that have been incorporated overseas.”",
+     "to": ""
+    }
+   ]
+  },
+  "2019/19-7": {
+   "case": "Seila Law LLC v. Consumer Financial Protection Bureau",
+   "edits": [
+    {
+     "says": "The President retains the power supervise and to remove these lesser executive officers, and Congress may not restrict the President’s power to remove such officers, except in two circumstances, neither of which was present in this case.",
+     "to": "The President retains the power to supervise and to remove these lesser executive officers, and Congress may not restrict the President’s power to remove such officers, except in two circumstances, neither of which was present in this case."
+    }
+   ]
+  },
+  "2019/19-715": {
+   "case": "Trump v. Mazars USA, LLP",
+   "edits": [
+    {
+     "says": "The Court first acknowledged that this dispute between Congress and the Executive is the first of its kind to reach the Court and that the Court does not take lightly its responsibility to resolve the issue in a manner that ensures “it does not needlessly disturb ‘the compromises and working arrangements’ reached by those branches.",
+     "to": ""
+    }
+   ]
+  },
+  "2020/19-1434": {
+   "case": "United States v. Arthrex, Inc.",
+   "edits": [
+    {
+     "says": "In which he was joined in that holding by Justices Samuel Alito, Neil Gorsuch, Brett Kavanaugh, and Amy Coney Barrett.",
+     "to": ""
+    },
+    {
+     "says": "The unreviewable authority wielded by APJs during inter partes review is incompatible with their appointment by the Secretary to an inferior office.",
+     "to": ""
+    }
+   ]
+  },
+  "2020/19-309": {
+   "case": "Carney v. Adams",
+   "edits": [
+    {
+     "says": "Because plaintiff Adams has not shown that he was “able and ready” to apply for a judicial vacancy in the imminent future, Gratz v. Bollinger, 539 U. S. 244, 262, he has failed to demonstrate Article III standing to challenge the Delaware Constitution’s political balance requirement for appointments to the State’s major courts.",
+     "to": ""
+    }
+   ]
+  },
+  "2020/19-5807": {
+   "case": "Edwards v. Vannoy",
+   "edits": [
+    {
+     "says": "critical to the operation of our",
+     "to": "essential to the operation of our"
+    }
+   ]
+  },
+  "2020/19-968": {
+   "case": "Uzuegbunam v. Preczewski",
+   "edits": [
+    {
+     "says": "A constitutional challenge to a school policy that seeks nominal damages is not rendered moot if the constitutional policy is revised during litigation because an award of nominal damages can redress the past injury.",
+     "to": "A constitutional challenge to a school policy that seeks nominal damages is not rendered moot if the challenged policy is revised during litigation because an award of nominal damages can redress the past injury."
+    }
+   ],
+   "reworded": 1
+  },
+  "2020/20-107": {
+   "case": "Cedar Point Nursery v. Hassid",
+   "edits": [
+    {
+     "says": "The Court held a California regulation granting labor organizations a “right to take access” to an agricultural employer’s property to solicit support for unionization constitutes a per se physical taking under the Fifth Amendment?",
+     "to": "The Court held that a California regulation granting labor organizations a “right to take access” to an agricultural employer’s property to solicit support for unionization constitutes a per se physical taking under the Fifth Amendment."
+    }
+   ]
+  },
+  "2020/20-157": {
+   "case": "Caniglia v. Strom",
+   "edits": [
+    {
+     "says": "Holding that police officers’ seizure of the petitioner’s guns from his home violated his Fourth Amendment right against warrantless searches and seizures.",
+     "to": ""
+    }
+   ]
+  },
+  "2020/20a87": {
+   "case": "Roman Catholic Diocese of Brooklyn v. Cuomo",
+   "edits": [
+    {
+     "says": "The Court issue a preliminary injunction preventing New York from enforcing COVID-19 related occupancy limits on religious services because of their burden on religion.",
+     "to": "The Court issued a preliminary injunction preventing New York from enforcing COVID-19 related occupancy limits on religious services because of their burden on religion."
+    }
+   ]
+  },
+  "2021/20-1088": {
+   "case": "Carson v. Makin",
+   "edits": [
+    {
+     "says": "Two cases resolve the dispute in this case.",
+     "to": ""
+    }
+   ]
+  },
+  "2021/20-303": {
+   "case": "United States v. Vaello-Madero",
+   "edits": [
+    {
+     "says": "And in Harris v. Rosario, 446 U.S. 651 (1980), the Court held that Congress’s differential treatment of Puerto Rico did not violate the equal protection component of the Fifth Amendment’s Due Process Clause because it had the same rational basis for doing so.",
+     "to": "In Harris v. Rosario, 446 U.S. 651 (1980), the Court held that Congress’s differential treatment of Puerto Rico did not violate the equal protection component of the Fifth Amendment’s Due Process Clause because it had a rational basis for doing so."
+    }
+   ]
+  },
+  "2021/20-7622": {
+   "case": "Denezpi v. United States",
+   "edits": [
+    {
+     "says": "a single sovereign prosecutes them. The Double Jeopardy Clause does not bar successive prosecutions of distinct offenses arising from a single act, even if a single sovereign prosecutes them.",
+     "to": "a single sovereign prosecutes them."
+    }
+   ]
+  },
+  "2021/20-804": {
+   "case": "Houston Community College System v. Wilson",
+   "edits": [
+    {
+     "says": "Holding that Wilson lacked an actionable First Amendment claim against the Houston Community College System.",
+     "to": ""
+    }
+   ]
+  },
+  "2021/21-418": {
+   "case": "Kennedy v. Bremerton School District",
+   "edits": [
+    {
+     "says": "expression. The Free Exercise and Free Speech Clauses of the First Amendment protect an individual engaging in a personal religious observance from government reprisal; the Constitution neither mandates nor permits the government to suppress such religious expression.",
+     "to": "expression."
+    },
+    {
+     "says": "quietly without his students",
+     "to": "quietly without his players"
+    }
+   ]
+  },
+  "2021/21-5592": {
+   "case": "Ramirez v. Collier",
+   "edits": [
+    {
+     "says": "Texas’s restrictions on religious touch and audible prayer in the execution chamber violate the Religious Land Use and Institutionalized Persons Act (RLUIPA) because they burden religious exercise and are not the least restrictive means of furthering the State’s compelling interests.",
+     "to": ""
+    }
+   ]
+  },
+  "2022/21-1168": {
+   "case": "Mallory v. Norfolk Southern Railway Co.",
+   "edits": [
+    {
+     "says": "A Pennsylvania law requiring out-of-state companies that register to do business in Pennsylvania to agree to appear in Pennsylvania courts on “any cause of action” against them comports with the Due Process Clause.",
+     "to": ""
+    }
+   ]
+  },
+  "2022/21-1239": {
+   "case": "Securities and Exchange Commission v. Cochran",
+   "edits": [
+    {
+     "says": "Procedure, or existence.",
+     "to": ""
+    }
+   ]
+  },
+  "2022/21-707": {
+   "case": "Students for Fair Admissions v. University of North Carolina",
+   "edits": [
+    {
+     "says": "First the Court concluded that Students for Fair Admissions (SFFA) had organizational standing because is a voluntary membership organization with identifable members who support its mission and whom SFFA represents in good faith.",
+     "to": "First the Court concluded that Students for Fair Admissions (SFFA) had organizational standing because it is a voluntary membership organization with identifiable members who support its mission and whom SFFA represents in good faith."
+    }
+   ]
+  },
+  "2022/21-86": {
+   "case": "Axon Enterprise, Inc. v. Federal Trade Commission",
+   "edits": [
+    {
+     "says": "The three factors are: (1) Could precluding district court jurisdiction “foreclose all meaningful judicial review” of the claim?",
+     "to": ""
+    }
+   ]
+  },
+  "2023/22-1074": {
+   "case": "Sheetz v. County of El Dorado, California",
+   "edits": [
+    {
+     "says": "Holding that the California Court of Appeal erred in holding that the Nollan/Dolan test does not apply to permit conditions imposed by legislatures.",
+     "to": "The California Court of Appeal erred in holding that the Nollan/Dolan test does not apply to permit conditions imposed by legislatures."
+    }
+   ]
+  },
+  "2023/22-324": {
+   "case": "O'Connor-Ratcliff v. Garnier",
+   "edits": [
+    {
+     "says": "The Ninth Circuit’s judgment—that 42 U. S. C. §1983’s state-action requirement was satisfied because of the “close nexus” between petitioners’ social media pages and their positions as public officials—is vacated, and the case is remanded in light of Lindke v. Freed, 601 U. S. ___.",
+     "to": ""
+    }
+   ]
+  },
+  "2023/22-451": {
+   "case": "Loper Bright Enterprises v. Raimondo",
+   "edits": [
+    {
+     "says": "Relentless, Inc. v. Department of Commerce, No. 22-1219).",
+     "to": ""
+    }
+   ]
+  },
+  "2023/22-585": {
+   "case": "Culley v. Marshall",
+   "edits": [
+    {
+     "says": "However, the Court’s precedents differentiate between real property, which can be neither moved nor concealed, personal property risks being removed, destroyed, or concealed before a civil forfeiture hearing.",
+     "to": "However, the Court’s precedents differentiate between real property, which can be neither moved nor concealed, and personal property, which risks being removed, destroyed, or concealed before a civil forfeiture hearing."
+    }
+   ]
+  },
+  "2023/22-859": {
+   "case": "Securities and Exchange Commission v. Jarkesy",
+   "edits": [
+    {
+     "says": "a jury trial. When the Securities and Exchange Commission seeks civil penalties against a defendant for securities fraud, the Seventh Amendment entitles the defendant to a jury trial.",
+     "to": "a jury trial."
+    }
+   ]
+  },
+  "2023/23-411": {
+   "case": "Murthy v. Missouri",
+   "edits": [
+    {
+     "says": "The Court concluded that the petitioners lacked standing for two main reasons: First, the plaintiffs failed to establish a clear causal link between their past social media restrictions and the actions of the government defendants.",
+     "to": "The Court concluded that the respondents lacked standing for two main reasons: First, the plaintiffs failed to establish a clear causal link between their past social media restrictions and the actions of the government defendants."
+    }
+   ],
+   "reworded": 1
+  },
+  "2024/23-1239": {
+   "case": "Barnes v. Felix",
+   "edits": [
+    {
+     "says": "Which vacated and remanded the Fifth Circuit’s ruling that had applied a narrower “moment-of-threat” analysis.",
+     "to": "The Court vacated and remanded the Fifth Circuit’s ruling that had applied a narrower “moment-of-threat” analysis."
+    }
+   ]
+  },
+  "2024/24-154": {
+   "case": "Catholic Charities Bureau, Inc. v. Wisconsin Labor & Industry Review Commission",
+   "edits": [
+    {
+     "says": "The Wisconsin Supreme Court’s decision denying petitioners a tax emption available to religious entities under Wisconsin law on the grounds that petitioners were not “operated primarily for religious purposes” because they neither engaged in proselytization nor limited their charitable services to Catholics violated the First Amendment.",
+     "to": "The Wisconsin Supreme Court’s decision denying petitioners a tax exemption available to religious entities under Wisconsin law on the grounds that petitioners were not “operated primarily for religious purposes” because they neither engaged in proselytization nor limited their charitable services to Catholics violated the First Amendment."
+    }
+   ]
+  },
+  "2024/24-394": {
+   "case": "Oklahoma Statewide Charter School Board v. Drummond",
+   "edits": [
+    {
+     "says": "Judgment affirmed by an equally divided Court.",
+     "to": ""
+    }
+   ]
+  },
+  "2025/24-1234": {
+   "case": "United States v. Hemani",
+   "edits": [
+    {
+     "says": "Joined by Chief Justice John Roberts and Justices Clarence Thomas, Sonia Sotomayor, Brett Kavanaugh, Amy Coney Barrett, and Ketanji Brown Jackson.",
+     "to": ""
+    }
+   ]
+  }
+ }
+}
