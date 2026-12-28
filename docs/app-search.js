@@ -745,38 +745,35 @@
   const analyze = (q, opts) => search(q, opts);
 
   /* ------------------------------------------------------------ types */
-  const SVG = p => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const SCALES = SVG('<path d="M12 4v16M7 20h10M4 7h16M4 7l-2.5 6a2.5 2.5 0 0 0 5 0zM20 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>');
-  const PERSON = SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>');
   const TYPES = {
-    case: { label: 'Supreme Court', plural: 'Supreme Court cases', icon: SCALES },
-    ruling: { label: 'Shorter ruling', plural: 'Shorter Supreme Court rulings', icon: SCALES },
-    statecase: { label: 'State court decision', plural: 'State court decisions by citation', icon: SCALES },
-    circuit: { label: 'Court of appeals', plural: 'Courts of appeals', icon: SCALES },
-    justice: { label: 'Justice', plural: 'Justices', icon: PERSON },
-    judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
-    author: { label: 'Author', plural: 'Authors', icon: SVG('<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/>') },
-    book: { label: 'Book', plural: 'Books', icon: SVG('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>') },
-    stateact: { label: 'State act', plural: 'State acts', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/>') },
-    act: { label: 'Act of Congress', plural: 'Acts of Congress', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5"/><text x="12.5" y="17" text-anchor="middle" font-size="8" font-family="serif" stroke="none" fill="currentColor">§</text>') },
-    statute: { label: 'Statute', plural: 'Statutes', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="18" font-family="serif" fill="currentColor">§</text></svg>' },
-    clause: { label: 'Constitutional clause', plural: 'Clauses', icon: SVG('<path d="M3 9l9-5 9 5zM5 11v7M10 11v7M14 11v7M19 11v7M3 20h18"/>') },
-    guide: { label: 'Guide topic', plural: 'Guide', icon: SVG('<path d="M12 4 2 9l10 5 10-5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>') },
-    corner: { label: 'Originalist’s Corner', plural: 'Corner', icon: SVG('<path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2zM11 9h5M11 13h5"/>') },
-    work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
-    stateop: { label: 'State court decision', plural: 'State court decisions', icon: SCALES },
-    mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
-    code: { label: 'In the U.S. Code', plural: 'In the U.S. Code', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><text x="10.5" y="14" text-anchor="middle" font-size="9" font-family="serif" stroke="none" fill="currentColor">§</text>') },
-    arttext: { label: 'In article text', plural: 'In article text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 9h5M8 12h5"/>') },
-    article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') },
-    doctrine: { label: 'Doctrine', plural: 'Doctrines', icon: SVG('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>') },
-    issue: { label: 'Legal issue', plural: 'Legal issues', icon: SVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>') },
-    split: { label: 'Circuit split', plural: 'Circuit splits', icon: SVG('<circle cx="18" cy="18" r="2.5"/><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5V15.5M18 15.5c0-4-6-3-12-7"/>') },
-    stateconst: { label: 'State constitution', plural: 'State constitutions', icon: SVG('<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M12 3l9 5H3zM3 21h18"/>') },
-    cfr: { label: 'CFR part', plural: 'Federal regulations', icon: SVG('<path d="M4 6h16M4 12h16M4 18h10"/>') },
-    fedreg: { label: 'Federal Register', plural: 'Federal Register', icon: SVG('<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 16h5"/>') },
-    analogue: { label: 'Historical analogue', plural: 'Historical analogues', icon: SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') },
-    journal: { label: 'Journal', plural: 'Journals', icon: SVG('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/>') }
+    case: { label: 'Supreme Court', plural: 'Supreme Court cases' },
+    ruling: { label: 'Shorter ruling', plural: 'Shorter Supreme Court rulings' },
+    statecase: { label: 'State court decision', plural: 'State court decisions by citation' },
+    circuit: { label: 'Court of appeals', plural: 'Courts of appeals' },
+    justice: { label: 'Justice', plural: 'Justices' },
+    judge: { label: 'Appeals judge', plural: 'Appeals judges' },
+    author: { label: 'Author', plural: 'Authors' },
+    book: { label: 'Book', plural: 'Books' },
+    stateact: { label: 'State act', plural: 'State acts' },
+    act: { label: 'Act of Congress', plural: 'Acts of Congress' },
+    statute: { label: 'Statute', plural: 'Statutes' },
+    clause: { label: 'Constitutional clause', plural: 'Clauses' },
+    guide: { label: 'Guide topic', plural: 'Guide' },
+    corner: { label: 'Originalist’s Corner', plural: 'Corner' },
+    work: { label: 'Library text', plural: 'Library' },
+    stateop: { label: 'State court decision', plural: 'State court decisions' },
+    mention: { label: 'In opinion text', plural: 'In opinion text' },
+    code: { label: 'In the U.S. Code', plural: 'In the U.S. Code' },
+    arttext: { label: 'In article text', plural: 'In article text' },
+    article: { label: 'Article', plural: 'Articles' },
+    doctrine: { label: 'Doctrine', plural: 'Doctrines' },
+    issue: { label: 'Legal issue', plural: 'Legal issues' },
+    split: { label: 'Circuit split', plural: 'Circuit splits' },
+    stateconst: { label: 'State constitution', plural: 'State constitutions' },
+    cfr: { label: 'CFR part', plural: 'Federal regulations' },
+    fedreg: { label: 'Federal Register', plural: 'Federal Register' },
+    analogue: { label: 'Historical analogue', plural: 'Historical analogues' },
+    journal: { label: 'Journal', plural: 'Journals' }
   };
 
   const KIND = {
@@ -836,12 +833,11 @@
       for (const a of (R.groups.article || []).slice(0, picks.length < 4 ? 3 : 1)) picks.push(a);
       items = picks.slice(0, 8);
       const rows = items.map((c, i) => `<a class="sx-item${i === 0 && (R.cited || R.best === c) ? ' best' : ''}" id="${id}-i${i}" role="option" aria-selected="false" href="${esc(c.href)}" data-i="${i}">
-        <span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span>
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
         <span class="sx-kind">${esc(c.kind || TYPES[c.type].label)}</span></a>`).join('');
       // a page of the site with that name ("petitions", "flashcards")
-      const pages = (window.LexMenu ? LexMenu.find(q, true) : []).slice(0, 2).map(x => `<a class="sx-ask sx-page" href="${esc(x.page[1])}"><b>${esc(x.page[2])}</b> page in ${esc(x.section.label)} →</a>`).join('');
-      const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
+      const pages = (window.LexMenu ? LexMenu.find(q, true) : []).slice(0, 2).map(x => `<a class="sx-ask sx-page" href="${esc(x.page[1])}"><b>${esc(x.page[2])}</b> page in ${esc(x.section.label)}</a>`).join('');
+      const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}”</a>` : '';
       box.innerHTML = pages + rows + ask + `<a class="sx-all" id="${id}-i${items.length}" role="option" aria-selected="false" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
       box.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
     }
@@ -890,7 +886,7 @@
     if (!w.length && !m.length) return '';
     return `<span class="sx-why">${w.length ? 'Found ' + w.join('; ') : ''}${m.length ? `${w.length ? ' · ' : ''}Missing: ${m.map(x => `<s>${esc(x)}</s>`).join(' ')}` : ''}</span>`;
   };
-  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : whyLine(c)}</span></a></li>`;
+  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : whyLine(c)}</span></a></li>`;
   function related(R) {
     const b = R.best, out = [], g = R.groups;
     const L = (label, c) => out.push(`<a class="chip" href="${esc(c.href)}">${esc(label)}: ${esc(c.title)}</a>`);
@@ -920,16 +916,15 @@
     const b = R.best, T0 = TYPES[b.type];
     const same = (R.groups[b.type] || []).filter(x => x !== b);
     const extra = (b.type === 'justice' || b.type === 'judge') && same.length ? `<p class="sx-also">Also: ${same.slice(0, 3).map(j => `<a href="${esc(j.href)}">${esc(j.title)}</a>`).join(', ')}</p>` : '';
-    return `<section class="sx-best" aria-label="Best match"><span class="sx-ic sx-big sx-${b.type}">${T0.icon}</span>
-      <div class="sx-bt"><div class="sx-bk">Best match · ${esc(T0.label)}</div>
+    return `<section class="sx-best" aria-label="Best match"><div class="sx-bt"><div class="sx-bk">Best match · ${esc(T0.label)}</div>
         <h2><a href="${esc(b.href)}">${esc(b.title)}</a></h2>
         <div class="sx-bm">${esc(b.meta || '')}${b.note ? ' · ' + esc(b.note) : ''}</div>
-        <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(b.href)}">Open →</a>${related(R)}</div>${extra}</div></section>`;
+        <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(b.href)}">Open</a>${related(R)}</div>${extra}</div></section>`;
   }
   function group(t, R, q, list, n) {
     const shown = list.slice(0, SHOW[t]);
     const more = t === 'mention' ? 'Search and filter opinions' : t === 'stateop' ? 'Search state court decisions' : t === 'code' ? 'Search the U.S. Code' : t === 'arttext' ? 'Search article texts' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
-    return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
+    return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more}</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
   // best guesses a "Start here" card says better: a subject, not one named record
   const START_OVER = new Set(['doctrine', 'clause', 'guide', 'corner', 'issue']);
@@ -1137,9 +1132,8 @@
       let tc = null, tcBad = '';
       if (window.LexBool && LexBool.strong(q)) try { tc = LexBool.parse(q); } catch (e) { tcBad = e.message; }
       if (tc || tcBad) {
-        body += `<section class="sx-best sx-tcard" aria-label="Terms and connectors"><span class="sx-ic sx-big sx-mention">${TYPES.mention.icon}</span>
-          <div class="sx-bt"><div class="sx-bk">Terms and connectors</div><h2>${tc ? esc(LexBool.explain(tc)) : esc(tcBad)}</h2>
-          <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${href(q, 'mention')}">Search the opinions →</a></div></div></section>`;
+        body += `<section class="sx-best sx-tcard" aria-label="Terms and connectors"><div class="sx-bt"><div class="sx-bk">Terms and connectors</div><h2>${tc ? esc(LexBool.explain(tc)) : esc(tcBad)}</h2>
+          <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${href(q, 'mention')}">Search the opinions</a></div></div></section>`;
         if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
       } else {
         if (R.cited) body += window.LexCiteJump.card(R.cited);
@@ -1160,7 +1154,7 @@
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
       }
-      if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
+      if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention' || type === 'stateop') {
       const one = params.get('st') || params.get('court');
@@ -1169,7 +1163,7 @@
       else body += `<section aria-label="Opinion results" class="sx-group" data-sx-group="${type}"${params.get('by') === 'new' ? ' data-newest' : ''}>
         <p role="status">Checking opinion text…</p><div data-fs></div>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
-        <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts →</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
+        <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}${type === 'stateop' ? 'Decisions on a constitutional question, from CourtListener (Free Law Project); public domain. <a href="#/state-courts">Browse the state courts</a>' : `Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.`}</p>
         </section>`;
     } else if (type === 'code') {
       body = `<section aria-label="U.S. Code results" class="sx-group" data-sx-group="code">
@@ -1187,7 +1181,7 @@
     } else {
       const list = (R.groups[type] || []);
       if (R.older) body += R.older;
-      if (type !== 'circuit' || list.length || !R.older) body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3>${type === 'circuit' ? `<p>The site has the opinions of the federal courts of appeals since 2010, and earlier ones the Supreme Court reviewed. <a href="https://www.courtlistener.com/?type=o&q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Look for an older one on CourtListener ↗</a></p>` : ''}<p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
+      if (type !== 'circuit' || list.length || !R.older) body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3>${type === 'circuit' ? `<p>The site has the opinions of the federal courts of appeals since 2010, and earlier ones the Supreme Court reviewed. <a href="https://www.courtlistener.com/?type=o&q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Look for an older one on CourtListener ↗</a></p>` : ''}<p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>

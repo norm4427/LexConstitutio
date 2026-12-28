@@ -78,7 +78,7 @@
               const m = meta.get(num);
               return `${m[4] ? `<h2 class="cfr-sub">${esc(m[4])}</h2>` : ''}<h3 class="cfr-sec${m[3] ? ' sr-gone' : ''}" data-n="${esc(num)}"><a href="${K.href(st, r[0], num)}">${esc(I.sec)}${esc(num)}</a> ${esc(m[1])}</h3>${K.items(st, I, r[0], b)}`
                 + (a.length ? `<p class="usc-b sr-note"><b>Authority:</b> ${K.say(st, a)}</p>` : '');
-            }).join('') + (pg < last ? '<button type="button" class="btn btn-ghost">Later sections →</button>' : '');
+            }).join('') + (pg < last ? '<button type="button" class="btn btn-ghost">Later sections</button>' : '');
             const h = at && [...text.querySelectorAll('h3[data-n]')].find(x => x.dataset.n === at);
             text.scrollTop = h ? h.offsetTop - text.offsetTop - 8 : 0;
             const more = text.querySelector(':scope > button');

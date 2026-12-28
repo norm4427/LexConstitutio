@@ -16,7 +16,7 @@
   function quote(c, x) {
     const href = c.pdf ? c.pdf : `#/case/${esc(c.op_id || c.id)}?tab=opinion${x.op ? '&op=' + x.op : ''}&para=${x.para}`;
     const ext = c.pdf ? ' target="_blank" rel="noopener"' : '';
-    return `<blockquote class="rq-quote"><p>“${esc(x.q)}”</p><footer>${esc(x.author)} · <a href="${href}"${ext}>${c.pdf ? 'Read the opinion (official print)' : 'Read it in the opinion'} →</a></footer></blockquote>`;
+    return `<blockquote class="rq-quote"><p>“${esc(x.q)}”</p><footer>${esc(x.author)} · <a href="${href}"${ext}>${c.pdf ? 'Read the opinion (official print)' : 'Read it in the opinion'}</a></footer></blockquote>`;
   }
   function caseBlock(c) {
     return `<div class="rq-case"><div class="rq-case-h"><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a><span class="muted-line">${esc(c.cit)}${c.y ? ` (${c.y})` : ''}</span></div>

@@ -19,8 +19,8 @@
     el.innerHTML = `<section class="panel" style="margin-top:24px" aria-label="Cited by the Supreme Court">
       <h4>Cited by the Supreme Court · ${fmt(entry.n)} opinion${entry.n === 1 ? '' : 's'}</h4>
       <p class="muted-line" style="font-size:13px;margin:0 0 10px">${esc(title)}</p>
-      ${decs ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px"><span class="muted-line" style="font-size:12px;font-weight:600;margin-right:4px">By decade</span>${decs}</div>` : ''}
-      ${justs ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:12px"><span class="muted-line" style="font-size:12px;font-weight:600;margin-right:4px">By author</span>${justs}</div>` : ''}
+      ${decs ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px"><span class="muted-line" style="font-size:12.5px;font-weight:600;margin-right:4px">By decade</span>${decs}</div>` : ''}
+      ${justs ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:12px"><span class="muted-line" style="font-size:12.5px;font-weight:600;margin-right:4px">By author</span>${justs}</div>` : ''}
       <details><summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--accent)">Show citing opinions (${fmt((entry.c || []).length)})</summary>
         <ul class="mini-list" style="margin-top:8px">${cites}</ul>
       </details>

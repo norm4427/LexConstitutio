@@ -671,7 +671,7 @@
       if (!list.length) return '';
       return `<section class="ra-states" aria-label="State court decisions"><h2>${esc(st)} decisions</h2><ol class="ra-list">${list.map(x => `<li class="ra-item"><div class="ra-body">
         <h3><a href="${esc(x.href)}">${esc(x.title)}</a></h3><div class="ra-k"><span>${esc(x.meta)}</span></div><p class="ra-snip">${x.snip}</p></div></li>`).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', q: typed, st }))}">Search the text of ${esc(st)} decisions →</a> <a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: words }))}">Compare every state →</a></p></section>`;
+        <p><a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', q: typed, st }))}">Search the text of ${esc(st)} decisions</a> <a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: words }))}">Compare every state</a></p></section>`;
     }).catch(() => '')]).then(x => x.join(''));
   }
   const citedFor = q => {
@@ -851,7 +851,7 @@
   function searchBanner(q) {
     if (!q) return '';
     const isQ = QUESTION_RX.test(q.trim()) || q.trim().split(/\s+/).length >= 5;
-    return `<p class="ra-banner${isQ ? ' strong' : ''}"><a href="#/ask?q=${encodeURIComponent(q)}">${isQ ? 'This looks like a question: ask the research assistant →' : 'Ask the research assistant instead →'}</a> <small>Quoted answers from the site's sources</small></p>`;
+    return `<p class="ra-banner${isQ ? ' strong' : ''}"><a href="#/ask?q=${encodeURIComponent(q)}">${isQ ? 'This looks like a question: ask the research assistant' : 'Ask the research assistant instead'}</a> <small>Quoted answers from the site's sources</small></p>`;
   }
 
   // _search and _texts also serve the article writer's research pane (app-writer.js)

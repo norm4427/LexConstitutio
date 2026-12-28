@@ -290,7 +290,7 @@
     if (!el) return;
     const first = get('');
     if (!first) { el.innerHTML = ''; return; }
-    el.innerHTML = `<button type="button" class="btn btn-ghost btn-sm cite-copy" title="${esc(first.text)}. Select text in the opinion first to add a pin cite.">❝ Copy citation</button>`;
+    el.innerHTML = `<button type="button" class="btn btn-ghost btn-sm cite-copy" title="${esc(first.text)}. Select text in the opinion first to add a pin cite.">Copy citation</button>`;
     const b = el.querySelector('button');
     b.addEventListener('mousedown', e => e.preventDefault());   // keep a selection in the opinion
     b.addEventListener('click', () => {
