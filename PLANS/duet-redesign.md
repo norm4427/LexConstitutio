@@ -38,7 +38,7 @@ Counted by script on the same 38 pages at 1280 pixels, light:
 | Text under 12px | 1,626 | 114 (chart labels) |
 | Text below 4.5 to 1 contrast | 79 | 25 (rating stars, whose number is printed beside them) |
 | Height of the home page | 9,720px | 3,207px |
-| CSS and font bytes, all 38 pages | 5.4 MB | 2.2 MB |
+| CSS and font bytes, all 38 pages | 5.4 MB | under 2.2 MB (measured before the font files were cut to a third) |
 
 Reading the interface text found few stock phrases outside the home page, Learning and error messages. Those are
 rewritten. "Essential" books and cases are now "recommended" and "leading". No quotation, opinion, statute, citation, case
@@ -61,8 +61,8 @@ page with a bright accent. All three are on the lists.
 
 - `docs/styles-print.css` was no longer linked from `docs/index.html`, so printed pages kept their buttons and tabs. It is
   linked again.
-- #512's phone layout fixes are merged in, restated in the new rules. #511's rename of `.cit-note` to `.issue-note` is not
-  here: take its side for that rule if the two conflict.
+- #510, #511 and #512 landed while this was open. Their changes are merged in, and the new "Where scholars disagree" pages
+  follow the new design.
 
 ## Not sure about
 

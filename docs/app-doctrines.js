@@ -362,6 +362,7 @@
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       renderTexts(document.getElementById('dc-texts'), D, d);
       renderAnalogues(d);
+      renderDebates(d);
       if (C.follow) C.follow(app.querySelector('.dc-counts'), 'd', d.id, d.name);   // the follow box (app-alerts.js)
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
@@ -435,6 +436,18 @@
       let row = head.querySelector('.dc-studyrow');
       if (!row) { row = document.createElement('dl'); row.className = 'dc-studyrow'; texts.before(row); }
       row.insertAdjacentHTML('beforeend', `<div class="also-k dc-hist"><dt>Early statutes</dt><dd>${ids.map(k => `<a class="dc-study" href="${hashFor('analogues', { s: k })}" title="Founding-era enactments on this subject (chiefly the acts of the first five Congresses), from the historical analogue finder">${esc(X.s[k][0])} (${fmt(X.s[k][1])})</a>`).join('')}</dd></div>`);
+    }).catch(() => {});
+  }
+
+  /* The questions on "Where scholars disagree" that this doctrine is tagged with (scripts/build_scholar_debates.py) */
+  function renderDebates(d) {
+    const tk = location.hash;
+    loadData('scholar-debate-links', 'SCHOLAR_DEBATE_LINKS').then(X => {
+      const ids = X && X.d[d.id];
+      if (!ids || location.hash !== tk) return;
+      const head = app.querySelector('.dc .page-head'), texts = document.getElementById('dc-texts');
+      if (!head || !texts || head.querySelector('.dc-debates')) return;
+      texts.insertAdjacentHTML('beforebegin', `<div class="dc-debates"><h2>Where scholars disagree</h2><ul>${ids.map(k => `<li><a href="${hashFor('debates/' + k, {})}">${esc(X.q[k])}</a></li>`).join('')}</ul></div>`);
     }).catch(() => {});
   }
 

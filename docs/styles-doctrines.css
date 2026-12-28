@@ -30,6 +30,8 @@
 .dc-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
 .dc-counts b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .dc-studyrow { margin: 14px 0 0; }
+.dc-debates { padding: 14px 0 2px; } .dc-debates h2 { font: 600 15px/1.4 var(--sans); margin: 0 0 4px; }
+.dc-debates ul { list-style: none; margin: 0; padding: 0; } .dc-debates li { font-size: 14.5px; line-height: 1.45; padding: 2px 0; } .dc-debates a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .dc-by { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
 .dc-by > span { font-size: 13px; color: var(--ink-3); }
 .dc-by .seg { flex-wrap: wrap; }

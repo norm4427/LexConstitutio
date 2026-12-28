@@ -354,7 +354,7 @@
     app.innerHTML = `<div class="fade-in"><div class="article"><div>
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${area ? `<span>/</span><a href="#/issue/a${area}">${esc(ISS.a[area])}</a>` : ''}</div>
       <h1>${esc(label)}</h1>
-      ${note ? `<p class="cit-note">${esc(note)}</p>` : ''}
+      ${note ? `<p class="issue-note">${esc(note)}</p>` : ''}
       <div class="publine">${kind === 'a' ? 'Issue area' : 'Legal issue'} · ${fmt(cases.length)} Supreme Court case${cases.length === 1 ? '' : 's'}</div>
       <p class="muted-line">Cases the Supreme Court Database codes with this ${kind === 'a' ? 'issue area' : 'issue'}, most cited by later decisions first. These are the Database’s own categories (an open analogue of headnote topics), not West Key Numbers.</p>
       ${kind === 'i' ? `<div data-also="issue:${esc(code)}"></div>` : ''}
