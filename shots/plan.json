@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "a2"
+"label": "a3"
 }
 ],
 "widths": [
@@ -24,46 +24,20 @@
 "wait": ".article h1"
 },
 {
-"name": "case-auth",
-"url": "#/case/2021/19-1392?tab=authorities",
-"wait": ".article h1"
-},
-{
 "name": "doctrine",
 "url": "#/doctrines/commerce-clause"
-},
-{
-"name": "doctrines",
-"url": "#/doctrines"
-},
-{
-"name": "search",
-"url": "#/search?q=nondelegation"
 },
 {
 "name": "articles",
 "url": "#/search"
 },
 {
-"name": "article",
-"url": "#/article/pennlr-21449",
-"wait": ".article h1"
-},
-{
 "name": "scotus",
 "url": "#/scotus"
 },
 {
-"name": "docket",
-"url": "#/docket"
-},
-{
 "name": "splits",
 "url": "#/splits"
-},
-{
-"name": "overruled",
-"url": "#/overruled"
 },
 {
 "name": "stats",
@@ -74,36 +48,12 @@
 "url": "#/justice/clarence-thomas"
 },
 {
-"name": "code",
-"url": "#/code"
-},
-{
 "name": "code-sec",
 "url": "#/code/42/1983"
 },
 {
-"name": "states",
-"url": "#/states"
-},
-{
-"name": "corner",
-"url": "#/corner"
-},
-{
-"name": "constitution",
-"url": "#/corner/constitution"
-},
-{
-"name": "library",
-"url": "#/library"
-},
-{
 "name": "learn",
 "url": "#/learn"
-},
-{
-"name": "guide",
-"url": "#/guide"
 },
 {
 "name": "quiz",
@@ -122,114 +72,12 @@
 "url": "#/check"
 },
 {
-"name": "pages",
-"url": "#/pages"
-},
-{
-"name": "coverage",
-"url": "#/coverage"
-},
-{
 "name": "saved",
 "url": "#/saved"
 },
 {
-"name": "impact",
-"url": "#/impact"
-},
-{
 "name": "books",
 "url": "#/books"
-},
-{
-"name": "circuits",
-"url": "#/circuits"
-},
-{
-"name": "analogues",
-"url": "#/analogues"
-},
-{
-"name": "rights",
-"url": "#/rights"
-},
-{
-"name": "syllabi",
-"url": "#/syllabi"
-},
-{
-"name": "reader",
-"url": "#/library/book/common-sense"
-},
-{
-"name": "static-doctrine",
-"url": "doctrines/commerce-clause/",
-"themes": [
-"light"
-]
-},
-{
-"name": "browse",
-"url": "browse/",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-impact-view-trends",
-"url": "#/impact?view=trends",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-working-papers",
-"url": "#/working-papers",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-topics",
-"url": "#/topics",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-journals",
-"url": "#/journals",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-rulings",
-"url": "#/rulings",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-survival",
-"url": "#/survival",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-compare",
-"url": "#/compare",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-emergency",
-"url": "#/emergency",
-"themes": [
-"light"
-]
 },
 {
 "name": "x-petitions",
@@ -239,15 +87,8 @@
 ]
 },
 {
-"name": "x-forecasts",
-"url": "#/forecasts",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-justices",
-"url": "#/justices",
+"name": "x-emergency",
+"url": "#/emergency",
 "themes": [
 "light"
 ]
@@ -274,288 +115,8 @@
 ]
 },
 {
-"name": "x-library-court",
-"url": "#/library/court",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-circuits-compare",
-"url": "#/circuits/compare",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-circuits-watchlist",
-"url": "#/circuits/watchlist",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-survival-court-ca",
-"url": "#/survival?court=ca",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-military-appeals",
-"url": "#/military-appeals",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-district-courts",
-"url": "#/district-courts",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-federal-claims",
-"url": "#/federal-claims",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-trade-court",
-"url": "#/trade-court",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-fisa-court",
-"url": "#/fisa-court",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-state-courts",
-"url": "#/state-courts",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-acts",
-"url": "#/acts",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-bills",
-"url": "#/bills",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-statutes",
-"url": "#/statutes",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-asof",
-"url": "#/asof",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-28a",
-"url": "#/code/28a",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-local-rules",
-"url": "#/code/local-rules",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-jury",
-"url": "#/code/jury",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-admin",
-"url": "#/code/admin",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-cfr",
-"url": "#/code/cfr",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-fedreg",
-"url": "#/code/fedreg",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-agency",
-"url": "#/code/agency",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-guidance",
-"url": "#/code/guidance",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-states",
-"url": "#/code/states",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-constitutions",
-"url": "#/code/constitutions",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-regs",
-"url": "#/code/regs",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-state-agency",
-"url": "#/code/state-agency",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-code-materials",
-"url": "#/code/materials",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-corner-constitution-mode-dict",
-"url": "#/corner/constitution?mode=dict",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-words",
-"url": "#/words",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-historic",
-"url": "#/historic",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-executive",
-"url": "#/executive",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-incorporation",
-"url": "#/incorporation",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-elements",
-"url": "#/elements",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-research-guides",
-"url": "#/research-guides",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-class-syllabi",
-"url": "#/class-syllabi",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-quiz-games",
-"url": "#/quiz/games",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-spotter",
-"url": "#/spotter",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-search-type-mention-court-scotus",
-"url": "#/search?type=mention&court=scotus",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-authority",
-"url": "#/authority",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-defined",
-"url": "#/defined",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-finder",
-"url": "#/finder",
+"name": "x-working-papers",
+"url": "#/working-papers",
 "themes": [
 "light"
 ]
@@ -568,78 +129,8 @@
 ]
 },
 {
-"name": "x-saved-tab-read",
-"url": "#/saved?tab=read",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-saved-tab-recent",
-"url": "#/saved?tab=recent",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-saved-tab-projects",
-"url": "#/saved?tab=projects",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-casebooks",
-"url": "#/casebooks",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-notes",
-"url": "#/notes",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-following",
-"url": "#/following",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-saved-alerts-1",
-"url": "#/saved?alerts=1",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-saved-tab-trail",
-"url": "#/saved?tab=trail",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-case-2021-19-1392-tab-opinion",
-"url": "#/case/2021/19-1392?tab=opinion",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-case-2021-19-1392-tab-network",
-"url": "#/case/2021/19-1392?tab=network",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-case-2021-19-1392-tab-argument",
-"url": "#/case/2021/19-1392?tab=argument",
+"name": "x-research-guides",
+"url": "#/research-guides",
 "themes": [
 "light"
 ]
@@ -647,13 +138,6 @@
 {
 "name": "x-guide-free-speech",
 "url": "#/guide/free-speech",
-"themes": [
-"light"
-]
-},
-{
-"name": "x-doctrine-commerce",
-"url": "#/doctrine/commerce",
 "themes": [
 "light"
 ]
@@ -673,15 +157,36 @@
 ]
 },
 {
-"name": "x-doctrines-commerce-clause-by-timeline",
-"url": "#/doctrines/commerce-clause?by=timeline",
+"name": "x-statutes",
+"url": "#/statutes",
 "themes": [
 "light"
 ]
 },
 {
-"name": "x-doctrines-commerce-clause-by-argmap",
-"url": "#/doctrines/commerce-clause?by=argmap",
+"name": "x-class-syllabi",
+"url": "#/class-syllabi",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-defined",
+"url": "#/defined",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-finder",
+"url": "#/finder",
+"themes": [
+"light"
+]
+},
+{
+"name": "x-incorporation",
+"url": "#/incorporation",
 "themes": [
 "light"
 ]
@@ -694,25 +199,264 @@
 ]
 },
 {
-"name": "x-games",
-"url": "#/games",
+"name": "x-quiz-games",
+"url": "#/quiz/games",
 "themes": [
 "light"
 ]
 },
 {
-"name": "x-authors",
-"url": "#/authors",
+"name": "x-notes",
+"url": "#/notes",
 "themes": [
 "light"
 ]
 },
 {
-"name": "x-nope",
-"url": "#/nope",
+"name": "x-case-2021-19-1392-tab-opinion",
+"url": "#/case/2021/19-1392?tab=opinion",
 "themes": [
 "light"
 ]
+},
+{
+"name": "m-menu",
+"url": "#/scotus",
+"widths": [
+1280
+],
+"do": [
+{
+"hover": ".topnav .nav-dd:nth-child(2) .nav-dd-toggle"
+},
+{
+"click": ".topnav .nav-dd:nth-child(2) .nav-dd-toggle"
+}
+],
+"view": true
+},
+{
+"name": "m-phone",
+"url": "#/scotus",
+"widths": [
+390
+],
+"do": [
+{
+"click": "#nav-toggle"
+}
+],
+"view": true
+},
+{
+"name": "m-comp",
+"url": "#/case/2021/19-1392",
+"do": [
+{
+"click": ".oc-btn"
+}
+],
+"view": true
+},
+{
+"name": "m-suggest",
+"url": "#/case/2021/19-1392",
+"do": [
+{
+"click": ".topsearch input"
+},
+{
+"fill": ".topsearch input",
+"text": "roe v",
+"ms": 2500
+}
+],
+"view": true
+},
+{
+"name": "m-tab",
+"url": "#/case/2021/19-1392",
+"widths": [
+1280
+],
+"do": [
+{
+"key": "Tab"
+},
+{
+"key": "Tab"
+},
+{
+"key": "Tab"
+},
+{
+"key": "Tab"
+}
+],
+"view": true
+},
+{
+"name": "m-tab2",
+"url": "#/search",
+"widths": [
+1280
+],
+"do": [
+{
+"eval": "document.querySelector('.card h3 a').focus()"
+},
+{
+"key": "Tab"
+}
+],
+"view": true
+},
+{
+"name": "p-case",
+"url": "#/case/2021/19-1392",
+"widths": [
+1280
+],
+"themes": [
+"light"
+],
+"media": "print",
+"max": 3000
+},
+{
+"name": "p-opinion",
+"url": "#/case/2021/19-1392?tab=opinion",
+"widths": [
+1280
+],
+"themes": [
+"light"
+],
+"media": "print",
+"max": 3000
+},
+{
+"name": "p-doctrine",
+"url": "#/doctrines/commerce-clause",
+"widths": [
+1280
+],
+"themes": [
+"light"
+],
+"media": "print",
+"max": 3000
+},
+{
+"name": "p-sec",
+"url": "#/code/42/1983",
+"widths": [
+1280
+],
+"themes": [
+"light"
+],
+"media": "print",
+"max": 3000
+},
+{
+"name": "d-split",
+"url": "#/splits",
+"do": [
+{
+"click": "main a[href^=\"#/split/\"]",
+"ms": 3000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-circuit",
+"url": "#/circuits",
+"do": [
+{
+"click": "main .card h3 a",
+"ms": 4000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-book",
+"url": "#/books",
+"do": [
+{
+"click": "main a[href^=\"#/book/\"]",
+"ms": 3000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-topic",
+"url": "#/search?topic=originalism"
+},
+{
+"name": "d-journal",
+"url": "#/journals",
+"do": [
+{
+"click": ".jcard h3 a",
+"ms": 3000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-rguide",
+"url": "#/research-guides",
+"do": [
+{
+"click": ".pg-card",
+"ms": 1500
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-writer",
+"url": "#/write",
+"do": [
+{
+"click": "main .btn-primary",
+"ms": 3000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-act",
+"url": "#/acts",
+"do": [
+{
+"click": "main li a[href^=\"#/act/\"]",
+"ms": 3000
+}
+],
+"themes": [
+"light"
+]
+},
+{
+"name": "d-cq",
+"url": "#/search?q=qualified%20immunity%20police"
 }
 ]
 }
