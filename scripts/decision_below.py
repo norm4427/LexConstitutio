@@ -18,7 +18,7 @@ DUMP = 'citations-2026-09-30.csv.bz2'
 def js(file):
     raw = file.read_text(encoding='utf8')
     # State shards initialize the shared object before assigning the decade.
-    if raw.startswith('window.STATE_IX='):
+    if raw.startswith(('window.STATE_IX=', 'window.DISTRICT_IX=')):
         raw = raw.split(';', 1)[1]
     return json.loads(raw.split('=', 1)[1].strip().rstrip(';'))
 
@@ -41,15 +41,16 @@ def reviewed():
 # Local state indexes: nj-1980 State in Interest of TLO (not Engerud),
 # il-2000 People v. Caballes, No. 91547, November 20, 2003.
 # /c/sw-3d/170/ Sorrell v. Norfolk Southern Railway Company, ED 84268, July 5, 2005.
+# /c/f-supp/26/ United States v. Miller, No. 3926, Jan. 3, 1939 (not Food Machinery).
 REVIEWED = {"135so2d746": 4968043, "147wash2d424": 4907835,
-            "94nj331": 2372587, "207ill2d504": 3134982, "170sw3d35": 2352187}
+            "94nj331": 2372587, "207ill2d504": 3134982, "170sw3d35": 2352187,
+            "26fsupp1002": 2593592}
 
 
 # Hand matches (Dec 23, 2026) for decisions the dump can't settle: no citation (Mapp), several records (Blakely,
 # Recuenco, Davenport, Danforth, Kentucky v. Davis) or none for the primary cite (Hillman, Lynch). Each is the site's own
 # state court record (site-data/state-court-index), checked by court, caption, citation or date, and docket number.
-# publish() requires each one to still be in that index. Franchise Tax
-# Board v. Hyatt (130 Nev. 662) is absent from the index and still uses a search.
+# publish() requires each one to still be in that index.
 HAND = {
     "170ohiost427": 8385700,    # oh-1960 State v. Mapp, 170 Ohio St. 427, Mar. 23, 1960, No. 36091
     "111washapp851": 2521309,   # waapp-2000 State v. Blakely, 47 P.3d 149, May 23, 2002, No. 19545-7-III
@@ -60,6 +61,35 @@ HAND = {
     "283va34": 1057950,         # va-2010 Maretta v. Hillman, Jan. 13, 2012, Record No. 102042 (the index has no citation)
     "238ariz84": 2912870,       # az-2010 State v. Lynch, Sept. 10, 2015, No. CR-12-0359-AP
 }
+
+
+# 130 Nev. 662, No. 53264 (September 18, 2014). The two 2017 opinions
+# sharing the docket number are on remand from the Supreme Court.
+SOURCE_URLS = {
+    '130nev662': 'https://law.justia.com/cases/nevada/supreme-court/2014/53264.html',
+}
+
+
+def local_matches():
+    """Validate the additional named matches against the source shards."""
+    groups = {}
+    with (ROOT / 'data/decision-below-local.tsv').open(encoding='utf8') as f:
+        for row in csv.reader(f, delimiter='|'):
+            if row and not row[0].startswith('#'):
+                cite, shard, cluster, date = row
+                groups.setdefault(shard, []).append((cite, cluster, date))
+    matches = {}
+    for shard, rows in groups.items():
+        folder = 'district' if shard.startswith(('cand-', 'dcd-', 'nysd-')) else 'state-court-index'
+        data = js(ROOT / 'site-data' / folder / (shard + '.js'))
+        entries = data if isinstance(data, list) else data['cases']
+        indexed = {(str(x['i']), x['d'], x.get('c')) for x in entries}
+        for cite, cluster, date in rows:
+            key = canon(cite)
+            if key in matches or key in REVIEWED or key in HAND or (cluster, date, cite) not in indexed:
+                raise ValueError('Recheck lower decision: ' + cite)
+            matches[key] = int(cluster)
+    return matches
 
 
 def resolve(cites, clusters):
@@ -108,7 +138,15 @@ def state_routes():
         for old, new in json.loads(re.search(r'\]=(\{.*\})', file.read_text(encoding='utf8'), re.S)[1]).items():
             if new.split('/')[-1] in routes:
                 routes.setdefault(old, f'#/state-court/{file.stem}/{new}')
+    for file in (ROOT / 'site-data/district').glob('*-[0-9]*.js'):
+        district = file.stem.split('-')[0]
+        for entry in js(file):
+            routes[str(entry['i'])] = f"#/district-court/{district}/{entry['d'][:4]}/{entry['i']}"
     return routes
+
+
+def destination(routes, cluster, citation):
+    return routes.get(str(cluster)) or SOURCE_URLS.get(canon(citation))
 
 
 def publish(hits):
@@ -117,21 +155,25 @@ def publish(hits):
         if case.get('cit') and not case.get('sp'):
             by_cite.setdefault(canon(case['cit']), []).append(case)
     circuit = js(DATA / 'sc-lower.js')['c']
+    state = js(DATA / 'sc-state.js')
     internal = state_routes()
+    local = local_matches()
     out = {}
     for us, court, cites, party in reviewed():
         cases = [c for c in by_cite.get(canon(us), []) if canon(party) in canon(c['n'])]
         if len(cases) != 1:
             raise ValueError((us, party, [c['n'] for c in by_cite.get(canon(us), [])]))
         key = cases[0]['id']
-        if key in circuit or key in out:
+        if key in circuit or key in state or key in out:
             raise ValueError('Overlapping link: ' + key)
-        cid = resolve(cites, hits)
+        cid = local.pop(canon(cites[0]), None) or resolve(cites, hits)
         if canon(cites[0]) in HAND and str(cid) not in internal:
             raise ValueError('Hand match no longer in the state court index: ' + cites[0])
-        if not cid:
+        if not cid and canon(cites[0]) not in SOURCE_URLS:
             print('Unresolved', us, cites)
-        out[key] = [court, cites[0], cid, internal.get(str(cid))]
+        out[key] = [court, cites[0], cid, destination(internal, cid, cites[0])]
+    if local:
+        raise ValueError(f"Unreferenced local matches: {local}")
     payload = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     (DATA / 'sc-below.js').write_text('window.SC_BELOW=' + payload + ';\n', encoding='utf8')
     print(len(out), 'reviewed,', sum(bool(x[2]) for x in out.values()), 'unique clusters')
@@ -141,9 +183,9 @@ def refresh_routes():
     file = DATA / 'sc-below.js'
     out, internal = js(file), state_routes()
     for row in out.values():
-        row[3] = internal.get(str(row[2]))
+        row[3] = destination(internal, row[2], row[1])
     file.write_text('window.SC_BELOW=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf8', newline='\n')
-    print(sum(bool(x[3]) for x in out.values()), 'of', len(out), 'decisions below open on this site')
+    print(sum((x[3] or "").startswith("#/") for x in out.values()), 'of', len(out), 'decisions below open on this site')
 
 
 if __name__ == '__main__':

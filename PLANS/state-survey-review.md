@@ -1,5 +1,12 @@
 # 50-state surveys · review progress
 
+## December 28, 2026 draft review
+
+- [Oklahoma SB 546](https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB546%20ENR.PDF#page=10) §§ 2, 15 and 22 confirm access, deletion and sale opt-out, the consumer and revenue thresholds, and January 1, 2027 commencement. Keep on hold for December. [Ohio chapter 1354](https://codes.ohio.gov/ohio-revised-code/chapter-1354) addresses a cybersecurity defense. [Washington chapter 19.373](https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true) addresses consumer health data. Neither satisfies the comprehensive privacy test.
+- Checked harmful-material provisions in [Connecticut chapter 952](https://www.cga.ct.gov/current/pub/chap_952.htm), [Minnesota chapter 617](https://www.revisor.mn.gov/statutes/cite/617/full), [New Hampshire chapter 650](https://gc.nh.gov/rsa/html/LXII/650/650-mrg.htm) and [Vermont title 13 chapter 63](https://legislature.vermont.gov/statutes/fullchapter/13/063). Searches for age verification, age assurance and verifying the user’s age yielded no qualifying website duty in those chapters. These checks supplement the statewide searches. New enactments elsewhere and orders remain to be checked.
+- [Kansas § 21-5706(d)](https://www.ksrevisor.gov/statutes/chapters/ch21/021_057_0006.html) and [§ 65-6235](https://www.ksrevisor.gov/statutes/chapters/ch65/065_062_0035.html) provide a defense and limited family protections. Keep Kansas on hold. The 5% ceiling is relative to CBD concentration.
+- Stopped on HTTP 403 for Nevada, South Carolina, Oregon, New York and North Carolina. Mississippi and Pennsylvania remain stopped. Illinois returned 503, the Maine link returned 404 and the Rhode Island index alone was inconclusive. Do not infer an absence from failed access. Local quotation checks and publication remain with the PC reviewer.
+
 ## Wisconsin marijuana follow-up (draft)
 
 The legislature’s [§ 961.01(3r)](https://docs.legis.wisconsin.gov/document/statutes/961.01) defines the product to include “a delta-9-tetrahydrocannabinol concentration at a level without a psychoactive effect.” [§ 961.32(2m)](https://docs.legis.wisconsin.gov/document/statutes/961.32) permits possession with physician certification. The existing quotation matches subsection (b). This resolves the earlier Wisconsin hold under the same low-THC rule used for the Carolinas. Check the site copy, recent enactments and court orders before publication.

@@ -74,6 +74,26 @@ class Readers(unittest.TestCase):
             record = catalog[ids[0]]
             self.assertEqual((record["date"], record["title"]), (date, title))
 
+    def test_later_volume_contents(self):
+        import re
+
+        def compact(text):
+            return re.sub("[^a-z0-9]", "", text.lower())
+
+        catalog = read("executive/index")["rows"]
+        for volume in range(7, 36):
+            name = f"olc-{volume}"
+            pages = read("executive/" + name + "-pages-0")["pages"]
+            contents = compact(" ".join(p["text"] for p in pages[6:10]))
+            titles = [compact(r["title"]) for r in catalog if r["book"] == name]
+            # Shorter headings can be substrings of others in the same volume.
+            for title in sorted(titles, key=len, reverse=True):
+                self.assertIn(title, contents, name)
+                contents = contents.replace(title, " ", 1)
+            entries = read("executive/" + name)
+            self.assertEqual(len(titles), len({e["url"] for e in entries.values()}))
+        self.assertEqual(sum(len(read(f"executive/olc-{v}")) for v in range(7, 36)), 706)
+
     def test_second_ag_volume(self):
         source = DATA.parents[1] / "data/executive"
         entries = read("executive/ag-2")
@@ -108,6 +128,29 @@ class Readers(unittest.TestCase):
         self.assertIn("May 3, 1844", entry["text"][1])
         self.assertTrue(entry["text"][-1].endswith("Secretary of State."))
 
+    def test_ag_sources(self):
+        source = DATA.parents[1] / "data/executive"
+        openings = json.loads((source / "ag-openings.json").read_text(encoding="utf8"))
+        catalog = {r["id"]: r for r in read("executive/index")["rows"]}
+        for volume in range(1, 44):
+            for key, entry in read(f"executive/ag-{volume}").items():
+                with self.subTest(key=key):
+                    self.assertIn(f"/{volume:03}.pdf#page=", entry["url"])
+                    if entry["kind"] == "Printed introduction":
+                        opening = openings.pop(key)
+                        self.assertTrue(entry["url"].endswith(f"#page={opening['page']}"))
+                        for field in ("date", "title"):
+                            if field in opening:
+                                self.assertEqual(catalog[key][field], opening[field])
+                        if "intro" in opening:
+                            self.assertEqual(entry["text"], [opening["intro"]])
+                    elif key.split("-")[-1].isdigit():
+                        text = (source / (key + ".txt")).read_text(encoding="utf8")
+                        self.assertEqual(entry["kind"], "Opinion")
+                        self.assertEqual(entry["text"], text.strip().split("\n\n"))
+        self.assertFalse(openings)
+        self.assertEqual(catalog["ag-41-1173390"]["date"], "1960-07-14")
+
     def test_reviewed_decisions_match_reader(self):
         from scripts.decision_below import canon, reviewed
 
@@ -124,22 +167,31 @@ class Readers(unittest.TestCase):
                 self.assertEqual(links[matches[0]][:2], [court, cites[0]])
 
     def test_lower(self):
-        from scripts.decision_below import state_routes
+        from scripts.decision_below import state_routes, local_matches, canon, destination
 
         routes = state_routes()
         self.assertTrue(routes)
         links = read("sc-below")
         self.assertFalse(links.keys() & read("sc-lower")["c"].keys())
+        self.assertEqual(links["1900-1940/307us174"][2], 2593592)
         self.assertEqual(links["2006/05-746"][2:], [2352187, None])
         self.assertEqual(links["1965/759"][2], 1297557)
         self.assertEqual(links["1962/155"][2], 4968043)
         self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/7386217")   # 2372587 is its second copy
         self.assertEqual(links["2004/03-923"][3], "#/state-court/il/2003/3134982")
-        self.assertEqual(links["2013/12-536"], ["D.D.C.", "893 F. Supp. 2d 133", 2661728, None])
+        self.assertEqual(links["2013/12-536"], ["D.D.C.", "893 F. Supp. 2d 133", 2661728, "#/district-court/dcd/2012/2661728"])
+        self.assertTrue(links["2015/14-1175"][3].endswith("/2014/53264.html"))
+        self.assertFalse(links.keys() & read("sc-state").keys())
+        named = local_matches()
         for court, citation, cluster, local in links.values():
+            if canon(citation) in named:
+                self.assertEqual(cluster, named.pop(canon(citation)))
+                self.assertIsNotNone(local)
             self.assertTrue(court and citation)
             self.assertTrue(cluster is None or isinstance(cluster, int) and cluster > 0)
-            self.assertEqual(local, routes.get(str(cluster)))
+            self.assertEqual(local, destination(routes, cluster, citation))
+
+        self.assertFalse(named)
 
     def test_catalog(self):
         data = read("executive/index")

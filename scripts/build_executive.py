@@ -172,8 +172,10 @@ def additional_openings(key, url, book, rows):
         when = datetime.fromisoformat(date).strftime("%B %d, %Y").replace(" 0", " ")
         if (key, printed) == ("14", 13):
             when = "Febrary 5, 1990"  # as printed in the text layer
+        # Volume 23, PDF page 121 prints 111. The text layer reads “Ill”.
+        footer = "Ill" if (key, printed, pdf) == ("23", 111, 121) else str(printed)
         if (compact(title) not in contents or compact(when) not in compact(text)
-                or not (text.endswith(" " + str(printed)) or text.startswith(str(printed) + " "))):
+                or not (text.endswith(" " + footer) or text.startswith(str(printed) + " "))):
             raise ValueError(f"Recheck additional OLC opening {key}, page {printed}")
         yield opening_id(key, pdf), title, date, url + f"#page={pdf}", [text], "Opening page"
 
@@ -236,7 +238,13 @@ TRANSCRIPTS = {
     "ag-3-941665": (422, "Territorial Judges not Liable to Impeachment"),
     "ag-3-961316": (431, "Reprieves and Pardons"),
     "ag-3-1435542": (635, "Respecting the Pardoning Power"),
+    "ag-4-742301": (326, "Power of the President to Remit Fines for Contempt"),
     "ag-4-758536": (334, "Pardon of David Babe"),
+    "ag-4-705185": (309, "Removal of Causes from State to Federal Courts"),
+    "ag-9-1009066": (491, "Effect of Pardon"),
+    "ag-12-176450": (102, "President’s Pardon"),
+    "ag-14-58909": (37, "Applications for Pardon"),
+    "ag-20-1628558": (723, "President’s Pardoning Power—Amnesty"),
 }
 
 
@@ -303,6 +311,7 @@ def build(supplement=False):
     cases = case_map(load("caseindex.js")["n"])
     units = {x["id"]: x["label"] for x in load("constitution.js")["units"]}
     index, books = [], {}
+    openings = json.loads((REVIEW / "ag-openings.json").read_text(encoding="utf8"))
     additions = {}
     for key, *row in json.loads((REVIEW / "olc-additions.json").read_text(encoding="utf8")):
         additions.setdefault(key, []).append(row)
@@ -315,13 +324,20 @@ def build(supplement=False):
             if key in TRANSCRIPTS:
                 title, href, body = transcription(key)
                 kind = "Opinion"
+            elif key in openings:
+                opening = openings[key]
+                href = url + "#page=" + str(opening["page"])
+                title = opening.get("title", title)
+                date = opening.get("date", date)
+                if "intro" in opening:
+                    body = [opening["intro"]]
             full = title + " " + " ".join(body)
             parts[key] = dict(url=href, text=body, kind=kind, links=references(full, cases, units))
             index.append(dict(id=key, book=book, title=title, date=date, topic=bool(TOPIC.search(full))))
         if parts:
             save(book, {**(original or {}), **parts})
     def finish():
-        missing = TRANSCRIPTS.keys() - {r["id"] for r in index}
+        missing = (TRANSCRIPTS.keys() | openings.keys()) - {r["id"] for r in index}
         if missing:
             raise ValueError(f"Missing reviewed AG entries: {missing}")
         index.sort(key=lambda x:(x["topic"], x["date"]), reverse=True)
@@ -335,7 +351,7 @@ def build(supplement=False):
             return json.loads(raw.split("=", 2)[2].strip().rstrip(";"))
         catalog = existing("index")
         books = catalog["books"]
-        historical_books = sorted({key.rsplit("-", 1)[0] for key in TRANSCRIPTS})
+        historical_books = sorted({key.rsplit("-", 1)[0] for key in TRANSCRIPTS.keys() | openings.keys()})
         refresh = {"recent", *historical_books, *("olc-" + k for k in REVIEWED_VOLUMES)}
         index = [r for r in catalog["rows"] if r["book"] not in refresh]
         add("recent", BASE+"/olc/opinions", recent())
