@@ -229,7 +229,7 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .fr-row { border-top: 1px solid var(--line); padding: 11px 0; scroll-margin-top: 80px; }
 .fr-row.fr-hit { background: var(--accent-soft); box-shadow: -10px 0 0 var(--accent-soft), 10px 0 0 var(--accent-soft); border-radius: 4px; }
 .fr-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 15px; font-weight: 600; line-height: 1.35; }
-.fr-h a { color: var(--ink); }
+.fr-h a { color: var(--ink); overflow-wrap: anywhere; }
 .fr-h a:hover { color: var(--accent); }
 .fr-num { color: var(--accent); white-space: nowrap; font-family: var(--sans); }
 .fr-meta { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
@@ -369,7 +369,7 @@ a.act-ref { text-decoration-style: dotted; }
 .code-act-line { margin: -.35rem 0 .6rem; }
 .code-act-line:not([hidden]) { display: block; }
 .code-hits.act-hits li, .code-hits.act-hits a, .code-hits.act-hits a b, .code-hits.act-hits span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
-@media (max-width: 560px) { .code-hits a b { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 560px) { .code-hits a b { white-space: normal; overflow-wrap: anywhere; } .code-hits em { white-space: normal; } }
 /* Rulemakings (app-rulemaking.js) */
 .cfr-rules { font-family: var(--sans); font-size: 13px; white-space: nowrap; }
 .rm-tools { flex-wrap: wrap; align-items: center; margin-top: 14px; }
