@@ -1,0 +1,35 @@
+/* Where scholars disagree (app-debates.js; loaded by that script, not by index.html) */
+.sd-ai { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .05em; padding: 2px 4px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--ink-3); vertical-align: 1px; cursor: help; }
+.sd .sd-tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 13.5px; max-width: none; }
+.sd .sd-tags a { color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; } .sd .sd-tags a:hover { color: var(--accent); }
+/* the list: the question on the left, each answer and who gives it on the right */
+.sd-list { list-style: none; margin: 0 0 8px; padding: 0; border-top: 1px solid var(--line-2); }
+.sd-list > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6px 44px; padding: 20px 0; border-bottom: 1px solid var(--line-2); }
+.sd-list h2 { font: 500 21px/1.28 var(--serif); margin: 0; text-wrap: balance; } .sd-list h2 a:hover, .sd-list dt a:hover { color: var(--accent); }
+.sd-list dl { margin: 0; } .sd-list dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px); gap: 0 20px; padding: 3px 0; }
+.sd-list dt { font-size: 15px; line-height: 1.45; } .sd-list dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+/* one question */
+.sd-crux, .sd-caution { max-width: 76ch; margin: 0 0 26px; }
+.sd-crux h2, .sd-h { font: 500 21px/1.28 var(--serif); margin: 0 0 6px; } .sd-crux p { margin: 0; }
+.sd-caution { font-size: 14.5px; color: var(--ink-2); } .sd-caution a { text-decoration: underline; text-underline-offset: 3px; }
+.sd-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 34px 52px; }
+.sd-pos { border-top: 2px solid var(--ink); padding: 12px 0 0; scroll-margin-top: 80px; outline: none; min-width: 0; }
+.sd-pos > h2 { font: 500 24px/1.25 var(--serif); margin: 0 0 4px; }
+.sd-in { color: var(--ink-2); margin: 0 0 18px; }
+.sd-work { margin: 0 0 24px; scroll-margin-top: 80px; outline: none; } .sd-work + .sd-work { border-top: 1px solid var(--line-2); padding-top: 18px; }
+.sd-work h3 { font: 600 16.5px/1.35 var(--sans); margin: 0; } .sd-work h3 a:hover { color: var(--accent); }
+.sd-by { color: var(--ink-3); font-size: 13.5px; } .sd-work > .sd-by { margin: 2px 0 8px; }
+.sd-work > p { margin: 0 0 8px; }
+.sd-q { margin: 14px 0 14px 22px; } .sd-q blockquote { margin: 0; font: 400 17px/1.5 var(--serif); color: var(--ink); } .sd-q figcaption { font-size: 13px; color: var(--ink-3); margin: 0 0 2px; }
+.sd-work > .sd-x { font-size: 14px; color: var(--ink-2); margin: 6px 0; } .sd-x b { font-weight: 600; margin-right: 4px; color: var(--ink); }
+.sd-x a, .sd-rel a { text-decoration: underline; text-underline-offset: 3px; }
+.sd-h { margin: 34px 0 6px; }
+.sd-cases { margin: 0; padding: 0; list-style: none; max-width: 76ch; } .sd-cases li { padding: 7px 0; }
+.sd-cases a:hover { color: var(--accent); } .sd-cases span { display: block; color: var(--ink-2); font-size: 14.5px; } .sd-cases small { color: var(--ink-3); white-space: nowrap; }
+.sd-set { max-width: 76ch; margin: 0 0 8px; } .sd-rel { max-width: 76ch; font-size: 14.5px; color: var(--ink-2); }
+.sd .attrib { max-width: 86ch; margin-top: 22px; }
+@media (max-width: 760px) {
+  .sd-pos, .sd-work { scroll-margin-top: 118px; }
+  .sd-list > li { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } .sd-list dl > div { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
+  .sd-q { margin-left: 14px; }
+}
