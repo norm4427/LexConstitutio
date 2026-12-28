@@ -547,7 +547,7 @@ FALSE = re.compile(r"\d+[a-z]*-\d+[a-z]*,? (?:C\.? ?)?G\.? ?S\b|[1-6]?\d{1,2},? 
 BEFORE = re.compile(r"(?:\b(?:Or|App|LUBA|P[23]d|US|F[23]d|Supp|ORS|OAR|Goals?|Policy|Policies|[Ss]ections?|[Cc]hapter|ch|[Pp]ages?|pp?|at|No|Nos|Lots?|Records?|Rec|[Ee]xhibits?|Ordinance|[Pp]arcels?|[Hh]ighways?|Hwy|Route|I|Interstate|SR|OR|[Ff]igures?|[Tt]able|[Ii]tems?|[Pp]hase|[Ss]tep|[Nn]umber|[Cc]onditions?|[Cc]riteri(?:on|a)|[Tt]rips|[Zz]ones?|Zoning|[Aa]ssignments?|[Pp]aragraphs?|[Nn]otes?|[Bb]rief|[Rr]eview|Response|Tr|Transcript|Ex|App)\.? ?(?:\d+[-–/]?\d*,? ?(?:and |to |, )?)*)$")
 YEARS = re.compile(r'(?:19|20)\d\d')
 DATE = re.compile(r'\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
-ODD = re.compile(r'(?:(?<=\.\.\.)|(?<=…)|(?<=(?:19|20)\d\d, )|(?<=\bbetween )|(?<![\w.,$§/:#–-])(?=\d+ ?[/&]))(\d{1,6}[A-Z]?(?: ?[/&] ?\d{1,6}(?:\.\d+)?)?)(?=,? (?:' + DIR + r' )?(?:' + WORD + r' ){1,3}?(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Drive|Dr\.|Lane|Ln\.?|Circle|Place|Terrace|Boulevard|Blvd\.?)(?![\w.]*\d))')
+ODD = re.compile(r'(?:(?<=\.\.\.)|(?<=…)|(?<=(?:19|20)\d\d, )|(?<=\bbetween )|(?<=\bat No\. )|(?<=[ ,][.,-])(?=\d{2})|(?<![\w.,$§/:#–-])(?=\d{1,4} and \d)|(?<![\w.,$§/:#–-])(?=\d+ ?[/&]))(\d{1,6}[A-Z]?(?:(?: ?[/&] ?| and )\d{1,6}(?:\.\d+)?)?)(?=,? (?:' + DIR + r' )?(?:' + WORD + r' ){1,3}?(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Drive|Dr\.|Lane|Ln\.?|Circle|Place|Terrace|Boulevard|Blvd\.?)(?![\w.]*\d))')
 UNITNO = re.compile(r'(?<=#)(\d{1,5})(?= (?:' + WORD + r' ){1,2}(?:Court|Ct|Street|Road|Avenue|Drive|Lane|Circle|Place)\b)')
 BLOCK = re.compile(r'\d{2,6} [Bb]lock')
 
