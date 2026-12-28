@@ -173,8 +173,8 @@
     }
     return x;
   }
-  function articleRecord(id) {
-    return C().articleFile(id).then(S => (S && S[id]) || null).catch(() => null);
+  async function articleRecord(id) {
+    try { return (await C().articleFile(id))[id] || null; } catch (e) { return null; }
   }
   // journal names in Bluebook form: the site's table for the main journals, else app-writer-cite.js (T13 words and spacing)
   function articleSource(a) {
