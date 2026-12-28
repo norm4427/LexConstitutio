@@ -1,0 +1,33 @@
+# Times the home page, a case and an article in Chromium, on a slow phone and a desktop line, against the copy on main
+# (scripts/page_speed.cjs). Runs on a push to a branch named duet/speed-* or claude/speed-*, or by hand from the Actions tab.
+# Nothing is published and nothing on lexconstitutio.com is asked for: it serves the two copies itself.
+name: Page speed
+on:
+  push:
+    branches: ['duet/speed-*', 'claude/speed-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speed-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['phone home', 'phone case,case-address', 'phone article,article-address', 'desktop home,case,case-address,article,article-address']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git fetch -q --depth 1 origin main
+          git worktree add -q ../base FETCH_HEAD
+      - run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
+      - run: |
+          set -- ${{ matrix.run }}
+          for c in pages rule; do node scripts/page_speed.cjs --site main=../base/docs --site branch=docs --net "$1" --pages "$2" --runs 3 --cache $c; done
