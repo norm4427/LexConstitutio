@@ -51,6 +51,10 @@ Undo 3 and 4 by removing the step from `publish.yml`; 1, 2 and 5 by reverting th
 - `?v=` does not change when only the minifying changes, so a browser may keep a readable copy. Both behave the same.
 - Following a link in the first seconds, before `app.js` is there, shows "Loading…" until it is.
 - A case page's boxes still move as they fill in, as on main.
+- Pictures of 20 finished pages (phone, desktop, dark, opened and reached from the home page) match main's, compared by script. One justice
+  page came out 10 pixels taller once in a dozen loads and not again in nine more; the cause was not found.
+- Flags beside appeals decisions in an opinion were missing on some loads on main, and on most here, because nothing noticed when a
+  link was turned into one to our page. `app-flags.js` now watches for that.
 - On cases that share a U.S. Reports page, the "Also at" line comes a moment later than the rest.
 - PRs open on December 28 that touch `docs/index.html` (#531, #533–#535, #537–#540) will conflict on the version stamps only: rerun `stamp.sh`.
 - Not checked: Safari and Firefox, side-by-side view, the live Worker, `publish.yml` itself (it has not run with the new step).

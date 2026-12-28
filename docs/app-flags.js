@@ -122,7 +122,8 @@
   function watch() {
     const app = document.getElementById('app');
     if (!app || typeof MutationObserver === 'undefined') return;
-    new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
+    // href: an opinion's link to a reporter page becomes a link to the decision here once that is looked up (app-opinion.js)
+    new MutationObserver(schedule).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
     schedule();
   }
 
