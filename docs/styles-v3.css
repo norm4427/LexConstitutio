@@ -180,3 +180,5 @@ body.ws-on .sitemap { display: none !important; }
   .card h3 a { display: inline-block; padding: 4px 0; }
   details > summary { min-height: 32px; }
 }
+/* "On this day" on the home page: the long names of early cases stop at three lines */
+.on-day-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

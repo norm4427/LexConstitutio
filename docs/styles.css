@@ -718,12 +718,13 @@ body.lf-on .op-bar { top: 48px; }
 .home-head .suggest a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 52px; margin-top: 30px; }
 .home-cols .ix { border-bottom: 1px solid var(--line); }
-#home-court h2, .home-lists h2 { font: 600 17px/1.3 var(--sans); margin: 14px 0 8px; }
-#home-court dl { margin: 0 0 12px; }
-#home-court dt { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
-#home-court dd { margin: 1px 0 3px; font: 400 15.5px/1.35 var(--serif); }
-#home-court dd a { color: var(--accent); }
-#home-court dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-side h2, .home-lists h2 { font: 600 17px/1.3 var(--sans); margin: 14px 0 8px; }
+.home-side dl { margin: 0 0 12px; }
+#home-onday { margin-top: 26px; }
+.home-side dt { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
+.home-side dd { margin: 1px 0 3px; font: 400 15.5px/1.35 var(--serif); }
+.home-side dd a { color: var(--accent); }
+.home-side dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 52px; }
 .home-lists > div { min-width: 0; }
 .bk-by { margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }

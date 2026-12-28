@@ -523,6 +523,26 @@
       <a class="hc-all" href="#/saved?tab=recent">All recent pages</a>
     </div></section>`;
   }
+  /* "On this day": the most-cited decisions handed down on today's date (scripts/build_on_day.py). The Court rests on many
+     days, so a day with none shows the three days either side. */
+  function mountOnDay(el) {
+    const tk = routeToken, today = new Date(), two = n => String(n).padStart(2, '0');
+    const around = [0, -1, 1, -2, 2, -3, 3].map(n => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + n); return [two(d.getMonth() + 1), two(d.getDate())]; });
+    const months = [...new Set(around.map(x => x[0]))];
+    Promise.all(months.map(m => loadScriptOnce(`data/on-day/${m}.js`))).then(() => {
+      if (tk !== routeToken || !el.isConnected) return;
+      const on = ([m, d]) => ((window.ON_DAY[m] || {})[d] || []).map(r => [...r, m, d]);
+      let list = on(around[0]);
+      const exact = list.length > 0;
+      if (!exact) list = around.flatMap(on).sort((a, b) => b[3] - a[3]);
+      list = list.slice(0, 3);
+      if (!list.length) return;
+      const date = (m, d) => new Date(2000, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+      el.hidden = false;
+      el.innerHTML = `<h2>${exact ? 'Decided on this day' : 'Decided around this day'}</h2>
+        <dl>${list.map(([id, name, year, n, m, d]) => `<dt>${date(m, d)}, ${year}, cited by ${fmt(n)} later decision${n === 1 ? '' : 's'}</dt><dd><a class="on-day-name" href="#/case/${esc(id)}" title="${esc(name)}">${esc(name.replace(/ \(\d\)$/, ''))}</a></dd>`).join('')}</dl>`;
+    }).catch(() => {});
+  }
   function viewHome() {
     // the sections and their pages come from the menu's own list (site-menu.js), so a page added there appears here too
     const holds = {
@@ -550,7 +570,7 @@
       <div class="wrap home-cols">
         <dl class="ix">${sections.map(s => `<div><dt><a href="${s.href}">${esc(s.label)}</a></dt><dd><p>${holds[s.key]}</p>
           <div class="ix-links">${LexMenu.menu(s, '').replace(/<div class="menu-sep"[^>]*><\/div>/g, '')}</div></dd></div>`).join('')}</dl>
-        <aside id="home-court" aria-label="Before the Court"></aside>
+        <aside class="home-side"><div id="home-court"></div><div id="home-onday" hidden></div></aside>
       </div>
 
       <section class="section" id="home-doctrines"></section>
@@ -562,6 +582,7 @@
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
     { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
+    mountOnDay(document.getElementById('home-onday'));
     const f = document.getElementById('bigsearch'), inp = document.getElementById('bigsearch-input');
     f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: inp.value.trim() }); });
     if (window.LexSmart?.attachTypeahead) LexSmart.attachTypeahead(inp, f, 'sx-dd-home');
@@ -1644,6 +1665,24 @@
       </section>
     </div>`;
     mountOpinionAssignments(document.getElementById('oa-assignments'), K, today);
+    const ics = document.getElementById('cal-ics');
+    if (ics) ics.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([argumentCalendar(K.cases.filter(isUp), K.updated)], { type: 'text/calendar' }));
+      a.download = `supreme-court-arguments-${K.term}.ics`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+  /* The argument days still to come as an iCalendar file (RFC 5545): one all-day entry a case. */
+  function argumentCalendar(cases, updated) {
+    const text = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+    const fold = line => { const out = []; let cur = '', size = 0; for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (size + b > 74) { out.push(cur); cur = ' '; size = 1; } cur += ch; size += b; } out.push(cur); return out.join('\r\n'); };
+    const day = d => d.replace(/-/g, ''), after = d => day(new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10));
+    const stamp = day(updated || todayIso()) + 'T000000Z';
+    const events = cases.map(e => ['BEGIN:VEVENT', `UID:argument-${e.d}@lexconstitutio.com`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.sched)}`, `DTEND;VALUE=DATE:${after(e.sched)}`,
+      `SUMMARY:${text(`Supreme Court argument: ${e.n} (No. ${e.d})`)}`, `DESCRIPTION:${text(`The Court may change argument dates. https://lexconstitutio.com/#/case/${e.id}`)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']);
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lex Constitutio//Arguments//EN', 'CALSCALE:GREGORIAN', ...events.flat(), 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }
   function mountOpinionAssignments(el, K, today) {
     if (!el || !K || !K.sittings || !K.sittings.length) return;
