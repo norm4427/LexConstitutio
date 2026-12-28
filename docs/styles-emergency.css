@@ -20,4 +20,4 @@
 .em-chip.no { background: var(--bg-sunk); }
 .em-chip.us { font-weight: 500; color: var(--ink-3); }
 .em-doc { font-size: 13px; display: inline-block; margin-top: 4px; }
-@media (max-width: 560px) { .em-tile b { font-size: 20px; } .em-h { font-size: 14px; } }
+@media (max-width: 560px) { .em-h { font-size: 14px; } }

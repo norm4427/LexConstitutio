@@ -4078,7 +4078,7 @@
           </div>
         </div>
         ${b.note ? `<h2>Why it matters</h2>
-        <div class="callout">${esc(b.note)}</div>` : ''}
+        <p>${esc(b.note)}</p>` : ''}
         ${b.blurb ? `<h2>About the book</h2><p class="book-blurb">${esc(b.blurb)}</p><p class="attrib">Description via Goodreads (truncated). <a href="${esc(b.gr.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Full description ↗</a></p>` : ''}
         ${citing.length ? `<h2>Cited on Lex Constitutio <span class="muted-line" style="font-weight:400">· ${citing.length} article${citing.length === 1 ? '' : 's'}</span></h2><ul class="mini-list">${citing.slice(0, 25).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 3).join(', '))}${a.y ? ' · ' + a.y : ''}</div></li>`).join('')}</ul>${citing.length > 25 ? `<p class="attrib">Showing the 25 most recent of ${citing.length}.</p>` : ''}<p class="attrib">Articles in this index that cite the book, matched through OpenAlex's citation links; articles whose references OpenAlex has not recorded are not included.</p>` : ''}
         <h2>Law review book reviews</h2>

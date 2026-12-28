@@ -2,7 +2,7 @@
    address at the end. Loaded with media="print". The casebook and citing-report pages add their own rules. */
 :root, [data-theme="dark"] {
   --bg: #fff; --bg-elev: #fff; --bg-sunk: #fff; --ink: #000; --ink-2: #222; --ink-3: #444; --line: #bbb; --line-2: #999;
-  --accent: #6b2612; --accent-2: #6b2612; --accent-soft: #fff; --shadow: none; --shadow-sm: none; --shadow-lg: none;
+  --accent: #123f70; --accent-2: #123f70; --visited: #123f70; --accent-soft: #fff; --shadow: none; --shadow-sm: none; --shadow-lg: none;
 }
 html, body { background: #fff !important; color: #000; }
 .skip-link, .topbar, .sitemap, .footer, .site-footer, .oc-btn, .oc-menu, .oc-panel, .audio-dock, .op-pop, .cit-pop,
