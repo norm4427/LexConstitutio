@@ -42,7 +42,7 @@ words_of = lambda k: os.path.join(RAW, 'words', k + '.json.gz')
 clean = lambda h: squash(html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'(?s)<!--.*?-->', '', h))).replace('\xa0', ' ').replace("\\'", "'"))
 LINK = re.compile(r'(?is)<a\b[^>]*?href\s*=\s*("[^"]*"|[^\s>]+)[^>]*>(.*?)</a>')
 NUMBER = re.compile(r'(?:(?:WRO?|WQO?|DWO?|DDW)[ -]*)?((?:19|20)?\d\d)\s*-\s*(\d{1,4}[A-Z]?|WRD ?\d+)(?:\s*[-_ ]\s*(DWR|EXEC|UST|OE|DWQ|DWM|DDW|CWP|CO)\b)?', re.I)
-WHEN = re.compile(r'(\d{1,2})[/-](\d{1,2})[/-]((?:19|20)?\d\d)|(' + luba.DATE.pattern[3:luba.DATE.pattern.index('|Township')] + r')\.? (\d{1,2}), ?(\d{4})')
+WHEN = re.compile(r'(\d{1,2})[/-](\d{1,2})[/-]((?:19|20)?\d\d)|(' + luba.DATE.pattern[luba.DATE.pattern.index('January'):luba.DATE.pattern.index('|Township')] + r')\.? (\d{1,2}), ?(\d{4})')
 SKIP = re.compile(r'\bcase closure pursuant\b|\bgeneral\b.{0,60}\b(?:permit|order|requirements)\b|\bstatewide\b|National Pollutant Discharge Elimination System (?:\(NPDES\) )?Permit for', re.I)
 MONTHS = 'January February March April May June July August September October November December'.split()
 
