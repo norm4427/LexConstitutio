@@ -561,20 +561,19 @@
       </section>
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
-    { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('docket', 'DOCKET').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
+    { const el = document.getElementById('home-court'); (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (el.isConnected) loadData('home-court', 'HOME_COURT').then(K => mountHomeCourt(el, K)).catch(() => el.remove()); }, { timeout: 2500 }); }
     const f = document.getElementById('bigsearch'), inp = document.getElementById('bigsearch-input');
     f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: inp.value.trim() }); });
     if (window.LexSmart?.attachTypeahead) LexSmart.attachTypeahead(inp, f, 'sx-dd-home');
   }
 
-  // the next argument days on the Court's calendar (data/docket.js); nothing is shown between Terms
+  // the next argument days on the Court's calendar (data/home-court.js, scripts/build_home_court.py); nothing is shown between Terms
   function mountHomeCourt(el, K) {
     if (!el.isConnected) return;
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), byDk = new Map(K.cases.map(e => [e.d, e]));
-    const days = K.sittings.flatMap(x => x.days).filter(d => d.date >= today && d.cases.some(c => byDk.has(c))).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 4);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), days = K.days.filter(d => d[0] >= today).slice(0, 4);
     if (!days.length) return el.remove();
-    el.innerHTML = `<h2>Next arguments at the Court</h2><dl>${days.map(d => `<dt>${esc(fmtDate(d.date))}</dt>${d.cases.filter(c => byDk.has(c)).map(c => `<dd><a href="#/case/${esc(byDk.get(c).id)}">${esc(byDk.get(c).n)}</a></dd>`).join('')}`).join('')}</dl>
-      <p><a class="link-arrow" href="#/docket">All ${K.cases.length} cases awaiting decision</a></p>`;
+    el.innerHTML = `<h2>Next arguments at the Court</h2><dl>${days.map(([date, cases]) => `<dt>${esc(fmtDate(date))}</dt>${cases.map(([id, n]) => `<dd><a href="#/case/${esc(id)}">${esc(n)}</a></dd>`).join('')}`).join('')}</dl>
+      <p><a class="link-arrow" href="#/docket">All ${K.n} cases awaiting decision</a></p>`;
   }
 
   function viewTopics() {
