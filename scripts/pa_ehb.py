@@ -187,6 +187,18 @@ def printed(pages):
     return out
 
 
+def entry(r):
+    """(name, page, second page) of a line in the tables, without the dots between and the letters they were read as"""
+    m = re.search(r'[\s.,](\d{1,4})(?:, ?(\d{1,4}))?\W*$', r)
+    if not m:
+        return None
+    s, was = re.sub(r'[\s.·•,]{3,}.*$', '', r[:m.start() + 1]), ''
+    while s != was:
+        was = s
+        s = re.sub(r'(?<=[\s.,·•_:;~-])[ces]{2,}$|\.[\s.csevu]{3,}$', '', s.rstrip(' .,·•_:;~-') if not re.search(r'\.[\s.csevu]{3,}$', s) else s)
+    return (s, m[1], m[2]) if re.search(r"(?:[A-Za-z.]{2}|\w\)|/\d\d\)?)[)'’]?$", s) else None
+
+
 def contents(pages):
     """{page: [case names]} from the tables at the front."""
     out, hold = collections.defaultdict(list), ''
@@ -195,13 +207,13 @@ def contents(pages):
         if sum(bool(re.search(r'\w.*\d\W*$', r)) for r in rs) < 6 or any(DOCKET.search(r) for r in rs):
             continue
         for r in rs:
-            m = re.match(r"(.*?(?:[A-Za-z.]{2}|\w\)|/\d\d\)?)[)'’]?)(?:[\s.,·•_:;~-]|[ces]{2,}(?=[\s.ces]*\d)|\.[\s.csevu]{3,})*[\s.,](\d{1,4})(?:, ?(\d{1,4}))?\W*$", r)
+            m = entry(r)
             if re.search(r'^\W*(?:Case( Name)?|PAGE|CASE NAME)\b|TABLE OF CASES|ADJUDICATIONS$|OPINIONS AND ORDERS$', r, re.I):
                 hold = ''
             elif m:
-                s = squash(hold + ' ' + m.group(1))
+                s = squash(hold + ' ' + m[0])
                 hold = ''
-                for x in m.groups()[1:]:
+                for x in m[1:]:
                     if x:
                         out[int(x)].append(re.sub(r'[\s.·•,]{3,}.*$', '', s).strip(' .,·•'))
             else:
