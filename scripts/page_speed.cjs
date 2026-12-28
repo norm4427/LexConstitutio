@@ -87,9 +87,11 @@ const WATCH = ([content, whole]) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'speed-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', dir + '/k.pem', '-out', dir + '/c.pem'], { stdio: 'ignore' });
   const key = fs.readFileSync(dir + '/k.pem'), cert = fs.readFileSync(dir + '/c.pem');
+  // trusting this one key, rather than ignoring certificate errors, lets Chromium keep its cache as on a real site
+  const spki = crypto.createHash('sha256').update(crypto.createPublicKey(cert).export({ type: 'spki', format: 'der' })).digest('base64');
   const S = [];
   for (const [name, docs] of sites) S.push({ name, ...(await serve(docs, key, cert)) });
-  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost', '--ignore-certificate-errors'] });
+  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost', '--ignore-certificate-errors-spki-list=' + spki] });
   const nets = arg('net', 'both') === 'both' ? ['phone', 'desktop'] : [arg('net')], pages = arg('pages', Object.keys(PAGES).join(',')).split(',');
   const load = async (ctx, net, url, marks) => {
     const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page), N = NETS[net], errors = [];
@@ -104,7 +106,7 @@ const WATCH = ([content, whole]) => {
     await page.addInitScript(WATCH, marks);
     await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
     await page.waitForFunction(() => window.__t && window.__t.whole, null, { timeout: 45000 }).catch(() => {});
-    await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
     const t = await page.evaluate(() => window.__t);
     t.kb = Math.round(got.reduce((a, [w, n]) => a + (w <= t.content ? n : 0), 0) / 1024);
     t.all = Math.round(got.reduce((a, [, n]) => a + n, 0) / 1024);
@@ -119,7 +121,7 @@ const WATCH = ([content, whole]) => {
   for (const net of nets) for (const p of pages) {
     const [url, ...marks] = PAGES[p], got = {};
     for (let i = 0; i < RUNS; i++) for (const s of S) {      // the copies take turns, so a slow spell on the machine hits both
-      const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: NETS[net].vp });
+      const ctx = await browser.newContext({ viewport: NETS[net].vp });
       for (const visit of ['first', 'repeat']) (got[visit + '|' + s.name] ||= []).push(await load(ctx, net, s.base + url, marks));
       await ctx.close();
     }
