@@ -159,10 +159,11 @@ def main():
         for r in load_js(p):
             if r[5] or r[6]:
                 votes[r[1]] = f'{r[5]}–{r[6]}'
+    fixed = json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases'] if os.path.exists('data/vote_fixes.json') else {}   # corrected in votes.js
     # cases newer than the Supreme Court Database release: the lineup read from the opinion (build_votes.py, votes.js)
     if os.path.exists('docs/data/votes.js'):
         for cid, r in load_js('docs/data/votes.js')['c'].items():
-            if cid not in votes and (r[0] or r[1]):
+            if (cid not in votes or cid in fixed) and (r[0] or r[1]):
                 votes[cid] = f'{r[0]}–{r[1]}'
     notes = {}
     for d in ('headnotes', 'summaries'):

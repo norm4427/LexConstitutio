@@ -192,6 +192,7 @@ perl scripts/build_advanced.pl         # writes advanced.js from scripts/advance
 bash scripts/conan_fetch.sh && python scripts/conan_extract.py && perl scripts/build_conan.pl   # Constitution Annotated commentary (PDFs in data/raw/conan from GovInfo)
 perl scripts/build_quizzes.pl          # writes quizzes.js from scripts/quizzes/*.txt
 python scripts/build_votes.py          # writes votes.js: each justice's vote (SCDB 2026_01 + Legacy 07 CSVs in data/raw/scdb/csv/, then opinion PDFs, then Oyez)
+python scripts/vote_fixes.py [--scan DIR]   # corrections to votes.js from the opinions' own headings (data/vote_fixes.json; build_votes.py runs it); --scan lists opinions that contradict the record
 python scripts/build_justices.py       # writes justices.js: all justices with portraits (Wikimedia Commons) and Wikipedia bios; run build_votes.py again after
 python scripts/justices_facts.py       # adds each justice's nomination, confirmation (Senate vote) and commission dates, education and career (Federal Judicial Center directory export; tallies from senate.gov)
 python scripts/cap_fetch.py            # caches Caselaw Access Project citation data for Supreme Court cases (data/raw/cap/)
@@ -260,6 +261,10 @@ python scripts/build_opinions.py --syllabi   # syllabus/headnotes from the cache
 python scripts/crs_fetch.py           # caches CRS Legal Sidebars (public domain) from EveryCRSReport in data/raw/crs/
 python scripts/flashcards_fetch.py     # caches Oyez case details (facts, conclusion, vote) in data/raw/oyez/cases/
 perl scripts/build_flashcards.pl       # writes flashcards.js (run after build_extras.pl and build_advanced.pl)
+python scripts/summary_fixes.py [--check|--quotes]   # checked corrections to Oyez's case lines and questions (data/summary_fixes.json), in scotus.js and every copy; run after build_extras.pl
+python scripts/flashcard_fixes.py      # checked corrections to the flashcards (data/flashcard_fixes.json) and to the same sentences in casesum, the research passages and brief authorities; run after build_flashcards.pl, build_flashcards_terms.py, build_case_index.py and summary_fixes.py
+python scripts/sync_case_cites.py      # amicus and overruled lists take each case's U.S. Reports page from scotus.js
+python scripts/worker_batches.py questions /tmp/round   # batches for the checking workers in .claude/agents/, with planted errors to score them (PLANS/duet-worker-team.md); scripts/case_lookup.py is what they look cases up with
 perl scripts/flag_reviews.pl           # confirms book reviews via Open Library so they leave the article rankings
 bash scripts/books_impact.sh && perl scripts/books_impact_merge.pl   # citation counts for books (Books tab only)
 python scripts/books_enrich.py          # fills missing book fields: publisher and cover (Open Library), notes (books_notes.tsv), reviews (index and OpenAlex), citation counts (OpenAlex)

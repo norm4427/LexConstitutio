@@ -8,12 +8,12 @@ EXTRA = {
     'judicial-review': ['Marbury v. Madison 1803', "Martin v. Hunter's Lessee 1816", 'Cohens v. Virginia 1821', 'Cooper v. Aaron 1958', 'Baker v. Carr 1962', 'City of Boerne v. Flores 1997', 'Dred Scott v. Sandford 1857'],
     'interpretation': ['District of Columbia v. Heller 2008', 'New York State Rifle & Pistol Association, Inc. v. Bruen 2022', 'Bostock v. Clayton County 2020', 'Crawford v. Washington 2004', "Dobbs v. Jackson Women's Health Organization 2022", 'Home Building & Loan Association v. Blaisdell 1934', 'McCulloch v. Maryland 1819'],
     'incorporation': ['Barron v. Baltimore 1833', 'Slaughter-House Cases 1873', 'Gitlow v. New York 1925', 'Palko v. Connecticut 1937', 'Duncan v. Louisiana 1968', 'McDonald v. City of Chicago 2010', 'Timbs v. Indiana 2019'],
-    'separation-of-powers': ['Youngstown Sheet & Tube Co. v. Sawyer 1952', "Humphrey's Executor v. United States 1935", 'INS v. Chadha 1983', 'Morrison v. Olson 1988', 'Mistretta v. United States 1989', 'Clinton v. City of New York 1998', 'Seila Law LLC v. Consumer Financial Protection Bureau 2020'],
+    'separation-of-powers': ['Youngstown Sheet & Tube Co. v. Sawyer 1952', "Humphrey's Executor v. United States 1935", 'INS v. Chadha 1983', 'Morrison v. Olson 1988', 'Mistretta v. United States 1989', 'Clinton v. City of New York 1998', 'Seila Law LLC v. Consumer Financial Protection Bureau 2020', 'Trump v. Slaughter 2026'],
     'executive-power': ['Youngstown Sheet & Tube Co. v. Sawyer 1952', 'United States v. Nixon 1974', 'Nixon v. Fitzgerald 1982', 'Clinton v. Jones 1997', 'Trump v. Hawaii 2018', 'Trump v. United States 2024', 'Myers v. United States 1926'],
     'federalism': ['McCulloch v. Maryland 1819', 'Gibbons v. Ogden 1824', 'National League of Cities v. Usery 1976', 'Garcia v. San Antonio Metropolitan Transit Authority 1985', 'New York v. United States 1992', 'Printz v. United States 1997', 'Murphy v. National Collegiate Athletic Association 2018'],
     'commerce-clause': ['Gibbons v. Ogden 1824', 'Wickard v. Filburn 1942', 'Heart of Atlanta Motel, Inc. v. United States 1964', 'Katzenbach v. McClung 1964', 'United States v. Lopez 1995', 'United States v. Morrison 2000', 'Gonzales v. Raich 2005'],
     'standing': ['Frothingham v. Mellon 1923', 'Baker v. Carr 1962', 'Flast v. Cohen 1968', 'Lujan v. Defenders of Wildlife 1992', 'Massachusetts v. Environmental Protection Agency 2007', 'Clapper v. Amnesty International USA 2013', 'Spokeo, Inc. v. Robins 2016'],
-    'administrative-state': ["Humphrey's Executor v. United States 1935", 'A.L.A. Schechter Poultry Corp. v. United States 1935', 'Mistretta v. United States 1989', 'Chevron U.S.A. Inc. v. Natural Resources Defense Council, Inc. 1984', 'Whitman v. American Trucking Associations, Inc. 2001', 'Loper Bright Enterprises v. Raimondo 2024', 'West Virginia v. EPA 2022'],
+    'administrative-state': ["Humphrey's Executor v. United States 1935", 'A.L.A. Schechter Poultry Corp. v. United States 1935', 'Mistretta v. United States 1989', 'Chevron U.S.A. Inc. v. Natural Resources Defense Council, Inc. 1984', 'Whitman v. American Trucking Associations, Inc. 2001', 'Loper Bright Enterprises v. Raimondo 2024', 'West Virginia v. EPA 2022', 'Trump v. Slaughter 2026'],
     'free-speech': ['Schenck v. United States 1919', 'Brandenburg v. Ohio 1969', 'New York Times Co. v. Sullivan 1964', 'Texas v. Johnson 1989', 'Citizens United v. Federal Election Commission 2010', 'Reed v. Town of Gilbert 2015', 'Tinker v. Des Moines Independent Community School District 1969'],
     'religion': ['Reynolds v. United States 1879', 'Everson v. Board of Education 1947', 'Engel v. Vitale 1962', 'Lemon v. Kurtzman 1971', 'Employment Division v. Smith 1990', 'Town of Greece v. Galloway 2014', 'Kennedy v. Bremerton School District 2022'],
     'second-amendment': ['United States v. Miller 1939', 'District of Columbia v. Heller 2008', 'McDonald v. City of Chicago 2010', 'New York State Rifle & Pistol Association, Inc. v. Bruen 2022', 'United States v. Rahimi 2024', 'Caetano v. Massachusetts 2016', 'Presser v. Illinois 1886'],
@@ -75,7 +75,10 @@ def main():
             if c['id'] not in have:
                 have.add(c['id'])
                 print('    +', spec, '->', c['n'])
-                t['cases'].append({'cit': c.get('cit') or '', 'id': c['id'], 'n': c['n'], 'y': int(c['dec'][:4])})
+                t['cases'].append({'cit': c.get('citUS') or c.get('cit') or '', 'id': c['id'], 'n': c['n'], 'y': int(c['dec'][:4])})
+        for x in t['cases']:       # "603 U.S. ___" once the U.S. Reports page is known
+            if '___' in (x.get('cit') or ''):
+                x['cit'] = next((c['citUS'] for c in S if c['id'] == x['id'] and c.get('citUS')), x['cit'])
         print(f"{t['id']:22} {before} -> {len(t['cases'])}")
     book_ids = {b['id'] for b in load('docs/data/books.js')['books']}
     lec = json.load(open('scripts/guide_extra_lectures.json', encoding='utf-8'))

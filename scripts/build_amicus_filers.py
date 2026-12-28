@@ -144,7 +144,7 @@ def main():
                     continue
                 names[slug][disp] += 1
                 if cid not in by_org[slug]:
-                    by_org[slug][cid] = [cid, c.get('n') or cid, c.get('cit') or '', yr, vote_str, x.get('name') or '', sup]
+                    by_org[slug][cid] = [cid, c.get('n') or cid, c.get('citUS') or c.get('cit') or '', yr, vote_str, x.get('name') or '', sup]
                 elif sup and not by_org[slug][cid][6]:
                     by_org[slug][cid][6] = sup
 
