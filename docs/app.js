@@ -1643,7 +1643,7 @@
         <h1>The current docket</h1>
         <p>October Term ${K.term}: ${K.cases.length} cases awaiting decision, with the questions presented, the briefs, and argument audio and transcripts once a case has been argued. Updated ${esc(fmtDate(K.updated))}.</p>${scotusTabs('docket')}</div>
       <section class="section" style="padding-top:26px">
-        <div class="section-head"><div><h2>Argument calendar</h2><p>The Court's published sittings for the Term. ${nextDay ? `Next argument day: <b>${esc(fmtDate(nextDay))}</b>.` : ''}</p></div></div>
+        <div class="section-head"><div><h2>Argument calendar</h2><p>The Court's published sittings for the Term. ${nextDay ? `Next argument day: <b>${esc(fmtDate(nextDay))}</b>.` : ''}</p></div>${K.cases.some(isUp) ? '<button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" id="cal-ics" title="Downloads a file your calendar app can open, with a day for each case still to be argued">Add to my calendar</button>' : ''}</div>
         <div class="cal">${K.sittings.map(s => `<div class="cal-sitting">
           <div class="cal-h">${esc(s.label)} sitting</div>
           <div class="cal-days">${s.days.map(d => { const df = dayFmt(d.date); const cls = d.date < today ? 'past' : d.date === nextDay ? 'next' : ''; return `<div class="cal-day ${cls}">

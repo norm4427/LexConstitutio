@@ -537,7 +537,7 @@ DIR = r'(?:[NSEW]\.? ?[NSEW]?\.?|North|South|East|West|North(?:east|west)|South(
 KIND = r'(?:Streets?|St|Roads?|Rd|Drives?|Dr|Lanes?|Ln|Avenues?|Ave?|Courts?|Ct|Circle|Cir|Boulevard|Blvd|Way|Place|Pl|Highway|Hwy|Trail|Trl|Parkway|Pkwy|Terrace|Ter|Loop|Alley|Crescent|View|Ridge|Hill|Row|Square|Run|Path|Plaza)'
 WORD = r"(?:[A-Z][\w’'.-]*|\d{1,3}(?:st|nd|rd|th)|of|the|de|la)"
 AT = r'(?<![\w.,$§/:#–-])'
-HOUSE = re.compile(AT + r'(\d{1,6}(?:-?[A-Z])?(?:(?:-| and | & |, |, and |/)\d{2,6}[A-Z]?)*)(?=,? (?!the |of |de |la )(?:' + DIR + r' )?(?:' + WORD + r' ){1,4}?' + KIND + r'\b(?!\. ?\d)|,? ' + DIR + r' (?:\d{1,3}(?:st|nd|rd|th)|(?:' + WORD + r' ?){1,2})\b|,? (?:Old )?(?:Highway|Hwy\.?|U\.?S\.? (?:Highway )?|State Highway|Route) ?\d+\b)')
+HOUSE = re.compile(AT + r'(\d{1,6}(?:-?[A-Z])?(?:(?:-| and | & |, |, and |/)\d{2,6}[A-Z]?)*)(?=,? (?!the |of |de |la )(?:' + DIR + r' )?(?:' + WORD + r' ){1,4}?' + KIND + r'\b(?!\. ?\d(?!\d?(?:st|nd|rd|th)\b))|,? ' + DIR + r' (?:\d{1,3}(?:st|nd|rd|th)|(?:' + WORD + r' ?){1,2})\b|,? (?:Old )?(?:Highway|Hwy\.?|U\.?S\.? (?:Highway )?|State Highway|Route) ?\d+\b)')
 POST = re.compile(r'\bP\.? ?O\.? ?(?:Box|Drawer) ?\d+|\bPost Office Box \d+|\b(?:Rural )?(?:Route|Rt\.?|RR|R\.R\.|Star Route|HCR?) ?#?\d+,? Box \d+\w*|\bBox \d{2,5}\w?(?=,)')
 ZIP = re.compile(r'(?<=Oregon )97\d{3}(?:-\d{4})?|(?<=Oregon, )97\d{3}(?:-\d{4})?|(?<=OR )97\d{3}(?:-\d{4})?|(?<=OR\. )97\d{3}(?:-\d{4})?|(?<=O[Rr] )97\d{3}(?:-\d{4})?|(?<=O[Rr]\. )97\d{3}(?:-\d{4})?|(?<=Ore )97\d{3}(?:-\d{4})?|(?<=OR, )97\d{3}(?:-\d{4})?')
 PHONE = re.compile(r'\(?\b(?:503|541|458|971|360|1-800|800)\)?[ .-]{1,2}\d{3}[ .-]\d{4}\b|(?<=[Tt]elephone )\d{3}-\d{4}\b')
@@ -547,7 +547,7 @@ FALSE = re.compile(r"\d+[a-z]*-\d+[a-z]*,? (?:C\.? ?)?G\.? ?S\b|[1-6]?\d{1,2},? 
 BEFORE = re.compile(r"(?:\b(?:Or|App|LUBA|P[23]d|US|F[23]d|Supp|ORS|OAR|Goals?|Policy|Policies|[Ss]ections?|[Cc]hapter|ch|[Pp]ages?|pp?|at|No|Nos|Lots?|Records?|Rec|[Ee]xhibits?|Ordinance|[Pp]arcels?|[Hh]ighways?|Hwy|Route|I|Interstate|SR|OR|[Ff]igures?|[Tt]able|[Ii]tems?|[Pp]hase|[Ss]tep|[Nn]umber|[Cc]onditions?|[Cc]riteri(?:on|a)|[Tt]rips|[Zz]ones?|Zoning|[Aa]ssignments?|[Pp]aragraphs?|[Nn]otes?|[Bb]rief|[Rr]eview|Response|Tr|Transcript|Ex|App)\.? ?(?:\d+[-–/]?\d*,? ?(?:and |to |, )?)*)$")
 YEARS = re.compile(r'(?:19|20)\d\d')
 DATE = re.compile(r'\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Township|Range|Section|Scenario|Alternative|Suite|T|R)\.? $')
-ODD = re.compile(r'(?:(?<=\.\.\.)|(?<=…)|(?<=(?:19|20)\d\d, )|(?<=\bbetween )|(?<=\bat No\. )|(?<=[ ,][.,-])(?=\d{2})|(?<![\w.,$§/:#–-])(?=\d{1,4} and \d)|(?<![\w.,$§/:#–-])(?=\d+ ?[/&]))(\d{1,6}[A-Z]?(?:(?: ?[/&] ?| and )\d{1,6}(?:\.\d+)?)?)(?=,? (?:' + DIR + r' )?(?:' + WORD + r' ){1,3}?(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Drive|Dr\.|Lane|Ln\.?|Circle|Place|Terrace|Boulevard|Blvd\.?)(?![\w.]*\d))')
+ODD = re.compile(r'(?:(?<=\.\.\.)|(?<=[#§:_])(?=\d{3})|(?<=\bNo\. \d )|(?<=\bNo\. \d{3} )|(?<=\bNo\. \d{4}, )|(?<=\bNo\. \d{5}, )|(?<=…)|(?<=(?:19|20)\d\d, )|(?<=\bbetween )|(?<=\bat No\. )|(?<=[ ,][.,-])(?=\d{2})|(?<![\w.,$§/:#–-])(?=\d{1,4} and \d)|(?<![\w.,$§/:#–-])(?=\d+ ?[/&]))(\d{1,6}[A-Z]?(?:(?: ?[/&] ?| and )\d{1,6}(?:\.\d+)?)?)(?=,? (?:' + DIR + r' )?(?:' + WORD + r' ){1,3}?(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Drive|Dr\.|Lane|Ln\.?|Circle|Place|Terrace|Boulevard|Blvd\.?|Highway\b(?! \d))(?![\w.]*\d))')
 UNITNO = re.compile(r'(?<=#)(\d{1,5})(?= (?:' + WORD + r' ){1,2}(?:Court|Ct|Street|Road|Avenue|Drive|Lane|Circle|Place)\b)')
 BLOCK = re.compile(r'\d{2,6} [Bb]lock')
 
@@ -596,7 +596,7 @@ def quiet(runs, after='', *local):
         whole = x[0] or whole
     for _ in range(30):      # taking one number out can bring another into view
         flat = ''.join(t for t, _ in runs)
-        spans = [x for x in private(flat + (' ' + after[:80] if after else ''), *local) if x[0] < len(flat)]
+        spans = [x for x in private(flat + (' ' * (not flat.endswith(' ')) + re.sub(r'\s+', ' ', after[:80]).lstrip() if after else ''), *local) if x[0] < len(flat)]
         spans = spans or private(flat, *local)      # and by itself: the next paragraph's number can hide a street's end
         if not spans:
             break
