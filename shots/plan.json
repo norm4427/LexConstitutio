@@ -2,7 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "after"
+"label": "last"
 }
 ],
 "widths": [
@@ -24,178 +24,28 @@
 "wait": ".article h1"
 },
 {
-"name": "case-auth",
-"url": "#/case/2021/19-1392?tab=authorities",
-"wait": ".article h1"
-},
-{
-"name": "doctrine",
-"url": "#/doctrines/commerce-clause"
-},
-{
-"name": "doctrines",
-"url": "#/doctrines"
-},
-{
-"name": "search",
-"url": "#/search?q=nondelegation"
-},
-{
-"name": "articles",
-"url": "#/search"
-},
-{
-"name": "article",
-"url": "#/article/pennlr-21449",
-"wait": ".article h1"
-},
-{
-"name": "scotus",
-"url": "#/scotus"
-},
-{
 "name": "docket",
 "url": "#/docket"
-},
-{
-"name": "splits",
-"url": "#/splits"
 },
 {
 "name": "overruled",
 "url": "#/overruled"
 },
 {
-"name": "stats",
-"url": "#/stats"
-},
-{
-"name": "justice",
-"url": "#/justice/clarence-thomas"
-},
-{
-"name": "code",
-"url": "#/code"
-},
-{
-"name": "code-sec",
-"url": "#/code/42/1983"
-},
-{
-"name": "states",
-"url": "#/states"
-},
-{
-"name": "corner",
-"url": "#/corner"
-},
-{
-"name": "constitution",
-"url": "#/corner/constitution"
-},
-{
 "name": "library",
 "url": "#/library"
-},
-{
-"name": "learn",
-"url": "#/learn"
 },
 {
 "name": "guide",
 "url": "#/guide"
 },
 {
-"name": "quiz",
-"url": "#/quiz"
-},
-{
-"name": "ask",
-"url": "#/ask"
-},
-{
-"name": "write",
-"url": "#/write"
-},
-{
-"name": "check",
-"url": "#/check"
-},
-{
-"name": "pages",
-"url": "#/pages"
-},
-{
-"name": "coverage",
-"url": "#/coverage"
-},
-{
-"name": "saved",
-"url": "#/saved"
-},
-{
-"name": "impact",
-"url": "#/impact"
-},
-{
-"name": "books",
-"url": "#/books"
-},
-{
-"name": "circuits",
-"url": "#/circuits"
-},
-{
-"name": "analogues",
-"url": "#/analogues"
-},
-{
-"name": "rights",
-"url": "#/rights"
-},
-{
-"name": "syllabi",
-"url": "#/syllabi"
-},
-{
-"name": "reader",
-"url": "#/library/book/common-sense"
-},
-{
-"name": "static-doctrine",
-"url": "doctrines/commerce-clause/",
-"themes": [
-"light"
-]
-},
-{
-"name": "browse",
-"url": "browse/",
-"themes": [
-"light"
-]
-},
-{
-"name": "fl",
-"url": "#/code/fl",
-"themes": [
-"light"
-]
-},
-{
-"name": "net",
-"url": "#/network",
-"themes": [
-"light"
-]
-},
-{
-"name": "author",
-"url": "#/article/pennlr-21449",
+"name": "gq",
+"url": "#/quiz/games",
 "do": [
 {
-"click": "main a[href^=\"#/author/\"]",
-"ms": 3000
+"click": "main .game-card:nth-child(7), main .game-grid a:nth-child(7)",
+"ms": 2500
 }
 ],
 "themes": [
@@ -203,36 +53,17 @@
 ]
 },
 {
-"name": "week",
-"url": "#/syllabi/conlaw1/1",
+"name": "adv",
+"url": "#/guide",
+"do": [
+{
+"click": "main a[href^=\"#/doctrine/\"]",
+"ms": 2500
+}
+],
 "themes": [
 "light"
 ]
-},
-{
-"name": "m-menu",
-"url": "#/scotus",
-"widths": [
-1280
-],
-"do": [
-{
-"hover": ".topnav .nav-dd:nth-child(2)",
-"ms": 900
-}
-],
-"view": true
-},
-{
-"name": "p-opinion",
-"url": "#/case/2021/19-1392?tab=opinion",
-"widths": [
-1280
-],
-"themes": [
-"light"
-],
-"media": "print"
 }
 ]
 }
