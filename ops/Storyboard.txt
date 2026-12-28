@@ -174,7 +174,8 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-(none open)
+- page speed (duet/page-speed, PLANS/duet-page-speed.md): home, case and article pages show in about a second on a slow phone.
+  Waiting for Claude Code's review and the Cloudflare steps in the notes.
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)

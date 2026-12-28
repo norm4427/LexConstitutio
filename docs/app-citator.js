@@ -44,6 +44,9 @@
 
   function quote(q) { return q ? `<blockquote class="cit-quote">${/^…/.test(q) ? '' : '“'}${esc(q)}${/…$/.test(q) ? '' : '”'}</blockquote>` : ''; }
 
+  // the later decisions a green flag quotes, and all those the flag names
+  const leading = rec => (rec.l || []).filter(r => r[3] === 'f' && r[4]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 2);
+  const flagIds = rec => rec ? [...(rec.f || []).map(f => f[1]), ...leading(rec).map(r => r[0])] : [];
   function flagHtml(c, rec, byId, O) {
     // earliest overruling first, so the flag names the decision that did it (Plessy: Brown 1954, not Bob Jones 1983)
     const pairs = ((O && O.pairs) || []).filter(p => p.o[0] === c.id).sort((a, b) => (a.y || a.g[3] || 0) - (b.y || b.g[3] || 0));
@@ -63,8 +66,7 @@
       reasons = rec.f.map(f => `<p class="cit-why-h">${esc(LABELS[f[0]])} — ${cite(f[1], f[2])}, majority opinion:</p>${quote(f[3])}`).join('');
     } else if (st === 'g') {
       head = `Followed or reaffirmed in ${fmt(rec.p)} later decision${rec.p === 1 ? '' : 's'}`;
-      const pos = (rec.l || []).filter(r => r[3] === 'f' && r[4]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 2);
-      reasons = pos.map(r => `<p class="cit-why-h">${cite(r[0], r[1])}, majority opinion:</p>${quote(r[4])}`).join('');
+      reasons = leading(rec).map(r => `<p class="cit-why-h">${cite(r[0], r[1])}, majority opinion:</p>${quote(r[4])}`).join('');
     } else if (st === 'rep') {
       head = 'Later treatment (see the Repudiated note above)';
       st = 'n';
@@ -265,7 +267,8 @@
   }
 
   // c: the case; byId: Map of site cases; alive(): false once the user has left the page
-  function mountCase(c, byId, alive, topicById) {
+  // named(ids) resolves when byId holds those cases, named() when it holds every case (app.js renderCase)
+  function mountCase(c, byId, alive, topicById, named) {
     const year = parseInt(String(c.y || '').slice(0, 4), 10);
     const get = id => document.getElementById(id);
     window.LexCore.casePart('issues', c.id).then(ISS => { const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, ISS, topicById); }).catch(() => {
@@ -275,12 +278,16 @@
     Promise.all([loadCitator(year), data('overruled', 'OVERRULED').catch(() => null), loadCsc(year).catch(() => ({})), loadParts(year), loadStsN(year)]).then(([CT, O, CSC, PT, SN]) => {
       if (!alive()) return;
       const rec = CT[c.id] || null;
-      const fl = get('case-citator');
-      if (fl) {
+      named(flagIds(rec)).then(() => {
+        const fl = get('case-citator');
+        if (!fl || !alive()) return;
         fl.innerHTML = flagHtml(c, rec, byId, O);
         const b = fl.querySelector('.cit-flag'), pop = fl.querySelector('.cit-pop');
         if (b) b.addEventListener('click', () => { const open = pop.hidden; pop.hidden = !open; b.setAttribute('aria-expanded', String(open)); });
-      }
+      });
+      named().then(() => true, () => false).then(all => { if (all && alive()) drawCiting(rec, CSC, PT, SN); });
+    });
+    const drawCiting = (rec, CSC, PT, SN) => {
       const el = get('case-citing');
       const cr = (CSC && CSC[c.id]) || null;
       const nSt = SN[c.id] || 0;
@@ -333,7 +340,7 @@
         }
         el.hidden = !(hasSc || nSt || (cr && cr.l && cr.l.length));
       }
-    });
+    };
   }
 
   // #/issue/i<code> or #/issue/a<area>: cases coded with that issue, most-cited first
