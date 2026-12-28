@@ -70,6 +70,6 @@ a planted case. About 150 rulings or 350 questions fit one worker.
   Vuitch, Birchfield, Sheehan.
 - **"How the test changed" pages** still carry about 25 of the old lines (`docs/data/doctrine-evolution.js`, left to its own branch).
 - **Wrong opinion text stored:** Montanile (2015/14-723) and Chiafalo (2019/19-465, holds the short Baca order).
-- **Case names:** 1900-1940/255us22 is Berger v. United States, not v. New York; Wisconsin Bell has "cv." for "v."
+- **Case names:** 1900-1940/255us22 is Berger v. United States, not v. New York.
 - Quotations in flashcard rulings that come from the syllabus rather than the opinion: Bond (2011), Nevada Commission on Ethics v. Carrigan,
   Borough of Duryea v. Guarnieri.

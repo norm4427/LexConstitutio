@@ -215,7 +215,39 @@ def ex_rel():
         print(f'"ex rel." put in small letters in {n} files')
 
 
+# Single misprints readers meet, each checked against what it should say. The whole phrase must match, so nothing else
+# changes. Source data keeps the misprint, so this runs after every build.
+TYPOS = {
+    'M embers of Department': 'Members of Department',
+    'Assocation v. Brand X': 'Association v. Brand X',
+    'Presidential Authorty': 'Presidential Authority',
+    'Herbert Weschler': 'Herbert Wechsler',
+    'transportation regulation:truck': 'transportation regulation: truck',
+    'take out a_license': 'take out a license',
+    'dealers in that ease were independent': 'dealers in that case were independent',
+    'CHAKTER OF RHODE': 'CHARTER OF RHODE',
+    'Whereas ivee have been': 'Whereas wee have been',
+    'Wisconsin Bell, Inc. cv. United States': 'Wisconsin Bell, Inc. v. United States',
+}
+
+
+def typos():
+    total = 0
+    for path in glob.glob('docs/data/**/*.js', recursive=True) + glob.glob('site-data/**/*.js', recursive=True):
+        with open(path, 'rb') as f:
+            raw = f.read()
+        new = raw
+        for old, right in TYPOS.items():
+            new = new.replace(old.encode(), right.encode())
+        if new != raw:
+            with open(path, 'wb') as f:
+                f.write(new)
+            total += 1
+    print(f'misprints: {total} files corrected')
+
+
 def main():
+    typos()
     soft_hyphens()
     ligatures()
     ex_rel()

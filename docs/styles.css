@@ -137,6 +137,7 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; align-items: center; }
 .suggest span { color: var(--ink-3); font-size: 13.5px; margin-right: 4px; }
+.suggest .chip { white-space: normal; max-width: 100%; }
 :where(small) { font-size: max(.8333em, 11px); }      /* nothing smaller than 11px to read */
 .chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;

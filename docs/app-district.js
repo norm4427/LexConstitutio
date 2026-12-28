@@ -22,7 +22,7 @@
     return id;
   }
   let DC = null, NOW = null;      // NOW: the court on the page
-  const up = () => NOW || { up: 'cadc', upn: 'D.C. Circuit', upbb: 'D.C. Cir.' };
+  const up = () => ({ up: 'cadc', upn: 'D.C. Circuit', upbb: 'D.C. Cir.', ...NOW });   // the D.C. entry may lack these
   const court = k => DC && DC.courts[k];
   const loadCourts = () => loadData('district-courts', 'DISTRICT_COURTS').then(D => (DC = D));
   const decOf = y => String(y).slice(0, 3) + '0';
