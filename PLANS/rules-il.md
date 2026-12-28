@@ -34,3 +34,9 @@ first line split at its period (342); a retitled rule keeps its PDF heading
 (241, 277). Checked: raw-vs-import diff, contents both ways, split numbers.
 
 Run `fetch_rules_a_il.py`, then `_build_one.py il`, then `tests/test_rules_il.py`.
+
+**Review (Claude Code, Dec 28).** The text of all 219 linked rules matched the court's PDFs, each as one
+unbroken run. Fixed: about 90 unlabelled paragraphs that had run into the one before (Rules 101, 402, 341,
+604 and others), a history line left on Rules 414 and 432, and "Rules 452" for Rule 452. The index page's
+HTML changes on every visit, so the pinned checksum now covers its rows and the PDFs. The court's site resets
+a connection now and then; rerun the script and it picks up from its cache.

@@ -141,7 +141,7 @@ def build_evidence():
 # ---------------------------------------------------------------------------
 INDEX = SITE + "/rules/supreme-court-rules"
 DATE = "2026-12-24"    # review snapshot / edition date for rules with no stated effective date
-PIN = "f6508adf86016595a4a75223eb6bf9caafb5a067d43bae4483f9e8fb2b49218a"  # index pages + rule PDFs (civil, criminal, appellate)
+PIN = "9d1b52f985e4e57b8d734cac3d440cfe66496e5b82e2c382d6da1cb2bd33aa4f"  # index rows + rule PDFs, Dec 28, 2026
 
 # Rules whose index label differs from the promulgated PDF heading (printed as a
 # note so a reviewer can confirm each one; the PDF heading is used).
@@ -226,7 +226,8 @@ def extract(data, key, title):
         for page in pdf:
             content = SIGNATURE.sub("", page.get_text())
             content = re.sub(r"(?m)^\s*-\s*\d+\s*-\s*$", "", content)
-            pages.append(content)
+            # Blank lines at a page's edges are not paragraph breaks.
+            pages.append(re.sub(r"^\s*\n|\n\s*$", "", content))
         raw = "\n".join(pages)
     # Cut the commentary block (committee comments and the like).
     m = COMMENTS.search(raw)
@@ -258,10 +259,10 @@ def extract(data, key, title):
     sub_at = next((j for j, z in enumerate(zone) if SUBMARK.match(z)), None)
     if sub_at is not None:
         heading = re.sub(r"\s+", " ", " ".join(zone[:sub_at])).strip()
-        body_lines = [z for z in zone[sub_at:] if z] + [z for z in rest_after_zone if z]
+        body_lines = zone[sub_at:] + rest_after_zone
     else:
         heading = re.sub(r"\s+", " ", " ".join(zone)).strip()
-        body_lines = [z for z in rest_after_zone if z]
+        body_lines = rest_after_zone
     hm = re.match(rf"Rules?\s+{re.escape(key)}\s*[.:]?\s*(.*)$", heading, re.I)
     if not hm:
         raise ValueError(f"Heading does not open with Rule {key}: {heading[:80]!r}")
@@ -291,15 +292,22 @@ def extract(data, key, title):
     # Reconstruct paragraphs. A line that begins with a subdivision label
     # ("(a)", "(1)", "(A)", "(i)"), a numbered list item ("1.") after a finished
     # clause, or a history verb ("Adopted"/"Amended"/...) starts a new
-    # paragraph; every other line is a wrapped continuation joined with a space.
+    # paragraph, and so does a capitalised line after a blank one; every other line
+    # is a wrapped continuation joined with a space.
     paras = []
     cur = ""
+    blank = False
     for ln in body_lines:
+        if not ln:
+            blank = True
+            continue
         starts_sub = bool(re.match(r"\((?:[a-zA-Z]|\d{1,2}|[ivxlc]+)\)(?:\s|$|\()", ln)) \
             or bool(re.match(r"\d{1,2}\.\s+[A-Z]", ln))
         starts_hist = bool(HISTVERB.match(ln))
         ends_clause = not cur or re.search(r"[.:;)\]\u201d\u2019\"']$|; and$|; or$", cur.strip())
-        if (starts_sub or starts_hist) and ends_clause:
+        starts_para = blank and bool(re.match(r"[\"\u201c]?[A-Z\u2022]", ln))
+        blank = False
+        if (starts_sub or starts_hist or starts_para) and ends_clause:
             if cur.strip():
                 paras.append(cur.strip())
             cur = ln
@@ -307,8 +315,14 @@ def extract(data, key, title):
             cur = (cur + " " + ln).strip() if cur else ln
     if cur.strip():
         paras.append(cur.strip())
+    # A separate opinion printed after the history ("M.R. 3140 IN THE SUPREME
+    # COURT ...", Rule 402) is not part of the rule.
+    opinion = next((i for i, p in enumerate(paras) if re.match(r"M\.\s?R\. \d+", p)), None)
+    if opinion is not None:
+        paras = paras[:opinion]
     # Drop trailing adoption/amendment history paragraph(s).
-    while paras and HISTORY.match(re.sub(r"\s+", " ", paras[-1])):
+    while paras and (HISTORY.match(re.sub(r"\s+", " ", paras[-1]))
+                     or re.fullmatch(r"(?:Renumbered|Effective) [A-Z][a-z]+ \d{1,2}, \d{4}\.", paras[-1])):
         paras.pop()
     out = "\n".join(re.sub(r"\s{2,}", " ", p).strip() for p in paras if p.strip())
     if not out:
@@ -341,8 +355,6 @@ def status_date(status):
 def rows_for(article, robots, digest):
     url = f"{INDEX}?a={article}"
     html = fetch(url, f"index-{article}.html", robots, expect_pdf=False)
-    digest.update(f"index:{article}:".encode())
-    digest.update(sha256(html).digest())
     soup = BeautifulSoup(html, "html.parser", from_encoding="utf8")
     table = soup.select_one("table#ctl04_gvRules")
     if table is None:
@@ -353,6 +365,8 @@ def rows_for(article, robots, digest):
         if not numspan:
             continue
         numtext = " ".join(numspan.get_text().split())
+        if re.fullmatch(r"Rules \d+", numtext):   # the index's slip for Rule 452
+            numtext = "Rule " + numtext[6:]
         m = NUMRE.match(numtext)
         if not m:
             raise ValueError(f"Unreadable rule number {numtext!r} in {article}")
@@ -372,6 +386,9 @@ def rows_for(article, robots, digest):
         else:
             label = " ".join(title_cell.get_text().split()) if title_cell else "Reserved"
             placeholders.append((key, numtext, label))
+        # The page's own HTML changes with every visit (form state), so the pin
+        # covers what each row says, not the page's bytes.
+        digest.update(f"{numtext}|{title_cell.get_text(' ', strip=True) if title_cell else ''}|{status}\n".encode())
     return linked, placeholders
 
 

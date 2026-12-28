@@ -145,6 +145,17 @@ class IllinoisRules(unittest.TestCase):
             for rid in ids:
                 self.assertIn(rid, rules, (kind, rid))
 
+    def test_paragraphs_and_history(self):
+        civil, criminal = read("il-civil"), read("il-criminal")
+        # A paragraph the court sets apart without a label keeps its own line.
+        self.assertIn("\nThe order entered December 6, 2005, amending Rule 281", civil["281"]["text"])
+        self.assertIn("\nThat knowing all of these things", criminal["402"]["text"])
+        # No history line or separate opinion follows the rule text.
+        self.assertNotIn("JUSTICE", criminal["402"]["text"])
+        self.assertTrue(criminal["414"]["text"].endswith("as in civil cases."))
+        self.assertTrue(criminal["432"]["text"].endswith("governed by Rule 235."))
+        self.assertEqual(criminal["452"]["number"], "Rule 452")
+
 
 if __name__ == "__main__":
     unittest.main()
