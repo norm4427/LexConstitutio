@@ -10,7 +10,8 @@ const window = { LexCore: { esc, fmt: String, fmtDate: d => d, loadData: () => P
 new Function('window', 'location', 'document', fs.readFileSync(path.join(D, 'app-clause-hub.js'), 'utf8'))(window, { hash: '' }, {});
 const SFC = load('data/state-federal-clauses.js', 'STATE_FED_CLAUSES');
 const CX = load('data/clause-xwalk.js', 'CLAUSE_XWALK');
-const expectedStates = ['il', 'ma', 'nh', 'vt', 'nj', 'va', 'ga', 'sc', 'de', 'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'fl', 'hi', 'id'];
+const expectedStates = ['il', 'ma', 'nh', 'vt', 'nj', 'va', 'ga', 'sc', 'de', 'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'fl', 'hi', 'id',
+  'in', 'ia', 'ks', 'ky', 'la', 'me', 'md', 'mi', 'mn', 'ms'];
 for (const st of expectedStates) {
   assert.ok(SFC.states[st], `${st.toUpperCase()} metadata present`);
   assert.ok(SFC.states[st].code === `${st}cons`, `${st.toUpperCase()} code matches`);
@@ -29,14 +30,14 @@ for (const st of expectedStates) {
   assert.ok(seenByState[st] >= 30, `Expected at least 30 mapped provisions for ${st.toUpperCase()}, got ${seenByState[st] || 0}`);
 }
 // A quotation must carry the words that make it a counterpart, not just the start of a long section
-const MUST = { 'sixth-trial': /jury|peers|speedy (?:and )?public trial/i, counsel: /coun[sc]/i, confrontation: /face to face|confront/i, habeas: /habeas/i, takings: /property/i, 'contract-clause': /contract/i,
-  'double-jeopardy': /jeopardy|acquittal/i, 'self-incrimination': /against|incriminat/i, 'due-process-14': /laws? of the land|due process/i, 'free-speech': /speech|speak|free communication of thoughts/i,
-  'free-press': /press|publish/i, establishment: /religio|sect|church|worship|ten commandments/i, 'assembly-petition': /assemble|meet together/i, 'third-amendment': /quarter/i, 'second-amendment': /arms/i,
-  pardon: /pardon|reprieve/i, appropriations: /appropriat|moneys|money/i, 'take-care': /faithful/i, 'commander-in-chief': /commander|captain general/i, 'speech-debate': /speech|spoken|statement|words uttered/i,
+const MUST = { 'sixth-trial': /jury|peers|speedy,? (?:and )?public(?:,? and)?(?: impartial)? trial/i, counsel: /coun[sc]/i, confrontation: /face to face|confront/i, habeas: /habeas/i, takings: /property/i, 'contract-clause': /contract/i,
+  'double-jeopardy': /jeopardy|acquittal/i, 'self-incrimination': /against|incriminat/i, 'due-process-14': /laws? of the land|due process|due course of law/i, 'free-speech': /speech|speak|free communication of thoughts|freely communicating/i,
+  'free-press': /press|publish|print/i, establishment: /religio|sect|church|worship|ten commandments|creed/i, 'assembly-petition': /assembl|meet together|petition/i, 'third-amendment': /quarter/i, 'second-amendment': /arms|militia/i,
+  pardon: /pardon|reprieve/i, appropriations: /appropriat|moneys|money/i, 'take-care': /faithful|enforcement of the laws/i, 'commander-in-chief': /commander|captain general/i, 'speech-debate': /speech|spoken|statement|words uttered/i,
   'impeachment-judgments': /remov(?:al|e)/i, 'article-v': /amend|convention/i, 'twenty-sixth-amendment': /18|eighteen/i, 'twenty-fourth-amendment': /tax/i };
 for (const [slug, re] of Object.entries(MUST)) for (const r of SFC.clauses[slug]) assert.match(r.q, re, `${slug}: ${r.st} ${r.k} quotes the wrong words`);
 const all = Object.values(SFC.clauses).flat();
-for (const r of all) assert.doesNotMatch(r.q, /\[See |\[Annulled|HISTORY:|\(\d{4} \(\d+\)|Amended \d{4}|\[(?:Am|Ren|Add) |\[As amended by|\(Proposed by|\(Amended by/, `${r.st} ${r.k}: editor's note inside the quotation`);
+for (const r of all) assert.doesNotMatch(r.q, /\[See |\[Annulled|HISTORY:|\(\d{4} \(\d+\)|Amended \d{4}|\[(?:Am|Ren|Add) |\[As amended by|\(Proposed by|\(Amended by|Referred to in Iowa Code|Paragraph \d+ amended by Amendment|Acts \d{4}, No\.|SECTION HISTORY:|CR \d{4},|Ratified on:/i, `${r.st} ${r.k}: editor's note inside the quotation`);
 // Massachusetts: repealed or replaced words must not be shown as today's text
 assert.ok(!all.some(r => r.st === 'ma' && ['P1-1', 'P1-3', 'P1-16'].includes(r.k)));
 assert.ok(SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-103') && !SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-46'));
@@ -62,16 +63,33 @@ assert.match(html, /Connecticut · Art\. I, § 15/);
 assert.match(html, /Florida · Art\. I, § 8/);
 assert.match(html, /Hawaii · Art\. I, § 17/);
 assert.match(html, /Idaho · Art\. I, § 11/);
+assert.match(html, /Indiana · Art\. I, § 32/);
+assert.match(html, /Iowa · Art\. I, § 1A/);
+assert.match(html, /Kansas · Bill of Rts\. § 4/);
+assert.match(html, /Kentucky · § 1/);
+assert.match(html, /Louisiana · Art\. I, § 11/);
+assert.match(html, /Maine · Art\. I, § 16/);
+assert.match(html, /Maryland · Decl\. of Rts\. Art\. 28/);
+assert.match(html, /Michigan · Art\. I, § 6/);
+assert.match(html, /Mississippi · Art\. 3, § 12/);
 assert.match(window.LexClauseHub.statesTodayBody('religious-test', SFC), /New Jersey · Art\. I, ¶ 4/);
 assert.match(window.LexClauseHub.statesTodayBody('religious-test', SFC), /Arkansas · Art\. 19, § 1/);
+assert.match(window.LexClauseHub.statesTodayBody('religious-test', SFC), /Torcaso v\. Watkins/);
+assert.match(window.LexClauseHub.statesTodayBody('religious-test', SFC), /Mississippi · Art\. 14, § 265/);
+assert.match(window.LexClauseHub.statesTodayBody('religious-test', SFC), /Maryland · Decl\. of Rts\. Art\. 37/);
 assert.match(window.LexClauseHub.statesTodayBody('thirteenth-amendment', SFC), /Vermont · Ch\. I, Art\. 1/);
 assert.match(window.LexClauseHub.statesTodayBody('pardon', SFC), /Georgia · Art\. IV, § 2, ¶ 2/);
+assert.match(window.LexClauseHub.statesTodayBody('pardon', SFC), /#\/code\/mncons\/V-7/);
 assert.match(window.LexClauseHub.statesTodayBody('free-speech', SFC), /#\/code\/macons\/AM-77/);
 assert.match(window.LexClauseHub.statesTodayBody('fourth-amendment', SFC), /#\/code\/cacons\/I-1/);
 assert.match(window.LexClauseHub.statesTodayBody('fourth-amendment', SFC), /#\/code\/flcons\/I-23/);
+assert.match(window.LexClauseHub.statesTodayBody('fourth-amendment', SFC), /electronic data/);
 assert.match(window.LexClauseHub.statesTodayBody('recess-appointments', SFC), /#\/code\/akcons\/III-27/);
 assert.match(window.LexClauseHub.statesTodayBody('establishment', SFC), /#\/code\/cacons\/XVI-5/);
+assert.match(window.LexClauseHub.statesTodayBody('establishment', SFC), /#\/code\/micons\/VIII-2/);
+assert.match(window.LexClauseHub.statesTodayBody('presentment', SFC), /majority of all members elected/);
 assert.ok(!all.some(r => r.st === 'co' && r.k === 'II-30b'));
 assert.ok(!all.some(r => r.st === 'ca' && r.k === 'I-3' && r.q.includes('Section 7')));
+assert.ok(!all.some(r => r.st === 'mi' && r.k === 'II-1'));
 assert.equal(window.LexClauseHub.statesTodayBody('twentieth-effective', SFC), '');
 console.log('state-federal-clauses ok:', Object.keys(SFC.clauses).length, 'federal clauses,', expectedStates.length, 'states');
