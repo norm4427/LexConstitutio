@@ -454,12 +454,6 @@ if changed or cw_changed:
     say('  build_pending.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode and run(['git', 'status', '--porcelain', '--', PENDING]).stdout.strip():
         derived.append(PENDING)
-# the home page's coming arguments (scripts/build_home_court.py), cut from docket.js
-if DOCKET in changed:
-    r = step('build_home_court.py', ['docs/data/home-court.js'])
-    say('  build_home_court.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else r.stdout.strip())
-    if not r.returncode:
-        derived.append('docs/data/home-court.js')
 st = run([SH, 'scripts/stamp.sh'], check=False)
 if st.returncode:   # a list for another page could not be rebuilt: say so, but still publish the Court's news
     failed.append('stamp.sh')

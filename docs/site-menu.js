@@ -217,7 +217,7 @@
   function viewAll(app, params) {
     const q = params.get('q') || '';
     app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>All pages</span></div>
-      <h1>All pages</h1><p>Every page on the site. Type a word to narrow the list.</p>
+      <h1>All pages</h1><p>Everything you can open on the site. Type a word to narrow the list.</p>
       <input type="search" class="input allp-q" id="allp-q" value="${esc(q)}" placeholder="Find a page, such as petitions or regulations" aria-label="Find a page" autocomplete="off">
       <p class="muted-line" id="allp-n" role="status"></p></div>
       <div class="wrap allp" id="allp"></div></div>`;

@@ -88,7 +88,7 @@
       if (!rows.length) { out.innerHTML = `<p>${st ? `Nothing in the ${STATES[st]} constitution matches.` : 'No state constitution matches.'} Try fewer or plainer words${st ? `, or <a href="${esc(hashFor('code/constitutions', { q }))}">search every state</a>` : ''}.</p>`; return; }
       if (st) {
         out.innerHTML = `<p role="status"><b>${fmt(rows.length)} section${rows.length === 1 ? '' : 's'}</b> of the ${esc(STATES[st])} constitution, closest first.${note}</p><ol class="fap-list"></ol><p><button type="button" class="btn btn-ghost btn-sm">Show more</button></p>
-          <p><a class="link-arrow" href="${esc(hashFor('code/constitutions', { q }))}">Every state on this</a> <a class="link-arrow" href="${esc(hashFor('search', { type: 'stateop', q, st: STATES[st] }))}">${esc(STATES[st])} decisions</a></p>`;
+          <p><a class="link-arrow" href="${esc(hashFor('code/constitutions', { q }))}">Every state on this →</a> <a class="link-arrow" href="${esc(hashFor('search', { type: 'stateop', q, st: STATES[st] }))}">${esc(STATES[st])} decisions →</a></p>`;
         const ol = out.querySelector('ol'), b = out.querySelector('button'); let n = 0;
         const more = () => { ol.insertAdjacentHTML('beforeend', rows.slice(n, n += PAGE).map(r => `<li>${section(r)}<div class="sbs-m">${cites(r).slice(3)}</div></li>`).join('')); b.hidden = n >= rows.length; };
         b.onclick = more; more();
@@ -98,7 +98,7 @@
       out.innerHTML = `<p role="status"><b>${rows.length === 50 ? 'Every state constitution has' : `${rows.length} state constitution${rows.length === 1 ? ' has' : 's have'}`} a section that matches.</b>${note}</p>
         <div class="seg" role="group" aria-label="Order"><button type="button" class="on" aria-pressed="true">Closest first</button><button type="button" aria-pressed="false">By state</button></div> <button type="button" class="btn btn-ghost btn-sm" data-cite></button>
         <ol class="sbs-list lcf-auto"></ol>${none.length ? `<p class="sx-op-source sbs-none"><b>These words aren’t in</b> ${none.map(esc).join(', ')}.</p>` : ''}
-        <p><button type="button" class="btn btn-ghost btn-sm" data-csv>Download as a spreadsheet (CSV)</button> <a class="link-arrow" href="${esc(hashFor('search', { type: 'stateop', by: 'state', q }))}">The leading decision of each state</a></p>`;
+        <p><button type="button" class="btn btn-ghost btn-sm" data-csv>Download as a spreadsheet (CSV)</button> <a class="link-arrow" href="${esc(hashFor('search', { type: 'stateop', by: 'state', q }))}">The leading decision of each state →</a></p>`;
       const draw = L => { out.querySelector('.sbs-list').innerHTML = L.map(r => `<li><div class="sbs-st"><h3>${esc(STATES[r.st])}</h3><a href="${esc(H({ st: r.st }))}">More in ${esc(STATES[r.st])}</a></div><div class="sbs-b">${section(r)}<div class="sbs-m">${cites(r).slice(3)}${r.label ? `<label class="cs-in"><input type="checkbox" value="${r.st}"${skip.has(r.st) ? '' : ' checked'}> In the citation</label>` : ''}</div></div></li>`).join(''); };
       // every section listed as one citation sentence for a footnote, less the ones the reader unticks
       const skip = new Set(), cb = out.querySelector('[data-cite]'), listed = () => az.filter(r => r.label && !skip.has(r.st));
@@ -126,7 +126,7 @@
       const L = rows.filter(r => r.s >= .45 * rows[0].s).slice(0, 2);
       return !L.length ? '' : `<section class="ra-states" aria-label="State constitution"><h2>${esc(name)} constitution</h2><ol class="ra-list">${L.map(r => `<li class="ra-item"><div class="ra-body">
         <h3><a href="${esc(href(r))}">${esc(r.label)}${r.head ? `. ${esc(r.head)}` : ''}</a></h3><p class="ra-snip">${excerpt(r)}</p>${r.n ? `<div class="ra-k"><span>${cites(r).slice(3)}</span></div>` : ''}</div></li>`).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q), st }))}">More of the ${esc(name)} constitution</a> <a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q) }))}">Every state’s constitution on this</a></p></section>`;
+        <p><a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q), st }))}">More of the ${esc(name)} constitution →</a> <a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q) }))}">Every state’s constitution on this →</a></p></section>`;
     }).catch(() => '');
   }
   window.LexConst = { view, find, inState, STATES, BB, part, cite, string, _topic: topic };

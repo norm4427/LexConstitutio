@@ -17,7 +17,7 @@
       if (!seg[1]) {
         document.title = 'Executive opinions · Lex Constitutio';
         app.innerHTML = `<div class="page-head">${crumb}<h1>Executive opinions</h1>
-          <p>Opinions of the Office of Legal Counsel and earlier opinions of the Attorneys General, constitutional topics first. The index is selective. Excerpts are read from scans by software, so check them against the linked volumes, and check for later developments.</p>${window.LexCore.cornerTabs?.('executive') || ''}
+          <p>Explore the Office of Legal Counsel and historical opinions of the Attorneys General. Constitutional topics appear first. This selective index includes OCR excerpts and links to the volumes. Check the scans for errors and later developments.</p>${window.LexCore.cornerTabs?.('executive') || ''}
           <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px"><label>Source <select class="select" id="ex-book"><option value="">All sources</option>
           <option value="ag">Attorneys General</option><option value="olc">Office of Legal Counsel</option>
           ${Object.keys(books).map(k => `<option value="${k}">${label(k)}</option>`).join('')}</select></label>
@@ -50,7 +50,7 @@
         url = books[r.book]+'#page='+page;
         kind = page === start ? 'Opening page' : 'Volume page';
         const jump = (p,t) => `<a href="${root}/${r.id}?page=${p}">${t}</a>`;
-        nav = `<p>${page > 1 ? jump(page-1,'Previous') : ''} · PDF page ${page} of ${chunk.total} · ${page < chunk.total ? jump(page+1,'Next') : ''}</p>
+        nav = `<p>${page > 1 ? jump(page-1,'← Previous') : ''} · PDF page ${page} of ${chunk.total} · ${page < chunk.total ? jump(page+1,'Next →') : ''}</p>
           <p>Navigation covers the whole volume and can cross opinion boundaries. ${jump(start,'Return to opening page')}</p>`;
       }
       if (hash !== location.hash) return;

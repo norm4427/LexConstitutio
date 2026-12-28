@@ -193,7 +193,7 @@
       (o ? o.card() : cardHtml(id)).then(h => {
         if (cur !== a || !h || !a.isConnected) return;
         ensure(); clearTimeout(hideT);
-        pop.innerHTML = h + `<a class="cpv-go" href="${esc(o ? href : '#/case/' + id)}">${o ? o.go : 'Open the case'}</a>`;
+        pop.innerHTML = h + `<a class="cpv-go" href="${esc(o ? href : '#/case/' + id)}">${o ? o.go : 'Open the case'} →</a>`;
         pop.hidden = false; place(a);
       });
     }, 350);

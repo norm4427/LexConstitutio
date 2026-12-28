@@ -7,14 +7,14 @@
 # and the small lists the Articles, author, Most influential and Cases pages open with (scripts/build_browse.py),
 # and the records that Guide, statute, book, outline and clause pages name (scripts/build_page_picks.py),
 # and the Articles word search (scripts/build_article_search.py),
-# and the home page's list of coming arguments (scripts/build_home_court.py) and "On this day" lists (scripts/build_on_day.py).
+# and the home page's "On this day" lists (scripts/build_on_day.py).
 # "sh scripts/stamp.sh code" skips those rebuilds (two minutes): for a change to scripts and stylesheets only.
 # A step that fails is named at the end and the exit code is 1; the page versions are still stamped.
 FAILED=
 PY=
 for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then PY=$p; break; fi; done
 [ -n "$PY" ] || { echo "stamp.sh: no Python found" >&2; exit 1; }
-[ "$1" = code ] || for s in build_asof build_home_court build_article_shards build_browse build_page_picks build_circuit_sc build_article_search build_coverage build_case_extras build_article_shortrefs build_on_day; do
+[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_page_picks build_circuit_sc build_article_search build_coverage build_case_extras build_article_shortrefs build_on_day; do
   $PY scripts/$s.py || FAILED="$FAILED $s.py"
 done
 [ "$1" = code ] || $PY scripts/check_shards.py --write || FAILED="$FAILED check_shards.py"

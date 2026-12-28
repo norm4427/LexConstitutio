@@ -1,6 +1,5 @@
 /* Size budget: what a first visit to each kind of page downloads from the site itself (gzipped), against a limit.
    A page over its limit fails, so a change that makes readers download much more shows up before it is published.
-   Fonts have a budget of their own: they used to come from Google, where this test did not count them.
    Needs Playwright with Chromium. Run: node tests/page-size.cjs [--set]   (--set prints new limits: today's size plus 15%) */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..', 'docs');
@@ -12,7 +11,6 @@ const LIMITS = {
   '#/corner/constitution': 580, '#/learn': 620, '#/stats': 770, '#/docket': 600, '#/circuits': 1020, '#/state-courts': 590, '#/district-courts': 590,
   '#/guide/standing': 930, '#/statutes/ina': 800, '#/statutes': 760, '#/book/federalist': 570, '#/doctrine/gateway': 730, '#/syllabi': 590, '#/syllabi/conlaw1/2': 1150, '#/corner/constitution?c=recess-appointments': 810
 };
-const FONTS = 75;      // KB of docs/fonts/ on any one page
 const TYPE = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const size = new Map();
 const gz = f => { if (!size.has(f)) size.set(f, /\.(js|css|html|json|svg|txt)$/.test(f) ? zlib.gzipSync(fs.readFileSync(f)).length : fs.statSync(f).size); return size.get(f); };
@@ -34,12 +32,11 @@ const gz = f => { if (!size.has(f)) size.set(f, /\.(js|css|html|json|svg|txt)$/.
     await page.route(u => !u.href.startsWith(base), r => r.abort());      // the site's own files only
     await page.goto(base + route);
     await page.waitForTimeout(6000);
-    const files = [...new Set(got)], font = f => /[\\/]fonts[\\/]/.test(f), sum = L => Math.round(L.reduce((a, f) => a + gz(f), 0) / 1024), kb = sum(files.filter(f => !font(f))), fkb = sum(files.filter(font));
+    const files = [...new Set(got)], kb = Math.round(files.reduce((a, f) => a + gz(f), 0) / 1024);
     out[route] = kb;
     const big = files.map(f => [gz(f), path.relative(ROOT, f)]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([n, f]) => `${f} ${Math.round(n / 1024)}`).join(', ');
-    console.log(`${String(kb).padStart(6)} KB of ${String(limit).padStart(5)}  ${route}   fonts ${fkb}   largest: ${big}`);
+    console.log(`${String(kb).padStart(6)} KB of ${String(limit).padStart(5)}  ${route}   largest: ${big}`);
     if (kb > limit) over.push(route);
-    if (fkb > FONTS) over.push(`${route} (fonts ${fkb} KB of ${FONTS})`);
     await ctx.close();
   }
   await browser.close();

@@ -118,7 +118,7 @@
         <div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Frozen</th><th>Chance of reversal</th><th>Likeliest split</th><th>Model published</th></tr></thead><tbody>${rows}
         ${o ? `<tr class="tot"><td>Decision</td><td colspan="3">${esc(winnerTxt(o))}${o.r != null && o.n ? ', ' + (o.kind === 'aff' ? `${o.n - o.r}–${o.r}` : `${o.r}–${o.n - o.r}`) : ''} <span class="muted-line">(${esc(o.src)})</span></td></tr>` : ''}</tbody></table></div>
         ${moved(c, J)}
-        <p class="st-note">Each row is the forecast the site had published on that day, kept unchanged. <a href="#/forecasts">The full forecast record</a></p></section>`);
+        <p class="st-note">Each row is the forecast the site had published on that day, kept unchanged. <a href="#/forecasts">The full forecast record →</a></p></section>`);
     }).catch(() => {});
   }
 

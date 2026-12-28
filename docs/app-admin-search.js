@@ -262,7 +262,7 @@
         c.innerHTML = [['#/code/cfr', 'Federal regulations', n('cfr'), 'sections'], ['#/code/fedreg/rules', 'Rules and proposed rules', n('rules'), 'since 1994'], ['#/code/agency', 'Agency decisions', n('dec') + n('nlrb'), `federal and state, ${Object.keys(L.x.dec.ranges).length + 1} agencies`],
           ['#/code/guidance', 'Agency guidance', n('docs', 'g'), 'documents'], ['#/code/fedreg', 'Presidential documents', n('docs', 'p'), 'since 1994'], ['#/code/regs', 'State regulations', n('regs'), `sections, ${Object.keys(L.x.regs.ranges).length} states`]]
           .map(([h, t, k, w]) => `<a class="code-title" href="${h}"><b>${fmt(k)}</b><span>${esc(t)}</span><em>${esc(w)}</em></a>`).join('');
-        el.insertAdjacentHTML('beforeend', `<p><a class="link-arrow" href="${ROOT}/validity">Regulations that courts struck down or upheld</a></p>${credit(L)}`);
+        el.insertAdjacentHTML('beforeend', `<p><a class="link-arrow" href="${ROOT}/validity">Regulations that courts struck down or upheld →</a></p>${credit(L)}`);
       }).catch(() => {});
       return;
     }
@@ -287,7 +287,7 @@
         left--;
         if (!b || !still()) return;
         tally(id, n, whole);
-        if (html) { any++; b.innerHTML = `<h2>${esc(COL[id].label)} <small>${count(n, whole)}</small></h2><ul class="fr-list">${html}</ul>${n > 3 ? `<p><a class="link-arrow" href="${esc(more)}">More from ${esc(COL[id].label.toLowerCase().replace('u.s. code', 'the U.S. Code'))}</a></p>` : ''}`; }
+        if (html) { any++; b.innerHTML = `<h2>${esc(COL[id].label)} <small>${count(n, whole)}</small></h2><ul class="fr-list">${html}</ul>${n > 3 ? `<p><a class="link-arrow" href="${esc(more)}">More from ${esc(COL[id].label.toLowerCase().replace('u.s. code', 'the U.S. Code'))} →</a></p>` : ''}`; }
         else b.remove();
         if (!left && !any) el.insertAdjacentHTML('afterbegin', '<div class="empty"><h3>Nothing matches</h3><p>Try fewer words, or take the quotation marks off.</p></div>');
       }));
@@ -298,7 +298,7 @@
         const R = await other(o.in, o.q, 20);
         if (!still()) return;
         tally(o.in, R ? R.n : 0, false);
-        el.innerHTML = `<ul class="fr-list">${(R && R.html) || '<li class="muted-line">Nothing matches.</li>'}</ul>${R && R.n > 20 ? `<p><a class="link-arrow" href="${esc(R.more)}">All results</a></p>` : ''}`;
+        el.innerHTML = `<ul class="fr-list">${(R && R.html) || '<li class="muted-line">Nothing matches.</li>'}</ul>${R && R.n > 20 ? `<p><a class="link-arrow" href="${esc(R.more)}">All results →</a></p>` : ''}`;
         return;
       }
       const F = L.x[c.ix], kinds = c.kind ? Object.keys(F.ranges).sort((a, b) => o.in === 'cfr' ? a - b : c.kind(a).localeCompare(c.kind(b))) : [];
@@ -409,7 +409,7 @@
     return cited(key).then(R => {
       if (!el.isConnected || !R || !R.c) return;
       el.hidden = false;
-      el.innerHTML = `<details class="code-node"><summary><span class="h">Court decisions that cite this one</span><em>${fmt(R.c.n)}</em></summary><div class="code-kids"><ul class="fr-list">${R.c.rows.slice(0, 8).map(courtRow).join('')}</ul>${R.c.n > 8 ? `<p><a class="link-arrow" href="${citedHref(key)}">All ${fmt(R.c.n)}</a></p>` : ''}</div></details>`;
+      el.innerHTML = `<details class="code-node"><summary><span class="h">Court decisions that cite this one</span><em>${fmt(R.c.n)}</em></summary><div class="code-kids"><ul class="fr-list">${R.c.rows.slice(0, 8).map(courtRow).join('')}</ul>${R.c.n > 8 ? `<p><a class="link-arrow" href="${citedHref(key)}">All ${fmt(R.c.n)} →</a></p>` : ''}</div></details>`;
     }).catch(() => {});
   }
   /* rows for the Connected panel (app-connected.js): [address, label, note] */

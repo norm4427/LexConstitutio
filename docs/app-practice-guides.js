@@ -16,13 +16,13 @@
   const formUrl = n => `https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-app-federalru-form${n}.htm`;
   const load = () => window.PRACTICE_GUIDES ? Promise.resolve(window.PRACTICE_GUIDES) : C.loadScriptOnce('data/practice-guides.js').then(() => window.PRACTICE_GUIDES);
   const subs = p => p.map(x => `(${esc(x)})`).join('');
-  const css = `.pg{max-width:var(--maxw);margin:0 auto;padding:0 24px 56px}.pg>*{max-width:780px}.pg-draft{margin:18px 0 0;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
-.pg-cards{margin-top:20px}.pg-card{display:block;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
-.pg-card b{display:block;font:600 16.5px/1.35 var(--sans);color:var(--accent);margin-bottom:2px}.pg-card:hover b{text-decoration:underline;text-underline-offset:3px}.pg-card span{color:var(--ink-2);font-size:14.5px}.pg-card em{font-style:normal;font-size:13.5px;color:var(--ink-3);margin-left:8px}
-.pg-scope{color:var(--ink-2);margin:10px 0 0}.pg-steps{list-style:none;counter-reset:pg;padding:0;margin:24px 0 0}.pg-step{counter-increment:pg;position:relative;padding:16px 0 18px 40px;border-top:1px solid var(--line)}
-.pg-step::before{content:counter(pg) '.';position:absolute;left:0;top:16px;font:600 18px/1.35 var(--sans);color:var(--ink-3)}
-.pg-step h2{font:600 18px/1.35 var(--sans);margin:0 0 6px}.pg-step p{margin:0 0 10px;line-height:1.6}.pg-check{margin:8px 0 10px;padding:0 0 0 24px}.pg-check li{margin:3px 0;list-style:'☐  '}
-.pg-see{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:13.5px;color:var(--ink-3)}.pg-note{font-size:13px;color:var(--ink-3);margin-top:30px;line-height:1.55}.pg-more{margin:6px 0 0;padding-left:20px}`;
+  const css = `.pg{max-width:820px;margin:0 auto;padding:0 24px 56px}.pg-draft{margin:18px 0 0;padding:10px 14px;border-radius:8px;background:var(--accent-soft);color:var(--ink);font-size:14px}
+.pg-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:26px}.pg-card{display:block;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg-elev);color:inherit;text-decoration:none}
+.pg-card:hover{border-color:var(--accent)}.pg-card b{display:block;font:500 19px/1.25 var(--serif);margin-bottom:6px}.pg-card span{color:var(--ink-2);font-size:14px}.pg-card em{display:block;margin-top:10px;font-style:normal;font-size:12.5px;color:var(--ink-3)}
+.pg-scope{color:var(--ink-2);margin:10px 0 0}.pg-steps{list-style:none;counter-reset:pg;padding:0;margin:28px 0 0}.pg-step{counter-increment:pg;position:relative;padding:0 0 26px 46px;border-left:1px solid var(--line);margin-left:15px}
+.pg-step:last-child{border-left-color:transparent}.pg-step::before{content:counter(pg);position:absolute;left:-16px;top:-2px;width:31px;height:31px;border-radius:50%;background:var(--bg-sunk);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px}
+.pg-step h2{font:500 21px/1.3 var(--serif);margin:0 0 8px}.pg-step p{margin:0 0 10px;line-height:1.6}.pg-check{margin:8px 0 10px;padding:10px 14px 10px 34px;background:var(--bg-sunk);border-radius:8px}.pg-check li{margin:3px 0;list-style:'☐  '}
+.pg-see{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink-3)}.pg-note{font-size:13px;color:var(--ink-3);margin-top:30px;line-height:1.55}.pg-more{margin:6px 0 0;padding-left:20px}`;
   function style() {
     if (document.getElementById('pg-css')) return;
     const s = document.createElement('style'); s.id = 'pg-css'; s.textContent = css; document.head.appendChild(s);

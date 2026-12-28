@@ -53,7 +53,7 @@
         ${t.d.map(d => `<li><a class="t" href="#/doctrines/${esc(d)}">${esc(D.d[d][0])}: leading cases</a></li>${D.d[d][1] ? `<li><a class="t" href="#/doctrines/${esc(d)}?by=arguments">${esc(D.d[d][0])}: arguments on each side</a></li>` : ''}`).join('')}
       </ul></div>
       ${src(D)}
-      <div class="guide-nav">${nav(i - 1, 'Previous')}${nav(i + 1, 'Next', true)}</div>
+      <div class="guide-nav">${nav(i - 1, '← Previous')}${nav(i + 1, 'Next →', true)}</div>
     </section></div>`;
   }
 

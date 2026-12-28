@@ -58,7 +58,7 @@
         ${dates([['Edition current through', esc(fmtDate(U.ct2iso(at.ct)))], laws && [at.before ? 'Later laws already in that text' : 'Laws approved after it, by this day', laws], at.after && ['After the last edition on file', 'The current text on the section’s page is newer.']])}
         ${laws ? '<p class="muted-line">A law can take effect on another day than the one it was approved. Its effective-date note, on the section’s History &amp; notes tab, says when.</p>' : ''}
         <details class="ao-text"${words < 350 ? ' open' : ''}><summary>The text · ${fmt(words)} words</summary><div class="usc-text">${U.paras(at.v)}</div></details>
-        <p><a class="link-arrow" href="${href}">All versions and comparison</a></p>`;
+        <p><a class="link-arrow" href="${href}">All versions and comparison →</a></p>`;
     }
     const all = (D ? D.rows : []).filter(r => r[2]), then = all.filter(r => r[2] <= on), since = all.filter(r => r[2] > on);
     const row = r => `<li><a href="${caseHref(r)}"><b>${esc(r[3] || 'Untitled')}</b></a> <span class="m">${esc(COURTS[r[0]] || r[0])} · decided ${esc(fmtDate(r[2]))}</span>${r[0] === 'sc' ? status(r[1], on, X.byId, X.O, X.V) : ''}</li>`;
@@ -67,15 +67,15 @@
     return `<section><h2>The text</h2>${text}</section>
       <section><h2>Decisions by this day <small>${fmt(then.length)}</small></h2>${then.length > 13 ? '<p class="muted-line">The ones that discuss the section most, Supreme Court first.</p>' : ''}${list(then, 10, 3)}</section>
       <section><h2>Decided since <small>${fmt(since.length)}</small></h2>${since.length ? '<p class="muted-line">Not yet law on this day.</p>' : ''}${list(since, 6, 2)}</section>
-      <p><a class="link-arrow" href="${hashFor(`code/${x.t}/${x.s}`, { tab: 'citing' })}">All citing decisions</a></p>`;
+      <p><a class="link-arrow" href="${hashFor(`code/${x.t}/${x.s}`, { tab: 'citing' })}">All citing decisions →</a></p>`;
   }
 
   function regulation(x, on) {
     const cite = `${x.t} CFR ${x.s ? `§ ${x.p}.${x.s}` : `part ${x.p}`}`, y = +on.slice(0, 4), today = new Date().toISOString().slice(0, 10);
-    const hist = `<p><a class="link-arrow" href="#/code/cfr/${x.t}/${x.p}/history">History of part ${esc(x.p)}, and comparison of two dates</a></p>`;
+    const hist = `<p><a class="link-arrow" href="#/code/cfr/${x.t}/${x.p}/history">History of part ${esc(x.p)}, and comparison of two dates →</a></p>`;
     if (on >= ECFR) return `<section><h2>The text</h2><p><a class="btn" href="https://www.ecfr.gov/on/${esc(on)}/title-${x.t}/${x.s ? `section-${x.p}.${esc(x.s)}` : `part-${x.p}`}" target="_blank" rel="noopener">${esc(cite)} on ${esc(fmtDate(on))}, on ecfr.gov ↗</a></p>
       <p class="muted-line">The eCFR shows the rules in effect that day. A rule published in the Federal Register earlier may have taken effect later.</p>
-      <p><a class="link-arrow" href="${hashFor(`code/cfr/${x.t}/${x.p}/history`, { a: on, b: today, s: x.s ? `${x.p}.${x.s}` : undefined })}">Compare that day with today</a></p>${hist}</section>`;
+      <p><a class="link-arrow" href="${hashFor(`code/cfr/${x.t}/${x.p}/history`, { a: on, b: today, s: x.s ? `${x.p}.${x.s}` : undefined })}">Compare that day with today →</a></p>${hist}</section>`;
     if (y < 1996) return `<section><p>Text from before 1996 is not online at GovInfo or ecfr.gov.</p>${hist}</section>`;
     // each title is revised once a year: titles 1-16 on January 1, 17-27 April 1, 28-41 July 1, 42-50 October 1
     const rev = +x.t <= 16 ? '01-01' : +x.t <= 27 ? '04-01' : +x.t <= 41 ? '07-01' : '10-01', ed = on.slice(5) >= rev ? y : y - 1;
@@ -90,7 +90,7 @@
     return `<section><h2><a href="#/case/${esc(c.id)}">${esc(c.n)}</a> <small>${esc(C.usCit(c) || c.cit || '')}</small></h2><p><b>${lead}</b></p>
       ${dates([['Decided', c.dec ? esc(fmtDate(c.dec)) : 'Date not on file'], ...done.map(e => ['By this day', say(e)]), ...next.map(e => ['Later', say(e)])])}
       <p class="muted-line">Covers overrulings the Court has stated and Congress’s responses on file. A case can also be limited or questioned without being overruled.</p>
-      <p><a class="link-arrow" href="${hashFor(`case/${c.id}`, { tab: 'citations' })}">Later decisions citing it</a></p></section>`;
+      <p><a class="link-arrow" href="${hashFor(`case/${c.id}`, { tab: 'citations' })}">Later decisions citing it →</a></p></section>`;
   }
 
   function view(params) {

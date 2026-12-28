@@ -46,7 +46,7 @@
       const hits = docs.filter(r => Object.keys(kinds).every(k => !values[k] || r[k].includes(values[k])) &&
         (!q || [r.id,r.title,...r.summary].join(' ').toLowerCase().includes(q)));
       app.querySelector('#crs-count').textContent = hits.length + ' of ' + docs.length + ' reports';
-      app.querySelector('#crs-results').innerHTML = hits.map(r => `<a class="jcard" href="#/${base}/${r.id}"><div class="abbr">${r.id} · ${r.date}</div><h3>${esc(r.title)}</h3><div class="foot">${r.summary.length ? 'Summary and sources' : 'Sources and references'}</div></a>`).join('');
+      app.querySelector('#crs-results').innerHTML = hits.map(r => `<a class="jcard" href="#/${base}/${r.id}"><div class="abbr">${r.id} · ${r.date}</div><h3>${esc(r.title)}</h3><div class="foot">${r.summary.length ? 'Summary and sources' : 'Sources and references'} →</div></a>`).join('');
     }
     form.oninput = () => draw(true);
     form.onsubmit = e => { e.preventDefault(); draw(true); };
