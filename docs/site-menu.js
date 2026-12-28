@@ -24,6 +24,7 @@
         ['all', '#/search', 'All articles', 'Search and filter law review articles', { words: 'law review journal scholarship' }],
         ['impact', '#/impact', 'Most influential', 'Articles ranked by citations', { words: 'most cited' }],
         ['trends', '#/impact?view=trends', 'Citation trends', 'How citations to articles and scholars change over time'],
+        ['debates', '#/debates', 'Where scholars disagree', 'Open questions, with the answers named articles give', { tab: 'Disagreements', on: /^#\/debates(\/|\?|$)/, words: 'debate competing positions scholars arguments both sides' }],
         ['working', '#/working-papers', 'Working papers', 'New papers on SSRN', { words: 'ssrn drafts' }]] },
       { label: 'Browse by', pages: [
         ['topics', '#/topics', 'Topics', 'Articles by subject'],
