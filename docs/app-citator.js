@@ -221,7 +221,6 @@
       }).join('')}</ul>${coverNote(ca)}${ca ? '<p class="attrib">Courts of appeals opinions: public-domain federal opinions. Treatment labels are automated.</p>' : ''}`;
   }
 
-  const cleanIssue = s => String(s || '').replace(/\s+Note:\s*prior to.*$/i, '').trim();
   function citingCsv(c, rec, cr, byId, st) {
     const ca = st.scope === 'ca', L = ca ? CA_LABELS : LABELS;
     const rows = filterRows(ca ? caRows(cr) : scRows(rec, byId, st.parts), byId, st);
@@ -259,7 +258,7 @@
     const chips = [];
     if (r) {
       chips.push(`<a class="cit-chip area" href="#/issue/a${r[0]}" title="Supreme Court Database issue area">${esc(ISS.a[r[0]])}</a>`);
-      chips.push(`<a class="cit-chip" href="#/issue/i${r[1]}" title="Supreme Court Database issue code ${r[1]}">${esc(cap1(cleanIssue(ISS.i[r[1]])))}</a>`);
+      chips.push(`<a class="cit-chip" href="#/issue/i${r[1]}" title="Supreme Court Database issue code ${r[1]}">${esc(cap1(ISS.i[r[1]]))}</a>`);
     }
     (c.tg || []).forEach(t => chips.push(`<a class="cit-chip topic" href="#/scotus?tag=${encodeURIComponent(t)}" title="Site topic">${esc((topicById && topicById[t] && topicById[t].name) || t)}</a>`));
     return chips.length ? `<span class="cit-issues-h">Legal issues</span>${chips.join('')}` : '';
@@ -340,7 +339,8 @@
   // #/issue/i<code> or #/issue/a<area>: cases coded with that issue, most-cited first
   function renderIssue(app, key, params, S, I, ISS, byId) {
     const kind = key[0], code = key.slice(1);
-    const label = kind === 'a' ? ISS.a[code] : cap1(cleanIssue(ISS.i[code]));
+    const note = kind === 'i' && ISS.n && ISS.n[code];   // the Database's note on what the code covers (build_issues.py)
+    const label = kind === 'a' ? ISS.a[code] : cap1(ISS.i[code]);
     if (!label) { app.innerHTML = '<div class="prose"><h1>Issue not found</h1><p><a href="#/scotus">Back to the Supreme Court</a></p></div>'; return; }
     const ids = Object.keys(ISS.c).filter(id => kind === 'a' ? String(ISS.c[id][0]) === code : String(ISS.c[id][1]) === code && byId.has(id));
     const cases = ids.map(id => byId.get(id)).filter(Boolean).sort((a, b) => ((I.c[b.id] || [0, 0, 0])[2]) - ((I.c[a.id] || [0, 0, 0])[2]) || (b.y || 0) - (a.y || 0));
@@ -348,12 +348,13 @@
     let subs = '';
     if (kind === 'a') {
       const cnt = {}; ids.forEach(id => { const i = ISS.c[id][1]; cnt[i] = (cnt[i] || 0) + 1; });
-      subs = `<h2>Issues in this area</h2><div class="cit-subs">${Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(i => `<a class="cit-chip" href="#/issue/i${i}">${esc(cap1(cleanIssue(ISS.i[i])))} <small>${fmt(cnt[i])}</small></a>`).join('')}</div>`;
+      subs = `<h2>Issues in this area</h2><div class="cit-subs">${Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(i => `<a class="cit-chip" href="#/issue/i${i}">${esc(cap1(ISS.i[i]))} <small>${fmt(cnt[i])}</small></a>`).join('')}</div>`;
     }
     const area = kind === 'i' && cases[0] ? ISS.c[cases[0].id][0] : null;
     app.innerHTML = `<div class="fade-in"><div class="article"><div>
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${area ? `<span>/</span><a href="#/issue/a${area}">${esc(ISS.a[area])}</a>` : ''}</div>
       <h1>${esc(label)}</h1>
+      ${note ? `<p class="cit-note">${esc(note)}</p>` : ''}
       <div class="publine">${kind === 'a' ? 'Issue area' : 'Legal issue'} · ${fmt(cases.length)} Supreme Court case${cases.length === 1 ? '' : 's'}</div>
       <p class="muted-line">Cases the Supreme Court Database codes with this ${kind === 'a' ? 'issue area' : 'issue'}, most cited by later decisions first. These are the Database’s own categories (an open analogue of headnote topics), not West Key Numbers.</p>
       ${kind === 'i' ? `<div data-also="issue:${esc(code)}"></div>` : ''}
