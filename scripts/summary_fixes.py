@@ -223,6 +223,13 @@ def main(check=False, quotes=False):
             if a in official:
                 s = s.replace(f'"sum":{a},"sumSrc":"Oyez"', f'"sum":{official[a]},"sumSrc":"Holding (supremecourt.gov)"')
         n += save(p, patch_text(s, to, starts))
+    p = D + 'doctrine-evolution.js'   # "How the test changed": [text, source] beside each case
+    if os.path.exists(p):
+        s = open(p, encoding='utf-8', newline='').read()
+        for i, f in fixes.items():
+            if f.get('use'):
+                s = s.replace('[' + json.dumps(f['was'], ensure_ascii=False) + ',"Summary (Oyez)"]', '[' + json.dumps(C[i]['h'], ensure_ascii=False) + ',"Holding (supremecourt.gov)"]')
+        n += save(p, patch_text(s, to, starts))
     for p in glob.glob(D + 'rs/t-*.js') + glob.glob(D + 'argument-maps/*.js') + glob.glob(D + 'doctrine-paths/*.js'):
         s = open(p, encoding='utf-8', newline='').read()
         for i, f in fixes.items():

@@ -11,9 +11,10 @@ a worker said went on the site until the lead had read it and a script had found
 | Questions presented (Oyez) | all 1,769 with a summary or holding | 99 misprints, 36 that asked about the wrong law, court or issue |
 | Flashcards: Ruling | all 560 cards | 138 sentences on 127 cards: leftovers such as "Unanswered.", wrong law or vote, misquotations |
 | Flashcards: vote and author | all, by script against votes.js | 28 |
-| Flashcards: Background (the facts) | all 556 | 171 sentences on 119 cards |
-| Flashcards: "Every case, term by term", which show the start of Oyez's account | all 2,078 | 399 sentences on 391 cards; also a stray "Yes." or "No and yes." at the start of about 1,570 and endings cut off at "v." |
-| The same sentences where the site repeats them | by script | case summaries (24 decades), 178 files of research passages, the brief authorities |
+| Flashcards: Background (the facts) | all 556 | 132 sentences on 119 cards |
+| Flashcards: "Every case, term by term", which show the start of Oyez's account | all 2,078 | 438 sentences on 391 cards; also a stray "Yes." or "No and yes." at the start of about 1,570 and endings cut off at "v." |
+| The same sentences where the site repeats them | by script | case summaries (casesum, 16 decades), 178 files of research passages, the brief authorities |
+| "How the test changed" pages | the copies of those summaries | 33 |
 | Votes and authors (votes.js) | about 10,000 opinions, by script: every case from 1946 on that has opinion text, and the older ones already fetched | 58 cases: 5 wrong authors, 53 with a justice on the wrong side |
 | Flashcards: Importance | all 342 | 84 cut off, about another case, or with stray footnote numbers |
 | Quizzes | all 184 questions | 3 (Humphrey's Executor after Trump v. Slaughter; 303 Creative; a wrong quotation in the McDonald one) |
@@ -70,7 +71,7 @@ a planted case. About 150 rulings or 350 questions fit one worker.
 
 1. After a merge conflict in a data file, take main's copy of `docs/data` and `site-data` and run, in this order:
    `python scripts/guide_cases.py`, `python scripts/vote_fixes.py`, `python scripts/summary_fixes.py`, `python scripts/flashcard_fixes.py`, `perl scripts/build_quizzes.pl`,
-   `python scripts/sync_case_cites.py`, `python scripts/build_case_extras.py`, `python scripts/build_page_picks.py`, `python scripts/build_timelines.py`, `python scripts/fix_text.py`. For `advanced.js` keep this branch's copy.
+   `python scripts/sync_case_cites.py`, `python scripts/build_case_extras.py`, `python scripts/build_page_picks.py`, `python scripts/build_timelines.py`, `python scripts/build_scholar_debates.py`, `python scripts/fix_text.py`. For `advanced.js` keep this branch's copy.
 2. `sh scripts/stamp.sh` (not run here: the page versions in index.html are left to the merge).
 3. The brief authorities (`site-data/auth/`) go to R2 through the site-data workflow.
 4. On the PC, `build_extras.pl` brings Oyez's old lines back from the raw files: run `summary_fixes.py` after it, and `flashcard_fixes.py`
@@ -94,7 +95,6 @@ a planted case. About 150 rulings or 350 questions fit one worker.
   Arizona v. Mayorkas, Cox v. United States (2018). Most still say the Court "will decide" a case that was dismissed or vacated.
 - **Votes where sources differ, left alone:** Marbury (card 4-0, site 6-0), Gibbons, Barron, Cooper v. Harris (5-3 or 8-0),
   Vuitch, Birchfield, Sheehan.
-- **"How the test changed" pages** still carry about 25 of the old lines (`docs/data/doctrine-evolution.js`, left to its own branch).
 - **Wrong opinion text stored:** Montanile (2015/14-723) and Chiafalo (2019/19-465, holds the short Baca order).
 - **Case names:** 1900-1940/255us22 is Berger v. United States, not v. New York.
 - Quotations in flashcard rulings that come from the syllabus rather than the opinion: Bond (2011), Nevada Commission on Ethics v. Carrigan,

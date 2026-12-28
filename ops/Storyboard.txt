@@ -75,7 +75,6 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- "How the test changed": 37 doctrines are done; judicial review and interpretation are left (duet/doctrine-evolution-b6).
 - worker team: small checkers for case summaries, flashcards and outlines, with a scorecard (duet/worker-team, PLANS/duet-worker-team.md).
 
 
@@ -140,7 +139,8 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions), Tenth
    and Sixth Circuits (rules) are live. Left: more circuits, then the busiest districts, one at a time (PLANS/federal-local-rules.md).
    The Sixth Circuit's changes proposed Nov 23, 2026 are marked, not applied; look again after comments close Feb 22, 2027.
-4. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
+4. where scholars disagree (M-L, Duet): the first 10 questions are live at #/debates; what is next is in
+   PLANS/duet-scholars-disagree.md. Open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. The owner approved the drafted camps Dec 21; sorting more works into camps is paused for low precision.
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
 OLC, follow/alerts/RSS, scholar maps, research projects, SEO pages, the Connected panel, rulemaking chain, agency

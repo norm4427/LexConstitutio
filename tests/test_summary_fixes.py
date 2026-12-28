@@ -32,7 +32,7 @@ class SummaryFixes(unittest.TestCase):
         old = {json.dumps(t, ensure_ascii=False) for f in J['cases'].values() for t in (f['was'], sf.said(f['was'])) if len(t) > 60}
         old -= {json.dumps(t, ensure_ascii=False) for c in C.values() if c.get('ds') for t in (c['ds'], sf.said(c['ds']))}   # a companion case's own line
         left = []
-        for p in glob.glob('docs/data/case/*.js') + glob.glob('docs/data/casesum/*.js') + glob.glob('docs/data/rs/t-*.js') + ['docs/data/games.js']:
+        for p in glob.glob('docs/data/case/*.js') + glob.glob('docs/data/casesum/*.js') + glob.glob('docs/data/rs/t-*.js') + ['docs/data/games.js', 'docs/data/doctrine-evolution.js']:
             left += [(p, m) for m in sf.LITERAL.findall(open(p, encoding='utf-8').read()) if m in old]
         self.assertEqual(left[:3], [])
 

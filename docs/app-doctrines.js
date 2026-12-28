@@ -81,7 +81,7 @@
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
   // doctrines with an Evolution view (data/doctrine-evolution.js; scripts/build_doctrine_evolution.py checks this list)
   const ARGMAPS = new Set(['judicial-review', 'interpretation', 'incorporation', 'state-action', 'standing', 'sovereign-immunity', 'federal-jurisdiction', 'commerce-clause', 'dormant-commerce', 'spending-taxing', 'anticommandeering', 'preemption', 'section-five', 'separation-of-powers', 'appointments-removal', 'administrative-state', 'war-foreign-affairs', 'presidential-immunity', 'equal-protection', 'affirmative-action', 'substantive-due-process', 'procedural-due-process', 'economic-liberty', 'takings', 'second-amendment', 'voting', 'campaign-finance', 'free-speech', 'free-exercise', 'establishment', 'fourth-amendment', 'self-incrimination', 'trial-rights', 'punishment', 'sex-discrimination', 'abortion', 'incitement', 'confrontation', 'chevron']);   // data/argument-maps/<id>.js (build_argument_maps.py checks this list)
-  const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise', 'commerce-clause', 'incitement', 'fourth-amendment', 'economic-liberty', 'abortion', 'sex-discrimination', 'affirmative-action', 'chevron', 'confrontation', 'takings', 'standing', 'self-incrimination', 'dormant-commerce', 'punishment', 'voting', 'appointments-removal', 'administrative-state', 'anticommandeering', 'trial-rights', 'procedural-due-process', 'substantive-due-process', 'sovereign-immunity', 'section-five', 'campaign-finance', 'equal-protection', 'free-speech', 'separation-of-powers', 'presidential-immunity', 'war-foreign-affairs', 'spending-taxing', 'state-action', 'incorporation', 'preemption', 'federal-jurisdiction']);
+  const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise', 'commerce-clause', 'incitement', 'fourth-amendment', 'economic-liberty', 'abortion', 'sex-discrimination', 'affirmative-action', 'chevron', 'confrontation', 'takings', 'standing', 'self-incrimination', 'dormant-commerce', 'punishment', 'voting', 'appointments-removal', 'administrative-state', 'anticommandeering', 'trial-rights', 'procedural-due-process', 'substantive-due-process', 'sovereign-immunity', 'section-five', 'campaign-finance', 'equal-protection', 'free-speech', 'separation-of-powers', 'presidential-immunity', 'war-foreign-affairs', 'spending-taxing', 'state-action', 'incorporation', 'preemption', 'federal-jurisdiction', 'judicial-review', 'interpretation']);
   const timelines = new Map([
     ['chevron', [
       { date: '1944-12-04', cid: '1940-1955/12', name: 'Skidmore v. Swift & Co.',
@@ -390,6 +390,7 @@
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       renderTexts(document.getElementById('dc-texts'), D, d);
       renderAnalogues(d);
+      renderDebates(d);
       if (C.follow) C.follow(app.querySelector('.dc-counts'), 'd', d.id, d.name);   // the follow box (app-alerts.js)
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
@@ -463,6 +464,18 @@
       let row = head.querySelector('.dc-studyrow');
       if (!row) { row = document.createElement('div'); row.className = 'dc-studyrow'; texts.before(row); }
       row.insertAdjacentHTML('beforeend', ids.map(k => `<a class="dc-study dc-hist" href="${hashFor('analogues', { s: k })}" title="Founding-era enactments on this subject (chiefly the acts of the first five Congresses), from the historical analogue finder"><small>Historical laws · ${fmt(X.s[k][1])} enactments</small><b>${esc(X.s[k][0])}</b></a>`).join(''));
+    }).catch(() => {});
+  }
+
+  /* The questions on "Where scholars disagree" that this doctrine is tagged with (scripts/build_scholar_debates.py) */
+  function renderDebates(d) {
+    const tk = location.hash;
+    loadData('scholar-debate-links', 'SCHOLAR_DEBATE_LINKS').then(X => {
+      const ids = X && X.d[d.id];
+      if (!ids || location.hash !== tk) return;
+      const head = app.querySelector('.dc .page-head'), texts = document.getElementById('dc-texts');
+      if (!head || !texts || head.querySelector('.dc-debates')) return;
+      texts.insertAdjacentHTML('beforebegin', `<div class="dc-debates"><h2>Where scholars disagree</h2><ul>${ids.map(k => `<li><a href="${hashFor('debates/' + k, {})}">${esc(X.q[k])}</a></li>`).join('')}</ul></div>`);
     }).catch(() => {});
   }
 

@@ -117,3 +117,78 @@ built Dec 21). Rule changes: Federal Register API and eCFR (text as of Dec 1, 20
   interpretive rule and lawful.
 - What is left: the 177 passages are now all read. More rulings need the workflow's full treatment.json (opinions with
   fewer than 8 mentions of a part, and Supreme Court opinions).
+
+## Third batch (Duet, Dec 28, 2026)
+Adds 9 entries (131 to 140) from 7 rulings. The second batch said all 177 passages were read, but 51 of them had no recorded
+decision by name in this file (the "and others" in its list). This round recorded a decision for each.
+
+### How they were read
+- First read: one helper read all 51 (passages, opening, holding, disposition, start and end of every separate opinion) and
+  proposed 14 rulings. I checked each of the 14 myself (holding and disposition, and for U.S. Sugar the rehearing
+  order) and dropped 7 (below).
+- Full read: I read Outdoor Amusement, RL BB Acquisition, Lucero and nearly all of Rural Cellular in full. Three helpers read
+  National Federation of the Blind, Kake, Garcia Morales, Chamber of Commerce and Union Pacific in full, every line and
+  every separate opinion, with line references; I checked their holdings, dispositions, votes and quotations against the
+  text at those lines. Every quotation passed the build's word-for-word check.
+
+### Added
+- In part: Garcia Morales v. Blanche (9th Cir. 2026; the Circumvention of Lawful Pathways rule, 8 C.F.R. 208.33 and
+  1208.33, two entries; 2 to 1, petition for review granted), Organized Village of Kake v. USDA (en banc, 6 to 5; the 2003
+  Tongass Exemption, no section named because 294.14 now holds other text).
+- Upheld: National Federation of the Blind v. United Airlines (kiosk rule, 14 C.F.R. 382.57), Outdoor Amusement Business
+  Ass'n v. DHS (2015 H-2B rules, 20 C.F.R. 655), RL BB Acquisition (Regulation B's applicant definition, 12 C.F.R. 1002.2
+  and 202.2, two entries), Chamber of Commerce v. EPA (D.C. Cir. 2026; PFOA and PFOS listed in 40 C.F.R. 302.4), Union
+  Pacific v. FRA (11th Cir. 2026, 2 to 1; crew size rule, 49 C.F.R. 218.121 to 218.137).
+
+### Later history and citations, with sources
+- Reporter citations and Supreme Court review: the site's circuit index (origin/main, Dec 28). Garcia Morales, Chamber of
+  Commerce and Union Pacific have no reporter citation yet, so `cite` is empty; none shows Supreme Court review, and the
+  circuit citator flags none of the 7.
+- Kake: 2020 exemption, 85 FR 68688; its 2023 repeal, 88 FR 5252; the August 2026 proposal to rescind the Roadless Rule,
+  91 FR 53827 (Federal Register API). eCFR (Dec. 1, 2026) shows 294.14 as "Petition contents".
+- Garcia Morales: the district court's May 7, 2026 vacatur and the appeal are as the opinion reports them; not checked
+  elsewhere.
+- RL BB: Hawkins v. Community Bank of Raymore, 761 F.3d 937 (8th Cir. 2014), and its 4 to 4 affirmance, 577 U.S. 495
+  (2016), from the circuit index and the case index.
+- Current text: eCFR (Dec. 1, 2026) still has 382.57, 655.10, 1002.2(e), 202.2(e), the PFOA and PFOS rows of 302.4,
+  218.123 and 208.33.
+
+### Proposed by the first read and dropped
+- Sweet Home v. Babbitt, 1 F.3d 1 (D.C. Cir. 1994): reversed, Babbitt v. Sweet Home (the circuit index's Supreme Court
+  review field and the citator flag).
+- United States v. Szabo and United States v. Agront (VA conduct rule) and United States v. Lucero (the old waters of the
+  United States definition): vagueness rulings as applied to one defendant; in Szabo the facial challenge went to the
+  Federal Circuit; Lucero's definition has since been replaced.
+- United States v. Southern Union: the ruling on EPA's 2002 authorization of Rhode Island's program is an alternative
+  holding, and the authorization is close to a state program.
+- Rural Cellular Ass'n v. FCC: the interim cap is an FCC order whose C.F.R. place the opinion doesn't name; replaced in 2011.
+- United States Sugar Corp. v. EPA: the July 2016 opinion vacated some Boiler MACT standards, but on rehearing (844 F.3d
+  268, Dec. 2016) the court remanded all of them without vacatur. The rule was held unlawful in part but left in place,
+  which none of v, p or u states well. Left for the reviewer.
+- Enyart v. NCBE: preliminary injunction appeal, though it holds 28 C.F.R. 36.309 entitled to Chevron deference.
+
+### Left out after the first read only (not read in full)
+These were read by the helper as above, and I spot-read none of them in full; each reason is the helper's, in short.
+- Interpretation or application of a regulation: Ohio Department of Medicaid v. Price, Oliva-Ramos, Turtle Island, United
+  States v. Mousavi, United States v. Obendorf, SEC v. Goble, Reyes v. Holder, United States v. Ramos, J & K Market,
+  Garcia-DeLeon, Buck Creek Coal, Hopman, D.K. v. Abington, Musunuru, Rapoport, KG Dongbu, AT&T v. FCC (2020), Balerio
+  Rubalcaba, Azumah, Sellers v. Wilkie.
+- Validity not decided, forfeited or decided elsewhere: PBBM-Rose Hill, Auer v. Robbins (8th Cir.), George v. McDonough,
+  Tadlock, Chavez-Garcia.
+- Agency orders, permits or plans rather than C.F.R. rules: Defenders of Wildlife v. Interior (2020), Alliance for the Wild
+  Rockies, Friends of the Santa Clara, Pollinator Stewardship Council, Montana Wilderness Ass'n.
+- No regulation question: Garrison v. Colvin, Bader v. United States, Scott v. Chipotle, Luna v. Holder.
+- Guidance, for the guidance stream: Marasco & Nesselbush v. Collins (SSA manuals), Guernsey Memorial Hospital (Medicare
+  manual; reversed, 514 U.S. 87).
+
+### Next
+- The 177 passages now each have a recorded decision. More rulings need the workflow's full treatment.json (fewer than 8
+  mentions of a part, Supreme Court opinions). Hawkins v. Community Bank of Raymore (8th Cir. 2014), which held Regulation
+  B's applicant definition invalid, is a good first candidate.
+
+### Review (Claude Code, Dec 28)
+- The three 2026 rulings now carry their docket numbers (25-1760, 24-1193, 24-11444), as the other recent entries do. Leagle
+  gives 186 F.4th 822 for the crew size ruling; no second source was found, so it isn't used yet.
+- Crew size: Law360 reports that the rail industry asked the full Eleventh Circuit to rehear the case. No ruling on that was
+  found. PFOA and PFOS: a law firm (Fox Rothschild, Nov 23, 2026) reports that no Supreme Court petition was filed.
+- U.S. Sugar stays out: unlawful in part but left in place, and the page has no label for that.
