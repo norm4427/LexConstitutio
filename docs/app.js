@@ -1363,6 +1363,12 @@
   // how a case is cited: the U.S. Reports page when it is known (citUS, scripts/us_cites.py), or both that and the S. Ct. one
   const usCit = c => /^\d+ U\.S\. \d+$/.test(c.citUS || '') ? c.citUS : c.cit || '';
   const bothCits = c => [...new Set([usCit(c), c.cit])].filter(Boolean).join(', ');
+  // runs f after what the page asked for first has loaded and the browser is idle, so a large list doesn't hold it up
+  const whenQuiet = f => {
+    const idle = () => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f, { timeout: 2000 });
+    if (document.readyState === 'complete') setTimeout(idle, 800);
+    else { window.addEventListener('load', idle, { once: true }); setTimeout(idle, 6000); }   // in case one file never answers
+  };
   const caseNames = () => window.SCOTUS ? loadData('scotus', 'SCOTUS') : loadData('scotus-lite', 'SCOTUS_LITE');
   /* Cases added from the Supreme Court Database (s: 1, scripts/add_scdb_cases.py) carry only the citation; the
      Library of Congress U.S. Reports PDF (vols. 1-576) and Justia links follow from it, as in build_extras.pl. */
@@ -1844,27 +1850,30 @@
     });
     if (!full) casePreview(id, params);
   }
-  /* A case page opened before anything loaded the full case list: it draws from data/scotus-lite.js (every case's name,
-     citation, dates and areas, about half the size of scotus.js; scripts/build_case_shards.py) and the case's own
-     small file, which holds the rest of this case's record and its impact. The full list is fetched only if the page
-     needs it (related decisions for a case the citation graph has none for), or by the next page that uses it. */
+  /* A case page opened before anything loaded the full case list: a decided case is drawn from its own small file, which
+     holds its record and impact, and the indexes that say which tabs it has. The names of the other cases come after, from
+     data/scotus-lite.js (every case's name, citation, dates and areas, about half the size of scotus.js;
+     scripts/build_case_shards.py; see named() in renderCase). A case still on the docket waits for that list and the docket.
+     The full list is fetched only if the page needs it (related decisions for a case the citation graph has none for), or
+     by the next page that uses it. */
   function viewCaseLite(id, params) {
     const tk = routeToken, k = caseShard(id);
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     casePreview(id, params);
     const opt = (n, g) => loadData(n, g).catch(() => null);
-    Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
-      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('op-index', 'OPINION_INDEX')])
-      .then(([L, K, D, AI]) => {
+    const small = opt('case/' + k, 'CASE_S_' + k), decided = small.then(D => !!(D && D[id] && D[id].dec));
+    const lists = decided.then(d => d && !window.SCOTUS_LITE ? [] : Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), d ? null : loadData('docket', 'DOCKET')]));
+    Promise.all([lists, small, opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('op-index', 'OPINION_INDEX')])
+      .then(([[L, K], D, AI]) => {
         if (tk !== routeToken) return;
         if (window.SCOTUS) return viewCase(id, params);   // another page brought the full list meanwhile
+        const rec = D && D[id], I = window.CASE_IMPACT || { c: rec && rec.m ? { [id]: rec.m } : {} };
+        if (!L) L = { cases: [{ id }], part: true };
         L.lite = true;
-        const rec = D && D[id];
         if (rec) {
           const x = caseMap(L).get(id);
           if (x && !x.full) { const { m, ...r } = rec; Object.assign(x, r, { full: true }); if (x.s === 1 && !x.pdf) scdbLinks({ cases: [x] }); }
         }
-        const I = window.CASE_IMPACT || { c: rec && rec.m ? { [id]: rec.m } : {} };
         renderCase(L, id, K, I, AI, params);
       })
       .catch(() => {   // no small files: the usual way, with the full list
@@ -2587,12 +2596,13 @@
     let tab = (params && params.get('tab')) || '';
     if (!TABS.some(t => t[0] === tab)) tab = '';
     const tabHref = k => `#/case/${c.id}${k ? '?tab=' + k : ''}`;
+    const samePage = () => (X => X.length ? `<p class="case-samepage">Also at ${esc(usCit(c))}: ${X.map(x => `<a href="#/case/${esc(x.id)}">${esc(x.n)}</a>${x.dec && x.dec !== c.dec ? ` (${esc(fmtDate(x.dec))})` : ''}`).join('; ')}</p>` : '')(casesAt(S.cases, c).filter(x => x.id !== c.id));
     app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}" id="case-article">
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${pend ? '<span>/</span><a href="#/docket">Current docket</a>' : c.y ? `<span>/</span><a href="${hashFor('scotus', { era: (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
         <div class="publine">${bothCits(c) ? esc(bothCits(c)) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
-        ${(X => X.length ? `<p class="case-samepage">Also at ${esc(usCit(c))}: ${X.map(x => `<a href="#/case/${esc(x.id)}">${esc(x.n)}</a>${x.dec && x.dec !== c.dec ? ` (${esc(fmtDate(x.dec))})` : ''}`).join('; ')}</p>` : '')(casesAt(S.cases, c).filter(x => x.id !== c.id))}
+        ${samePage()}
         <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
         <div id="case-override"></div>
@@ -2763,6 +2773,24 @@
       el.querySelectorAll('.subj').forEach((b, i) => b.title = `The summary says: “${r[i][1]}”`);
     });
     const token = routeToken;
+    /* With S.part, S and caseById hold this case alone. named(ids) brings the few cases a box names, from their own small
+       files; named() waits for the whole list, which fills S and the same caseById, and then draws what depends on it. */
+    let listed = !S.part, startList = () => {};
+    const list = listed ? Promise.resolve() : new Promise(go => { startList = go; }).then(caseNames).catch(() => loadData('scotus', 'SCOTUS')).then(L => {
+      if (token !== routeToken) return;
+      if (L !== window.SCOTUS) { L.lite = true; Object.assign(L.cases.find(x => x.id === c.id) || {}, c); }
+      for (const x of L.cases) caseById.set(x.id, x);
+      caseByIdOf = L.cases; S = L; listed = true;
+      app.querySelector('#case-article .case-acts').insertAdjacentHTML('beforebegin', samePage());
+      drawPrecedents();
+    });
+    const named = ids => listed ? Promise.resolve() : !ids ? list : casesOf(ids.filter(i => i && !caseById.has(i))).then(P => {
+      if (token === routeToken) for (const x of P.cases) if (!caseById.has(x.id)) caseById.set(x.id, x);
+    }).catch(() => {});
+    list.catch(() => {
+      const el = document.getElementById('prec-body');
+      if (el && token === routeToken) el.innerHTML = '<p class="muted-line" style="font-size:13px">The list of cases could not be loaded. Reload the page to try again.</p>';
+    });
     const showScholarship = () => {
       const el = document.getElementById('case-articles');
       el.innerHTML = '<p class="muted-line" role="status">Loading articles…</p>';
@@ -2823,7 +2851,7 @@
     }
     function drawPrecedents() {
       const el = document.getElementById('prec-body');
-      if (!el || token !== routeToken || !precLoaded) return;
+      if (!el || token !== routeToken || !precLoaded || !listed) return;
       const r = precRec || {}, ids = xs => (xs || []).map(i => caseById.get(i)).filter(Boolean);
       const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12.5px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
       const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
@@ -2852,9 +2880,13 @@
       loadData('precedents-index', 'PRECEDENTS_INDEX').catch(() => []).then(ix => (ix || []).includes(String(decade)) ? loadScriptOnce(`data/precedents/${decade}.js`).catch(() => {}) : null)
         .then(() => { precRec = (window.PRECEDENTS || {})[c.id] || null; precLoaded = true; drawPrecedents(); });
     }
-    loadData('overruled', 'OVERRULED').then(O => { OVX = O; drawOvBanner(); drawPrecedents(); }).catch(() => {});
-    if (window.LexCitator) LexCitator.mountCase(c, caseById, () => token === routeToken, topicById);   // treatment flag, citing list, legal-issue chips (app-citator.js)
-    if (window.LexFlags) LexFlags.mountCase(c, caseById, () => token === routeToken);   // relies on overruled precedent, follow this case (app-flags.js)
+    loadData('overruled', 'OVERRULED').then(O => {
+      OVX = O; drawPrecedents();
+      const { ob, ov } = ovPairs(), rep = (O.rep || []).filter(r => r.c[0] === c.id);
+      return named([...ob.flatMap(p => [p.g[0], p.via && p.via[0]]), ...ov.map(p => p.o[0]), ...rep.flatMap(r => r.by.map(x => x[0]))]).then(drawOvBanner);
+    }).catch(() => {});
+    if (window.LexCitator) LexCitator.mountCase(c, caseById, () => token === routeToken, topicById, named);   // treatment flag, citing list, legal-issue chips (app-citator.js)
+    if (window.LexFlags) LexFlags.mountCase(c, caseById, () => token === routeToken, named);   // relies on overruled precedent, follow this case (app-flags.js)
     casePart('votes', c.id).then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
       if (token !== routeToken || !ve || !r) return;
@@ -2874,6 +2906,7 @@
       document.getElementById('case-aside').hidden = !!k;
       if (loaded[k]) return;
       loaded[k] = true;
+      if (k) startList();   // most of the other tabs name other cases
       if (k === 'citations') {
         showScholarship();
         loadScriptOnce('app-compare.js').then(() => { if (token === routeToken) window.LexCompare.mount(document.getElementById('case-together'), c.id); }).catch(() => {});
@@ -2885,13 +2918,14 @@
         if (window.LC_OPINION) {
           const panel = app.querySelector('[data-panel="opinion"]');
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
+          if (!listed) window.LC_OPINION.data(c.id, { loadScriptOnce, loadData }).catch(() => {});   // meanwhile
           // A failed bibliography request should not prevent reading the opinion.
-          loadScriptOnce('data/op-articles.js').catch(() => {}).then(() => {   // the articles opinions cite (build_article_shortrefs.py)
+          Promise.all([loadScriptOnce('data/op-articles.js').catch(() => {}), named().catch(() => {})]).then(() => {   // the articles opinions cite (build_article_shortrefs.py)
             if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, cases: S.cases, caseById: id => caseById.get(id), articles: window.ARTICLE_SUB?.op || [], loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
           });
         }
       } else if (k === 'authorities') {
-        if (hasOp) mountTOA(document.getElementById('case-toa'), c, S, () => token === routeToken);
+        if (hasOp) named().catch(() => {}).then(() => mountTOA(document.getElementById('case-toa'), c, S, () => token === routeToken));
         if (adk) {
           const el = document.getElementById('case-au'), h = hasOp ? '<h2 class="au-h">In the merits briefs</h2>' : '';
           loadAuth(adk).then(A => { if (token === routeToken) { el.innerHTML = h + '<div></div>'; renderAuthorities(el.lastChild, A, c); } })
@@ -2930,6 +2964,7 @@
       showTab(a.dataset.tab);
     }));
     showTab(tab);
+    whenQuiet(() => { if (token === routeToken) startList(); });
     if (!pend && adk) loadAuth(adk).then(A => {
       const el = document.getElementById('case-briefs');
       if (token !== routeToken || !el || !A.briefs.length) return;
@@ -2970,9 +3005,12 @@
       statutify([app.querySelector('.article .abstract'), app.querySelector('.article .callout'), live]);
       // precedents named in Oyez's summary, plus Oyez's own related-case links
       const plain = [d.facts_of_the_case, d.question, d.conclusion].map(h => h ? new DOMParser().parseFromString(h, 'text/html').body.textContent : '').join(' ');
-      const cited = citedCases(S, plain, c.id);
-      for (const r of d.related_cases || []) { const rid = ((r && r.href) || '').match(/\/cases\/(.+)$/); const x = rid && caseById.get(rid[1]); if (x && x.id !== c.id && !cited.includes(x)) cited.push(x); }
-      oyezCited = cited; drawPrecedents();
+      named().then(() => {
+        if (token !== routeToken) return;
+        const cited = citedCases(S, plain, c.id);
+        for (const r of d.related_cases || []) { const rid = ((r && r.href) || '').match(/\/cases\/(.+)$/); const x = rid && caseById.get(rid[1]); if (x && x.id !== c.id && !cited.includes(x)) cited.push(x); }
+        oyezCited = cited; drawPrecedents();
+      }).catch(() => {});
       const dec = (d.decisions || [])[0];
       if (dec && dec.majority_vote != null) {
         const ve = document.getElementById('case-vote');

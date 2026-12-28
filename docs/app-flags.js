@@ -183,14 +183,14 @@
       <a class="lcf-follow-all" href="#/following">Followed cases${followCount() ? ` (${followCount()})` : ''}</a></div>`;
   }
 
-  // c: the case; byId: the site's case map; alive(): false once the reader has left the page
-  function mountCase(c, byId, alive) {
+  // c: the case; byId: the site's case map; alive(): false once the reader has left the page; named(ids): when byId holds them
+  function mountCase(c, byId, alive, named) {
     const year = parseInt(String(c.y || '').slice(0, 4), 10);
     const anchor = document.getElementById('case-citator');
     if (!anchor) return;
     let box = document.getElementById('case-lcf');
     if (!box) { box = document.createElement('div'); box.id = 'case-lcf'; anchor.insertAdjacentElement('afterend', box); }
-    Promise.all([year ? loadCitatorYear(year) : Promise.resolve({}), loadRisk(), flags()]).then(([CT, RISK]) => {
+    Promise.all([year ? loadCitatorYear(year) : Promise.resolve({}), loadRisk().then(R => { const r = (R || {})[c.id]; return named(r ? r.flatMap(x => [x[0], x[1]]) : []).then(() => R); }), flags()]).then(([CT, RISK]) => {
       if (!alive()) return;
       const rec = CT[c.id] || null, risk = (RISK || {})[c.id] || null;
       const snap = snapshot(rec, risk, flagOf(c.id));
