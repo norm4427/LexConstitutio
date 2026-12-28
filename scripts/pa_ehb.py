@@ -12,7 +12,7 @@ are government edicts, free to reuse; the volumes' covers, forewords and tables 
 Runs weekly on GitHub (.github/workflows/pa-ehb.yml). Needs poppler and tesseract: most volumes are pictures of pages. The PDFs are
 not kept, only their words. An id is <year>-<page of the EHB volume>, e.g. 1992-90; a slip opinion's is <year>-<docket number>.
 """
-import collections, datetime, difflib, gzip, html, json, multiprocessing, os, re, subprocess, sys, tempfile, time, urllib.parse
+import collections, datetime, difflib, faulthandler, gzip, html, json, multiprocessing, os, re, subprocess, sys, tempfile, time, urllib.parse
 
 import or_luba as luba
 from build_bia import Links, squash, supreme, title, upload
@@ -187,6 +187,18 @@ def printed(pages):
     return out
 
 
+def entry(r):
+    """(name, page, second page) of a line in the tables, without the dots between and the letters they were read as"""
+    m = re.search(r'[\s.,](\d{1,4})(?:, ?(\d{1,4}))?\W*$', r)
+    if not m:
+        return None
+    s, was = re.sub(r'[\s.·•,]{3,}.*$', '', r[:m.start() + 1]), ''
+    while s != was:
+        was = s
+        s = re.sub(r'(?<=[\s.,·•_:;~-])[ces]{2,}$|\.[\s.csevu]{3,}$', '', s.rstrip(' .,·•_:;~-') if not re.search(r'\.[\s.csevu]{3,}$', s) else s)
+    return (s, m[1], m[2]) if re.search(r"(?:[A-Za-z.]{2}|\w\)|/\d\d\)?)[)'’]?$", s) else None
+
+
 def contents(pages):
     """{page: [case names]} from the tables at the front."""
     out, hold = collections.defaultdict(list), ''
@@ -195,13 +207,13 @@ def contents(pages):
         if sum(bool(re.search(r'\w.*\d\W*$', r)) for r in rs) < 6 or any(DOCKET.search(r) for r in rs):
             continue
         for r in rs:
-            m = re.match(r"(.*?(?:[A-Za-z.]{2}|\w\)|/\d\d\)?)[)'’]?)(?:[\s.,·•_:;~-]|[ces]{2,}(?=[\s.ces]*\d)|\.[\s.csevu]{3,})*[\s.,](\d{1,4})(?:, ?(\d{1,4}))?\W*$", r)
+            m = entry(r)
             if re.search(r'^\W*(?:Case( Name)?|PAGE|CASE NAME)\b|TABLE OF CASES|ADJUDICATIONS$|OPINIONS AND ORDERS$', r, re.I):
                 hold = ''
             elif m:
-                s = squash(hold + ' ' + m.group(1))
+                s = squash(hold + ' ' + m[0])
                 hold = ''
-                for x in m.groups()[1:]:
+                for x in m[1:]:
                     if x:
                         out[int(x)].append(re.sub(r'[\s.·•,]{3,}.*$', '', s).strip(' .,·•'))
             else:
@@ -551,7 +563,15 @@ class Board(Links):
 
 
 def whole(k):
-    return [one(c) for c in cases(k)]
+    out = []
+    for c in cases(k):
+        t = time.time()
+        faulthandler.dump_traceback_later(90, exit=False)      # which line a slow decision is stuck on
+        out.append(one(c))
+        faulthandler.cancel_dump_traceback_later()
+        if time.time() - t > 20:
+            print('slow:', c['y'], c['page'], round(time.time() - t), 'seconds', flush=True)
+    return out
 
 
 def build():
