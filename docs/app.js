@@ -559,8 +559,7 @@
         <svg class="home-grid" aria-hidden="true"><defs><pattern id="home-grid-p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#home-grid-p)"/></svg>
         <div class="home-top-in">
           <div class="home-main">
-            <p class="home-line">Constitutional law, from the founding to today</p>
-            <h1>The Constitution, its cases <em>and its scholars</em></h1>
+            <h1 class="vh">Lex Constitutio</h1>
             <form class="bigsearch" id="bigsearch" role="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="bigsearch-input" type="search" placeholder="Case, citation, statute, author or subject" autocomplete="off" aria-label="Search Lex Constitutio">
