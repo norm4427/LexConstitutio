@@ -2,11 +2,7 @@
 "runs": [
 {
 "ref": "duet/redesign",
-"label": "s1"
-},
-{
-"ref": "main",
-"label": "s1main"
+"label": "s2"
 }
 ],
 "widths": [
@@ -21,6 +17,23 @@
 {
 "name": "home",
 "url": "#/"
+},
+{
+"name": "case",
+"url": "#/case/2021/19-1392",
+"wait": ".article h1"
+},
+{
+"name": "docket",
+"url": "#/docket"
+},
+{
+"name": "overruled",
+"url": "#/overruled"
+},
+{
+"name": "corner",
+"url": "#/corner"
 }
 ]
 }
