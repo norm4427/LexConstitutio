@@ -110,7 +110,7 @@ Rules for Antigravity:
    impeachment clauses), and sections since replaced by an amendment. Read each whole section, not only its heading. Matches stay
    labelled as AI-made and checked.
    Check: the script's --check, node tests/state-federal-clauses.cjs, node tests/clause-data.cjs, and five clause pages per batch.
-   Status: batch 1 (AL-ID) PR #533 open; batches 2-4 (IN-WY + state picker) remaining
+   Status: batch 1 (AL-ID) PR #533 open; batch 2 (IN-MS) PR #537 open; batches 3-4 (MO-WY + state picker) remaining
 35. Real-browser check of features that were only tested by script (antigravity/browser-check).
    Pages: #/acts, #/act/pl-92-318/title-ix, #/act/pl-111-148 (all six tabs), #/code/42/1983, #/analogues, #/analogues?s=militia,
    #/arguments, #/doctrines/second-amendment?by=arguments, #/doctrines/fourth-amendment?by=arguments, #/bills, #/bill/118/hr/21,
