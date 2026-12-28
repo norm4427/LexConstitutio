@@ -108,10 +108,11 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .suggest { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; align-items: baseline; font-size: 14px; }
 .suggest span { color: var(--ink-3); }
 :where(small) { font-size: max(.8333em, 11px); }      /* nothing smaller than 11px to read */
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; padding: 4px 9px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--bg); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 8px; border-radius: var(--r); border: 1px solid transparent; background: none; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.chip:hover { background: var(--bg-sunk); color: var(--ink); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.chip .x { opacity: .6; }
+.chip .x { opacity: .8; }
+.chip[aria-pressed="true"]:not(.on) { font-weight: 600; color: var(--ink); }
 
 /* ------------------------------------------------------------ sections */
 .section { max-width: var(--maxw); margin: 0 auto; padding: 36px 24px 8px; }
@@ -249,6 +250,7 @@ mark { background: #ffe9a3; color: #1d1a10; padding: 0 1px; }
 .mini-list { list-style: none; margin: 0; padding: 0; }
 .mini-list li { padding: 7px 0; }
 .mini-list a.t { font: 400 15.5px/1.35 var(--serif); display: block; }
+.mini-list a.t:is([href^="#/guide"], [href^="#/doctrine"], [href^="#/syllabi"], [href^="#/search"], [href^="#/issue"], [href^="#/scotus"], [href^="#/impact"], [href^="#/code"], [href^="https://www.law.cornell.edu/wex"]) { font: 500 14.5px/1.4 var(--sans); }
 .mini-list a.t:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mini-list .m { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
 
@@ -266,7 +268,9 @@ mark { background: #ffe9a3; color: #1d1a10; padding: 0 1px; }
 .avatar { width: 64px; height: 64px; display: grid; place-items: center; font: 600 22px var(--sans); background: var(--bg-sunk); color: var(--ink-2); flex-shrink: 0; }
 
 /* ------------------------------------------------------------ prose */
-.prose { max-width: 760px; margin: 0 auto; padding: 40px 24px 40px; }
+.prose { max-width: var(--maxw); margin: 0 auto; padding: 32px 24px 40px; }
+.prose > * { max-width: 760px; }
+.prose > .subtabs, .prose > .sec-groups { max-width: none; }
 .prose h1 { font: 600 27px/1.25 var(--sans); margin: 0 0 12px; }
 .prose h2 { font: 600 19px/1.3 var(--sans); margin: 30px 0 8px; }
 .prose p, .prose li { color: var(--ink-2); font-size: 16px; }
@@ -678,9 +682,9 @@ body.lf-on .op-bar { top: 48px; }
 .inc-table td { vertical-align: top; }
 .inc-note { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
 .inc-st { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: var(--r); white-space: nowrap; }
-.inc-yes { background: color-mix(in srgb, #2e8b57 16%, transparent); color: #2e7d4f; }
+.inc-yes { background: color-mix(in srgb, #2e8b57 14%, transparent); color: #216640; }
 .inc-no { background: color-mix(in srgb, #c0392b 14%, transparent); color: #b03a2e; }
-.inc-as { background: color-mix(in srgb, #d4a017 20%, transparent); color: #8a6a0a; }
+.inc-as { background: color-mix(in srgb, #d4a017 20%, transparent); color: #755907; }
 .inc-open { background: var(--bg-sunk); color: var(--ink-3); }
 [data-theme="dark"] .inc-yes { color: #7ed3a0; } [data-theme="dark"] .inc-no { color: #f19a8f; } [data-theme="dark"] .inc-as { color: #e8c35a; }
 .inc-body .attrib { margin-top: 22px; }

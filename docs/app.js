@@ -1169,7 +1169,7 @@
       if (!e) return;
       const aff = document.getElementById('author-aff');
       if (aff && e.s) aff.innerHTML = `<span class="aff-name">${esc(e.s)}</span> <span class="aff-src">per <a href="https://openalex.org/${esc(e.o)}" target="_blank" rel="noopener">OpenAlex</a>, ${e.sy}</span>`;
-      if (aff && e.o) aff.insertAdjacentHTML('afterend', `<a class="link-arrow" href="${hashFor('impact', { view: 'trends', scholar: e.o })}">Explore scholar citations</a>`);
+      if (aff && e.o) aff.insertAdjacentHTML('afterend', `<a class="link-arrow" href="${hashFor('impact', { view: 'trends', scholar: e.o })}">Citation trends for this scholar</a>`);
       const ot = document.getElementById('author-oa-topics');
       if (ot && e.ot && e.ot.length) { ot.hidden = false; ot.innerHTML = `<span class="ac-k">Topics per OpenAlex</span><div class="tags">${e.ot.map(t => `<span class="tag tag-oa">${esc(t)}</span>`).join('')}</div>`; }
       const am = document.getElementById('author-amicus');
@@ -2394,7 +2394,7 @@
         del.innerHTML = `<div class="panel"><h4>Opinions by doctrine</h4>
           ${majHits.length ? `<div style="margin-bottom:${disHits.length ? '14px' : '0'}"><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote for the Court (${fmt(majHits.length)} doctrine${majHits.length === 1 ? '' : 's'})</div>${chips(majHits)}</div>` : ''}
           ${disHits.length ? `<div><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote in dissent (${fmt(disHits.length)} doctrine${disHits.length === 1 ? '' : 's'})</div>${chips(disHits)}</div>` : ''}
-          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Select a doctrine to explore its leading cases, scholarship, and competing viewpoints.</p>
+          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Each doctrine page has its leading cases, scholarship and competing views.</p>
         </div>`;
       }).catch(() => {});
     }
@@ -3304,7 +3304,7 @@
         const bks = course.books.map(b => B.books.find(x => x.id === b)).filter(Boolean);
         const tot = k => course.weeks.reduce((s, w) => s + w[k].length, 0);
         const next = course.weeks.findIndex((_, i) => !dn.has(i + 1)) + 1;
-        main = `${crumbs}<div class="syl-banner">${courseCover(course, true)}</div>
+        main = `${crumbs}
           <h1 class="syl-h1">${esc(course.title)}</h1><p class="syl-lede">${esc(course.blurb)}</p><p class="syl-sum">${esc(levelName(course.level))}, ${N} weeks</p>
           <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'}</a><a class="btn btn-ghost" href="#/syllabi/${id}/review">Flashcard review</a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
           <div class="syl-stats"><div><b>${tot('c')}</b><span>cases</span></div><div><b>${tot('a')}</b><span>articles</span></div><div><b>${tot('v')}</b><span>videos</span></div>${bks.length ? `<div><b>${bks.length}</b><span>textbook${bks.length === 1 ? '' : 's'}</span></div>` : ''}</div>
@@ -3352,7 +3352,7 @@
       <div class="learn-top">${quizTabs('guide')}</div>
       <div class="page-head">
         <h1>Guide to constitutional law</h1>
-        <p>${G.topics.length} topics in plain English. Each has an overview, the landmark cases, short videos and longer lectures from law schools, and a few articles that a newcomer can follow. <a href="#/guide" data-jump="advanced">Advanced doctrine</a>, further down, takes every major doctrine and test in detail, with excerpts from the opinions.</p>
+        <p>${G.topics.length} topics in plain English. Each has an overview, the landmark cases, short videos and longer lectures from law schools, and a few articles that a newcomer can follow. <a href="#/guide" data-jump="advanced">Advanced doctrine</a>, further down, takes every major doctrine and test in detail, with excerpts from the opinions. For bringing a claim, exhaustion, preserving issues and appeals, see the <a href="#/research-guides">Research guides</a>.</p>
       </div>
       <div id="beginner"></div>
       ${groups.map(g => `<section class="section">
@@ -3498,7 +3498,7 @@
     const [main, ...more] = t.videos;
     app.innerHTML = `<div class="fade-in"><div class="article guide-page">
       <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><span>${esc(t.group)}</span></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/guide">Guide</a><span>/</span><span>${esc(t.group)}</span></div>
         <div class="guide-title"><h1>${esc(t.title)}</h1></div>
         <p class="guide-tagline">${esc(t.tagline)}</p>
         ${(() => {
@@ -4019,13 +4019,13 @@
     const nEss = B.books.filter(b => b.essential !== false).length;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Books</span></div>
-        <h1>${st.set === 'all' ? 'Books' : 'Essential books'}</h1>
-        <p>${st.set === 'all' ? `${fmt(B.books.length)} influential books on American constitutional law, including the ${nEss} essentials.` : `${nEss} essential books on American constitutional law, from founding-era classics to today's debates.`} Each book page links to law review book reviews, the publisher, and reader ratings.</p>${articleTabs('books')}</div>
+        <h1>${st.set === 'all' ? 'Books' : 'Recommended books'}</h1>
+        <p>${st.set === 'all' ? `${fmt(B.books.length)} books on American constitutional law, ${nEss} of them recommended.` : `${nEss} recommended books on American constitutional law, old and new.`} Each book’s page links to its law review reviews, its publisher and reader ratings.</p>${articleTabs('books')}</div>
       <div class="wrap" style="padding-top:22px">
         <div class="lec-filters">
           <form id="bk-form" class="lec-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bk-q" type="search" placeholder="Search books or authors…" value="${esc(st.q)}"></form>
           <div class="seg" role="group" aria-label="Collection">
-            <button data-set="" class="${st.set !== 'all' ? 'on' : ''}">Essential (${nEss})</button>
+            <button data-set="" class="${st.set !== 'all' ? 'on' : ''}">Recommended (${nEss})</button>
             <button data-set="all" class="${st.set === 'all' ? 'on' : ''}">All books (${fmt(B.books.length)})</button>
           </div>
           <div class="seg" role="group" aria-label="Sort">
@@ -4331,7 +4331,7 @@
     </div>`;
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
-      b.textContent = open ? `View all ${b.dataset.more} →` : 'Show fewer ↑';
+      b.textContent = open ? `View all ${b.dataset.more}` : 'Show fewer';
     }));
     trimMoreButtons();
   }
@@ -4719,7 +4719,7 @@
     wireLibraryFind(idx, card);
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
-      b.textContent = open ? `View all ${b.dataset.more} →` : 'Show fewer ↑';
+      b.textContent = open ? `View all ${b.dataset.more}` : 'Show fewer';
     }));
     trimMoreButtons();
     if (!window.LIB_INDEX) loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'library') renderLibraryHome(); }).catch(() => { window.LIB_INDEX = []; });
@@ -5053,11 +5053,11 @@
       <span class="qm-counts"><i class="c-new" title="New">${c.nw}</i><i class="c-learn" title="Learning">${c.learn}</i><i class="c-due" title="Due">${c.due}</i></span>
     </a>`; };
     const groups = [...new Set(F.decks.filter(d => !d.hide).map(d => d.group))];
-    app.innerHTML = `<div class="fade-in">${quizHead('study', `Flashcards for ${fmt(Object.keys(F.cases).length)} essential Supreme Court cases, scheduled with spaced repetition: rate each card Again, Hard, Good or Easy, and the cards you find hard come back sooner.`)}
+    app.innerHTML = `<div class="fade-in">${quizHead('study', `Flashcards for ${fmt(Object.keys(F.cases).length)} leading Supreme Court cases. Rate each card Again, Hard, Good or Easy, and the ones you find hard come back sooner.`)}
       <section class="section" style="padding-top:24px">
         <div class="qm-today"><div><b>${total.nw + total.learn + total.due}</b><span>cards to study today</span></div><div><b>${s.day.revDone + s.day.newDone}</b><span>studied today</span></div><div class="qm-legend"><i class="c-new"></i>New <i class="c-learn"></i>Learning <i class="c-due"></i>Due</div></div>
         <div class="qm-decks">${tile('all')}</div>
-        ${groups.map(g => `<div class="qm-group"><h2>${g === 'The Basics' ? 'Start here: the basics' : esc(g)}</h2><div class="qm-decks">${F.decks.filter(d => d.group === g && !d.hide).map(d => tile(d.id)).join('')}</div></div>`).join('')}
+        ${groups.map(g => `<div class="qm-group"><h2>${g === 'The Basics' ? 'The basics' : esc(g)}</h2><div class="qm-decks">${F.decks.filter(d => d.group === g && !d.hide).map(d => tile(d.id)).join('')}</div></div>`).join('')}
         ${T ? termDeckHtml(T, s) : ''}
       </section></div>`;
   }
@@ -5173,7 +5173,7 @@
     if (p.length >= min) return p;
     gScope.fell = true; return list;
   };
-  const gIntro = t => gScope && gScope.id ? `${t} <b>${esc(gScope.label)}</b>${gScope.fell ? ': this outline has too few cases for this game, so it draws on all essential cases.' : '.'}` : t;
+  const gIntro = t => gScope && gScope.id ? `${t} <b>${esc(gScope.label)}</b>${gScope.fell ? ': this outline has too few cases for this game, so it draws on all the leading cases.' : '.'}` : t;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const gameBest = (g, v) => { let b = {}; try { b = JSON.parse(localStorage.getItem('cl-games') || '{}'); } catch (e) {} if (v != null && v > (b[g] || 0)) { b[g] = v; localStorage.setItem('cl-games', JSON.stringify(b)); } return b[g] || 0; };
   const plainText = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
@@ -5206,7 +5206,7 @@
     mcGame('guide', 'Guide Quiz', rounds, gIntro('Questions drawn from the Guide, with its explanation after each answer. Topics from'));
   }
   function renderGameHub() {
-    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games for learning the essential cases and the Guide. The case games draw only on the essential-case decks, not the term-by-term decks.')}
+    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games on the leading cases and the Guide. The case games use only the leading-case decks, not the Term-by-Term decks.')}
       <section class="section" style="padding-top:24px"><div class="game-grid">${GAME_LIST.map(([id, name, desc]) => `<a class="game-card" href="#/quiz/games/${id}"><b>${esc(name)}</b><span>${esc(desc)}</span><em>${gameBest(id) ? `Best: ${gameBest(id)}` : 'Play'}</em></a>`).join('')}</div></section></div>`;
   }
   // a game of N multiple-choice rounds: round(i) returns {prompt html, options [{html, ok}], after html}

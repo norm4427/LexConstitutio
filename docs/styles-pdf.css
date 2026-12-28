@@ -28,7 +28,7 @@ html:has(.pdfv) { scrollbar-gutter: stable; }
 
 /* pages */
 .pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 24px 80px; }
-.pdf-page { position: relative; flex: none; background: #fff; border-radius: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 10px 30px -14px rgb(0 0 0 / .35); overflow: hidden; }
+.pdf-page { position: relative; flex: none; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
 .pdf-page:empty, .pdf-page.stale { background: #fff linear-gradient(90deg, transparent, rgb(0 0 0 / .035), transparent) 0 0 / 200% 100%; animation: pdf-shimmer 1.4s linear infinite; }
 .pdf-page canvas { display: block; }
 .pdf-page.stale canvas { opacity: .6; }

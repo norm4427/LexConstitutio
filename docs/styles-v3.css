@@ -103,7 +103,7 @@
 /* ---- beginner topic icons */
 
 .guide-title { margin: 4px 0; }
-.guide-title h1 { margin: 0 !important; }
+.guide-title h1 { margin: 0 !important; font: 600 27px/1.25 var(--sans); }
 
 /* ---- Constitution Annotated commentary */
 .commentary { border-top: 2px solid var(--ink-3); padding: 12px 0 8px; }

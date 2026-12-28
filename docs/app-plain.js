@@ -53,7 +53,7 @@
       .concat(t.g ? [`<a class="chip" href="#/guide/${esc(t.g[0])}">Guide: ${esc(t.g[1])}</a>`] : [])
       .concat(iss ? [`<a class="chip" href="${esc(issueHref(iss))}">${esc(window.ISSUE_INDEX.s[iss.k])}: ${esc(iss.t)}</a>`] : [])
       .concat((t.r || []).slice(0, 1).map(r => `<a class="chip" href="#/rights?q=${esc(r[1])}">${esc(r[0])}</a>`));
-    return `<section class="sx-best sx-start" aria-label="Start here"><div class="sx-bt"><div class="sx-bk">Start here</div>
+    return `<section class="sx-best sx-start" aria-label="Suggested subject"><div class="sx-bt"><div class="sx-bk">You may be looking for</div>
       <h2><a href="${at}">${esc(t.t)}</a></h2>
       ${k ? `<blockquote class="sx-lawq">${esc(k[2])}</blockquote><p class="sx-bm">U.S. Constitution, ${esc(k[1])}</p>` : `<p class="sx-bm">${esc(d[2])}</p>`}
       <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>

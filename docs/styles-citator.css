@@ -139,7 +139,7 @@
 .cmp2-pick > div { position: relative; }
 .cmp2-pick label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
 .cmp2-pick input { width: 100%; box-sizing: border-box; }
-.cmp2-hits { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0, 0, 0, .16); overflow: hidden; }
+.cmp2-hits { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lg); overflow: hidden; }
 .cmp2-hits a { display: block; padding: 9px 12px; color: var(--ink); text-decoration: none; font-size: 14px; }
 .cmp2-hits a:hover, .cmp2-hits a:focus { background: var(--bg-sunk); }
 .cmp2-hits small, .cmp2-later small, .cmp2-sec h2 small { color: var(--ink-3); font-weight: 400; }
@@ -164,7 +164,7 @@
 .cmp2-later li[hidden], .cmp2-both li[hidden] { display: none; }
 .cmp2-later .btn { margin-left: 6px; }
 .cmp2-q { margin: 10px 0;  font-family: var(--serif); font-size: 15px; line-height: 1.6; padding: 0 0 0 24px; }
-.cmp2-q footer { font-family: var(--sans, 'Inter', sans-serif); font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.cmp2-q footer { font-family: var(--sans); font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
 .cmp2-q mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 .cmp2-both { columns: 2; column-gap: 28px; }
 #case-together .m a, #cmp2-near .m a { color: var(--accent); }

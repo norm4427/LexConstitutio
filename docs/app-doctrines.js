@@ -559,7 +559,7 @@
           <p class="dv-sum">${esc(m.s)} ${AI_NOTE}</p>
           <section class="dv-now am-held"><h3>How the Court answered</h3><p>${esc(m.held)} ${AI_NOTE}</p>${c[3] ? `<p class="dv-hold">${esc(c[3][0])} <small>${esc(c[3][1])}</small></p>` : ''}</section>
           <div class="am-sides">${m.sides.map((s, i) => `<div class="am-side" style="--am:${hue(i)}"><h3>${esc(s.t)}</h3><p class="am-by">${esc(s.who)}</p><p>${esc(s.s)} ${AI_NOTE}</p></div>`).join('')}</div>
-          <div class="am-glance"><h3>The arguments at a glance</h3>${tally}<p class="am-filter" hidden>Showing only one kind of argument. <button type="button" class="am-all">Show all</button></p></div>
+          <div class="am-glance"><h3>Arguments by kind</h3>${tally}<p class="am-filter" hidden>Showing only one kind of argument. <button type="button" class="am-all">Show all</button></p></div>
           <div class="am-grid">${rows}</div>
           ${later}
         </article>`;

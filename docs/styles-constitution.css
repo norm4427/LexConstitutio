@@ -82,10 +82,10 @@ a.stat-ref { color: inherit; text-decoration: none; border-bottom: 1.5px dotted 
 a.stat-ref:hover { color: var(--accent); }
 .stat-sort { margin: 6px 0 2px; }
 .stat-sort a { padding: 6px 12px; border-radius: var(--r); font-size: 13px; font-weight: 500; color: var(--ink-2); }
-.stat-sort a.on { background: var(--bg-elev); color: var(--ink); box-shadow: var(--shadow-sm); }
+.stat-sort a.on { background: var(--bg-elev); color: var(--ink); }
 
 /* narration player */
-.narr { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; padding: 8px 12px 8px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-elev); width: fit-content; max-width: 100%; }
+.narr { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; padding: 0; width: fit-content; max-width: 100%; }
 .narr.started { width: min(560px, 100%); }
 .narr-play { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--accent); color: var(--on-accent); padding: 7px 14px 7px 10px; border-radius: var(--r); font: 600 13.5px var(--sans); cursor: pointer; }
 .narr-play svg { width: 16px; height: 16px; fill: currentColor; }
@@ -120,7 +120,7 @@ a.stat-ref:hover { color: var(--accent); }
 .ac-lii:hover { text-decoration: underline; }
 
 /* audio dock: fixed to the bottom of the window while audio plays */
-.audio-dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(720px, calc(100vw - 24px)); padding: 8px 10px 8px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-elev); box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+.audio-dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(720px, calc(100vw - 24px)); padding: 8px 10px 8px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-elev); box-shadow: var(--shadow-lg); }
 .audio-dock[hidden] { display: none; }
 .dock-play { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
 .dock-play svg { width: 18px; height: 18px; fill: currentColor; }

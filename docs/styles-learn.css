@@ -65,9 +65,9 @@ a.done .syl-wn { color: var(--accent); }
 .syl-sum { color: var(--ink-3); font-size: 14px; margin: 0; }
 .syl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .syl-cta-p { color: var(--ink-3); font-size: 14px; }
-.syl-stats { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 28px 0 4px; padding: 18px 0; }
-.syl-stats b { display: block; font: 600 22px/1 var(--sans); color: var(--ink); }
-.syl-stats span { font: 600 12.5px var(--sans); color: var(--ink-3); }
+.syl-stats { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 16px 0 4px; }
+.syl-stats b { font: 600 14.5px/1.5 var(--sans); color: var(--ink); margin-right: 4px; }
+.syl-stats span { font: 400 14.5px/1.5 var(--sans); color: var(--ink-2); }
 .syl-sec { margin-top: 38px; }
 .syl-sec > h2 { font: 600 19.5px/1.2 var(--sans); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .syl-note { color: var(--ink-3); font-size: 14px; margin: -4px 0 14px; }

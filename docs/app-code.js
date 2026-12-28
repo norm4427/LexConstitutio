@@ -202,7 +202,7 @@
   const fail = () => {
     app.innerHTML = `<div class="ui-error-card">
       <h1>Statutes couldn’t load</h1>
-      <p>This section is temporarily unavailable—usually due to a connection interruption or missing data. Please try again, or explore another part of the site.</p>
+      <p>The data for this page did not load. Check your connection and try again.</p>
       <div class="ui-error-actions">
         <button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button>
         <a class="btn btn-ghost" href="#/statutes">Major federal statutes</a>
@@ -874,11 +874,11 @@
         if (location.hash !== here || !host.isConnected) return;
         const top = rows.slice(0, 8).map(r => `<li><a href="#/case/${esc(r[0])}">${esc(r[1])}</a>${r[2] ? ` <span class="muted-line">${esc(r[2])}${r[3] ? ` (${esc(r[3])})` : ''}</span>` : ''}</li>`).join('');
         const src = sp.w[0] ? `Summary from Wikipedia (<a href="${esc(sp.w[0])}" target="_blank" rel="noopener">${esc(sp.w[1] || sp.n)}</a>, CC BY-SA 4.0). ` : '';
-        host.innerHTML = `<section class="code-curated panel" aria-label="Curated statute overview">
+        host.innerHTML = `<section class="code-curated panel" aria-label="About this statute">
           <h2>${esc(sp.n)} · Overview &amp; landmark cases</h2>
           ${sp.blurb ? `<p class="code-curated-blurb">${esc(sp.blurb)}</p>` : ''}
           ${rows.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(rows.length)})</summary><ul>${top}</ul>${rows.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(rows.length)} cases</a></p>` : ''}</details>` : ''}
-          <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page</a></p>
+          <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Page on this statute</a></p>
         </section>`;
       });
     }).catch(() => {});
