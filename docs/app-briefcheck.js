@@ -24,45 +24,47 @@
   function expandEnd(pin, end) {
     if (end == null || end === '') return null;
     let e = +end;
-    if (e >= pin) return e;
+    if (String(end).length >= String(pin).length) return e;
     const p = 10 ** String(end).length;
     e = pin - (pin % p) + e;
     return e < pin ? e + p : e;
   }
-  const FULL_PIN = /\b(\d{1,3})\s+U\.\s?S\.\s+(\d{1,4}),\s*(\d{1,4})(?:\s*[–-]\s*(\d{1,4}))?(?![\d.]|\s+U\.)/g;
-  const AT_PIN = /\b(\d{1,3})\s+U\.\s?S\.,?\s+at\s+(\d{1,4})(?:\s*[–-]\s*(\d{1,4}))?/g;
-  function pinIssues(text, I) {
-    const S = volStarts(I), out = [];
-    let checked = 0;
-    const cited = new Map();   // vol -> Set of first pages cited in full in this text
-    for (const m of text.matchAll(FULL_PIN)) {
-      const vol = +m[1], first = +m[2], pin = +m[3], end = expandEnd(pin, m[4]);
-      const e = I.byCite.get(vol + ' U.S. ' + first);
-      if (!cited.has(vol)) cited.set(vol, new Set());
-      cited.get(vol).add(first);
-      if (!e) continue;
-      checked++;
-      const starts = S.get(vol) || [], next = starts.find(p => p > first);
-      const cite = norm(m[0]);
-      if (pin < first) out.push({ cite, e, why: `Page ${pin} comes before the first page of ${e[1]} (${first}).` });
-      else if (next && pin > next) out.push({ cite, e, why: `Page ${pin} is past the end of ${e[1]}: the next case in volume ${vol} begins at page ${next}.` });
-      else if (end != null && end < pin) out.push({ cite, e, why: `The page range ${m[3]}–${m[4]} runs backward.` });
-      else if (end != null && next && end > next) out.push({ cite, e, why: `The range ends at page ${end}, past the end of ${e[1]} (the next case begins at page ${next}).` });
-    }
-    for (const m of text.matchAll(AT_PIN)) {
-      const vol = +m[1], pin = +m[2], starts = S.get(vol);
-      if (!starts) continue;
-      checked++;
-      let first = null; for (const p of starts) { if (p <= pin) first = p; else break; }
-      const mine = cited.get(vol);
-      if (!mine || !mine.size) continue;   // no full cite from this volume to compare with
-      if (first != null && !mine.has(first)) {
-        const own = [...mine].filter(p => p <= pin).sort((a, b) => b - a)[0];
-        const e = I.byCite.get(vol + ' U.S. ' + first), o = own != null && I.byCite.get(vol + ' U.S. ' + own);
-        if (e) out.push({ cite: norm(m[0]), e, why: `Page ${pin} of volume ${vol} falls in ${e[1]} (starting at ${first})` + (o ? `, not in ${o[1]}, which you cite at ${vol} U.S. ${own}.` : ', which the text does not cite in full.') });
+  // Keep a parallel reporter's volume out of the pinpoint. A sentence-ending period is fine.
+  const US = /\b(\d{1,3})\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?(?:\s+(\d{1,4})\b(?:,\s*(\d{1,4})\b(?!\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.|F\.)))?|,?\s+at\s+(\d{1,4})\b)(?:\s*[–—-]\s*(\d{1,4})\b)?/g;
+  // In document order, use earlier full citations only. An unambiguous short form can carry an Id.
+  // With several candidates a page must lie strictly between indexed case starts.
+  function usCites(text, I) {
+    const earlier = new Map(), out = [], S = I && volStarts(I);
+    for (const m of text.matchAll(US)) {
+      const vol = +m[1], page = m[2] ? +m[2] : null, pin = m[3] || m[4] ? +(m[3] || m[4]) : null;
+      const c = { at: m.index, end: m.index + m[0].length, k: 'us', vol, page, pin, lastPage: expandEnd(pin, m[5]), cite: norm(m[0]) };
+      const prev = earlier.get(vol) || new Map();
+      if (page != null) { prev.set(page, c); earlier.set(vol, prev); }
+      else if (prev.size === 1) c.of = prev.values().next().value;
+      else {
+        const starts = S && S.get(vol) || [], next = starts.findIndex(p => p >= pin);
+        c.of = next > 0 && starts[next] > pin ? prev.get(starts[next - 1]) || null : null;
       }
+      out.push(c);
     }
-    return { checked, issues: out };
+    return out;
+  }
+  function pinIssues(text, I) {
+    const S = volStarts(I), issues = [], unchecked = [];
+    let checked = 0;
+    for (const c of usCites(text, I)) {
+      if (c.pin == null) continue;
+      const { vol, pin, cite, lastPage } = c, first = (c.of || c).page;
+      const e = I.byCite.get(vol + ' U.S. ' + first);
+      if (!e) { unchecked.push(cite); continue; }
+      const next = (S.get(vol) || []).find(p => p > first);
+      if (pin < first) issues.push({ cite, e, why: `Page ${pin} comes before the first page of ${e[1]} (${first}).` });
+      else if (lastPage != null && lastPage < pin) issues.push({ cite, e, why: 'The page range runs backward.' });
+      else if (next && (lastPage ?? pin) > next) issues.push({ cite, e, why: `The next indexed case after ${e[1]} begins at page ${next}, before page ${lastPage ?? pin}.` });
+      else if (!next || (lastPage ?? pin) === next) { unchecked.push(cite); continue; }
+      checked++;
+    }
+    return { checked, issues, unchecked };
   }
 
   /* ------------------------------------------------------------ 2) court of appeals cites */
@@ -88,7 +90,14 @@
     const R = p.key && CC && CC[p.key];
     if (!R) return null;
     const vol = R.v[p.vol] || [];
-    const hit = vol.find(x => x[0] === p.page);
+    const exact = vol.filter(x => x[0] === p.page);
+    // More than one entry may begin here. Never verify whichever appeared first.
+    const candidates = exact.length > 1 ? exact.filter(x => {
+      const [court, year] = R.f[x[1]].split('-');
+      return (!p.court || p.court === court) && (!p.year || p.year === +year);
+    }) : exact;
+    if (exact.length && candidates.length !== 1) return { ambiguous: true };
+    const hit = candidates[0];
     if (hit) return { fy: R.f[hit[1]], ei: hit[2], exact: true };
     // the cite points inside a case that starts earlier (a pin cite given as the first page)
     let before = null; for (const x of vol) { if (x[0] < p.page) before = x; else break; }
@@ -127,7 +136,8 @@
     return q.split(/\s*(?:\.\s?\.\s?\.|…)\s*|\[[^\]]{0,40}\]/).map(x => squash(x).s).filter(x => x.split(' ').length >= 3);
   }
   const QUOTE_RX = /[“"]([^“”"]{20,1500}?)[”"]/g;
-  const AFTER_RX = /\b(\d{1,3})\s+U\.\s?S\.\s+(?:(\d{1,4})(?:,\s*(\d{1,4}))?|at\s+(\d{1,4}))/;
+  // A subsequent authority in the same sentence is not automatically the quoted source.
+  const INTERVENING = /\b(?:[Ii]d\.|[Ss]upra\b|\d+\s+(?:F\.|S\.\s?Ct\.|L\.\s?Ed\.|U\.?\s?S\.?\s?C\b|C\.?\s?F\.?\s?R\b)|U\.\s?S\.\s+Const\.)|§/;
   // Whose opinion the brief says it quotes: "(Scalia, J., dissenting)" after the cite, or "in dissent" in the words before the quotation.
   function signal(text, from, end) {
     const kind = s => /dissent/i.test(s) ? (/concur/i.test(s) ? 'part' : 'dissent') : /concur/i.test(s) ? 'concurrence' : /plurality/i.test(s) ? 'plurality' : null;
@@ -154,21 +164,16 @@
   }
   // Quotations followed within 250 characters (before the next quotation) by a U.S. Reports cite.
   function quotesIn(text, I) {
-    const S = volStarts(I), out = [];
+    const C = usCites(text, I), out = [];
     const qs = [...text.matchAll(QUOTE_RX)];
+    let i = 0;
     qs.forEach((m, k) => {
       const endQ = m.index + m[0].length, stop = Math.min(endQ + 250, k + 1 < qs.length ? qs[k + 1].index : text.length);
-      const c = AFTER_RX.exec(text.slice(endQ, stop));
-      if (!c || !fragments(m[1]).length) return;
-      const vol = +c[1];
-      let e = null, pin = null;
-      if (c[2]) { e = I.byCite.get(vol + ' U.S. ' + c[2]); pin = c[3] ? +c[3] : null; }
-      else {
-        pin = +c[4];
-        let first = null; for (const p of S.get(vol) || []) { if (p <= pin) first = p; else break; }
-        if (first != null) e = I.byCite.get(vol + ' U.S. ' + first);
-      }
-      if (e) out.push({ q: norm(m[1]), e, pin, cite: norm(c[0]), sig: signal(text, m.index, endQ + c.index + c[0].length) });
+      while (i < C.length && C[i].at < endQ) i++;
+      const c = C[i];
+      if (!c || c.at >= stop || INTERVENING.test(text.slice(endQ, c.at)) || !fragments(m[1]).length) return;
+      const src = c.of || c, e = I.byCite.get(src.vol + ' U.S. ' + src.page);
+      if (e) out.push({ q: norm(m[1]), e, pin: c.pin, lastPage: c.lastPage, cite: c.cite, sig: signal(text, m.index, c.end) });
     });
     return out;
   }
@@ -199,7 +204,10 @@
       for (const f of fr) {
         let hit = null;
         for (let si = lastSeg; si < mine.length && !hit; si++) {
-          const i = mine[si].sq.s.indexOf(f, si === lastSeg ? lastPos : 0);
+          const line = mine[si].sq.s;
+          let i = line.indexOf(f, si === lastSeg ? lastPos : 0);
+          // A fragment must start and end on whole words, including after an ellipsis.
+          while (i >= 0 && ((i && line[i - 1] !== ' ') || (line[i + f.length] && line[i + f.length] !== ' '))) i = line.indexOf(f, i + 1);
           if (i >= 0) hit = { si, i };
         }
         if (!hit) continue;
@@ -219,12 +227,14 @@
   }
 
   /* ------------------------------------------------------------ 4) U.S. Code */
-  const USC_RX = /\b(\d{1,2})\s+U\.\s?S\.\s?C\.?(?:\s+A\.)?\s*§§?\s*(\d{1,6}[a-z]?(?:-\d+[a-z]?)?)((?:\([a-zA-Z0-9]{1,4}\))*)/g;
+  // Same section grammar as the article writer. Never truncate a longer section to a plausible prefix.
+  const USC_RX = /\b(\d{1,2}a?)\s+U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?!§§\s*\d+\s*[-‐‑‒–—−]\s*\d)(?:§+\s*)?(\d{1,6}[a-z]{0,3}(?:[-‐‑‒–—−]\d+[a-z]{0,3})*)(?![\w‐‑‒–—−-]|\.\d)((?:\s?\(\w{1,6}\))*)/gi;
   function uscCites(text) {
     const seen = new Map();
     for (const m of text.matchAll(USC_RX)) {
-      const k = m[1] + '/' + m[2];
-      const s = seen.get(k) || { title: m[1], sec: m[2], shown: norm(m[0]), n: 0 };
+      const title = m[1].toLowerCase(), sec = m[2].replace(/[‐‑‒–—−]/g, '-');
+      const k = title + '/' + sec;
+      const s = seen.get(k) || { title, sec, shown: norm(m[0]), n: 0 };
       s.n++; seen.set(k, s);
     }
     return [...seen.values()];
@@ -239,10 +249,10 @@
       <div id="bc-pins"></div><div id="bc-quotes"></div><div id="bc-lower"></div><div id="bc-usc"></div>`;
     const q = s => el.querySelector(s);
     // pins
-    if (P.checked) q('#bc-pins').innerHTML = `<h2 class="rc-h">Pin cites</h2>` + (P.issues.length
-      ? `<p class="muted-line">${P.issues.length} of ${fmt(P.checked)} pin cites look wrong for the case they point to. Page ranges come from where each case begins in the U.S. Reports.</p>
-         <ul class="mini-list rc-un bc-list">${P.issues.map(x => `<li class="bc-bad"><span class="t">${esc(x.cite)}</span><div class="m">${esc(x.why)} <a href="${ctx.caseHref(x.e[0])}">Open ${esc(x.e[1])}</a></div></li>`).join('')}</ul>`
-      : `<p class="muted-line bc-ok">${P.checked > 1 ? `All ${fmt(P.checked)} pin cites fall within the pages of the case they cite.` : 'The one pin cite falls within the pages of the case it cites.'}</p>`);
+    if (P.checked || P.unchecked.length) q('#bc-pins').innerHTML = `<h2 class="rc-h">Pin cites</h2>
+      <p class="muted-line">Checked ${fmt(P.checked)} pin ${P.checked === 1 ? 'cite' : 'cites'} against the first pages of indexed cases. ${P.issues.length ? `<b>${P.issues.length}</b> ${P.issues.length === 1 ? 'needs' : 'need'} a look.` : ''}</p>
+      ${P.issues.length ? `<ul class="mini-list rc-un bc-list">${P.issues.map(x => `<li class="bc-bad"><span class="t">${esc(x.cite)}</span><div class="m">${esc(x.why)} <a href="${ctx.caseHref(x.e[0])}">Open ${esc(x.e[1])}</a></div></li>`).join('')}</ul>` : ''}
+      ${P.unchecked.length ? `<p class="muted-line">Check ${fmt(P.unchecked.length)} more in the reporter. The cited case or its page boundaries are unclear.</p><ul class="mini-list rc-un bc-list">${P.unchecked.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}`;
     // U.S. Code
     if (U.length) q('#bc-usc').innerHTML = `<h2 class="rc-h">U.S. Code sections</h2><p class="muted-line">Linked to the code reader on this site. Check the version in force on the date that matters.</p>
       <ul class="mini-list rc-un bc-list">${U.map(u => `<li><a class="t" href="#/code/${esc(u.title)}/${esc(u.sec)}">${esc(u.title)} U.S.C. § ${esc(u.sec)}</a>${u.n > 1 ? ` <span class="m">×${u.n}</span>` : ''}</li>`).join('')}</ul>`;
@@ -261,7 +271,7 @@
           const d = (window.OPINIONS || {})[x.e[0]];
           const r = d && d.ops && d.ops.length ? matchQuote(d, x.q, x.sig) : { status: opinionFile(x.e[0]) ? 'failed' : 'none' };
           r.label = mislabeled(r, x.sig);
-          if ((r.status === 'found' || r.status === 'partial') && x.pin != null && r.page && +r.page !== x.pin && !r.note) r.pinOff = true;
+          if ((r.status === 'found' || r.status === 'partial') && x.pin != null && r.page && (+r.page < x.pin || +r.page > (x.lastPage ?? x.pin)) && !r.note) r.pinOff = true;
           return { x, r };
         });
         const bad = rows.filter(({ r }) => r.status === 'missing' || r.status === 'partial' || r.pinOff || r.label).length, none = rows.filter(({ r }) => r.status === 'none').length, failed = rows.filter(({ r }) => r.status === 'failed').length;
@@ -273,7 +283,7 @@
           return r.status === 'failed' ? '<b class="bc-warn">Not checked: the opinion didn’t load.</b>' : 'Not checked: this opinion’s text isn’t on the site.';
         };
         q('#bc-quotes').innerHTML = `<h2 class="rc-h">Quotations</h2>
-          <p class="muted-line">${rows.length} quotation${rows.length > 1 ? 's' : ''} followed by a Supreme Court cite. ${bad ? `<b>${bad}</b> need a look.` : failed ? '' : 'No problems found.'}${none ? ` ${none} not checked: the opinion’s text isn’t on this site.` : ''}${failed ? ` <b>${failed}</b> not checked: the opinion didn’t load. <button type="button" class="btn btn-sm" data-retry>Try again</button>` : ''} Punctuation and capital letters are ignored; text in brackets and ellipses is skipped.</p>
+          <p class="muted-line">${rows.length} quotation${rows.length > 1 ? 's' : ''} followed by a Supreme Court cite. ${bad ? `<b>${bad}</b> ${bad === 1 ? 'needs' : 'need'} a look.` : failed || none ? '' : 'No problems found.'}${none ? ` ${none} not checked: the opinion’s text isn’t on this site.` : ''}${failed ? ` <b>${failed}</b> not checked: the opinion didn’t load. <button type="button" class="btn btn-sm" data-retry>Try again</button>` : ''} Punctuation and capital letters are ignored; text in brackets and ellipses is skipped.</p>
           <ul class="mini-list rc-un bc-list">${rows.map(({ x, r }) => `<li class="${r.status === 'missing' || r.status === 'partial' || r.pinOff || r.label ? 'bc-bad' : ''}"><span class="t">“${esc(x.q.length > 160 ? x.q.slice(0, 157) + '…' : x.q)}”</span>
             <div class="m"><a href="${ctx.caseHref(x.e[0])}?tab=opinion">${esc(x.e[1])}</a>, ${esc(x.cite)}. ${say({ x, r })}</div></li>`).join('')}</ul>`;
         const again = q('[data-retry]');
@@ -288,32 +298,34 @@
       Promise.all(keys.map(k => (window.CIRCUIT_CITES || {})[k] ? null : ctx.loadScript('data/circuit-cites/' + k + '.js').catch(() => {}))).then(() => {
         const CC = window.CIRCUIT_CITES || {};
         const hits = L.map(p => ({ p, h: lookupLower(p, CC) }));
-        const files = [...new Set(hits.filter(x => x.h).map(x => x.h.fy))].slice(0, 30);
+        const files = [...new Set(hits.filter(x => x.h && !x.h.ambiguous).map(x => x.h.fy))].slice(0, 30);
         // a decision the site has no opinion for may still be one later courts describe (app-older.js), which gives its name, court and date
-        const older = hits.filter(x => /^f(?:2d|3d|4th)$/.test(x.p.key || '') && !(x.h && x.h.exact)).slice(0, 80);
+        const older = hits.filter(x => /^f(?:2d|3d|4th)$/.test(x.p.key || '') && !(x.h && (x.h.exact || x.h.ambiguous))).slice(0, 80);
         return Promise.all([...files.map(fy => (window.CIRCUIT_IX || {})[fy] ? null : ctx.loadScript('data/circuit-index/' + fy + '.js').catch(() => {})),
           older.length ? window.LexCore.loadScriptOnce('app-older.js').then(() => Promise.all(older.map(async x => {
             const L = await window.LexOlder.at(`${x.p.vol}-F.${x.p.key.slice(1)}-${x.p.page}`).catch(() => []);
             const all = L.map((r, i) => ({ h: { fy: courtId(r[1]) + '-' + r[2].slice(0, 4), exact: true }, e: { n: r[0], d: r[2], href: window.LexOlder.href(`${x.p.vol}-F.${x.p.key.slice(1)}-${x.p.page}`, i) } }));
-            const best = all.find(o => !compareLower(x.p, o.h, o.e).notes.length) || all[0];
+            const possible = all.filter(o => !compareLower(x.p, o.h, o.e).notes.length);
+            if (all.length > 1 && possible.length !== 1) { x.h = { ambiguous: true }; return; }
+            const best = possible[0] || all[0];
             if (best) { x.h = best.h; x.e = best.e; }
           }))).catch(() => {}) : null]).then(() => hits);
       }).then(hits => {
         if (!ctx.alive() || !hits) return;
         const IX = window.CIRCUIT_IX || {};
         const rows = hits.map(({ p, h, e: found }) => {
-          const e = found || h && (IX[h.fy] || [])[h.ei];
+          const e = found || h && !h.ambiguous && (IX[h.fy] || [])[h.ei];
           return { p, h, e, c: e ? compareLower(p, h, e) : null };
         });
         const ok = rows.filter(r => r.e && !r.c.notes.length).length, warn = rows.filter(r => r.e && r.c.notes.length).length, out = rows.length - ok - warn;
         const old = document.getElementById('rc-lower'); if (old) old.remove();
         q('#bc-lower').innerHTML = `<h2 class="rc-h">Federal court of appeals cases</h2>
-          <p class="muted-line">${ok} verified against court of appeals records${warn ? `, <b>${warn}</b> with something to check` : ''}${out ? `, ${out} not on this site (district courts, older or unpublished decisions): check those yourself` : ''}.</p>
+          <p class="muted-line">${ok} matched against court of appeals records${warn ? `. Check <b>${warn}</b> more` : ''}${out ? `. Could not verify ${out}` : ''}.</p>
           <ul class="mini-list rc-un bc-list">${rows.map(({ p, h, e, c }) => `<li class="${c && c.notes.length ? 'bc-bad' : ''}"><span class="t">${p.shown ? esc(p.shown) + ', ' : ''}${esc(p.cite)}</span>
-            <div class="m">${e ? `<a href="${esc(e.href || `#/circuit/${c.court}/${c.year}/${e.i}`)}">${esc(e.n)}</a> · ${esc(COURT[c.court] || c.court)} · ${esc(e.d || c.year)}${c.notes.length ? '<br>' + c.notes.map(n => `<b class="bc-warn">${esc(n)}</b>`).join('<br>') : ' <span class="bc-ok">✓ citation matches</span>'}` : p.key ? 'Not among the court of appeals decisions on this site.' : 'Reporter not indexed here.'}</div></li>`).join('')}</ul>`;
+            <div class="m">${e ? `<a href="${esc(e.href || `#/circuit/${c.court}/${c.year}/${e.i}`)}">${esc(e.n)}</a> · ${esc(COURT[c.court] || c.court)} · ${esc(e.d || c.year)}${c.notes.length ? '<br>' + c.notes.map(n => `<b class="bc-warn">${esc(n)}</b>`).join('<br>') : ' <span class="bc-ok">✓ citation matches</span>'}` : h && h.ambiguous ? 'Several records share this citation. Check the case name, court and year.' : p.key ? 'Could not verify this citation against the records available here.' : 'Reporter not indexed here.'}</div></li>`).join('')}</ul>`;
       });
     }
   }
 
-  window.LexBriefCheck = { mount, _test: { pinIssues, expandEnd, parseLower, lookupLower, compareLower, courtFrom, fragments, squash, quotesIn, matchQuote, uscCites, signal, partOf, mislabeled } };
+  window.LexBriefCheck = { mount, _test: { pinIssues, usCites, USC_RX, expandEnd, parseLower, lookupLower, compareLower, courtFrom, fragments, squash, quotesIn, matchQuote, uscCites, signal, partOf, mislabeled } };
 })();
