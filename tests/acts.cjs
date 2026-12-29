@@ -46,6 +46,8 @@ const F = { v: '1', rp: '119-149', nb: 256, rows: [
 const FX = A._test.prepFind(F);
 // names from the hand-kept list join the mirror's, once each
 { const X = A._test.prepFind(F, [['FOIA', 'code:5/552', '', 'x', 75, '5/552', 1, ''], F.rows[0].slice()]); assert.equal(X.rows.length, F.rows.length + 1); assert(X.exact.has('foia')); }
+// the Popular Name Tool's note in brackets is not part of the name
+{ const X = A._test.prepFind({ rows: [['Dawes Act (Indians)', '1887-02-08-ch119', '', 'o', 5, '25/331', 8]] }); assert.equal(A.match(X, 'dawes act', 1)[0].how, 'exact'); }
 // defined terms marked in a section's text: whole words, once each, singular or plural, a capitalised term only with its capital
 { const T = A._test.termSpans, t = 'An employer may not limit his employees, employee or State; the state of an employment agency’s non-employee rolls.';
   assert.deepEqual(T(t, [['employee', 0], ['employer', 1], ['State', 2], ['employment agency', 3], ['agency', 4]]).map(x => [t.slice(x[0], x[1]), x[2]]), [['employer', 1], ['employees', 0], ['State', 2], ['employment agency', 3]]); }

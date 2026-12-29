@@ -15,4 +15,4 @@ Live at `#/code/guidance`; regulation parts and U.S. Code sections list the docu
   Closed to the script (403), so left out: SEC, FCC, DOL, DOJ, HHS, SSA, Education, Transportation, FTC, FDIC, FERC, USDA, IRS
   (its guidance files). Not looked at closely: NRC, CMS, USPTO, SBA, DHS parts, FEC, CFPB.
 - Done Dec 29: nine older court decisions added, 43 in all. What is left is in `PLANS/duet-guidance-court.md`.
-- Guidance in the header search and in the research assistant's sources.
+- Guidance in the research assistant's sources (the header search has it since Dec 29, 2026).
