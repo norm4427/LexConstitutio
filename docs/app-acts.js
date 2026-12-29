@@ -4,7 +4,7 @@
            #/act/<law id>[/<part>][?tab=]       an act (or one titled part of it: #/act/pl-92-318/title-ix)
              tabs: overview, sections, amendments, regs, cases, articles
    Law ids: pl-92-318 (Pub. L. 92-318), 1946-06-11-ch324 (Act of June 11, 1946, ch. 324), rs (Revised Statutes).
-   Data, on the statutes R2 mirror next to the Code (gzip-encoded): usc/data/acts-find.js (USC_ACTS_FIND, the names) and
+   Data, on the statutes R2 mirror next to the Code (gzip-encoded): usc/data/acts-find.js and acts-find-more.js (USC_ACTS_FIND, the names) and
    usc/acts/<n>.js (USC_ACTS, 256 files; a law is in file fnv1a(id) % 256). Also used by app-code.js (the "Part of"
    panel on each section page, act results in the Code search) and app-search.js (acts in the site search).
    What is authoritative and what is not is said on the page: Code sections, source credits and notes are the Law
@@ -54,9 +54,17 @@
   // every section of a law and where it went (usc/acts-t3/<n>.js, same file numbers; scripts/usc_tables.py):
   // {l, d, s, mj, r: [[act section, Stat. page, Code title, Code sections, status]]}
   const tableOf = id => script(`${base()}acts-t3/${bucketOf(id)}.js?${V()}`, () => (window.USC_T3 || {})[bucketOf(id)]).then(B => B[id] || null).catch(() => null);
-  let FIND = null;
-  const finder = () => FIND ? Promise.resolve(FIND) : Promise.all([local('acts-find', () => window.USC_ACTS_FIND), C.loadData('act-aliases', 'ACT_ALIASES').catch(() => [])])
-    .then(([F, more]) => (FIND = prepFind(F, more)));
+  /* The names come in two files: acts-find, and acts-find-more with the Popular Name Tool's "... Act" names, which a search
+     loads only when it says act, law, amendments or resolution. */
+  const ACT_WORD = /\b(acts?|laws?|amendments?|resolutions?)\b/i;
+  const FIND = {};
+  const finder = q => {
+    const all = q === undefined || ACT_WORD.test(q), k = all ? 'all' : 'main';
+    if (FIND.all || FIND[k]) return Promise.resolve(FIND.all || FIND[k]);
+    return Promise.all([local('acts-find', () => window.USC_ACTS_FIND), C.loadData('act-aliases', 'ACT_ALIASES').catch(() => []),
+      all ? local('acts-find-more', () => window.USC_ACTS_FIND_MORE).catch(() => null) : null])
+      .then(([F, more, M]) => (FIND[k] = prepFind(M ? Object.assign({}, F, { rows: F.rows.concat(M.rows) }) : F, more)));
+  };
 
   /* ------------------------------------------------------------ names and matching */
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '')
@@ -660,7 +668,7 @@
   // the best acts for a query, for app-code.js's Code search and app-search.js: [{name, href, meta, score, exact, kind}]
   function lookup(q, n) {
     const go = citeHref(q);
-    return finder().then(FX => {
+    return finder(q).then(FX => {
       const out = match(FX, q, n || 8).map(h => {
         const r = h.row, code = /^code:/.test(r[1]);
         return { name: r[0], href: code ? tkHref(r[5]) : actHref(r[1], r[2]), law: r[1], part: r[2], kind: r[3], score: h.score, exact: h.how === 'exact',

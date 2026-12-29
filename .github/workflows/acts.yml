@@ -61,7 +61,7 @@ jobs:
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
-          mkdir -p data/raw/uscode/find && cp docs/data/usc/acts-find.js data/raw/uscode/find/
+          mkdir -p data/raw/uscode/find && cp docs/data/usc/acts-find.js docs/data/usc/acts-find-more.js data/raw/uscode/find/
           python -u scripts/r2_statutes_sync.py acts acts-terms acts-t3 find
           git config user.name 'Lex Constitutio refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

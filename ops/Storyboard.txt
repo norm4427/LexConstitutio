@@ -157,8 +157,8 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
   Michigan, Kansas, Kentucky, Arkansas, Colorado). Low priority. Texts go in data/state-const/gaps.json (scripts/constitution_gaps.py).
 - page speed, what is left after PR 543 (PLANS/duet-page-speed.md): the seven Cloudflare settings under "Needs Cloudflare", one at a
   time with their checks, and Safari and Firefox.
-- agency guidance: five agencies' own lists and 43 court decisions are live. Left: guidance in the header search and the research
-  assistant; the two cases before the Supreme Court (PLANS/agency-guidance.md, PLANS/duet-guidance-court.md).
+- agency guidance: five agencies' own lists and 43 court decisions are live. The header search finds
+  them. Left: guidance in the research assistant; the two cases before the Supreme Court (PLANS/agency-guidance.md, PLANS/duet-guidance-court.md).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)

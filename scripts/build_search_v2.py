@@ -5,7 +5,7 @@ One ranked index over every kind of record the header search can find:
   cases from docket.js, and petitions for certiorari from certwatch.js),
   federal court of appeals decisions (circuit-index/*.js, about 106,000, with their F. citations, dockets, courts and
   panel judges), circuit judges (circuit-judges.js), justices, statutes, books, Guide and Corner topics, clauses and
-  library texts (search-index.js), and the law review articles and their authors (articles.js: title, authors,
+  library texts (search-index.js), agency guidance (guidance/index.js, guidance-lists/), and the law review articles and their authors (articles.js: title, authors,
   keywords and the published heading; the words of the abstract at a low weight), so a search needs no article list.
 
 Files (all plain <script> data, the site's usual way of loading data):
@@ -125,9 +125,9 @@ F_NAME, F_PARTY2, F_ALT, F_PEOPLE, F_KEY = 0, 1, 2, 3, 7
 HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'judge': '#/circuits/judge/', 'statute': '#/statutes/',
         'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/',
         'doctrine': '#/doctrines/', 'issue': '#/issue/i', 'split': '#/split/', 'stateconst': '#/state-constitution/',
-        'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'ruling': '#/ruling/', 'author': '#/author/', 'article': '#/article/'}
+        'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'ruling': '#/ruling/', 'guidance': '#/code/guidance', 'author': '#/author/', 'article': '#/article/'}
 TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
-         'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling']
+         'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling', 'guidance']
 F_KW, F_AB, F_ABOUT = 4, 5, 6   # articles: keywords, abstract; Supreme Court cases: subject words (5) and low-weight about (tags, doctrines, question/summary)
 
 # Hand-checked landmark case nicknames. A case is found by its citation when one is given (the index writes party names in
@@ -767,6 +767,32 @@ def main():
                     added['fedreg'] += 1
         except Exception as e:
             print('WARN: skipped FedReg R2 fetch:', e)
+    # agency guidance: what agencies announced in the Federal Register (data/guidance) and what five list on their own sites
+    # (data/guidance-lists); a document in both is entered once
+    GF = os.path.join(D, 'guidance', 'index.js')
+    if os.path.exists(GF):
+        GD, seen_g = load(GF), set()
+        gname = lambda t, st: ' '.join(toks(re.split(r'(?i)[;|]|: (?:draft )?guidance for', t)[0])) + (' draft' if st == 'd' or re.search(r'(?i)\bdraft\b', t) else '')
+        SERIES = {'General Counsel memo': 'gc', 'Public and Indian Housing notice': 'pih', 'Mortgagee letter': 'ml'}   # "GC 26-04" (app-search.js parse)
+        def serial(kind, num):
+            m = re.search(r'(\d{2,4})-0*(\d+)', num or '')
+            return {'#g%s%s-%s' % (SERIES[kind], m[1][-2:], m[2])} if m and kind in SERIES else set()
+        def guidance(title, alt, meta, href, date, st, num=[], key=frozenset()):
+            seen_g.add(gname(title, st))
+            recs.append({'t': 'guidance', 'prior': {'d': 0.28, 'w': 0.2}.get(st, 0.36), 'f': {F_NAME: [title] + num, F_ALT: alt},
+                         'k': set(key) | ({'#y' + date[:4]} if date else set()), 'show': [title, ' · '.join(x for x in meta if x), href, 0], 'sort': -int(date[:4] or 0)})
+            added['guidance'] += 1
+        for x in GD['rows']:
+            doc, title, ag, date, kind, st = x[:6]
+            guidance(title, [GD['agencies'][ag][0]], [GD['agencies'][ag][0], GD['kinds'].get(kind, ''), '' if st == 'f' else GD['stages'].get(st, ''), date], '?d=' + doc, date, st)
+        GI = load(os.path.join(D, 'guidance-lists', 'index.js'))
+        for k, info in GI.items():
+            for x in load(os.path.join(D, 'guidance-lists', k + '.js'), ']='):
+                title, _, _, date, kind, num, _, st = x
+                if gname(title, st) in seen_g:
+                    continue
+                guidance(title, [info['name']], [info['name'], kind or 'Guidance document', num if num not in title else '',
+                         {'d': 'Draft', 'w': 'Listed as withdrawn or replaced'}.get(st, ''), date], '/lists?l=%s&q=%s' % (k, __import__('urllib.parse').parse.quote(' '.join(title.split()[:14]))), date, st, [num] if num else [], serial(kind, num))
     print('new types added:', dict(added))
 
     # ---- order: by type, then most prominent first (so the records shown most often share display blocks)
