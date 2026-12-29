@@ -51,6 +51,9 @@
   // du: {section: [df index]}}
   const termsOf = id => script(`${base()}acts-terms/${bucketOf(id)}.js?${V()}`, () => (window.USC_ACT_TERMS || {})[bucketOf(id)])
     .then(B => B[id] || null).catch(() => null);
+  // every section of a law and where it went (usc/acts-t3/<n>.js, same file numbers; scripts/usc_tables.py):
+  // {l, d, s, mj, r: [[act section, Stat. page, Code title, Code sections, status]]}
+  const tableOf = id => script(`${base()}acts-t3/${bucketOf(id)}.js?${V()}`, () => (window.USC_T3 || {})[bucketOf(id)]).then(B => B[id] || null).catch(() => null);
   let FIND = null;
   const finder = () => FIND ? Promise.resolve(FIND) : Promise.all([local('acts-find', () => window.USC_ACTS_FIND), C.loadData('act-aliases', 'ACT_ALIASES').catch(() => [])])
     .then(([F, more]) => (FIND = prepFind(F, more)));
@@ -74,7 +77,7 @@
     return { F, rows, exact, toks: rows.map(r => norm(r[0]).split(' ')) };
   }
   // the kinds of name, as the page explains them
-  const KINDS = { s: 'Short title (the Code’s notes)', t: 'Short title of a part of this law', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section', r: 'Name the Code’s text uses' };
+  const KINDS = { o: 'Name in the Popular Name Tool', s: 'Short title (the Code’s notes)', t: 'Short title of a part of this law', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section', r: 'Name the Code’s text uses' };
   /* Names for a query, best first: [{row, score, how}]. Exact names and hand-kept aliases first ("Title IX", "Obamacare",
      "RFRA", "Section 1983"), then names holding every word of the query as the start of one of their words. */
   function match(FX, q, n) {
@@ -88,7 +91,7 @@
     };
     // the full name before its short form ("Civil Rights Act of 1964" before every "Civil Rights Act of ..."), hand-kept
     // names and short titles before initials
-    const KB = { c: 3, s: 2, t: 2, x: 2, p: 1, r: 1, a: 0 };
+    const KB = { c: 3, s: 2, t: 2, x: 2, o: 1.5, p: 1, r: 1, a: 0 };
     for (const i of FX.exact.get(nq) || []) if (norm(FX.rows[i][0]) === nq) add(i, 110 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     for (const k of [nq, short(nq)]) for (const i of FX.exact.get(k) || []) add(i, 100 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     const qt = nq.split(' ').filter(w => w && !['of', 'the', 'act', 'and'].includes(w) || nq.split(' ').length === 1);
@@ -175,7 +178,7 @@
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     finder().then(FX => {
       document.title = 'Acts of Congress by name · Lex Constitutio';
-      const named = FX.rows.filter(r => !r[2] && 'sct'.includes(r[3]) && !/^code:/.test(r[1]));
+      const named = FX.rows.filter(r => !r[2] && 'scto'.includes(r[3]) && !/^code:/.test(r[1]));
       let body;
       if (q) {
         const hits = match(FX, q, 60);
@@ -195,7 +198,7 @@
           <div class="suggest" data-keep-scroll style="margin:12px 0">${letters.map(ch => `<a class="chip ${letter === ch ? 'on' : ''}" href="#/acts?l=${ch}">${ch}</a>`).join('')}</div>
           <p class="muted-line"><a class="link-arrow" href="#/acts/states">State acts by name</a></p>
           ${body}
-          <p class="attrib">Names: the short-title notes in the United States Code (Office of the Law Revision Counsel, release point ${esc(FX.F.rp || '')}; public domain), the titled parts of named acts as the Code's source credits print them, and a short hand-kept list of popular names with their sources (data/acts/aliases.json). Initials are made from short titles and marked as such.</p>
+          <p class="attrib">Names: the short-title notes in the United States Code (Office of the Law Revision Counsel, release point ${esc(FX.F.rp || '')}; public domain), the same office's Popular Name Tool, the titled parts of named acts as the Code's source credits print them, and a short hand-kept list of popular names with their sources (data/acts/aliases.json). Initials are made from short titles and marked as such.</p>
         </section></div>`;
       const f = app.querySelector('[data-acts-search]');
       f.addEventListener('submit', e => {
@@ -218,18 +221,30 @@
   }
 
   /* ------------------------------------------------------------ #/act/<id>[/<part>] */
-  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles'], ['terms', 'Defined terms'], ['related', 'Related acts']];
+  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['table', 'Every section'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles'], ['terms', 'Defined terms'], ['related', 'Related acts']];
   function viewAct(seg, params) {
     const app = C.app, id = decodeURIComponent(seg[1] || ''), slug = seg.slice(2).map(decodeURIComponent).join('/');
     const tab = params.get('tab') || 'overview', here = location.hash;
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     law(id).then(rec => {
       if (location.hash !== here) return;
-      if (!rec) return notFound(id);
+      if (!rec) return fromTable(id, tab, here);
       const P = slug ? (rec.p || {})[slug] : null;
       if (slug && !P) { location.replace(actHref(id)); return; }
       render(rec, slug, P, tab, params);
     }).catch(fail);
+  }
+  // a law the Code's own notes and credits no longer name: a page from its line in Table III
+  function fromTable(id, tab, here) {
+    return tableOf(id).then(T => T ? finder().catch(() => null).then(FX => [T, FX]) : []).then(([T, FX]) => {
+      if (location.hash !== here) return;
+      if (!T) return notFound(id);
+      const rows = FX ? FX.rows.filter(r => r[1] === id) : [], own = rows.find(r => !r[2]);
+      const pl = /^pl-(\d+)-/.exec(id);
+      const rec = { id, l: T.l, d: T.d, s: T.s, c: pl ? +pl[1] : 0, mj: T.mj, t3: T.r.length, bare: true, nm: rows.map(r => [r[0], r[2], 'o', r[2] ? 'part' : 'act', '', '']) };
+      if (own) rec.nm0 = own[0];
+      render(rec, '', null, tab === 'overview' ? 'table' : tab, new URLSearchParams());
+    });
   }
   function notFound(id) {
     const m = /^pl-(\d+)-(\d+)$/.exec(id);
@@ -243,7 +258,7 @@
     document.title = `${title} · Lex Constitutio`;
     const names = (rec.nm || []).filter(n => n[1] === (slug || ''));
     const parts = Object.entries(rec.p || {}).filter(([s]) => !s.includes('/'));
-    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0, related: slug ? 0 : (rec.rfN || 0) + (rec.rbN || 0), terms: rec.dfN || 0 };
+    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0, related: slug ? 0 : (rec.rfN || 0) + (rec.rbN || 0), terms: rec.dfN || 0, table: slug ? 0 : rec.t3 || 0 };
     const showN = t => t !== 'overview' && t !== 'cases' && counts[t];
     const mj = slug ? (rec.mjp || {})[slug] : rec.mj;
     const publine = [slug ? `${partLabel(slug)} of ${rec.l}` : rec.l, rec.s, rec.d && (rec.id === 'rs' ? 'enacted ' : 'approved ') + dateStr(rec.d), rec.c && `${ord(rec.c)} Congress`].filter(Boolean).map(esc).join(' · ');
@@ -252,7 +267,7 @@
         <div class="crumbs"><a href="#/code">Statutes</a><span>/</span><a href="#/acts">Acts of Congress</a>${slug ? `<span>/</span><a href="${actHref(id)}">${esc(nameOf(rec))}</a>` : ''}</div>
         <h1>${esc(title)}</h1>
         <div class="publine">${publine}</div>
-        <div class="seg code-tabs" role="tablist">${TABS.map(([t, lab]) => (t === 'overview' || counts[t]) ? `<a role="tab" aria-selected="${tab === t}" class="${tab === t ? 'on' : ''}" href="${actHref(id, slug, t)}">${lab}${showN(t) ? ` <small>${fmt(counts[t])}</small>` : ''}</a>` : '').join('')}</div>
+        <div class="seg code-tabs" role="tablist">${TABS.map(([t, lab]) => (t === 'overview' && !rec.bare || counts[t]) ? `<a role="tab" aria-selected="${tab === t}" class="${tab === t ? 'on' : ''}" href="${actHref(id, slug, t)}">${lab}${showN(t) ? ` <small>${fmt(counts[t])}</small>` : ''}</a>` : '').join('')}</div>
         <div id="act-pane"></div>
       </div>
       <aside>
@@ -266,23 +281,26 @@
         </dl></div>
         ${mj ? `<div class="panel"><h4>Summary and history</h4><ul class="mini-list"><li><a class="t" href="#/statutes/${esc(mj)}">Major statutes page: summary, legislative history and Supreme Court cases</a></li></ul></div>` : ''}
         ${!slug && parts.length ? `<div class="panel"><h4>Parts of this act in the Code</h4><ul class="mini-list">${parts.map(([s, p]) => `<li><a class="t" href="${actHref(id, s)}">${esc(partLabel(s))}${(rec.nm || []).some(x => x[1] === s) ? ': ' + esc(nameOf(rec, s)) : ''}</a><div class="m">${fmt(p.n)} section${p.n === 1 ? '' : 's'}</div></li>`).join('')}</ul></div>` : ''}
+        <div class="panel" id="act-doctrines" hidden></div>
         ${!slug && /^pl-/.test(id) ? '<div id="act-bills"></div>' : ''}
         ${slug ? `<div class="panel"><h4>The whole act</h4><ul class="mini-list"><li><a class="t" href="${actHref(id)}">${esc(nameOf(rec))}</a></li></ul></div>` : ''}
       </aside></div></div>`;
     const billsEl = document.getElementById('act-bills');   // bills related to this law that did not pass (app-failed-bills.js)
     if (billsEl && C.loadScriptOnce) C.loadScriptOnce('app-failed-bills.js').then(() => window.LexFailedBills && LexFailedBills.actPanel(billsEl, id)).catch(() => {});
+    // doctrines whose landmark cases construe this law, through its Major statutes page
+    if (mj && C.loadScriptOnce) C.loadScriptOnce('app-code.js').then(() => LexCode.mountDoctrines(document.getElementById('act-doctrines'), mj)).catch(() => {});
     const pane = document.getElementById('act-pane');
-    ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated, terms: paneTerms }[tab] || paneOverview)(pane, rec, slug, S, names, params);
+    ({ overview: paneOverview, sections: paneSections, table: paneTable, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated, terms: paneTerms }[tab] || paneOverview)(pane, rec, slug, S, names, params);
   }
 
   function paneOverview(pane, rec, slug, S, names) {
     const id = rec.id;
-    const kindNote = n => n[2] === 'r' ? `the name the Code's text uses (${n[4] || ''}${n[5] ? `, e.g. under ${tkCite(n[5])}` : ''})` : n[2] === 'a' ? 'initials of the short title (not an official name)' : n[2] === 's' ? (n[4] ? `short title, from the Code's note “${n[4]}”${n[5] ? ` under ${tkCite(n[5])}` : ''}` : 'short title') : n[2] === 'p' ? 'the act’s own title number with its short title' : (n[4] || 'popular name');
+    const kindNote = n => n[2] === 'r' ? `the name the Code's text uses (${n[4] || ''}${n[5] ? `, e.g. under ${tkCite(n[5])}` : ''})` : n[2] === 'a' ? 'initials of the short title (not an official name)' : n[2] === 's' ? (n[4] ? `short title, from the Code's note “${n[4]}”${n[5] ? ` under ${tkCite(n[5])}` : ''}` : 'short title') : n[2] === 'o' ? 'from the Law Revision Counsel’s Popular Name Tool' : n[2] === 'p' ? 'the act’s own title number with its short title' : (n[4] || 'popular name');
     // other names: hand-kept ones, then the act's own short titles; names of a part of the act (a subtitle or a section
     // with a short title of its own) are listed apart, and titled parts are in the side panel
     const own = nameOf(rec, slug);
-    const scopeNames = slug ? [] : (rec.nm || []).filter(n => n[2] === 's' && n[3] && n[3] !== 'act' && !n[1]);
-    const KO = { c: 0, s: 1, p: 2, r: 3, a: 4 };
+    const scopeNames = slug ? [] : (rec.nm || []).filter(n => 'so'.includes(n[2]) && n[3] && n[3] !== 'act' && !n[1]);
+    const KO = { c: 0, s: 1, o: 1.5, p: 2, r: 3, a: 4 };
     const nm = names.filter(n => n[0] !== own && !scopeNames.includes(n) && !(n[2] === 'p' && !slug)).sort((a, b) => KO[a[2]] - KO[b[2]]);
     const groups = [];
     for (const n of nm) { const g = groups.find(x => x.note === kindNote(n)); if (g) g.names.push(n[0]); else groups.push({ note: kindNote(n), names: [n[0]] }); }
@@ -330,6 +348,42 @@
   }
   const CFRT = ['', 'General Provisions', 'Federal Financial Assistance', 'The President', 'Accounts', 'Administrative Personnel', 'Domestic Security', 'Agriculture', 'Aliens and Nationality', 'Animals and Animal Products', 'Energy', 'Federal Elections', 'Banks and Banking', 'Business Credit and Assistance', 'Aeronautics and Space', 'Commerce and Foreign Trade', 'Commercial Practices', 'Commodity and Securities Exchanges', 'Conservation of Power and Water Resources', 'Customs Duties', "Employees' Benefits", 'Food and Drugs', 'Foreign Relations', 'Highways', 'Housing and Urban Development', 'Indians', 'Internal Revenue', 'Alcohol, Tobacco Products and Firearms', 'Judicial Administration', 'Labor', 'Mineral Resources', 'Money and Finance: Treasury', 'National Defense', 'Navigation and Navigable Waters', 'Education', 'Panama Canal [Reserved]', 'Parks, Forests, and Public Property', 'Patents, Trademarks, and Copyrights', "Pensions, Bonuses, and Veterans' Relief", 'Postal Service', 'Protection of Environment', 'Public Contracts and Property Management', 'Public Health', 'Public Lands: Interior', 'Emergency Management and Assistance', 'Public Welfare', 'Shipping', 'Telecommunication', 'Federal Acquisition Regulations System', 'Transportation', 'Wildlife and Fisheries'];
   const cfrItem = r => `<li><a class="t" href="#/code/cfr/${esc(r[0])}/${esc(r[1])}">${esc(r[0])} CFR Part ${esc(r[1])}${r[3] ? ': ' + esc(r[3]) : ''}</a><div class="m">${r[4] ? esc(r[4]) + ' · ' : ''}names ${fmt(r[2])} of these sections as authority <a href="https://www.ecfr.gov/current/title-${esc(r[0])}/part-${esc(r[1])}" target="_blank" rel="noopener" aria-label="Open in the eCFR">eCFR ↗</a></div></li>`;
+
+  // Table III: every section of the law as passed, and where the Code put it
+  const STATUS = { 'Rep.': 'Repealed', 'Elim.': 'Eliminated', 'Rev. T.': 'Title since revised', new: 'New section', 'nt new': 'New note' };
+  const FIRST = 200;
+  function paneTable(pane, rec) {
+    pane.innerHTML = '<p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p>';
+    tableOf(rec.id).then(T => {
+      if (!pane.isConnected) return;
+      if (!T) { pane.innerHTML = '<p class="muted-line">The table could not be loaded right now.</p>'; return; }
+      const names = (rec.nm || []).filter(n => !n[1] && n[0] !== rec.nm0);
+      const code = ([, , t, s]) => {
+        if (!t) return '';
+        // each section named is a link; "nt" is a note under the section, a range links to its first section
+        const tt = t.toLowerCase();
+        return `${esc(t)} U.S.C. ` + s.split(/,\s*/).map(x => {
+          const m = /^(note prec\. |prec\. )?(\d[\w-]*?)( nt)?( prec\.?)?$/.exec(x);
+          if (!m) return esc(x);
+          const range = /^(\d+[a-z]*)-(\d+[a-z]*)$/.exec(m[2]), one = range && +range[2].replace(/\D/g, '') > +range[1].replace(/\D/g, '') ? range[1] : m[2];
+          return `<a href="${tkHref(tt + '/' + one, m[3] ? 'history' : '')}">${esc(m[2])}</a>${m[3] ? ' (note)' : ''}`;
+        }).join(', ');
+      };
+      const st = x => STATUS[x] || (/^R\.S\. Sec/.test(x) ? 'Restated as ' + x.replace('Sec', '§') : /^I\.R\.C\./.test(x) ? 'Replaced by the Internal Revenue Code of 1939' : x);
+      const gone = r => /^(Rep|Elim|Rev|R\.S|I\.R\.C)/.test(r[4]);
+      // where a section was repealed or its title rewritten, its number may now belong to another law: no link
+      const row = r => `<tr><td>${r[0] ? '§ ' + esc(r[0]) : ''}</td><td>${gone(r) ? (r[2] ? `${esc(r[2])} U.S.C. ${esc(r[3].replace(/ nt\b/g, ' (note)'))}` : '') : code(r)}</td><td>${esc(st(r[4]))}</td></tr>`;
+      const nGone = T.r.filter(gone).length;
+      pane.innerHTML = `${rec.bare ? `${names.length ? `<p class="muted-line">Also known as ${names.slice(0, 8).map(n => esc(n[0])).join('; ')}.</p>` : ''}<p>No section of today’s U.S. Code names this law as its source.</p>` : ''}
+        <h2>Every section, and where it went <small>${fmt(T.r.length)}</small></h2>
+        <p class="muted-line">Each section of the law as passed, with the place in the U.S. Code it was assigned to. ${nGone ? `${fmt(nGone)} of these ${fmt(T.r.length)} entries ${nGone === 1 ? 'has' : 'have'} since been repealed, eliminated or restated elsewhere, so the number shown is the old one.` : ''}</p>
+        <div class="usc-table-wrap" tabindex="0"><table class="usc-hist act-xwalk"><thead><tr><th>This law</th><th>U.S. Code</th><th>Since then</th></tr></thead><tbody>${T.r.slice(0, FIRST).map(row).join('')}</tbody></table></div>
+        ${T.r.length > FIRST ? `<button type="button" class="btn btn-ghost" data-all>Show all ${fmt(T.r.length)}</button>` : ''}
+        <p class="attrib">Table III and the classification tables of the United States Code (Office of the Law Revision Counsel; public domain). “Title since revised” means Congress later reenacted that whole title with new numbers.</p>`;
+      const b = pane.querySelector('[data-all]');
+      if (b) b.onclick = () => { pane.querySelector('tbody').insertAdjacentHTML('beforeend', T.r.slice(FIRST).map(row).join('')); b.remove(); };
+    });
+  }
 
   function paneSections(pane, rec, slug, S, names, params) {
     const H = rec.h || {};

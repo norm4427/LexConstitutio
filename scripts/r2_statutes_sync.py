@@ -11,14 +11,15 @@ data/raw/uscode/gz/{text,cites,bycase}, then rclone copies that tree to r2:statu
 docs/data/usc is not committed (gitignored): the site reads it from r2:statutes/usc/data/, so run this (or any
 statutes --upload) after rebuilding it, then stamp.sh so the ?v= cache key changes.
 """
-import gzip, os, subprocess, sys
+import gzip, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'uscode')
+REMOTE_OF = {'find': 'data'}   # the acts' names alone, for the Acts workflow, which has no other file of data/
 STAGE = os.path.join(RAW, 'gz')
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:statutes/usc/'
-PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'acts': 'acts', 'acts-terms': 'acts-terms', 'state-laws': 'state-laws', 'bills': 'bills', 'data': '../../../docs/data/usc'}
+PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'acts': 'acts', 'acts-terms': 'acts-terms', 'acts-t3': 'acts-t3', 'find': 'find', 'state-laws': 'state-laws', 'bills': 'bills', 'data': '../../../docs/data/usc'}
 
 
 def stage(part):
@@ -43,10 +44,10 @@ def stage(part):
 
 
 def main(parts=None):
-    parts = parts or [p for p in sys.argv[1:] if p in PARTS] or list(PARTS)
+    parts = parts or [p for p in sys.argv[1:] if p in PARTS] or [p for p in PARTS if p not in REMOTE_OF]
     for p in parts:
         print(f'{p}: {stage(p)} files gzipped', flush=True)
-        subprocess.run([RCLONE, 'copy', os.path.join(STAGE, p), REMOTE + p + '/', '--include', '*.js', '--checksum',
+        subprocess.run([RCLONE if os.path.exists(RCLONE) else shutil.which('rclone') or RCLONE, 'copy', os.path.join(STAGE, p), REMOTE + REMOTE_OF.get(p, p) + '/', '--include', '*.js', '--checksum',
                         '--s3-no-check-bucket', '--transfers', '16', '--checkers', '16',
                         '--header-upload', 'Content-Encoding: gzip',
                         '--header-upload', 'Content-Type: application/javascript; charset=utf-8'], check=True)
