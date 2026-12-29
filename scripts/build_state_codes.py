@@ -219,6 +219,9 @@ def build_dc():
 
 def write_jur(key, tree, sections):
     """Shard a jurisdiction's title (sections: [(num, sec)]) and write its outline; fills each leaf's shard number."""
+    if key.endswith('cons'):      # texts the source copy lacks, page furniture (constitution_gaps.py)
+        from constitution_gaps import mend
+        mend(key, tree, sections)
     shard, size, out, shard_of = {}, 0, [], {}
     for num, sec in sections:
         s = len(json.dumps(sec, ensure_ascii=False))
@@ -2246,6 +2249,18 @@ def or_case(h):
 OR_ROM_ART = re.compile(r'ARTICLE\s+([IVXL]+)(?:-([A-Z]))?(?:\((\d)\))?(?:\s+\((Amended|Original)\))?$')
 
 
+def or_const_paragraphs(s):
+    """Sections added since 2022 (I-34, I-47, XV-11) stand inside a longer paragraph or a <div>, after line breaks: give each its own
+    paragraph, and the same to a "Note:" and to a numbered subsection that follows a line break."""
+    sp = r'(?:\s|&nbsp;|&#160;|\xa0)*'
+    s = re.sub(r'<strong[^>]*>(?:\s|&nbsp;|&#160;|\xa0|<br\s*/?>)*<br\s*/?>' + sp + r'(?=Section\s+\d)', '<br/><strong>', s)
+    s = re.sub(r'<strong[^>]*>' + sp + r'</strong>', ' ', s)
+    s = re.sub(r'<strong[^>]*>' + sp + r'<strong[^>]*>', '<strong>', s)
+    s = re.sub(r'<div\b[^>]*>((?:(?!<p\b|<div\b|<h2\b|</div>).)*Section\s+\d+[a-z]?\.(?:(?!<p\b|<div\b|<h2\b|</div>).)*)</div>', r'<p>\1</p>', s, flags=re.S)
+    s = re.sub(r'(?:<br\s*/?>' + sp + r')+(?=<strong[^>]*>' + sp + r'(?:Section\s+\d+[a-z]?\.|Note:))', '</p><p>', s)
+    return re.sub(r'<br\s*/?>' + sp + r'(?=\(\d+\)\s)', '</p><p>', s)
+
+
 def or_const():
     """Constitution page -> [{'key','h','secs':[{'num','head','paras','notes','hist'}]}]."""
     fp = os.path.join(OR_RAW, 'OrConst.html')
@@ -2254,7 +2269,7 @@ def or_const():
     s = open(fp, encoding='utf-8', errors='replace').read()
     s = re.sub('[​﻿�]', '', s)
     i = s.find('>PREAMBLE<')
-    s = s[i - 200:]
+    s = or_const_paragraphs(s[i - 200:])
     arts, cur, sec, cap = [], None, None, False
     for m in re.finditer(r'<h2\b[^>]*>(.*?)</h2>|<p\b[^>]*>(.*?)</p>', s, re.S):
         if m.group(1) is not None:
@@ -2300,15 +2315,45 @@ def or_const():
         h = or_inline(inner)
         if text.startswith('[') and text.endswith(']'):
             sec['hist'].append(text.strip('[]'))
-        elif sec['notes'] and False:
-            pass
+        elif re.match(r'Whereas\b', text, re.I) or text.endswith('now, therefore,'):      # part of a measure's preamble
+            if sec['notes']:
+                sec['notes'][-1][1] += f'</p><p>{h}'
+        elif sec['notes'] and 'preceded by' in sec['notes'][-1][1]:      # the words a measure opened with, before the section it added
+            sec['notes'][-1][1] += f'</p><p>{h}'
         elif h:
             sec['paras'].append(h)
     return arts
 
 
+def or_constitution():
+    """([(key, section)], outline) of the Oregon Constitution"""
+    arts = or_const()
+    sections, tree = [], []
+    for a in arts:
+        kids = []
+        by = {}
+        for s in a['secs']:      # the page prints superseded versions of a section too: the fuller one is the section, the other a note
+            by.setdefault(s['num'], []).append(s)
+        for s in a['secs']:
+            num = 'Preamble' if s['num'] == 'Preamble' else f"{a['key']}-{s['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            group = sorted(by[s['num']], key=lambda x: -sum(len(p) for p in x['paras']))
+            s = group[0]
+            for o in group[1:]:
+                body = ''.join(f'<p>{p}</p>' for p in o['paras'] + [f'[{h}]' for h in o['hist']])
+                s['notes'].append([f"Earlier or other version: {o['head']}", body])
+            sec = or_const_section(s)
+            sec['n'] = 'Preamble.' if num == 'Preamble' else f"Art. {a['key']}, § {s['num']}."
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['key'] if a['key'] != 'Preamble' else '', or_case(a['h']) or a.get('lab', ''), kids])
+    return sections, tree
+
+
 def or_const_section(sec):
-    paras = list(sec['paras'])
+    paras = [p for p in (re.sub(r'^(?:<br\s*/?>|\s)+|(?:<br\s*/?>|\s)+$', '', p) for p in sec['paras']) if p]
     hist = []
     if paras:
         mh = re.search(r'\s*\[([^\[\]]*(?:adopted|proposed|Amendment|Created|Initiative|initiative)[^\[\]]*)\]\s*$', paras[-1])
@@ -2328,6 +2373,8 @@ def or_const_section(sec):
         out['b'] = b
     if re.match(r'(Repealed|Reserved)\b', out['h']) and len(b) <= 1:
         out['st'] = out['h'].split()[0].lower()
+    elif not b and hist and re.search(r'\b[Rr]epeal(?:ed\b| proposed)|redesignated as', hist[-1][0]):      # only the note of its repeal is left
+        out['st'] = 'renumbered' if 'redesignated as' in hist[-1][0] else 'repealed'
     if hist:
         out['hist'] = hist
         out['src'] = '; '.join(U.esc(h[0]) for h in hist)
@@ -2395,28 +2442,7 @@ def build_or():
         U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
         titles.append({'t': key, 'num': tnum, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
         print(f'ORS title {tnum}: {len(sections)} sections, {nsh} shards', flush=True)
-    arts = or_const()
-    sections, tree = [], []
-    for a in arts:
-        kids = []
-        by = {}
-        for s in a['secs']:      # the page prints superseded versions of a section too: the fuller one is the section, the other a note
-            by.setdefault(s['num'], []).append(s)
-        for s in a['secs']:
-            num = 'Preamble' if s['num'] == 'Preamble' else f"{a['key']}-{s['num']}"
-            if any(x[0] == num for x in sections):
-                continue
-            group = sorted(by[s['num']], key=lambda x: -sum(len(p) for p in x['paras']))
-            s = group[0]
-            for o in group[1:]:
-                body = ''.join(f'<p>{p}</p>' for p in o['paras'] + [f'[{h}]' for h in o['hist']])
-                s['notes'].append([f"Earlier or other version: {o['head']}", body])
-            sec = or_const_section(s)
-            sec['n'] = 'Preamble.' if num == 'Preamble' else f"Art. {a['key']}, § {s['num']}."
-            sections.append((num, sec))
-            kids.append([num, sec['h'], sec.get('st', ''), 0])
-        if kids:
-            tree.append(['article', a['key'] if a['key'] != 'Preamble' else '', or_case(a['h']) or a.get('lab', ''), kids])
+    sections, tree = or_constitution()
     if sections:
         nsh = write_jur('orcons', tree, sections)
         U.write_js(os.path.join(U.OUT, 'torcons.js'), 'USC_T', {'t': 'orcons', 'h': 'Constitution of Oregon', 'pos': True, 'tree': tree}, 'orcons')
@@ -5835,6 +5861,8 @@ def main():
     allfinds = []
     for j in want:
         states[j], finds = ADAPTERS[j]()
+        from constitution_gaps import credit
+        states[j]['src'] = credit(j, states[j]['src'])
         allfinds += finds
         with open(os.path.join(RAW, f'{j}-finds.json'), 'w', encoding='utf-8') as f:
             json.dump(finds, f, ensure_ascii=False)

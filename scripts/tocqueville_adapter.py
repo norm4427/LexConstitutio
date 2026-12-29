@@ -784,12 +784,11 @@ def KS_OFFICIAL():
 
 
 # Long headings break at the line end, and the copies carry the rest into the text: "Political power - Purpose of government -" /
-# "Alteration or reformation." / "All political power is inherent ..." (Oklahoma, South Dakota, New Mexico, a few of Kansas and
-# South Carolina). In New Mexico's copy a heading stands in square brackets, so the closing one shows where it ends.
+# "Alteration or reformation." / "All political power is inherent ..." (Oklahoma, South Dakota, a few of Kansas and South Carolina).
 HEAD_OPEN = re.compile(r'(?i)(?:[,;:_\u2014\u2013-]|\b(?:and|or|of|the|to|for|in|on|by|with|a|an|from|upon|its|their|against|between|into|as|at))$')
 HEAD_VERB = re.compile(r'\b(?:shall|is|are|may|must|was|were|does|do|has|have)\b')
 HEAD_DASH = re.compile(r' (?:-|--|\u2013|\u2014) |--')
-HEAD_LINES = {'ok': 6, 'sd': 12, 'nm': 6, 'sc': 6}      # the most lines a heading runs on for (South Dakota's copy has some with one word each)
+HEAD_LINES = {'ok': 6, 'sd': 12, 'sc': 6}      # the most lines a heading runs on for (South Dakota's copy has some with one word each)
 HEAD_AS_IS = {'us-ok/const/article-x/section-6a'}      # "See the following versions:" is the whole heading there
 
 
@@ -797,26 +796,25 @@ def head_tail(st, heading, text):
     """(the whole heading, the text without the heading's tail)"""
     heading, lines = (heading or '').strip(), text.split('\n')
     words = lambda s: re.sub(r'\W+', ' ', s).lower().split()
-    if not heading or st not in HEAD_LINES or (st == 'nm' and (heading[0] != '[' or ']' in heading)):
+    if not heading or st not in HEAD_LINES:
         return heading, text
-    ends = re.compile(r'\]$' if st == 'nm' else r'(?<!\bNo)(?<!\bU)(?<!\bS)\.$')
+    ends = re.compile(r'(?<!\bNo)(?<!\bU)(?<!\bS)\.$')
     k = next((i for i, l in enumerate(lines[:HEAD_LINES[st]]) if ends.search(l.strip())), None)
     if k is None or not any(l.strip() for l in lines[k + 1:]):
         return heading, text
     tail, rest = ' '.join(' '.join(lines[:k + 1]).split()), '\n'.join(lines[k + 1:])
-    if st != 'nm':
-        have = words(heading)
-        if have[-len(words(tail)):] == words(tail):      # Oklahoma's copy gives some of them twice
-            again = re.match(r'\s+'.join(map(re.escape, heading.split())) + r'\.\s+', rest)      # XXIX-1: the whole heading once more
-            return heading, rest[again.end():] if again else rest
-        dash = HEAD_DASH.search(tail)
-        if len(tail) > 330 or (HEAD_VERB.search(tail) and not dash):
-            return heading, text
-        if not (tail[0].islower() or tail[0] == '-' or HEAD_OPEN.search(heading) or dash or (len(tail) < 60 and HEAD_DASH.search(heading))):
-            return heading, text
-        t = tail.split()
-        n = next((n for n in range(len(t) - 1, 0, -1) if words(' '.join(t[:n])) and have[-len(words(' '.join(t[:n]))):] == words(' '.join(t[:n]))), 0)
-        tail = ' '.join(t[n:])
+    have = words(heading)
+    if have[-len(words(tail)):] == words(tail):      # Oklahoma's copy gives some of them twice
+        again = re.match(r'\s+'.join(map(re.escape, heading.split())) + r'\.\s+', rest)      # XXIX-1: the whole heading once more
+        return heading, rest[again.end():] if again else rest
+    dash = HEAD_DASH.search(tail)
+    if len(tail) > 330 or (HEAD_VERB.search(tail) and not dash):
+        return heading, text
+    if not (tail[0].islower() or tail[0] == '-' or HEAD_OPEN.search(heading) or dash or (len(tail) < 60 and HEAD_DASH.search(heading))):
+        return heading, text
+    t = tail.split()
+    n = next((n for n in range(len(t) - 1, 0, -1) if words(' '.join(t[:n])) and have[-len(words(' '.join(t[:n]))):] == words(' '.join(t[:n]))), 0)
+    tail = ' '.join(t[n:])
     heading = re.sub(r'^_+ ', '', f'{heading} {tail}')      # South Carolina, X-12 and X-16
     return re.sub(r'(?<=Commission\.)90 to Interstate Commerce Commission\.', '', heading).replace('U S. Constitution', 'U.S. Constitution'), rest      # IX-32 (a footnote's number), IX-34
 
@@ -892,6 +890,11 @@ def run_on(st, leaves):
 
 
 def build_cons(st, cfg, db, or_case, U, write_jur):
+    if st in ('nm', 'nd'):      # the dataset cuts 109 sections of New Mexico's and has the first line of North Dakota's as headings
+        from constitution_gaps import booklet
+        tree_out, out = booklet(st)
+        write_jur(st + 'cons', tree_out, out)
+        return st + 'cons', tree_out, out
     cid = db.execute("select code_id from codes where kind='constitution'").fetchone()[0]
     tree = Tree(db, cid)
     out, tree_out, seen = [], [], set()

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/VIIA-3"]=[["4687679","2019-12-03","In the Matter of the Disciplinary Proceedings Concerning Coleman","2019 OK 77",1,1,2,"6 Article VIIA, §3(c) of the Oklahoma Constitution provides:"]];

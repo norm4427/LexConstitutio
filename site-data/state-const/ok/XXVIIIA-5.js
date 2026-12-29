@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXVIIIA-5"]=[["9375487","2023-02-14","Megee v. El Patio","2023 OK 14",1,1,4,"¶2 Article 28A, § 5 of the Oklahoma Constitution provides as follows:"]];

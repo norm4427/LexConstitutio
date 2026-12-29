@@ -1,25 +1,23 @@
-"""Puts back the text the reader's state constitutions had lost (Dec 2026), in place on R2.
+"""Puts repairs of the state constitutions in place on R2, without a rebuild on the PC (Dec 2026).
 
-The first builds took every line that opens with "(c)" for a copyright notice, and wrapped lines that open with "maintained by"
-for a website's footer (tocqueville_adapter.CONS_JUNK, since corrected). Some whole sections stood unseen inside the one before
-them (Louisiana, Oklahoma, Wyoming, Arizona, Maryland), and most of Louisiana's longer headings stood at the end of the section
-before. Georgia also showed page numbers, Arkansas and Louisiana page headings, South Dakota its index. That repair (771 sections)
-is done. The present one takes the ends of long headings out of the text (Oklahoma, New Mexico, South Dakota and a few others),
-rebuilds Kansas's article XV, which had been mixed up with the Ordinance and the Bill of Rights, completes six other Kansas
-sections cut off at a page's end, and adds two Missouri sections.
-data/state-const/repair.json.gz holds what the corrected scripts build differently:
-{state: {"text": {section: [before, after]}, "add": {new section: [the section it follows, heading, status, text]},
-"heads": {section: [old outline heading, new]}, "states": {section: [old status, new]}, "drop": {section that isn't one: its text},
-"after": {section: the section it follows}, "src": [words in the state's source line, new words]}}. Only "text" is always there.
+Earlier rounds: the "(c)" paragraphs taken for copyright notices and whole sections hidden inside others (771 sections in 32 states),
+then the ends of long headings standing in the text, and Kansas's article XV (464 sections in 8 states). The present round: New Mexico
+(109 of 260 sections cut off) and North Dakota (first lines filed as headings) from the states' own PDFs (constitution_booklets.py),
+Oregon's three missing sections, and what a second copy of every constitution showed to be missing (constitution_gaps.py).
+data/state-const/repair.json.gz holds what the corrected scripts build differently (--make):
+{state: {"text": {section: [before, after]}, "tree": [hash of the outline before, the outline after], "src": the source line after,
+"law": the same for the edition line}}; "before" is null for a new section, "after" for one that goes.
 
+    python scripts/cons_repair.py --make      # build that file from the live copies (after changing constitution_gaps.py)
     python scripts/cons_repair.py --check     # compare with R2: how many sections are still as before, repaired, or different
     python scripts/cons_repair.py --upload    # replace those still as before (needs the R2 keys; GitHub: workflow "State constitutions repair")
 
-A section that matches neither version was rebuilt since, so it is left alone and named. A constitution rebuilt with today's scripts
-doesn't need this. After --upload, run build_state_const_cites.py --keys, build_const_search.py and build_state_federal_clauses.py
-again. Test: tests/test_state_constitutions_junk.py
+A state whose outline matches neither version was rebuilt since, so it is left alone and named; so is a section. A constitution
+rebuilt with today's scripts doesn't need this. After --upload, run build_state_const_cites.py --keys, build_const_search.py and
+build_state_federal_clauses.py again. Test: tests/test_state_constitutions_junk.py
 """
 import gzip
+import hashlib
 import json
 import os
 import sys
@@ -46,40 +44,6 @@ def rows(nodes):
             yield nodes, n
 
 
-def outline(tree, fix):
-    """Puts the new sections and headings into the outline; returns how many changed."""
-    n = 0
-    at = {r[0]: (home, r) for home, r in rows(tree)}
-    for k, (old, new) in fix.get('heads', {}).items():
-        if k in at and at[k][1][1] == old:
-            at[k][1][1] = new
-            n += 1
-    for k, (old, new) in fix.get('states', {}).items():
-        if k in at and at[k][1][2] == old:
-            at[k][1][2] = new
-            n += 1
-    for k in fix.get('drop', {}):
-        if k in at:
-            home, r = at.pop(k)
-            home.remove(r)
-            n += 1
-    for k, after in fix.get('after', {}).items():
-        home, r = at[k]
-        if home[home.index(r) - 1][0] != after:
-            home.remove(r)
-            home.insert(home.index(at[after][1]) + 1, r)
-            n += 1
-    for k, (after, head, st, _) in fix.get('add', {}).items():
-        if k not in at:
-            first = after not in at      # "before:VI-2": the article's first section
-            home, r = at[after.removeprefix('before:')]
-            row = [k, head, st, r[3]]
-            home.insert(home.index(r) + (not first), row)
-            at[k] = (home, row)
-            n += 1
-    return n
-
-
 def apply(live, fixes):
     """Repairs the sections of one text file; returns (repaired, already done, different)."""
     done, was, odd = [], [], []
@@ -87,7 +51,10 @@ def apply(live, fixes):
         if live.get(k) == new:
             was.append(k)
         elif live.get(k) == old:
-            live[k] = new
+            if new is None:
+                del live[k]
+            else:
+                live[k] = new
             done.append(k)
         else:
             odd.append(k)
@@ -98,7 +65,71 @@ def dumps(x):
     return json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
+def digest(tree):
+    return hashlib.sha256(dumps(tree).encode()).hexdigest()[:16]
+
+
+def place(old, new):
+    """Gives every row of the new outline the text file it stands in: its old one, or for a new section that of the row before it."""
+    held, last = {r[0]: r[3] for _, r in rows(old)}, 0
+    first = next(iter(held.values()), 0)
+    for i, (_, r) in enumerate(rows(new)):
+        last = r[3] = held.get(r[0], last if i else first)
+
+
+def live(st, now):
+    """(outline file, {text file: its content}) of one constitution as it stands on R2"""
+    t = st + 'cons'
+    O = read_js(get(f'{R2}data/t{t}.js{now}'))
+    return O, {n: read_js(get(f'{R2}text/{t}/{n}.js{now}')) for n in sorted({str(r[3]) for _, r in rows(O['tree'])})}
+
+
+def states_js(now):
+    s = get(f'{R2}data/states.js{now}')
+    i = s.index('=') + 1
+    return s[:i], json.loads(s[i:].rstrip().rstrip(';'))
+
+
+def make():
+    import copy
+    import build_state_codes as B
+    from constitution_gaps import booklet, credit, load as gaps, mend, FIXES, TAILS, CUTS, DROP
+    now = f'?x={int(time.time())}'
+    _, S = states_js(now)
+    out = {}
+    for st in sorted({*gaps(), *(k[0] for k in FIXES), *TAILS, *CUTS, *DROP, 'nm', 'nd', 'or'}):
+        O, files = live(st, now)
+        old = {k: v for f in files.values() for k, v in f.items()}
+        if st in ('nm', 'nd'):
+            tree, secs = booklet(st)
+        elif st == 'or':
+            secs, tree = B.or_constitution()
+        else:
+            tree = copy.deepcopy(O['tree'])
+            secs = [(r[0], copy.deepcopy(old[r[0]])) for _, r in rows(tree)]
+        mend(st + 'cons', tree, secs)
+        new = dict(secs)
+        new = json.loads(json.dumps(new))
+        place(O['tree'], tree)
+        fix = {'text': {k: [old.get(k), new.get(k)] for k in [*new, *(k for k in old if k not in new)] if old.get(k) != new.get(k)}}
+        if tree != O['tree']:
+            fix['tree'] = [digest(O['tree']), tree]
+        src = credit(st, S[st]['src'])
+        if src != S[st]['src']:
+            fix['src'] = src
+        if st in ('nm', 'nd'):
+            fix['law'] = S[st]['law'].split('; constitution:')[0] + '; constitution: PDF saved December 29, 2026'
+        out[st] = fix
+        print(st, f"{len(old)} -> {len(new)} sections; {sum(1 for a, b in fix['text'].values() if a and b)} changed, {sum(1 for a, b in fix['text'].values() if not a)} new,"
+              f" {sum(1 for a, b in fix['text'].values() if not b)} gone; outline {'changed' if 'tree' in fix else 'as before'}", flush=True)
+    with open(DATA, 'wb') as f:
+        f.write(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
+    print(sum(len(f['text']) for f in out.values()), 'sections in', len(out), 'states,', os.path.getsize(DATA) >> 10, 'KB')
+
+
 def main():
+    if '--make' in sys.argv:
+        return make()
     if not {'--check', '--upload'} & set(sys.argv):
         sys.exit(__doc__)
     s3 = None
@@ -112,51 +143,55 @@ def main():
             s3.put_object(Bucket='statutes', Key='usc/' + key, Body=gzip.compress(body.encode(), 9, mtime=0), ContentEncoding='gzip',
                           ContentType='application/javascript; charset=utf-8')
     now, verb = f'?x={int(time.time())}', 'repaired' if s3 else 'to repair'
-    total, counts = [0, 0, 0], {}
-    for st, fix in load().items():
+    total, counts, left = [0, 0, 0], {}, []
+    fixes = load()
+    for st, fix in fixes.items():
         t = st + 'cons'
         head = get(f'{R2}data/t{t}.js{now}')
         O = read_js(head)
-        held = {r[0]: str(r[3]) for _, r in rows(O['tree'])}
-        moved = outline(O['tree'], fix)
-        where = {r[0]: str(r[3]) for _, r in rows(O['tree'])}
-        todo = {**fix['text'], **{k: [None, v[3]] for k, v in fix.get('add', {}).items()}}
-        files, n, odd = {}, [0, 0], [k for k in todo if k not in where]
-        for k, v in todo.items():
+        tree = fix.get('tree', [None, O['tree']])[1]
+        moved = O['tree'] != tree
+        if moved and digest(O['tree']) != fix['tree'][0]:
+            print(f'{st}: outline rebuilt since, left alone', flush=True)
+            left.append(st)
+            total[2] += len(fix['text'])
+            continue
+        where = {r[0]: str(r[3]) for _, r in [*rows(O['tree']), *rows(tree)]}
+        files, n, odd = {}, [0, 0], []
+        for k, v in fix['text'].items():
             if k in where:
                 files.setdefault(where[k], {})[k] = v
+            else:      # a section that went, with its outline already repaired
+                n[1] += 1
         for shard, part in files.items():      # the text first, so the outline never points at a missing section
             body = get(f'{R2}text/{t}/{shard}.js{now}')
             text = read_js(body)
             done, was, other = apply(text, part)
             n = [n[0] + len(done), n[1] + len(was)]
             odd += other
-            drop = [k for k, old in fix.get('drop', {}).items() if held.get(k) == shard and text.get(k) == old]
-            for k in drop:
-                del text[k]
-            n[0] += len(drop)
-            if done or drop:
+            if done:
                 put(f'text/{t}/{shard}.js', body[:body.index(']=') + 2] + dumps(text))
         if moved:
+            O['tree'] = tree
             put(f'data/t{t}.js', head[:head.index(']=') + 2] + dumps(O))
-        counts[t] = [len(where), sum(1 for _, r in rows(O['tree']) if not r[2])]
-        print(f'{st}: {n[0]} {verb}, {n[1]} already right, {len(odd)} different {odd or ""}; outline: {moved} {verb}', flush=True)
+        counts[t] = [sum(1 for _ in rows(tree)), sum(1 for _, r in rows(tree) if not r[2])]
+        print(f'{st}: {n[0]} {verb}, {n[1]} already right, {len(odd)} different {odd or ""}; outline {verb if moved else "right"}', flush=True)
         total = [total[0] + n[0], total[1] + n[1], total[2] + len(odd)]
-    s = get(f'{R2}data/states.js{now}')      # the number of sections shown for each constitution
-    i = s.index('=') + 1
-    S = json.loads(s[i:].rstrip().rstrip(';'))
-    ents = [(e, counts[e['t']]) for j in S.values() for e in j['titles'] if e['t'] in counts]
-    wrong = [(e, c) for e, c in ents if [e['n'], e['live']] != c]
-    for e, c in wrong:
-        print(f'{e["t"]}: {e["n"]} sections, {e["live"]} in force -> {c[0]}, {c[1]}')
-        e['n'], e['live'] = c
-    lines = [(st, *f['src']) for st, f in load().items() if f.get('src') and f['src'][0] in S[st]['src']]
-    for st, old, new in lines:
-        print(f'{st}: source line {verb}')
-        S[st]['src'] = S[st]['src'].replace(old, new)
-    if wrong or lines:
-        put('data/states.js', s[:i] + dumps(S))
-    print(f'all: {total[0]} {verb}, {total[1]} already right, {total[2]} different')
+    top, S = states_js(now)      # the number of sections shown for each constitution, and its source line
+    n = 0
+    for e, c in [(e, counts[e['t']]) for j in S.values() for e in j['titles'] if e['t'] in counts]:
+        if [e['n'], e['live']] != c:
+            print(f'{e["t"]}: {e["n"]} sections, {e["live"]} in force -> {c[0]}, {c[1]}')
+            e['n'], e['live'] = c
+            n += 1
+    for st, fix in fixes.items():
+        for f in ('src', 'law'):
+            if st not in left and fix.get(f) and S[st].get(f) != fix[f]:
+                S[st][f] = fix[f]
+                n += 1
+    if n:
+        put('data/states.js', top + dumps(S))
+    print(f'all: {total[0]} {verb}, {total[1]} already right, {total[2]} different; states.js: {n} {verb}')
 
 
 if __name__ == '__main__':

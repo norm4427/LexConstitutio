@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXVA-1"]=[["5297497","2021-06-01","Oklahoma State Medical Association v. Corbett","2021 OK 30",2,1,2,"23 Okla. Const. art. 25-A, § 1(B)."]];
