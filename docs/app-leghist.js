@@ -36,8 +36,22 @@
   const secCite = sid => { const [t, ...k] = sid.split('/'); return `${t} U.S.C. § ${k.join('/')}`; };
   const BILL = { hr: 'bills', s: 'bills', hjres: 'bills', sjres: 'bills', hconres: 'bills', sconres: 'bills', hres: 'bills', sres: 'bills' };
 
-  function links(id, L, D) {
+  // Resolve only exact law IDs in the same index used by the case and article pages.
+  // A title within an omnibus law must not supply the name of the entire law.
+  function actLinks(index) {
+    const links = new Map();
+    for (const [name, key, part] of index?.n || []) {
+      const pl = /^pl-(\d+-\d+)$/.exec(key), ch = /^(\d{4}-\d\d-\d\d)-ch(\d+[a-z]?)$/.exec(key);
+      const id = pl ? pl[1] : ch ? `${ch[1]} ch. ${ch[2]}` : '';
+      if (!id || (part && links.has(id))) continue;
+      links.set(id, `<a href="#/act/${encodeURIComponent(key)}">${part ? 'Act of Congress' : esc(name)} on Lex Constitutio</a>`);
+    }
+    return links;
+  }
+
+  function links(id, L, D, acts) {
     const m = /^(\d+)-(\d+)$/.exec(id), out = [];
+    if (acts.has(id)) out.push(acts.get(id));
     if (m && +m[1] >= 104) out.push(ext(`${GI}link/plaw/${m[1]}/public/${m[2]}?link-type=html`, 'Public law text'));
     const st = (D && D.stat && D.stat[0]) || L[2];
     if (D && D.pdf) out.push(ext(D.pdf, `${st || 'Statutes at Large'} (PDF)`));
@@ -51,7 +65,7 @@
     const s = b.cite + (b.sponsor ? `, sponsored by ${b.sponsor}` : '') + (b.intro ? `, introduced ${fmtDate(b.intro)}` : '') + (b.cosp ? ` (${fmt(b.cosp)} cosponsor${b.cosp === 1 ? '' : 's'})` : '');
     return /\.$/.test(s) ? s : s + '.';
   }
-  function lawBody(t, k, H, L, D) {
+  function lawBody(t, k, H, L, D, acts) {
     const id = L[0], am = (H.am || {})[id] || [];
     const b = D && D.bill;
     const crRow = c => { const y = +c[0].slice(0, 4); return `<li><b>${esc(fmtDate(c[0]))}</b> ${esc(c[1])}${y >= 1994 ? ` ${ext(`${GI}app/details/CREC-${c[0]}`, 'Record')}` : ''}</li>`; };
@@ -59,7 +73,7 @@
     const others = ((D && D.secs) || []).filter(s => s !== `${t}/${k}`), nOthers = D && D.nsecs ? D.nsecs - 1 : others.length;
     return `${am.length ? `<h4>What it changed in this section</h4>${am.map(n => `<blockquote class="lh-am">${esc(n)}</blockquote>`).join('')}` : L[3] ? `<p class="m2">Source credit: ${esc(L[3])}${/^\d+-\d+$/.test(id) ? ` of ${esc(plCite(id))}` : ''}</p>` : ''}
       ${D && D.title ? `<p class="lh-title">${esc(D.title)}</p>` : ''}
-      <p class="lh-links">${links(id, L, D).join(' · ') || '<span class="m">No GovInfo copy of this law yet.</span>'}</p>
+      <p class="lh-links">${links(id, L, D, acts).join(' · ') || '<span class="m">No GovInfo link available here.</span>'}</p>
       ${b ? `<h4>Bill</h4><p>${esc(billLine(b))}</p>` : ''}
       ${(b && b.committees && b.committees.length) || (D && D.committees && D.committees.length) ? `<p class="m2">Committees: ${esc(((b && b.committees && b.committees.length) ? b.committees : D.committees).join('; '))}</p>` : ''}
       ${D && D.reports && D.reports.length ? `<h4>Committee reports</h4><ul class="lh-list">${D.reports.map(repRow).join('')}</ul>` : ''}
@@ -75,19 +89,22 @@
     pane.innerHTML = '<p class="muted-line">Loading legislative history…</p>';
     loadSec(t, k).then(H => {
       const laws = (H.laws || []).slice().reverse();
-      return Promise.all(laws.map(L => loadLaw(L[0]))).then(Ds => render(pane, t, k, params, H, laws, Ds, cite));
+      const index = laws.length && !window.LEX_ACTS_OFF && C.loadData
+        ? C.loadData('act-names', 'ACT_NAMES').catch(() => null) : null;
+      return Promise.all([Promise.all(laws.map(L => loadLaw(L[0]))), index])
+        .then(([Ds, names]) => render(pane, t, k, params, H, laws, Ds, cite, actLinks(names)));
     }).catch(() => {
-      pane.innerHTML = `<h2>Legislative history</h2><p class="muted-line">No legislative history for ${esc(cite)} is on file yet. The public laws that enacted and amended it are listed on the History &amp; notes tab.</p>`;
+      pane.innerHTML = `<h2>Legislative history</h2><p class="muted-line">Could not load the legislative history for ${esc(cite)}. Check the source credit on the History &amp; notes tab.</p>`;
     });
   }
 
-  function render(pane, t, k, params, H, laws, Ds, cite) {
+  function render(pane, t, k, params, H, laws, Ds, cite, acts) {
     const open = params.get('law') || '';
     const nRec = Ds.filter(Boolean).length;
     pane.innerHTML = `<h2>Legislative history <small>${fmt(laws.length)} law${laws.length === 1 ? '' : 's'}</small></h2>
-      <p class="muted-line">The laws that enacted and amended ${esc(cite)}, newest first, as its source credits name them, with the bill, committee reports and Congressional Record dates GovInfo publishes for each. Bill details start with the 108th Congress (2003), committee reports and the Record with the 104th (1995).</p>
-      ${laws.length ? laws.map((L, i) => { const D = Ds[i], short = D && (D.short || [])[0]; return `<details class="usc-note lh-law" id="law-${esc(L[0].replace(/\W+/g, '-'))}"${open === L[0] || (!open && i === 0) ? ' open' : ''}><summary><span class="lh-pl">${esc(plCite(L[0]))}</span>${L[1] ? ` <span class="m">${esc(fmtDate(L[1]))}</span>` : ''}${short ? ` <span class="lh-short">${esc(short)}</span>` : ''}${L[2] ? ` <span class="m">${esc(L[2])}</span>` : ''}${(H.am || {})[L[0]] ? ' <span class="tag">amended</span>' : i === laws.length - 1 ? ' <span class="tag">enacted</span>' : ''}</summary><div>${lawBody(t, k, H, L, D)}</div></details>`; }).join('') : '<p class="muted-line">The source credit names no law.</p>'}
-      <p class="attrib">Public laws, Statutes at Large, bill status and bill text, committee reports and the Congressional Record: GovInfo (U.S. Government Publishing Office); bill summaries by the Congressional Research Service. Public domain.${nRec < laws.length ? ` ${fmt(laws.length - nRec)} of these laws have no GovInfo record on file yet.` : ''}</p>`;
+      <p class="muted-line">Laws named in the source credits for ${esc(cite)}, newest first, with the bill, committee reports and Congressional Record dates GovInfo publishes for each. Bill details start with the 108th Congress (2003), committee reports and the Record with the 104th (1995).</p>
+      ${laws.length ? laws.map((L, i) => { const D = Ds[i], short = D && (D.short || [])[0]; return `<details class="usc-note lh-law" id="law-${esc(L[0].replace(/\W+/g, '-'))}"${open === L[0] || (!open && i === 0) ? ' open' : ''}><summary><span class="lh-pl">${esc(plCite(L[0]))}</span>${L[1] ? ` <span class="m">${esc(fmtDate(L[1]))}</span>` : ''}${short ? ` <span class="lh-short">${esc(short)}</span>` : ''}${L[2] ? ` <span class="m">${esc(L[2])}</span>` : ''}${(H.am || {})[L[0]]?.length ? ' <span class="tag">amended</span>' : ''}</summary><div>${lawBody(t, k, H, L, D, acts)}</div></details>`; }).join('') : '<p class="muted-line">The source credit names no law.</p>'}
+      <p class="attrib">Public laws, Statutes at Large, bill status and bill text, committee reports and the Congressional Record: GovInfo (U.S. Government Publishing Office); bill summaries by the Congressional Research Service. Public domain.${acts.size ? ' Act links use Lex Constitutio’s index of names from the Code and common usage.' : ''}${nRec < laws.length ? ` ${fmt(laws.length - nRec)} of these laws have no GovInfo record available here.` : ''}</p>`;
     if (open) requestAnimationFrame(() => { const el = pane.querySelector(`#law-${CSS.escape(open.replace(/\W+/g, '-'))}`); if (el) el.scrollIntoView({ block: 'start' }); });
   }
 

@@ -56,11 +56,20 @@
     const ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), ms || 20000);
     return fetch(url, ctl ? { signal: ctl.signal } : {}).then(r => { clearTimeout(tm); if (!r.ok) throw new Error(r.status === 404 ? 'not found' : 'eCFR ' + r.status); return r; });
   }
-  const versions = (t, p) => once(`v:${t}/${p}`, () => getJSON(`${API}versions/title-${t}.json?part=${encodeURIComponent(p)}`).then(r => r.json()).then(J => J.content_versions || []));
+  const validDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+  const versions = (t, p) => once(`v:${t}/${p}`, () => getJSON(`${API}versions/title-${t}.json?part=${encodeURIComponent(p)}`).then(r => r.json()).then(J => {
+    if (!Array.isArray(J.content_versions) || !J.content_versions.length ||
+        J.content_versions.some(v => !v.identifier || !validDay(v.amendment_date || v.date))) throw new Error('incomplete');
+    return J.content_versions;
+  }));
   const ecfrTitles = () => once('titles', () => getJSON(`${API}titles.json`).then(r => r.json()).then(J => J.titles || []));
-  const latest = t => ecfrTitles().then(T => ((T.find(x => String(x.number) === String(t)) || {}).up_to_date_as_of) || today()).catch(() => today());
+  // A failed title lookup says nothing about how current this title is.
+  const latest = t => ecfrTitles().then(T => {
+    const d = T.find(x => String(x.number) === String(t))?.up_to_date_as_of;
+    return validDay(d) ? d : '';
+  }).catch(() => '');
   const fullText = (t, p, date, s) => once(`x:${t}/${p}/${date}/${s || ''}`, () => getJSON(`${API}full/${date}/title-${t}.xml?part=${encodeURIComponent(p)}${s ? '&section=' + encodeURIComponent(s) : ''}`, 60000).then(r => r.text()));
-  const ecfrOn = (t, p, date) => `https://www.ecfr.gov/on/${date}/title-${t}/part-${encodeURIComponent(p)}`;
+  const ecfrOn = (t, p, date) => `https://www.ecfr.gov/on/${date}/title-${encodeURIComponent(t)}/part-${encodeURIComponent(p)}`;
 
   /* changes grouped by the date they took effect (the eCFR's "amendment date"); the first version of each section is the
      text in force when the eCFR's history begins, with the date it was last amended before that */
@@ -87,7 +96,7 @@
   // amendment published but not yet in effect with a note ("Link to an amendment published at 89 FR 16380 ...") and
   // shows a section that amendment will add as a placeholder ("§ 50.20 xxx"): the notes go to out.pending, and a
   // placeholder is left out (the section doesn't exist yet on that date).
-  function sectionsOf(xml) {
+  function sectionsOf(xml, section) {
     const doc = new DOMParser().parseFromString(xml, 'text/xml');
     if (doc.getElementsByTagName('parsererror').length) throw new Error("The eCFR's answer couldn't be read");
     const out = [];
@@ -117,7 +126,12 @@
       if (/\bxxx\b/i.test(h) && !paras.length) continue;
       out.push({ id: d.getAttribute('N') || h, h, paras });
     }
-    return out;
+    // A changed XML layout or an ignored section filter must never turn into a mass deletion.
+    if (!divs.length || (section && !divs.some(d => d.getAttribute('N') === section))) throw new Error('incomplete');
+    if (!section) return out;
+    const selected = out.filter(x => x.id === section);
+    selected.pending = out.pending;
+    return selected;
   }
   // longest common subsequence over two token lists -> [['=', x] | ['-', x] | ['+', x]]
   function lcs(a, b) {
@@ -214,7 +228,12 @@
     const [idx, pend] = A.v[e[3]];
     const pick = s ? idx.filter(i => secOf(A, i)[0] === s) : idx;
     // pending-amendment notes are kept for the whole part, so a one-section comparison leaves them out
-    const mk = L => { const o = L.filter(Boolean).map(x => ({ id: x[0], h: x[1], paras: x[2] })); o.pending = s ? [] : pend; return o; };
+    const mk = L => {
+      if (L.some(x => !x || !Array.isArray(x[2]))) throw new Error('annual');
+      const o = L.map(x => ({ id: x[0], h: x[1], paras: x[2] }));
+      o.pending = s ? [] : pend;
+      return o;
+    };
     if (A.s) return Promise.resolve(mk(pick.map(i => A.s[i])));
     if (!s) return Promise.reject(new Error('big'));
     return Promise.all(pick.map(i => annChunk(t, p, A.c[i]).then(C => C[i]))).then(mk);
@@ -327,7 +346,7 @@
             <button class="btn btn-ghost">Compare</button></form>
           <div id="cfrh-diff"></div></div>
         <div class="cfrh-block" id="cfrh-editions"><h2>Annual editions, 1996 on</h2><p class="muted-line">Loading…</p></div>
-        <p class="attrib">Change history and dated text: the eCFR's version history (ecfr.gov, Office of the Federal Register; an editorial compilation, not the official edition), fetched when you open this page. Annual editions: the official Code of Federal Regulations on GovInfo (Office of the Federal Register and Government Publishing Office; public domain). Between two annual editions a part may have changed several times; between January 2017 and today the eCFR shows every change, but nothing here shows the text on a date before 2017 except the annual editions, each as of its one date.</p>
+        <p class="attrib">Change history and dated text: the eCFR's version history (ecfr.gov, Office of the Federal Register; an editorial compilation, not the official edition), fetched when you open this page. Annual editions: the official Code of Federal Regulations on GovInfo (Office of the Federal Register and Government Publishing Office; public domain). Between two annual editions a part may have changed several times; before January 2017 this page only compares the text as of each edition's revision date.</p>
       </section></div>`;
 
     /* 1. change history */
@@ -335,7 +354,8 @@
       const el = document.getElementById('cfrh-changes');
       if (!el || !still()) return;
       const { base, rows } = changes(vs);
-      const now = today();
+      const now = today(), lastChange = rows.find(r => r.d <= now);
+      const available = r => r.d >= FIRST && r.d <= now && (!up || r.d <= up);
       const draw = () => {
         const f = el.querySelector('[name=from]').value, tt = el.querySelector('[name=to]').value, any = el.querySelector('[name=all]').checked;
         const shown = rows.filter(r => (!f || r.d >= f) && (!tt || r.d <= tt) && (any || r.subst));
@@ -345,16 +365,17 @@
           const future = r.d > now;
           return `<li class="${future ? 'cfrh-future' : ''}"><div class="cfrh-when"><b>${future ? 'Takes effect' : 'Effective'} ${fd(r.d)}</b>${r.issue && r.issue !== r.d ? ` <span>posted to the eCFR ${fd(r.issue)}</span>` : ''}${r.subst ? '' : ' <span class="fr-chip end">editorial</span>'}${r.removed ? ` <span class="fr-chip end">${fmt(r.removed)} removed</span>` : ''}</div>
             <div class="m">${fmt(secs.length)} section${secs.length === 1 ? '' : 's'}: ${secs.slice(0, 10).map(s => /^\d/.test(s) ? `<a href="${partHref(t, p, s)}">§ ${esc(s)}</a>` : esc(s)).join(', ')}${secs.length > 10 ? `, and ${fmt(secs.length - 10)} more` : ''}</div>
-            <div class="m">${r.d > FIRST && !future ? `<a href="${histHref(t, p, { a: dayBefore(r.d), b: r.d <= up ? r.d : up, s: secs.length === 1 && /^\d/.test(secs[0]) ? secs[0] : '' })}" data-cmp>Compare with the day before</a> · ` : ''}<a href="${ecfrOn(t, p, r.d <= up ? r.d : up)}" target="_blank" rel="noopener">This version on ecfr.gov ↗</a></div></li>`;
+            ${available(r) ? `<div class="m">${r.d > FIRST ? `<a href="${histHref(t, p, { a: dayBefore(r.d), b: r.d, s: secs.length === 1 && !r.removed && /^\d/.test(secs[0]) ? secs[0] : '' })}" data-cmp>Compare with the day before</a> · ` : ''}<a href="${ecfrOn(t, p, r.d)}" target="_blank" rel="noopener">This date on ecfr.gov ↗</a></div>`
+              : `<div class="m">${r.d < FIRST ? 'Before the start of dated eCFR text.' : 'Beyond the available dated text.'} <a href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Rulemaking history</a></div>`}</li>`;
         }).join('') || '<li class="muted-line">No change matches these filters.</li>';
         el.querySelector('.cfrh-count').textContent = `${fmt(shown.length)} of ${fmt(rows.length)} change dates`;
         list.querySelectorAll('[data-cmp]').forEach(a => a.addEventListener('click', () => setTimeout(() => document.getElementById('cfrh-compare')?.scrollIntoView(), 50)));
       };
       const fut = rows.filter(r => r.d > now);
       el.innerHTML = `<h2>Changes since January 2017</h2>
-        <p class="muted-line">${rows.length ? `The eCFR records ${fmt(rows.length)} date${rows.length === 1 ? '' : 's'} on which this part changed since its history began on January 3, 2017${rows[0] ? `, most recently effective ${fd(rows.find(r => r.d <= now)?.d || rows[0].d)}` : ''}.` : 'The eCFR records no change to this part since its history began on January 3, 2017.'}
-        ${base.secs.size ? ` Before then, only the latest change to each section is recorded: the text in force on January 3, 2017 was last amended ${base.last ? 'on or before ' + fd(base.last) : 'earlier'}.` : ''} The eCFR is current to ${fd(up)}.</p>
-        ${fut.length ? `<p class="code-hold">${fmt(fut.length)} change${fut.length === 1 ? ' has' : 's have'} been published but ${fut.length === 1 ? 'does' : 'do'} not take effect until ${fd(fut[fut.length - 1].d)}${fut.length > 1 ? ' or later' : ''}. The text on the part's page does not include ${fut.length === 1 ? 'it' : 'them'}.</p>` : ''}
+        <p class="muted-line">${rows.length ? `The eCFR records ${fmt(rows.length)} date${rows.length === 1 ? '' : 's'} in this part’s change history${lastChange ? `, most recently effective ${fd(lastChange.d)}` : ''}.` : 'The eCFR records no change to this part since its history began on January 3, 2017.'}
+        ${base.secs.size ? ` Before then, only the latest change to each section is recorded: the text in force on January 3, 2017 was last amended ${base.last ? 'on or before ' + fd(base.last) : 'earlier'}.` : ''} ${up ? `The eCFR lists this title as current to ${fd(up)}.` : 'The eCFR’s update date for this title is unavailable.'}</p>
+        ${fut.length ? `<p class="code-hold">${fmt(fut.length)} change${fut.length === 1 ? ' has' : 's have'} been published but ${fut.length === 1 ? 'does' : 'do'} not take effect until ${fd(fut[fut.length - 1].d)}${fut.length > 1 ? ' or later' : ''}. Check the Federal Register for later changes to these dates.</p>` : ''}
         <form class="code-tools cfrh-filter" onsubmit="return false">
           <label>Effective from <input type="date" class="input" name="from" value="${esc(from)}"></label>
           <label>to <input type="date" class="input" name="to" value="${esc(to)}"></label>
@@ -371,22 +392,28 @@
       draw();
       const form = document.getElementById('cfrh-form');
       if (form) {
-        const { a, b } = form.elements, last = rows.find(r => r.d <= up && r.d > FIRST);
-        a.max = b.max = up;
-        if (!b.value) b.value = up;
+        const { a, b } = form.elements, last = rows.find(r => available(r) && r.d > FIRST);
+        a.max = b.max = up && up < now ? up : now;
+        if (!b.value) b.value = up ? b.max : last ? last.d : '';
         if (!a.value) a.value = last ? dayBefore(last.d) : FIRST;
       }
     }).catch(e => {
       const el = document.getElementById('cfrh-changes');
-      if (el && still()) el.innerHTML = `<h2>Changes since January 2017</h2><p class="muted-line">${e.message === 'not found' ? "The eCFR has no history for this part (it may have been added or renumbered recently)." : "Couldn't reach the eCFR just now."} <a href="https://www.ecfr.gov/recent-changes?search%5Btitle%5D=${esc(t)}" target="_blank" rel="noopener">Recent changes on ecfr.gov ↗</a></p>`;
+      if (el && still()) el.innerHTML = `<h2>Changes since January 2017</h2><p class="muted-line">${e.message === 'not found' ? "The eCFR has no history for this part (it may have been added or renumbered recently)." : e.message === 'incomplete' ? "The eCFR returned no usable change history for this part." : "Couldn't reach the eCFR just now."} <a href="https://www.ecfr.gov/recent-changes?search%5Btitle%5D=${esc(t)}" target="_blank" rel="noopener">Recent changes on ecfr.gov ↗</a></p>`;
     });
 
     /* 2. compare: two eCFR dates (2017 on), or an annual edition (1996 to 2016) with another edition or an eCFR date */
     const frLink = x => esc(x).replace(/(\d+) FR (\d+)/, (m, v, pg) => `<a href="https://www.govinfo.gov/link/fr/${v}/${pg}" target="_blank" rel="noopener">${m}</a>`);
     const lab = { added: 'Added', removed: 'Removed', changed: 'Changed' };
+    const markText = (paras, tag) => paras.slice(0, 40).map(x => `<p class="cfrh-${tag}"><${tag}>${esc(x)}</${tag}></p>`).join('') +
+      (paras.length > 40 ? `<p class="cfrh-same">See the source for ${fmt(paras.length - 40)} more paragraphs.</p>` : '');
     // la, lb: how each side is named ("January 3, 2017", "the 2009 edition (as of July 1, 2009)")
     function show(out, SA, SB, la, lb, s, ext, pre) {
       if (!still()) return;
+      if (!SA.length && !SB.length) {
+        out.innerHTML = `${pre || ''}<p class="code-status">Neither version contains readable text for ${s ? '§ ' + esc(s) : 'this part'}. Check the two sources for a different number or a missing section. ${ext}</p>`;
+        return;
+      }
       const { rows, same, pending } = compare(SA, SB);
       const nh = l => /^the /.test(l) ? 'T' + l.slice(1) + ' notes' : `On ${l} the eCFR noted`;
       const note = (l, xs) => xs.length ? `<p class="code-hold">${nh(l)} ${xs.length === 1 ? 'an amendment' : 'amendments'} not yet in effect: ${xs.map(x => frLink(x.replace(/^Link to an? /i, '').replace(/\.$/, ''))).join('; ')}.</p>` : '';
@@ -394,20 +421,31 @@
         ${note(la, pending[0])}${note(lb, pending[1])}
         ${rows.map(r => `<div class="cfrh-sec cfrh-${r.k}"><h3><span class="fr-chip ${r.k === 'changed' ? 'final' : 'end'}">${lab[r.k]}</span> ${esc((r.y || r.x).h || r.id)}</h3>
           ${r.k === 'changed' ? (r.x.h !== r.y.h ? `<p class="cfrh-head">Heading: ${wordDiff(r.x.h, r.y.h)}</p>` : '') + paraDiff(r.x.paras, r.y.paras)
-            : r.k === 'added' ? r.y.paras.slice(0, 40).map(x => `<p class="cfrh-ins"><ins>${esc(x)}</ins></p>`).join('') + (r.y.paras.length > 40 ? `<p class="cfrh-same">and ${fmt(r.y.paras.length - 40)} more paragraphs</p>` : '')
-            : `<p class="muted-line">Not in the part ${/^the /.test(lb) ? 'in' : 'on'} ${lb}.</p>`}</div>`).join('')}
-        <p class="attrib">Tables are compared row by row; figures and formulas appear only on ecfr.gov and in the editions' PDFs on GovInfo.</p>`;
+            : r.k === 'added' ? markText(r.y.paras, 'ins') : markText(r.x.paras, 'del')}</div>`).join('')}
+        <p class="attrib">Sections are matched by number. An addition or removal may reflect renumbering. Tables are compared row by row; figures and formulas appear only on ecfr.gov and in the editions' PDFs on GovInfo.</p>`;
     }
-    const failText = (e, s) => e.message === 'big' ? '<p class="code-status">This part has too many sections to compare whole in the browser. Type a section number and compare again.</p>'
+    const failText = (e, s) => e.message === 'incomplete' ? '<p class="code-status">The eCFR did not return the expected sections. Check the dated text on ecfr.gov.</p>'
+      : e.message === 'big' ? '<p class="code-status">This part has too many sections to compare whole in the browser. Type a section number and compare again.</p>'
       : e.message === 'noann' ? `<p class="code-status">The text of this part's annual editions before 2017 isn't on this site yet. The eCFR has dated text from January 3, 2017 on; for earlier years, use the editions' PDFs below.</p>`
       : e.message === 'before' ? `<p class="code-status">The earliest annual edition of this part on this site is later than that date. Pick a later date or an edition from the list.</p>`
       : e.message === 'annual' ? `<p class="code-status">Couldn't load the annual edition's text just now. Try again, or use the edition's PDF below.</p>`
       : `<p class="code-status">${e.message === 'not found' ? `The eCFR has no text for ${s ? '§ ' + esc(s) : 'this part'} on one of those dates.` : "Couldn't get the text from the eCFR just now. Try again, or use ecfr.gov's own comparison."}</p>`;
-    const giPart = e => { const v = e[2][0]; return `${GI}app/details/${pkg(t, e[0], v)}/${pkg(t, e[0], v)}-part${encodeURIComponent(p)}`; };
+    const editionLinks = e => e[2].map(v => {
+      const id = pkg(t, e[0], v);
+      return `<a href="${esc(GI + 'app/details/' + id + '/' + id + '-part' + encodeURIComponent(p))}" target="_blank" rel="noopener">${esc(e[0])} edition${e[2].length > 1 ? ', vol. ' + esc(v) : ''} on GovInfo ↗</a>`;
+    }).join(' · ');
+    const datedLink = d => `<a href="${ecfrOn(t, p, d)}" target="_blank" rel="noopener">${fd(d)} on ecfr.gov ↗</a>`;
     const runCompare = (a, b, s) => {
-      const out = document.getElementById('cfrh-diff');
-      if (!out) return;
+      const target = document.getElementById('cfrh-diff');
+      if (!target) return;
+      // A slower earlier request must not overwrite the comparison named in the URL.
+      const out = document.createElement('div');
+      target.replaceChildren(out);
       if (!a || !b) { out.innerHTML = ''; return; }
+      if (!validDay(a) || !validDay(b) || a > today() || b > today()) {
+        out.innerHTML = '<p class="code-status">Choose two valid dates through today.</p>';
+        return;
+      }
       if (a > b) [a, b] = [b, a];
       if (a >= FIRST) {
         out.innerHTML = '<p class="muted-line">Fetching both versions from the eCFR…</p>';
@@ -419,7 +457,7 @@
         }).then(([xa, xb]) => {
           if (!still()) return;
           if (xa.length + xb.length > 9e6) { out.innerHTML = `<p class="code-status">This part is too long to compare whole in the browser. Type a section number and compare again.</p>`; return; }
-          show(out, sectionsOf(xa), sectionsOf(xb), fd(a), fd(b), s, `<a href="https://www.ecfr.gov/compare/${esc(b)}/to/${esc(a)}/title-${esc(t)}/${s ? 'section-' + encodeURIComponent(s) : 'part-' + encodeURIComponent(p)}" target="_blank" rel="noopener">The same comparison on ecfr.gov ↗</a>`);
+          show(out, sectionsOf(xa, s), sectionsOf(xb, s), fd(a), fd(b), s, `${datedLink(a)} · ${datedLink(b)} · <a href="https://www.ecfr.gov/compare/${esc(b)}/to/${esc(a)}/title-${esc(t)}/${s ? 'section-' + encodeURIComponent(s) : 'part-' + encodeURIComponent(p)}" target="_blank" rel="noopener">The same comparison on ecfr.gov ↗</a>`);
         }).catch(e => { if (still()) out.innerHTML = failText(e, s); });
         return;
       }
@@ -434,7 +472,7 @@
         const la = edLabel(ea), lb = eb ? edLabel(eb) : fd(b);
         const gap = (d, e) => e && d !== e[1] ? `<p class="code-hold">No text is dated ${fd(d)}: the nearest earlier annual edition is ${edLabel(e)}. The part may have changed between those dates.</p>` : '';
         const pre = gap(a, ea) + (eb ? gap(b, eb) : '') + `<p class="muted-line">An annual edition shows the part on one date a year, so a change made and undone between two editions doesn't appear.${eb ? '' : ' The annual edition is the official printed text and the eCFR an editorial compilation; a difference in punctuation or a table\'s layout may not be a change in the rule.'} Dashes and quotation marks are compared as plain characters.</p>`;
-        const ext = [ea, eb].filter(Boolean).map(e => `<a href="${giPart(e)}" target="_blank" rel="noopener">The ${esc(e[0])} edition on GovInfo ↗</a>`).join(' · ');
+        const ext = `${editionLinks(ea)} · ${eb ? editionLinks(eb) : datedLink(b)}`;
         // a long part, both sides annual, whole part: the sections that differ, each linked to its own comparison
         if (!A.s && !s) {
           if (!eb) throw new Error('big');
@@ -458,10 +496,10 @@
           // an edition against the eCFR: the same size limits as two eCFR dates
           return versions(t, p).then(vs => new Set(vs.map(v => v.identifier)).size).catch(() => 0).then(n => {
             if (n > BIG) throw new Error('big');
-            return Promise.all([annSections(t, p, A, ea, s), fullText(t, p, b, s).then(sectionsOf)]);
+            return Promise.all([annSections(t, p, A, ea, s), fullText(t, p, b, s).then(xml => sectionsOf(xml, s))]);
           }).then(([SA, SB]) => show(out, normSecs(SA), normSecs(SB), la, lb, s, ext, pre));
         }
-        return Promise.all([annSections(t, p, A, ea, s), eb ? annSections(t, p, A, eb, s) : fullText(t, p, b, s).then(sectionsOf)])
+        return Promise.all([annSections(t, p, A, ea, s), eb ? annSections(t, p, A, eb, s) : fullText(t, p, b, s).then(xml => sectionsOf(xml, s))])
           .then(([SA, SB]) => show(out, normSecs(SA), normSecs(SB), la, lb, s, ext, pre));
       }).catch(e => { if (still()) out.innerHTML = failText(e, s); });
     };
