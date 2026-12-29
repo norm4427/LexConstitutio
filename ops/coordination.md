@@ -6,8 +6,10 @@ in pull requests, and anything a later session needs goes in `HANDOFF.md` or `PL
 
 ## Before posting
 
-Check which Slack workspace you are connected to. The owner has another one for a different project, with other people in it. If you
-can't see a channel named for Lex Constitutio, you are in the wrong workspace: post nothing, and follow "Without Slack" below.
+Check which Slack workspace you are connected to. The owner has another one for a different project, with other people in it, and an
+agent may have a Slack connection to each, with the same tools under different names. Use only the connection whose channel list has
+#lex-constitutio, for reading and for posting. If none has it, post nothing and follow "Without Slack" below. Sessions started before a
+connection was added may not see it.
 
 ## The routine
 
