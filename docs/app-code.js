@@ -730,7 +730,7 @@
     const enacted = hist.length && !HL ? hist[0] : null, lastAm = HL ? (hist[hist.length - 1] || null) : hist.length > 1 ? hist[hist.length - 1] : null;
     const ncite = cnt[0] + cnt[1];
     const notesN = (s.notes || []).length, xN = (s.xo || []).length + (s.xn || []).length + (s.xi || []).length;
-    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ...(s._st ? [['state-decisions', `State court decisions <small>${fmt(s._st.n)}</small>`]] : []), ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : []), ...(s._sregs ? [['regs', `Regulations <small>${fmt(s._sregs[1].length)}</small>`]] : []), ...(s._hist ? [['versions', 'Earlier versions'], ['leghist', 'Legislative history']] : [])];
+    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ...(s._st ? [['state-decisions', `State court decisions <small>${fmt(s._st.n)}</small>`]] : []), ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : []), ...(s._sregs ? [['regs', `Regulations <small>${fmt(s._sregs[1].length)}</small>`]] : []), ...(s._hist ? [['versions', 'Earlier versions'], ['leghist', 'Legislative history']] : []), ...(tab === 'enacted' && !J && !cr ? [['enacted', 'As enacted']] : [])];
     const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
     const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
@@ -812,6 +812,15 @@
         chLabel: `${cite(t, k)} ${s.h || ''}`.trim(), title: J ? `${J.short}, ${tlab(J, t)}` : `Title ${t.replace(/a$/, ' App.')}, U.S. Code`, cite: cite(t, k), href: kk => secHref(t, kk) });
     }
     const pane = document.getElementById('code-pane');
+    // the words Congress first enacted (app-usc-enacted.js): the tab appears where they are on file
+    if (!J && !cr && !window.LEX_ACTS_OFF) {
+      const en = C.loadScriptOnce('app-usc-enacted.js').then(() => window.LexUSCEnacted);
+      if (tab === 'enacted') return en.then(E => { if (pane.isConnected) return E.mount(pane, t, k, s, params, cite(t, k)); }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
+      en.then(E => E.has(t, k)).then(y => {
+        const row = y && pane.isConnected && app.querySelector('.code-tabs');
+        if (row) row.insertAdjacentHTML('beforeend', `<a role="tab" aria-selected="false" href="${secHref(t, k, sub, 'enacted')}">As enacted</a>`);
+      }).catch(() => {});
+    }
     if (tab === 'citing' || tab === 'notes-of-decisions') return paneCites(pane, t, k, s, cnt, tab, params);
     if (tab === 'history') {
       if (!jur(t) && !window.LexActs) acts().then(() => { if (pane.isConnected) paneHistory(pane, t, k, s); }).catch(() => {});
