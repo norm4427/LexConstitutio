@@ -1,0 +1,37 @@
+# Posts a few events to the Lex Constitutio Slack channel (what and why: ops/coordination.md).
+# Needs the repository secret SLACK_WEBHOOK_URL (a Slack incoming webhook). Without it every run ends quietly, posting nothing.
+# pull_request_target, so that a pull request with merge conflicts is announced too. It can read the secret, so this workflow must
+# only ever check out main, never the pull request's own code.
+name: Slack updates
+on:
+  pull_request_target:
+    types: [opened, ready_for_review, closed]
+  workflow_run:   # other jobs' failures are in the daily summary
+    workflows: [Publish the site, Site data to R2, Supreme Court refresh, Circuit courts refresh]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  post:
+    if: >-
+      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'workflow_run' || contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: scripts/slack_events.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/slack_events.py
