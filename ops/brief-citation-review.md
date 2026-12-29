@@ -21,7 +21,7 @@ Run from the repository root with Node. To compare two revisions, run the same t
 ```sh
 node tests/briefcheck-integrity.cjs --audit
 node tests/briefcheck-more.cjs
-node tests/brief-table.cjs
+node tests/brief-table.cjs --audit
 node tests/article-writer.cjs
 node tests/style-rules.cjs
 ```
@@ -39,6 +39,14 @@ The audit reads all six files in `docs/data/circuit-cites/` produced by `scripts
 For a direct comparison, run the pinned unitedstates/citation browser bundle against the 11 section fixtures with `Citation.find(text, {types: 'usc'})`, comparing the ordered title/section pairs. Six outputs matched exactly. Three included the desired section plus possible endpoints, one accepted an unsupported suffix and one returned the endpoints of a range Lex deliberately leaves unresolved. The test scores suitability for a direct link, not general parsing quality.
 
 Local Chromium 92 at 390 and 1280 pixels, light and dark, exercised the live checker code with two pasted examples per setting. Checks covered the shared page warning, mixed pin outcomes, section link, unresolved quotations and a failed CFR lookup. No page overflow. A test-only Object.hasOwn shim was needed for the existing research trail in this older browser. The sparse checkout lacked some auxiliary data including title lists and precedent shards. Remote requests were disabled, so this did not verify hosted text or the deployed site.
+
+## Supreme Court citations shared across dockets
+
+A final replay against the [official term inventory](coverage-comparison.md) distinguished matching a catalog row by docket and date from looking up a pasted citation alone. Six of the 529 printed reporter citations point to more than one eligible Lex record. For example, 600 U.S. 181 indexes both the Harvard and UNC admissions cases. A single-value map kept whichever row came last. Another citation, 608 U.S 278, lacked the final reporter period and went unrecognized.
+
+The first pass now holds all 26 shared keys across the eligible U.S. and S. Ct. indexes for review when pasted without a name. The existing builder's intentional secondary records marked `sp` remain excluded from citation-only lookup. Shared pages still bound page intervals. Only an exact unique caption among the candidates can select one in the table. Verification of pins and quotations remains conservative. The overruling lookup cannot fall back from a case ID to another docket's shared page. A later bare cite is evaluated independently of an earlier named occurrence.
+
+`node tests/brief-table.cjs` checks all 26 collisions and replays each printed citation. On the corrected catalog, before this final change 522 unique printed citations resolved, six were silently selected from shared keys and one was missed. Afterward 523 unique records resolve and six prompts offer the possible decisions. The optional `--audit` also returned the correct indexed ID on all 29,430 eligible singleton keys. Browser checks at both widths in both themes confirmed that a named Greer resolves, a later bare citation offers both dockets and the admissions cases are shown as alternatives. This exercises retrieval against the index. It does not decide which companion opinion supplies a holding.
 
 ## Remaining work
 

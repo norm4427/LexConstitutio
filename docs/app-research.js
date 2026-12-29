@@ -34,15 +34,20 @@
   let CI = null;
   function caseIndex(ix) {
     if (CI) return CI;
-    const byId = new Map(), byCite = new Map(), vol = new Map(), key = new Map();
+    const byId = new Map(), byCite = new Map(), shared = new Map(), vol = new Map(), key = new Map();
     const sig = w => w.replace(/[^a-z0-9]/g, '');
     const STOP = new Set(['the', 'of', 'in', 're', 'ex', 'rel', 'a', 'an', 'and', 'et', 'al']);
     const first = party => { for (const w of party.toLowerCase().replace(/’/g, "'").split(/\s+/)) { const s = sig(w.replace(/'s$/, '')); if (s && !STOP.has(s)) return s; } return ''; };
     for (const e of ix.n) {
       const [id, name] = e;
       byId.set(id, e);
-      for (const cit of e[8] ? [] : [e[2], e[7]]) if (cit) {   // 142 S. Ct. 2228 and 597 U.S. 215; e[8]: its citation alone means another case on the page
-        byCite.set(cit.replace(/\s+/g, ' '), e);
+      for (const cit of e[8] ? [] : [e[2], e[7] === e[2] ? null : e[7]]) if (cit) {   // 142 S. Ct. 2228 and 597 U.S. 215; e[8]: its citation alone means another case on the page
+        // Companion dockets can share a reporter page. Keep these starts
+        // as boundaries, but never let the last row decide a bare citation.
+        const code = cit.replace(/\s+/g, ' '), previous = byCite.get(code);
+        if (shared.has(code)) shared.get(code).push(e);
+        else if (previous) { shared.set(code, [previous, e]); byCite.delete(code); }
+        else byCite.set(code, e);
         const m = /^(\d+) U\.S\. (\d+)$/.exec(cit);
         if (m) { const v = +m[1]; if (!vol.has(v)) vol.set(v, []); vol.get(v).push([+m[2], e]); }
       }
@@ -53,7 +58,7 @@
       }
     }
     for (const l of vol.values()) l.sort((a, b) => a[0] - b[0]);
-    CI = { byId, byCite, vol, key, first };
+    CI = { byId, byCite, shared, vol, key, first };
     return CI;
   }
 
@@ -61,9 +66,9 @@
   const WORD = String.raw`[A-Z][A-Za-z0-9'’.&\-]*`;
   const CONN = String.raw`(?:of|the|and|for|&|ex|rel\.|de|del|la|on|in|to|at)`;
   const NAME_RX = new RegExp(String.raw`((?:In re |Ex parte )?${WORD}(?:\s+(?:${WORD}|${CONN}))*?)\s+v\.\s+(${WORD}(?:\s+(?:${WORD}|${CONN})){0,7}?)(?=,|\s*\(|;|\.\s|\s*$|\s+(?:at|and then)\b)`, 'g');
-  const CITE_RX = /\b(\d{1,3})\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+(\d{1,4})\b/g;
+  const CITE_RX = /\b(\d{1,3})\s+U\.\s?S\.?(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+(\d{1,4})\b/g;
   const SCT_RX = /\b(\d{1,3})\s+S\.\s?Ct\.\s+(\d{1,4})\b/g;
-  const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.,?\s+at\s+(\d{1,4})\b/g;
+  const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.?,?\s+at\s+(\d{1,4})\b/g;
   const OTHER_RX = /\b\d{1,3}\s+(?:L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?(?:2d|3d|4th|Supp\.(?:\s?[23]d)?))?|F\.\s?App'x|A\.(?:2d|3d)?|N\.E\.(?:2d|3d)?|N\.W\.(?:2d)?|P\.(?:2d|3d)?|S\.E\.(?:2d)?|S\.W\.(?:2d|3d)?|So\.\s?(?:2d|3d)?|Cal\.\s?(?:Rptr\.|App\.)?[^\s,]*|Wall\.|Cranch|How\.|Pet\.|Wheat\.|Dall\.)\s+\d{1,4}\b/g;
 
   // Well-known short names, matched strictly: [short, full-name prefix, decision year, optional context the text must also contain]
@@ -104,14 +109,15 @@
       const f = found.get(e[0]) || { e, n: 0, how: new Set(), warn: null, snip };
       f.n++; f.how.add(how); if (warn && !f.warn) f.warn = warn; found.set(e[0], f);
     };
+    const conflict = (shown, cands) => unmatched.push({ shown, why: 'Several Supreme Court records share this page. Check the case name and docket.', cands });
     const usedCite = new Set();   // reporter cites tied to a case name (so they are not counted twice)
     const norm = s => s.replace(/\s+/g, ' ').trim();
     const citeAt = (s, from) => {   // a reporter cite right after a case name: ", 410 U.S. 113" / ", 597 U. S. 215 (2022)"
       const tail = s.slice(from, from + 60);
-      const m = /^[\s,]*(?:\d{1,3}\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+\d{1,4}|\d{1,3}\s+S\.\s?Ct\.\s+\d{1,4})/.exec(tail);
+      const m = /^[\s,]*(?:\d{1,3}\s+U\.\s?S\.?(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+\d{1,4}|\d{1,3}\s+S\.\s?Ct\.\s+\d{1,4})/.exec(tail);
       return m ? { raw: norm(m[0].replace(/^[\s,]+/, '')), end: from + m[0].length } : null;
     };
-    const citeKey = raw => { const m = /^(\d+)\s+U\.\s?S\.(?:\s*\([^)]*\))?\s+(\d+)$/.exec(raw); if (m) return m[1] + ' U.S. ' + m[2]; const n = /^(\d+)\s+S\.\s?Ct\.\s+(\d+)$/.exec(raw); return n ? n[1] + ' S. Ct. ' + n[2] : null; };
+    const citeKey = raw => { const m = /^(\d+)\s+U\.\s?S\.?(?:\s*\([^)]*\))?\s+(\d+)$/.exec(raw); if (m) return m[1] + ' U.S. ' + m[2]; const n = /^(\d+)\s+S\.\s?Ct\.\s+(\d+)$/.exec(raw); return n ? n[1] + ' S. Ct. ' + n[2] : null; };
     // 1) names ("Roe v. Wade"), with the reporter cite that follows them when there is one
     for (const m of text.matchAll(NAME_RX)) {
       let p1 = m[1].replace(SIGNALS, '').trim(), p2 = m[2].trim().replace(/[.,]+$/, '');
@@ -126,7 +132,14 @@
       const shown = norm(p1 + ' v. ' + p2);
       if (cite) {
         const ck = citeKey(cite.raw), e = ck && I.byCite.get(ck);
-        usedCite.add(cite.raw);
+        usedCite.add(cite.end);
+        const shared = I.shared.get(ck);
+        if (shared) {
+          const named = shared.filter(x => norm(x[1]).toLowerCase() === shown.toLowerCase());
+          if (named.length === 1) put(named[0], 'cite');
+          else conflict(shown + ', ' + cite.raw, shared);
+          continue;
+        }
         if (e) {
           const name = e[1].toLowerCase();
           const ok = cands.includes(e) || I.first(e[1].split(/\s+v\.\s+/)[0]) === I.first(p1) || I.first(e[1].split(/\s+v\.\s+/)[1] || '') === I.first(p2);
@@ -142,9 +155,10 @@
     }
     // 2) bare reporter cites (U.S. and S. Ct.) not tied to a name above
     for (const rx of [CITE_RX, SCT_RX]) for (const m of text.matchAll(rx)) {
-      const raw = norm(m[0]); if (usedCite.has(raw)) continue;
+      const raw = norm(m[0]); if (usedCite.has(m.index + m[0].length)) continue;
       const ck = citeKey(raw), e = ck && I.byCite.get(ck);
-      if (e) put(e, 'cite'); else if (rx === CITE_RX) unmatched.push({ shown: raw, why: 'Citation not in the Supreme Court cases on this site (slip opinion or not indexed).', cands: [] });
+      if (I.shared.has(ck)) conflict(raw, I.shared.get(ck));
+      else if (e) put(e, 'cite'); else if (rx === CITE_RX) unmatched.push({ shown: raw, why: 'Citation not in the Supreme Court cases on this site (slip opinion or not indexed).', cands: [] });
     }
     // A page estimate alone cannot identify a case for a table of authorities.
     // Require an earlier full cite, a unique start and a later boundary.
@@ -189,7 +203,7 @@
 
   function statusOf(id, cite, OV, ctr) {
     const out = [];
-    for (const p of (OV.byId.get(id) || OV.byCite.get(cite) || [])) out.push({ kind: p.p ? 'part' : 'over', by: p.g, year: p.g[3] || p.y, v: p.v, via: p.via });
+    for (const p of (OV.byId.get(id) || (CI.byCite.get(cite)?.[0] === id && OV.byCite.get(cite)) || [])) out.push({ kind: p.p ? 'part' : 'over', by: p.g, year: p.g[3] || p.y, v: p.v, via: p.via });
     const c = ctr && (ctr.c ? ctr.c[id] : ctr[id]);
     return { over: out, citator: c || null };
   }

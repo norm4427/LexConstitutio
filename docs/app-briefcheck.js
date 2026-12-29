@@ -30,7 +30,7 @@
     return e < pin ? e + p : e;
   }
   // Keep a parallel reporter's volume out of the pinpoint. A sentence-ending period is fine.
-  const US = /\b(\d{1,3})\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?(?:\s+(\d{1,4})\b(?:,\s*(\d{1,4})\b(?!\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.|F\.)))?|,?\s+at\s+(\d{1,4})\b)(?:\s*[–—-]\s*(\d{1,4})\b)?/g;
+  const US = /\b(\d{1,3})\s+U\.\s?S\.?(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?(?:\s+(\d{1,4})\b(?:,\s*(\d{1,4})\b(?!\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.|F\.)))?|,?\s+at\s+(\d{1,4})\b)(?:\s*[–—-]\s*(\d{1,4})\b)?/g;
   // In document order, use earlier full citations only. An unambiguous short form can carry an Id.
   // With several candidates a page must lie strictly between indexed case starts.
   function usCites(text, I) {
