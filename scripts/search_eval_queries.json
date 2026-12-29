@@ -107,7 +107,7 @@
     {"q": "pentagon papers", "want": [["case", "New York Times.*United States", "403 U\\.S\\."]], "tag": "nickname"},
     {"q": "pentagon papers case", "want": [["case", "New York Times.*United States", "403 U\\.S\\."]], "tag": "nickname"},
     {"q": "insular cases", "want": [["case", "Downes v\\. Bidwell|De Lima v\\. Bidwell|Balzac v\\. Porto Rico"]], "tag": "nickname"},
-    {"q": "civil rights cases", "want": [["case", "^Civil Rights Cases", "109 U\\.S\\."]], "tag": "nickname"},
+    {"q": "civil rights cases", "want": [["case", "^(?:The )?Civil Rights Cases", "109 U\\.S\\."]], "tag": "nickname"},
     {"q": "legal tender cases", "want": [["case", "Knox v\\. Lee|Juilliard v\\. Greenman"]], "tag": "nickname"},
     {"q": "sick chicken case", "want": [["case", "Schechter Poultry"]], "tag": "nickname"},
     {"q": "flag salute case", "want": [["case", "Barnette|Gobitis"]], "tag": "nickname"},

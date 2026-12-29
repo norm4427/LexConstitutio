@@ -1,6 +1,6 @@
 # Brief checker and citation resolution
 
-Review of [Lex 6bfed5a](https://github.com/norm4427/LexConstitutio/tree/6bfed5aa63141902dbb294a711e36bb88ecb5b60) on December 29, 2026. The changes cover the second and third passes at `#/check`. The first pass in `docs/app-research.js` builds a table of possible authorities. It can still suggest a case from a short citation alone. Verification now reports the uncertainty separately.
+Review of [Lex 6bfed5a](https://github.com/norm4427/LexConstitutio/tree/6bfed5aa63141902dbb294a711e36bb88ecb5b60) on December 29, 2026. At `#/check`, `docs/app-research.js` now requires an earlier full U.S. citation and a unique bounded page interval before an inferred pinpoint enters the table or exports. A short form alone stays unmatched with a possible candidate when available. Independent name and nickname matches remain possible. Eight targeted table checks improved from 3 to 8 passing. The second and third passes verify the references and quotations.
 
 ## What changed and why
 
@@ -21,6 +21,7 @@ Run from the repository root with Node. To compare two revisions, run the same t
 ```sh
 node tests/briefcheck-integrity.cjs --audit
 node tests/briefcheck-more.cjs
+node tests/brief-table.cjs
 node tests/article-writer.cjs
 node tests/style-rules.cjs
 ```

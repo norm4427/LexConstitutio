@@ -63,7 +63,7 @@
   const NAME_RX = new RegExp(String.raw`((?:In re |Ex parte )?${WORD}(?:\s+(?:${WORD}|${CONN}))*?)\s+v\.\s+(${WORD}(?:\s+(?:${WORD}|${CONN})){0,7}?)(?=,|\s*\(|;|\.\s|\s*$|\s+(?:at|and then)\b)`, 'g');
   const CITE_RX = /\b(\d{1,3})\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+(\d{1,4})\b/g;
   const SCT_RX = /\b(\d{1,3})\s+S\.\s?Ct\.\s+(\d{1,4})\b/g;
-  const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.\s+at\s+(\d{1,4})\b/g;
+  const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.,?\s+at\s+(\d{1,4})\b/g;
   const OTHER_RX = /\b\d{1,3}\s+(?:L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?(?:2d|3d|4th|Supp\.(?:\s?[23]d)?))?|F\.\s?App'x|A\.(?:2d|3d)?|N\.E\.(?:2d|3d)?|N\.W\.(?:2d)?|P\.(?:2d|3d)?|S\.E\.(?:2d)?|S\.W\.(?:2d|3d)?|So\.\s?(?:2d|3d)?|Cal\.\s?(?:Rptr\.|App\.)?[^\s,]*|Wall\.|Cranch|How\.|Pet\.|Wheat\.|Dall\.)\s+\d{1,4}\b/g;
 
   // Well-known short names, matched strictly: [short, full-name prefix, decision year, optional context the text must also contain]
@@ -146,11 +146,26 @@
       const ck = citeKey(raw), e = ck && I.byCite.get(ck);
       if (e) put(e, 'cite'); else if (rx === CITE_RX) unmatched.push({ shown: raw, why: 'Citation not in the Supreme Court cases on this site (slip opinion or not indexed).', cands: [] });
     }
-    // 3) pinpoint short cites ("410 U.S. at 153"): the case starting on or before that page
+    // A page estimate alone cannot identify a case for a table of authorities.
+    // Require an earlier full cite, a unique start and a later boundary.
+    const full = text.matchAll(CITE_RX), prior = new Set();
+    let next = full.next().value;
     for (const m of text.matchAll(PIN_RX)) {
-      const l = I.vol.get(+m[1]); if (!l) continue;
-      let best = null; for (const [pg, e] of l) { if (pg <= +m[2]) best = [pg, e]; else break; }
-      if (best && +m[2] - best[0] < 300) { put(best[1], 'short'); pins.push(m[0]); }
+      while (next && next.index < m.index) {
+        prior.add(citeKey(norm(next[0])));
+        next = full.next().value;
+      }
+      const list = I.vol.get(+m[1]) || [], pin = +m[2];
+      const end = list.findIndex(([page]) => page >= pin);
+      const before = end > 0 ? list[end - 1] : null;
+      if (before && list[end][0] > pin && list[end - 2]?.[0] !== before[0] &&
+          prior.has(+m[1] + ' U.S. ' + before[0])) {
+        put(before[1], 'short');
+        pins.push(m[0]);
+      } else {
+        unmatched.push({ shown: norm(m[0]), why: 'Check the page and supply the full citation before this short form.',
+          cands: before && list[end][0] > pin ? [before[1]] : [] });
+      }
     }
     // 4) well-known short names ("Roe", "Lochner"), only when not already part of a full name above
     const NK = nickIndex(I);
@@ -240,7 +255,7 @@
         <div class="st-scroll"><table class="st-table ov-table rc-table"><thead><tr><th>Authority</th><th>Citation</th><th>Year</th><th>Times</th><th>Status</th></tr></thead><tbody>
         ${rows.map(({ f, st }) => `<tr class="${st.over.length ? 'rc-bad' : ''}"><td data-l="Authority"><a href="${caseHref(f.e[0])}">${esc(f.e[1])}</a>${f.warn ? `<div class="rc-warn">⚠ ${esc(f.warn)}</div>` : ''}</td><td data-l="Citation">${esc(f.e[2] || '—')}</td><td data-l="Year">${esc(f.e[3])}</td><td data-l="Times">${f.n}<span class="rc-how"> (${esc(how(f))})</span></td><td data-l="Status">${badge(st)} ${ctrBadge(st.citator)}</td></tr>`).join('')}
         </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognized. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
-        ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court, state and statutory authorities are not checked.</p>
+        ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court and statutory references are reviewed separately when data is available.</p>
           <ul class="mini-list rc-un">${R.unmatched.map(u => `<li><span class="t">${esc(u.shown)}${u.n > 1 ? ` ×${u.n}` : ''}</span><div class="m">${esc(u.why)}${u.cands.length ? ' Possible: ' + u.cands.map(e => `<a href="${caseHref(e[0])}">${esc(e[1])}${e[2] ? ', ' + esc(e[2]) : ''}</a>`).join('; ') : ''}</div></li>`).join('')}</ul>` : ''}
         ${R.lower.length ? `<div id="rc-lower"><h2 class="rc-h">Lower-court cases (not checked)</h2><p class="muted-line">Federal court of appeals and district court citations. This checker verifies Supreme Court cases only, so these are listed for your own cite-check.</p>
           <ul class="mini-list rc-un">${R.lower.map(l => `<li><span class="t">${l.shown ? esc(l.shown) + ', ' : ''}${esc(l.cite)}</span></li>`).join('')}</ul></div>` : ''}
