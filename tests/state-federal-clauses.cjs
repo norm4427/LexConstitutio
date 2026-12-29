@@ -33,13 +33,17 @@ for (const st of expectedStates) {
 }
 // A quotation must carry the words that make it a counterpart, not just the start of a long section
 const MUST = { 'sixth-trial': /jury|peers|speedy,? (?:and )?public(?:,? and)?(?: impartial)? trial/i, counsel: /coun[sc]/i, confrontation: /face to face|confront/i, habeas: /habeas/i, takings: /property/i, 'contract-clause': /contract/i,
-  'double-jeopardy': /jeopardy|jeop-|acquittal/i, 'self-incrimination': /against|incriminat/i, 'due-process-14': /laws? of the land|due process|due course of law/i, 'free-speech': /speech|speak|free communication of thoughts|freely communicating|communicate freely/i,
+  'double-jeopardy': /jeopardy|twice put in|acquittal/i, 'self-incrimination': /against|incriminat/i, 'due-process-14': /laws? of the land|due process|due course of law/i, 'free-speech': /speech|speak|free communication of thoughts|freely communicating|communicate freely/i,
   'free-press': /press|publish|print/i, establishment: /relig[ie]o|sect|church|worship|ten commandments|creed/i, 'assembly-petition': /assembl|meet together|petition/i, 'third-amendment': /quarter/i, 'second-amendment': /arms|militia/i,
   pardon: /pardon|reprieve/i, appropriations: /appropriat|moneys|money/i, 'take-care': /faithful|enforcement of the laws/i, 'commander-in-chief': /commander|captain general/i, 'speech-debate': /speech|spoken|statement|words uttered/i,
   'impeachment-judgments': /remov(?:al|e)/i, 'article-v': /amend|convention/i, 'twenty-sixth-amendment': /18|eighteen/i, 'twenty-fourth-amendment': /tax/i };
 for (const [slug, re] of Object.entries(MUST)) for (const r of SFC.clauses[slug]) assert.match(r.q, re, `${slug}: ${r.st} ${r.k} quotes the wrong words`);
 const all = Object.values(SFC.clauses).flat();
 for (const r of all) assert.doesNotMatch(r.q, /\[See |\[Annulled|HISTORY:|\(\d{4} \(\d+\)|Amended \d{4}|\[(?:Am|Ren|Add) |\[As amended by|\(Proposed by|\(Amended by|Referred to in Iowa Code|Paragraph \d+ amended by Amendment|Acts \d{4}, No\.|SECTION HISTORY:|CR \d{4},|Ratified on:|\(Adopted |\(As amended |\*So in original|Note: The amendments|Effective:\s|Article\s+[IVXLC]+,\s*Section\s+\d+\s*\||Amended by Laws|\[Created through|\[Constitution of 1859|History: Proposed|\[ AMENDMENT|\[\*See section|\[\d{4} J\.R\.|This section was amended by a resolution|Done in open convention/i, `${r.st} ${r.k}: editor's note inside the quotation`);
+// No quotation ends inside a word or shows a note to the site's own editors
+for (const r of all) assert.doesNotMatch(r.q, /[a-z]-$/, `${r.st} ${r.k} ends inside a word`);
+for (const p of Object.values(SFC.provisions)) assert.doesNotMatch(p[2] || '', /reader copy/i);
+assert.ok(all.some(r => r.st === 'nd' && r.k === 'I-6' && /^Neither slavery/.test(r.q)));
 // Massachusetts: repealed or replaced words must not be shown as today's text
 assert.ok(!all.some(r => r.st === 'ma' && ['P1-1', 'P1-3', 'P1-16'].includes(r.k)));
 assert.ok(SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-103') && !SFC.clauses.establishment.some(r => r.st === 'ma' && r.k === 'AM-46'));

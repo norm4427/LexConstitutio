@@ -813,7 +813,7 @@ HAND_CHECKED = {
         ('IX-10', ['establishment'], 'Bars laying any tax or appropriating public money in aid of any church, private or sectarian school, or public service corporation.'),
         ('XI-7', ['establishment', 'religious-test'], 'Bars sectarian instruction and religious or political tests for admission to public educational institutions as teacher or student.'),
         ('XVI-1', ['militia'], 'Defines state militia membership as capable citizens (or intending citizens) ages 18 to 45.'),
-        ('XX', ['free-exercise'], 'Irrevocable ordinance securing "perfect toleration of religious sentiment" and barring molestation for worship or lack thereof.'),
+        ('XX', ['free-exercise', 'establishment', 'fifteenth-amendment'], 'Irrevocable ordinance securing "perfect toleration of religious sentiment", public schools free from sectarian control, and a vote not restricted on account of race, color, or previous condition of servitude.'),
         ('XXI-1', ['article-v'], 'Provides for constitutional amendments proposed by a majority of each house or by 15% initiative petition, ratified by majority vote.'),
         ('XXI-2', ['article-v'], 'Requires voter approval by referendum before the legislature may call a constitutional convention, and voter ratification of its proposals.'),
     ],
@@ -892,6 +892,8 @@ HAND_CHECKED = {
         ('XVI-7', ['appropriations'], 'Bars drawing money from the Treasury except through an appropriation made by law and a Controller’s warrant.'),
         ('XVIII-1', ['article-v'], 'Lets the Legislature propose constitutional amendments or revisions by two-thirds vote of each house.'),
         ('XVIII-2', ['article-v'], 'Lets the Legislature submit the question of calling a constitutional convention by two-thirds vote of each house, requiring majority voter approval.'),
+        ('I-8', ['equal-protection'], 'Bars disqualifying anyone from a business, profession or job because of sex, race, creed, color, or national or ethnic origin.'),
+        ('III-1', ['supremacy'], 'Declares California an inseparable part of the United States and the U.S. Constitution the supreme law of the land.'),
     ],
     'co': [
         ('II-4', ['free-exercise', 'establishment'], 'Guarantees free exercise of religion and bars compelled attendance or support and any legal preference for a religious denomination.'),
@@ -931,6 +933,7 @@ HAND_CHECKED = {
         ('XVII-1', ['militia'], 'Defines state militia membership as able-bodied male residents ages eighteen to forty-five.'),
         ('XIX-1', ['article-v'], 'Lets two-thirds of each house recommend a constitutional convention vote to the electors.'),
         ('XIX-2', ['article-v'], 'Lets two-thirds of each house propose constitutional amendments, requiring 55% voter approval (except pure repeals).'),
+        ('V-34', ['establishment'], 'Bars appropriations to denominational or sectarian institutions and to private bodies not under the state’s absolute control.'),
     ],
     'ct': [
         ('I-3', ['free-exercise'], 'Protects religious profession and worship without discrimination, subject to peace and safety limits.'),
@@ -960,7 +963,7 @@ HAND_CHECKED = {
         ('IX-1', ['impeachment', 'speaker-impeachment-power'], 'Gives the House of Representatives sole power of impeaching.'),
         ('IX-2', ['impeachment', 'impeachment-trials'], 'Gives the Senate sole power to try impeachments, requiring two-thirds of members present to convict, with the Chief Justice presiding when the Governor is tried.'),
         ('IX-3', ['impeachment-judgments'], 'Limits impeachment judgment to removal and disqualification, leaving the person subject to indictment and punishment.'),
-        ('IX-4', ['treason'], 'Defines treason against the state and requires two witnesses to the same overt act or confession in open court.'),
+        ('IX-4', ['treason', 'attainder-ex-post-facto'], 'Defines treason against the state, requires two witnesses to the same overt act or confession in open court, and bars corruption of blood or forfeiture.'),
         ('XII-1', ['article-v'], 'Allows constitutional amendments approved by three-fourths of each house in one session (or a majority in two successive assemblies) and ratified by voters.'),
         ('XIII-1', ['article-v'], 'Allows the General Assembly to call a constitutional convention by two-thirds vote of each house, not earlier than ten years after the prior convention.'),
         ('XIII-2', ['article-v'], 'Submits the question of calling a constitutional convention to voters every twenty years.'),
@@ -978,7 +981,7 @@ HAND_CHECKED = {
         ('I-13', ['habeas'], 'Makes habeas corpus grantable of right and bars suspension unless essential to public safety in rebellion or invasion.'),
         ('I-15', ['grand-jury'], 'Requires grand jury indictment for capital crimes; other felonies may be prosecuted by indictment or sworn information.'),
         ('I-16', ['counsel', 'confrontation', 'sixth-trial'], 'Guarantees accusation notice, compulsory process, confrontation, counsel, and speedy public jury trial in the county where the crime was committed.'),
-        ('I-17', ['eighth-amendment'], 'Bars excessive fines and cruel and unusual punishment, construed in conformity with U.S. Supreme Court Eighth Amendment decisions; preserves the death penalty.'),
+        ('I-17', ['eighth-amendment', 'attainder-ex-post-facto'], 'Bars excessive fines, attainder and forfeiture of estate, and cruel and unusual punishment (read in conformity with U.S. Supreme Court Eighth Amendment decisions); preserves the death penalty.'),
         ('I-20', ['treason'], 'Defines treason against the state and requires two witnesses to the same overt act or confession in open court.'),
         ('I-22', ['seventh-amendment'], 'Secures trial by jury (not fewer than six jurors) as inviolate.'),
         ('I-23', ['fourth-amendment'], 'Expressly guarantees every natural person "the right to be let alone and free from governmental intrusion into the person’s private life."'),
@@ -1054,7 +1057,7 @@ HAND_CHECKED = {
         ('V-2', ['judicial-vesting'], 'Vests judicial power in a court for impeachment trials, the Supreme Court, district courts and inferior courts.'),
         ('V-3', ['impeachment', 'impeachment-trials', 'impeachment-judgments'], 'Makes the Senate the court for impeachment trials; limits judgment to removal and disqualification, leaving criminal liability intact.'),
         ('V-4', ['impeachment', 'speaker-impeachment-power', 'impeachment-trials'], 'Gives the House sole power of impeachment and requires two-thirds of senators elected to convict, with the Chief Justice presiding when the Governor is tried.'),
-        ('V-5', ['treason'], 'Defines treason against the state and requires two witnesses to the same overt act or confession in open court.'),
+        ('V-5', ['treason', 'attainder-ex-post-facto'], 'Defines treason against the state, requires two witnesses to the same overt act or confession in open court, and bars corruption of blood or forfeiture of estate.'),
         ('VI-2', ['twenty-sixth-amendment'], 'Grants voting rights to U.S. citizens age eighteen who meet state and county residency and registration requirements.'),
         ('VII-13', ['appropriations'], 'Bars drawing money from the treasury except in pursuance of appropriations made by law.'),
         ('IX-5', ['establishment'], 'Bars public appropriations, grants or aid to any church, sectarian society or sectarian school (except health-facilities authority financing).'),
@@ -1102,6 +1105,7 @@ HAND_CHECKED = {
         ('XII-1', ['militia'], 'Provides for a state militia consisting of all persons over age 17 unless exempted by federal or state law.'),
         ('XII-2', ['commander-in-chief'], 'Designates the Governor commander-in-chief of the militia and other state military forces.'),
         ('XVI-1', ['article-v'], 'Allows constitutional amendments agreed to by a majority of elected members in two successive General Assemblies and ratified by voters.'),
+        ('I-28', ['treason'], 'Defines treason against the State as levying war against it and giving aid and comfort to its enemies.'),
     ],
     'ia': [
         ('I-1a', ['second-amendment'], 'Added in 2022: declares the individual right to keep and bear arms fundamental and subjects all restrictions to strict scrutiny.'),
@@ -1136,6 +1140,7 @@ HAND_CHECKED = {
         ('VI-1', ['militia'], 'Defines state militia composition (able-bodied male citizens ages 18–45 unless exempted).'),
         ('X-1', ['article-v'], 'Provides for constitutional amendments passed by a majority in two successive General Assemblies and ratified by voters.'),
         ('X-3', ['article-v'], 'Provides for putting the constitutional convention question to voters every ten years and as directed by the General Assembly.'),
+        ('I-16', ['treason'], 'Defines treason against the State and requires two witnesses to the same overt act or confession in open court.'),
     ],
     'ks': [
         ('BR-1', ['equal-protection'], 'Declares all men possessed of equal and inalienable natural rights.'),
@@ -1175,7 +1180,7 @@ HAND_CHECKED = {
         ('7', ['seventh-amendment'], 'Declares the ancient mode of trial by jury sacred and inviolate, subject to constitutional modifications.'),
         ('8', ['free-speech', 'free-press'], 'Guarantees free printing presses and the right to speak, write and print freely on any subject.'),
         ('10', ['fourth-amendment'], 'Protects against unreasonable search and seizure and requires probable cause and particularized warrants.'),
-        ('11', ['sixth-trial', 'confrontation', 'counsel', 'self-incrimination', 'criminal-jury-venue'], 'Guarantees counsel, notice, face-to-face confrontation, compulsory process, speedy public jury trial of the vicinage, and protection against self-incrimination.'),
+        ('11', ['sixth-trial', 'confrontation', 'counsel', 'self-incrimination', 'criminal-jury-venue', 'due-process-14'], 'Guarantees counsel, notice, face-to-face confrontation, compulsory process, speedy public jury trial of the vicinage, and protection against self-incrimination; life, liberty or property may be taken only by the judgment of one’s peers or the law of the land.'),
         ('12', ['grand-jury'], 'Bars criminal information for indictable offenses, preserving grand jury indictment except in military or specified office offenses.'),
         ('13', ['double-jeopardy', 'takings'], 'Bars double jeopardy of life or limb and bars taking private property for public use without just compensation previously made.'),
         ('16', ['eighth-amendment', 'habeas'], 'Guarantees bail except in capital offenses and bars suspending habeas corpus except in rebellion or invasion.'),
@@ -1205,6 +1210,7 @@ HAND_CHECKED = {
         ('242', ['takings'], 'Requires just compensation and jury-determined damages when corporations or municipalities take private property for public use.'),
         ('256', ['article-v'], 'Allows up to four constitutional amendments per election, proposed by three-fifths of each House and ratified by voters.'),
         ('258', ['article-v'], 'Allows calling a constitutional convention upon concurrence of two successive General Assemblies and voter approval.'),
+        ('229', ['treason'], 'Defines treason against the Commonwealth and requires two witnesses to the same overt act or confession in open court.'),
     ],
     'la': [
         ('I-2', ['due-process-14'], 'Bars depriving any person of life, liberty or property except by due process of law.'),
@@ -1503,7 +1509,7 @@ HAND_CHECKED = {
         ('VII-10', ['judicial-vesting'], 'Vests judicial power in a Supreme Court, district courts, justice courts, and other courts provided by law.'),
         ('VIII-140', ['appropriations'], 'Bars paying money out of the treasury except upon appropriation made by law and warrant.'),
         ('X-60', ['establishment'], 'Bars direct or indirect public aid to sectarian schools, while expressly carving out federal funds directed to non-public education.'),
-        ('X-70', ['religious-test'], 'Bars religious or partisan tests for teachers or students in public educational institutions.'),
+        ('X-70', ['religious-test', 'establishment'], 'Bars religious or partisan tests for teachers and students, required attendance at religious services, and advocacy of sectarian tenets in public educational institutions.'),
         ('XIV-10', ['article-v'], 'Allows the legislature by two-thirds vote to submit a constitutional convention question.'),
         ('XIV-20', ['article-v'], 'Allows voters by initiative petition (10%) to place a constitutional convention question on the ballot.'),
         ('XIV-80', ['article-v'], 'Allows legislative amendments adopted by two-thirds of all members and ratified by voters.'),
@@ -1560,7 +1566,7 @@ HAND_CHECKED = {
         ('I-19', ['treason'], 'Defines treason against the State and requires two witnesses to the same overt act or confession in open court.'),
         ('I-20', ['ninth-amendment'], 'States that enumerating rights shall not impair or deny others retained by the people.'),
         ('I-22', ['takings'], 'Post-Kelo amendment barring private-to-private eminent domain transfers and shifting public-use proof to the government.'),
-        ('II-1', ['twenty-sixth-amendment'], 'Sets voting age at 18 for U.S. citizens and bars sex discrimination in voting.'),
+        ('II-1', ['twenty-sixth-amendment', 'nineteenth-amendment'], 'Sets voting age at 18 for U.S. citizens and bars sex discrimination in voting.'),
         ('III-1', ['legislative-vesting', 'executive-vesting', 'judicial-vesting'], 'Divides government into three separate departments and adds legislative review/nullification of agency regulations.'),
         ('IV-1', ['legislative-vesting'], 'Vests legislative authority in the Senate and Assembly.'),
         ('IV-19', ['appropriations'], 'Bars drawing money from the treasury except in consequence of appropriations made by law.'),
@@ -1580,6 +1586,8 @@ HAND_CHECKED = {
         ('XVI-1', ['article-v'], 'Allows amendments agreed to by a majority of elected members in two successive Legislatures and ratified by voters.'),
         ('XVI-2', ['article-v'], 'Allows calling a constitutional convention recommended by two-thirds of each house and approved by voters.'),
         ('XIX-2', ['article-v'], 'Allows constitutional amendments proposed by citizen initiative petition.'),
+        ('I-24', ['equal-protection'], 'Bars the State from denying equality of rights on account of race, color, creed, sex, sexual orientation, gender identity or expression, age, disability, ancestry or national origin.'),
+        ('XI-2', ['establishment'], 'Lets a school district that allows sectarian instruction lose its share of public school fund interest.'),
     ],
     'nm': [
         ('II-1', ['supremacy'], 'Declares the Constitution of the United States the supreme law of the land.'),
@@ -1587,31 +1595,33 @@ HAND_CHECKED = {
         ('II-7', ['habeas'], 'Bars suspending habeas corpus unless rebellion or invasion requires it for public safety.'),
         ('II-9', ['third-amendment'], 'Subordinates military to civil power and bars quartering soldiers in peacetime without owner consent.'),
         ('II-10', ['fourth-amendment'], 'Protects against unreasonable searches and seizures and requires a written showing of probable cause.'),
-        ('II-11', ['free-exercise'], 'Protects worshipping God according to conscience without molestation or denial of civil rights. (Reader copy ends mid-sentence after "No".)'),
+        ('II-11', ['free-exercise'], 'Protects worshipping God according to conscience without molestation or denial of civil rights.'),
         ('II-12', ['seventh-amendment'], 'Secures trial by jury (less-than-unanimous civil verdicts permitted; six-person juries in inferior courts).'),
         ('II-13', ['eighth-amendment'], 'Guarantees bail with exceptions and bars excessive bail, excessive fines, and cruel and unusual punishment.'),
-        ('II-14', ['grand-jury'], 'Requires grand jury indictment or prosecutor’s information for capital, felonious or infamous crimes. (Reader copy truncates mid-word.)'),
-        ('II-15', ['self-incrimination', 'double-jeopardy'], 'Bars compelled self-incrimination and double jeopardy. (Reader copy truncates mid-word.)'),
+        ('II-14', ['grand-jury'], 'Requires grand jury indictment or prosecutor’s information for capital, felonious or infamous crimes.'),
+        ('II-15', ['self-incrimination', 'double-jeopardy'], 'Bars compelled self-incrimination and double jeopardy.'),
         ('II-16', ['treason'], 'Defines treason against the state and requires two witnesses to the same overt act or confession in open court.'),
-        ('II-17', ['free-speech', 'free-press'], 'Protects speaking, writing and publishing freely and bars laws abridging speech or press. (Reader copy ends mid-sentence.)'),
+        ('II-17', ['free-speech', 'free-press'], 'Protects speaking, writing and publishing freely and bars laws abridging speech or press.'),
         ('II-18', ['due-process-14', 'equal-protection'], 'Guarantees due process, equal protection, and equality of rights regardless of sex (1972 ERA).'),
         ('II-19', ['attainder-ex-post-facto', 'contract-clause'], 'Bars ex post facto laws, bills of attainder, and laws impairing the obligation of contracts.'),
         ('II-20', ['takings'], 'Bars taking or damaging private property for public use without just compensation.'),
         ('II-23', ['ninth-amendment'], 'States that enumerating rights shall not deny, impair or disparage others retained by the people.'),
-        ('III-1', ['legislative-vesting', 'executive-vesting', 'judicial-vesting'], 'Divides government powers into legislative, executive and judicial departments. (Reader copy truncates mid-word.)'),
-        ('IV-1', ['legislative-vesting'], 'Vests legislative power in a Senate and House of Representatives. (Reader copy truncates mid-sentence.)'),
+        ('III-1', ['legislative-vesting', 'executive-vesting', 'judicial-vesting'], 'Divides government powers into legislative, executive and judicial departments.'),
+        ('IV-1', ['legislative-vesting'], 'Vests legislative power in a Senate and House of Representatives.'),
         ('IV-22', ['presentment'], 'Sets 3-day presentment (20 days post-adjournment, pocket veto) and two-thirds override of members present and voting.'),
-        ('IV-30', ['appropriations'], 'Requires appropriations/warrant for payments from the treasury. (Reader copy truncates mid-sentence.)'),
+        ('IV-30', ['appropriations'], 'Requires appropriations/warrant for payments from the treasury.'),
         ('IV-35', ['impeachment', 'speaker-impeachment-power', 'impeachment-trials'], 'Gives the House impeachment power (majority elected) and the Senate trial power (two-thirds elected to convict).'),
-        ('IV-36', ['impeachment', 'impeachment-judgments'], 'Subjects state officers and district judges to impeachment and limits judgment to removal and disqualification. (Reader copy truncates mid-word.)'),
+        ('IV-36', ['impeachment', 'impeachment-judgments'], 'Subjects state officers and district judges to impeachment and limits judgment to removal and disqualification.'),
         ('V-4', ['executive-vesting', 'take-care', 'commander-in-chief', 'militia'], 'Vests supreme executive power in the Governor, directs faithful execution, and names the Governor commander-in-chief.'),
         ('V-6', ['pardon'], 'Empowers the Governor to grant reprieves and pardons after conviction (except treason and impeachment).'),
         ('VI-1', ['judicial-vesting'], 'Vests judicial power in the Senate (impeachment), Supreme Court, Court of Appeals, district courts, and inferior courts.'),
         ('XII-9', ['religious-test', 'establishment'], 'Bars religious tests for admission to public schools/universities and bars compelled attendance at religious services.'),
-        ('XIX-1', ['article-v'], 'Allows amendments proposed by majority of elected members in each house (or independent commission). (Reader copy truncates mid-sentence.)'),
-        ('XIX-2', ['article-v'], 'Allows calling a constitutional convention by two-thirds vote of each house and voter approval. (Reader copy truncates mid-sentence.)'),
+        ('XIX-1', ['article-v'], 'Allows amendments proposed by majority of elected members in each house (or independent commission).'),
+        ('XIX-2', ['article-v'], 'Allows calling a constitutional convention by two-thirds vote of each house and voter approval.'),
         ('XXI-1', ['free-exercise'], 'Secures religious toleration and prohibits polygamous or plural marriages.'),
         ('XXI-4', ['establishment'], 'Requires public schools open to all children and free from sectarian control.'),
+        ('XXI-5', ['fifteenth-amendment'], 'Bars any law restricting the right to vote on account of race, color or previous condition of servitude.'),
+        ('XX-5', ['recess-appointments'], 'Covers a vacancy, in an office filled by the governor with the senate’s consent, that occurs while the senate is not in session.'),
     ],
     'ny': [
         ('I-1', ['due-process-14'], 'Protects against disfranchisement or deprivation of rights except by "law of the land, or the judgment of his or her peers."'),
@@ -1783,6 +1793,8 @@ HAND_CHECKED = {
         ('VIII-5', ['impeachment', 'impeachment-judgments'], 'Limits impeachment judgment to removal from office without barring subsequent court punishment.'),
         ('XXIV-1', ['article-v'], 'Allows constitutional amendments proposed by a majority of elected members in each house and ratified by voters.'),
         ('XXIV-2', ['article-v'], 'Requires voter approval to call a constitutional convention and mandates placing the question on the ballot every 20 years.'),
+        ('XI-5', ['establishment'], 'Bars using money from lands granted for education to support any religious or sectarian school, college or university.'),
+        ('I-6', ['fifteenth-amendment'], 'Bars any law restricting the right to vote on account of race, color, or previous condition of servitude.'),
     ],
     'or': [
         ('I-2', ['free-exercise'], 'Secures the natural right to worship Almighty God according to conscience.'),
@@ -1823,10 +1835,12 @@ HAND_CHECKED = {
         ('IX-4', ['appropriations'], 'Bars drawing money from the treasury except in pursuance of appropriations made by law.'),
         ('XVII-1', ['article-v'], 'Allows constitutional amendments proposed by a majority of elected members in each house and ratified by voters.'),
         ('XVII-2', ['article-v'], 'Allows partial or full constitutional revisions proposed by two-thirds of each house and ratified by voters.'),
+        ('IV-34', ['impeachment', 'speaker-impeachment-power', 'impeachment-trials'], 'Gives the House the power to impeach statewide elected executive officials (two-thirds of all Representatives) and the Senate the power to try them, with the Chief Justice presiding.'),
+        ('I-46', ['equal-protection'], 'Bars denying or abridging equality of rights under the law on account of sex.'),
     ],
     'pa': [
         ('I-3', ['free-exercise', 'establishment'], 'Protects worship according to conscience, bars compelled support, and bars preference for any religious establishment.'),
-        ('I-4', ['religious-test'], 'Protects officeholders "who acknowledge the being of a God and a future state of rewards and punishments." To the extent read to disqualify nonbelievers, unenforceable under Torcaso v. Watkins, 367 U.S. 488 (1961).'),
+        ('I-4', ['religious-test'], 'Protects from disqualification anyone "who acknowledges the being of a God and a future state of rewards and punishments." To the extent read to disqualify nonbelievers, unenforceable under Torcaso v. Watkins, 367 U.S. 488 (1961).'),
         ('I-6', ['seventh-amendment'], 'Preserves trial by jury (five-sixths verdict permitted in civil cases; Commonwealth shares jury-trial right in criminal cases).'),
         ('I-7', ['free-speech', 'free-press'], 'Guarantees free printing presses and the free communication of thoughts and opinions, with protections for public-interest reporting.'),
         ('I-8', ['fourth-amendment'], 'Protects persons, houses, papers and possessions against unreasonable searches and seizures and requires particularized, subscribed warrants.'),
@@ -1855,6 +1869,9 @@ HAND_CHECKED = {
         ('VI-5', ['impeachment', 'impeachment-trials'], 'Assigns impeachment trials to the Senate (two-thirds of members present to convict).'),
         ('VI-6', ['impeachment', 'impeachment-judgments'], 'Limits impeachment judgment to removal and disqualification, leaving criminal prosecution open.'),
         ('XI-1', ['article-v'], 'Requires proposed amendments to pass by majority vote in two successive General Assemblies and voter ratification.'),
+        ('I-29', ['equal-protection'], 'Bars denying or abridging equality of rights under the law because of race or ethnicity.'),
+        ('I-18', ['attainder-ex-post-facto'], 'Bars the Legislature from attainting anyone of treason or felony.'),
+        ('I-19', ['attainder-ex-post-facto'], 'Bars corruption of blood by attainder, and forfeiture of estate except during the offender’s life.'),
     ],
     'ri': [
         ('I-2', ['due-process-14', 'equal-protection'], 'Guarantees due process, equal protection, and bars state discrimination based on race, gender or handicap.'),
@@ -1924,6 +1941,8 @@ HAND_CHECKED = {
         ('XVI-3', ['impeachment', 'impeachment-judgments'], 'Limits impeachment judgment to removal and disqualification, leaving criminal prosecution open.'),
         ('XXIII-1', ['article-v'], 'Allows constitutional amendments proposed by citizen initiative (10%) or majority of each house.'),
         ('XXIII-2', ['article-v'], 'Allows calling a constitutional convention by three-fourths of each house or by citizen initiative.'),
+        ('VI-22', ['attainder-ex-post-facto'], 'Bars the Legislature from attainting anyone of treason or felony.'),
+        ('XXVI-18', ['free-exercise', 'establishment'], 'Ordinance securing perfect toleration of religious sentiment and public schools free from sectarian control.'),
     ],
     'tn': [
         ('I-3', ['free-exercise', 'establishment'], 'Protects worship according to conscience, bars compelled support, and bars preference for any religious establishment.'),
@@ -1960,6 +1979,7 @@ HAND_CHECKED = {
         ('V-4', ['impeachment', 'impeachment-judgments'], 'Limits impeachment judgment to removal and disqualification, leaving criminal prosecution open.'),
         ('VI-1', ['judicial-vesting'], 'Vests judicial power in one Supreme Court and inferior courts ordained by the Legislature.'),
         ('XI-3', ['article-v'], 'Requires proposed amendments to pass by majority in one General Assembly and two-thirds in the next before voter ratification.'),
+        ('V-3', ['impeachment-trials'], 'Has three House members prosecute impeachments, which the Senate tries after the Legislature adjourns sine die.'),
     ],
     'tx': [
         ('I-3', ['equal-protection'], 'Declares all freemen have equal rights and bars exclusive separate emoluments or privileges except for public services.'),
@@ -1997,6 +2017,9 @@ HAND_CHECKED = {
         ('XV-2', ['impeachment', 'impeachment-trials'], 'Assigns impeachment trials of listed officers to the Senate.'),
         ('XV-4', ['impeachment', 'impeachment-judgments'], 'Limits impeachment judgment to removal and disqualification, leaving criminal prosecution open.'),
         ('XVII-1', ['article-v'], 'Allows constitutional amendments proposed by two-thirds of all members elected to each House and ratified by voters.'),
+        ('XV-3', ['impeachment-trials'], 'Puts Senators on oath when trying an impeachment and requires two-thirds of the Senators present to convict.'),
+        ('I-25', ['third-amendment'], 'Bars quartering soldiers in peacetime without the owner’s consent, or in wartime except as prescribed by law.'),
+        ('VII-5', ['establishment'], 'Bars using the permanent and available school funds to support any sectarian school.'),
     ],
     'ut': [
         ('I-1', ['free-exercise', 'assembly-petition', 'free-speech'], 'Lists inherent rights including worship according to conscience, peaceable assembly and petition, and communicating thoughts and opinions freely.'),
@@ -2137,6 +2160,7 @@ HAND_CHECKED = {
         ('X-3', ['establishment'], 'Bars sectarian instruction in free public district schools (allowing released time outside school).'),
         ('XII-1', ['article-v'], 'Requires proposed amendments to pass by majority vote in two successive Legislatures and voter ratification.'),
         ('XII-2', ['article-v'], 'Allows a majority of Senate and Assembly to recommend a constitutional convention question to voters.'),
+        ('X-6', ['establishment'], 'Bars sectarian instruction in the state university.'),
     ],
     'wy': [
         ('I-4', ['fourth-amendment'], 'Mirrors the Fourth Amendment ban on unreasonable searches and seizures and particularized warrants supported by affidavit.'),
@@ -2775,6 +2799,36 @@ QUOTE_FROM = {
     ('wy', 'IV-4', 'take-care'): 'and shall take care that the laws be faithfully executed',
     ('wy', 'VII-8', 'establishment'): 'nor shall any portion of any public school fund',
     ('wy', 'VII-12', 'establishment'): 'No sectarian instruction, qualifications or tests',
+    ('or', 'IV-34', 'impeachment-trials'): 'The Senate shall have the power to try',
+    ('ct', 'IX-4', 'attainder-ex-post-facto'): 'No conviction of treason, or attainder',
+    ('id', 'V-5', 'attainder-ex-post-facto'): 'No conviction of treason or attainder',
+    ('nc', 'I-29', 'attainder-ex-post-facto'): 'No conviction of treason or attainder',
+    ('ky', '11', 'due-process-14'): 'nor can he be deprived of his life, liberty or property',
+    ('tx', 'VII-5', 'establishment'): 'The permanent school fund and the available school fund may not be appropriated',
+    ('sd', 'XXVI-18', 'free-exercise'): 'That perfect toleration of religious sentiment',
+    ('sd', 'XXVI-18', 'establishment'): 'That provision shall be made for the establishment and maintenance of systems of public schools',
+    ('nv', 'XI-2', 'establishment'): 'any school district which shall allow instruction of a sectarian character',
+    ('wi', 'X-6', 'establishment'): 'no sectarian instruction shall be allowed',
+    ('mt', 'X-70', 'establishment'): 'Attendance shall not be required at any religious service',
+    ('az', 'XX', 'free-exercise'): 'Perfect toleration of religious sentiment',
+    ('az', 'XX', 'fifteenth-amendment'): 'The state shall never enact any law restricting or abridging the right of suffrage',
+    ('nv', 'II-1', 'nineteenth-amendment'): 'There shall be no denial of the elective franchise',
+    ('ak', 'III-25', 'appointments'): 'He shall be appointed by the governor',
+    ('ny', 'V-4', 'appointments'): 'Except as otherwise provided in this constitution, the heads of all other departments',
+    ('hi', 'V-6', 'appointments'): 'Such single executive shall be nominated',
+    ('al', 'VII-173', 'impeachment'): 'The House of Representatives shall present articles',
+    ('md', 'DR-21', 'criminal-jury-venue'): 'and to a speedy trial by an impartial jury',
+    ('mt', 'II-200', 'grand-jury'): 'All criminal actions in district court',
+    ('oh', 'I-19', 'takings'): 'where private property shall be taken for public use',
+    ('wa', 'I-16', 'takings'): 'No private property shall be taken or damaged',
+    ('ri', 'I-3', 'free-exercise'): 'we, therefore, declare that no person',
+    ('ca', 'I-24', 'ninth-amendment'): 'This declaration of rights may not be construed',
+    ('nv', 'I-8', 'grand-jury'): 'except on presentment or indictment of the grand jury',
+    ('ny', 'I-6', 'grand-jury'): 'unless on indictment of a grand jury',
+    ('oh', 'I-10', 'grand-jury'): 'no person shall be held to answer for a capital',
+    ('ok', 'XI-5', 'establishment'): 'shall be used for the support of any religious or sectarian school',
+    ('nd', 'VIII-5', 'establishment'): 'No money raised for the support of the public schools',
+    ('az', 'XX', 'establishment'): 'public schools which shall be open to all the children of the state',
 }
 
 # Where the matching words end before the section does, stop the quotation here (in Amend. Art. 46 the text that follows was later replaced).
@@ -3196,6 +3250,8 @@ def load_state_sections(st):
         raw = clean_body_tail(plain(' '.join(r.get('b') or [])))
         if re.search(r'\[Annulled (?:and superseded )?by Amendments', raw):
             continue   # no longer in force: the amendment that replaced it is mapped instead
+        if st == 'nd' and h and raw and not h.endswith('…') and not h.isdigit() and not raw.startswith(h):   # the first words of the section were filed as its heading
+            raw = h + (' ' if re.match(r'[a-z(]', raw) else '. ') + raw
         b = own_words(st, raw)
         if (st, k) in TITLE_OVERRIDES:
             title = TITLE_OVERRIDES[(st, k)]
@@ -3209,8 +3265,10 @@ def load_state_sections(st):
 
 def excerpt(text, limit=340):
     t = re.sub(r'\s+', ' ', (text or '')).strip()
+    if re.search(r'[a-z]-$', t):   # the source copy stops inside a word
+        t = t.rsplit(' ', 1)[0].rstrip(',;:')
     if len(t) <= limit:
-        return t
+        return t if re.search(r'[.:;!?)”"’—\]]$', t) else t + '…'
     sent = re.search(r'^(.{80,' + str(limit) + r'}[.!?])(?:\s|$)', t)
     if sent:
         return sent.group(1)

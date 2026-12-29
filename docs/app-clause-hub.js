@@ -212,7 +212,7 @@
     const picker = stateList.length >= 6
       ? `<div class="ach-st-bar">
           <label class="ach-st-label" for="ach-st-pick-${esc(id)}">State</label>
-          <select id="ach-st-pick-${esc(id)}" class="ach-st-pick" data-total="${cards.length}">
+          <select id="ach-st-pick-${esc(id)}" class="ach-st-pick">
             <option value="">All ${stateList.length} states (${cards.length} provisions)</option>
             ${[...stateList].sort((a, b) => ((stMeta[a] || { name: a }).name).localeCompare((stMeta[b] || { name: b }).name)).map(k => `<option value="${esc(k)}">${esc((stMeta[k] || { name: k.toUpperCase() }).name)}${stCounts[k] > 1 ? ` (${stCounts[k]})` : ''}</option>`).join('')}
           </select>
@@ -262,7 +262,7 @@
       filtWrap.hidden = false;
       allWrap.hidden = true;
       const label = (sel.options[sel.selectedIndex] || {}).textContent || st.toUpperCase();
-      if (status) status.textContent = `Showing ${matches.length} of ${sel.dataset.total || ''} in ${label.replace(/\s*\(\d+\)\s*$/, '')}`;
+      if (status) status.textContent = `${matches.length} provision${matches.length === 1 ? '' : 's'} in ${label.replace(/\s*\(\d+\)\s*$/, '')}`;
     });
   }
 
