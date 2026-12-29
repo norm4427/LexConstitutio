@@ -8,8 +8,8 @@ group; S = a day or two, M = about a week, L = several weeks.
 Rules that apply to every item: only sourced, free-to-reuse material; AI output labelled and quotes checked; no accounts, no
 server (the site is static), so nothing needs sign-in, sync or email.
 
-Items marked **[Codex]** are built by the owner in Codex. Claude sessions must not start or edit them; the owner says when
-one is done, then Claude reviews it. The same list is at the top of `Storyboard.txt`.
+Items marked **[Codex]** are Codex's, in the order of its queue in the Slack channel (`coordination.md`). Other sessions must not start
+or edit them unless the coordinator moves one; Codex hands each over, then Claude reviews it. The same list is at the top of `Storyboard.txt`.
 
 ## A. Small wins (S each)
 
