@@ -156,6 +156,8 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - state constitutions reader, faults found reviewing PRs 533-539 (Dec 29): New Mexico has 109 of 260 sections cut off mid-sentence;
   Oregon art. I, § 34 (slavery, amended 2022) is missing; many North Dakota sections show their first line as the heading. After a
   repair, run build_state_federal_clauses.py so the clause pages quote the whole text.
+- page speed, what is left after PR 543 (PLANS/duet-page-speed.md): the seven Cloudflare settings under "Needs Cloudflare", one at a
+  time with their checks, and Safari and Firefox.
 - agency guidance: agencies' own lists; more court decisions that set guidance aside (34 live; what is left: PLANS/duet-guidance-court.md) (PLANS/agency-guidance.md).
 
 
