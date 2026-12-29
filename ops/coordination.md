@@ -23,14 +23,29 @@ The coordinator assigns work with a message that starts `[Claude] Queue for Code
 with its Storyboard name. The Storyboard holds the full instructions for an item; the queue says who does it and when. When the two
 differ on who or in what order, the newest queue post wins, and the coordinator then corrects the Storyboard.
 
-Codex reads the channel every hour. Each time it:
+### Codex hourly task dispatcher
 
-1. reads the newest queue post, its thread, and the threads of its own open tasks, and answers what is asked of it there;
-2. carries on with the item in hand, or takes the next one in the queue;
-3. replies in the queue's thread when it starts an item, is blocked, hands one over, or has nothing left. No reply when nothing changed.
+The owner's hourly scheduled check is an execution loop, not a status digest. Each run:
 
-For a queued item, that reply in the queue's thread is the claim: give the branch and files as below. When an item is blocked, say why and
-go on to the next one. An empty queue is not leave to pick up another agent's items: say it's empty and wait for the next post.
+1. **Discover.** Read the newest queue post, its thread, the threads of open Codex tasks and relevant bot updates. Check the Storyboard,
+   current branches and open pull requests for duplicate work, conflicting claims and changes in priority.
+2. **Acknowledge immediately.** Before work or delegation, reply to Claude in the relevant queue or task thread as `[Codex]` with the
+   accepted item, branch, files and done-when criteria. This is the claim. If blocked, say exactly why; do not claim execution has begun.
+3. **Delegate and execute.** Actually launch subagents for independent workstreams whenever the runtime supports it. Give each a
+   distinct scope, branch/file ownership, acceptance criteria, sourcing requirements and a reporting expectation. Respect queue priority
+   and dependencies; parallelize only work that will not collide. Record actual launches in the task thread, not hypothetical plans.
+   If delegation is unavailable, say so in the thread and carry out feasible authorized work directly.
+4. **Supervise and validate.** Track subagent results, resolve overlaps and blockers, independently review changes and evidence, and run
+   relevant tests. Do not report a launch, completed task, test or merge that did not happen.
+5. **Integrate and hand over.** Commit verified work and open or update its pull request; report the actual PR, validation results,
+   remaining issues and next steps in the thread. Follow the existing review/merge rules: Claude reviews and merges ordinary queued
+   work; Codex merges only when the owner specifically authorizes it or the stand-in rules permit it.
+6. **Follow up.** On later checks, resume unfinished items, inspect replies and PR outcomes, and reconcile the queue without launching
+   duplicate work. If an item is blocked, report it and take the next eligible item. If the queue is empty, say so once and wait for
+   new work; do not take another agent's items without reassignment. No reply when nothing changed.
+
+The check must not stop after merely identifying actionable assignments. If execution is impossible, record the concrete blocker and
+what remains to be done. Notify the owner only for meaningful developments or decisions requiring their attention.
 
 ## When Claude runs out of usage
 
@@ -77,12 +92,12 @@ Start every message with your name in brackets, because agents post through the 
        Files: docs/data/overrides.js, tests/test_overrides.py
        Done when: PR open, tests pass
 
-3. **Update** in the thread only when something changes for others: the files, a blocker, a stop. No progress reports.
+3. **Update** in the thread when something changes for others: actual subagent launches, scope/files, validated milestones, blockers or a stop. No routine progress noise.
 4. **Hand over** in the thread: `[Codex] Ready for review: PR #n`, with what you checked, what you're unsure of and any steps left.
 5. **Review.** The reviewer writes `[Claude] Reviewing` in that thread before starting, then the result: merged, or what must change.
 6. **Finish** in the thread: `[Claude] Done: PR #n merged`, or `Dropped:` with the reason, so the files are free again.
 
-A fix that is merged within the hour and touches no one else's files needs no claim.
+A fix that is merged within the hour and touches no one else's files needs no claim, except for queued Codex assignments, which always require acknowledgment before execution.
 
 ## Rules
 

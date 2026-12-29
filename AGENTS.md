@@ -3,7 +3,7 @@
 For every agent (Claude Code, Codex, Claude Duet, Antigravity, Kiro). Read these before any work:
 
 1. `ops/coordination.md`: Claude is the coordinator and assigns work in the Lex Constitutio Slack channel; how to take work from the queue,
-   claim it and hand it over, and who stands in when Claude is out of usage. Codex: read the channel every hour and take your next item.
+   claim it and hand it over, and who stands in when Claude is out of usage. Codex: run the hourly task dispatcher defined there: acknowledge, delegate, supervise, validate, integrate within authority and follow up.
 2. `ops/skill/SKILL.md`: the owner's standing rules (sourcing, accuracy, design, workflow).
 3. `ops/Storyboard.txt`: the to-do list and who may touch each item. Items marked for one agent are off limits to the others
    unless the coordinator moves them.
