@@ -10,20 +10,25 @@ Claude sessions must not start, edit or "finish" these items or their files. The
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Still open:
 - Texas criminal procedure (a separate code, not court rules): unassigned.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc; notes in PLANS/codex-coverage.md): check outstanding openings
-  in volumes 7–35 and fill gaps after volume 44.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 19 have opinion text,
-  including ten selections in volume 1, three in volume 2 and five in volume 3. Continue transcribing constitutional opinions
-  from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 102 direct
-  links (data/decision-below.tsv). Two are left: Norfolk Southern v. Sorrell and Franchise Tax Board v. Hyatt (2016). Continue the remaining docket. Don't edit
-  sc-lower.js's circuit entries.
-- [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry and marijuana are done, except that marijuana leaves KS, MS, PA, TN and WI unclassified.
-  Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
-  respectively. The age verification and data privacy reviews are partial. Continue checking negative
-  findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
-  orders and local quotes before publication. Missouri, Iowa and Florida changes are draft only.
+
+Codex update, Dec 28 (review branch, not live). See PLANS/codex-coverage.md and PLANS/state-survey-review.md.
+- [Codex] Office of Legal Counsel opinions. Checked all 706 indexed openings in volumes 7–35 against
+  the contents, including seven newly added openings. 1,367 volume entries overall. All ten current DOJ
+  downloads are in the 44 separate postings. Still open after volume 44: reconcile the older 2021–26
+  postings when an authorized archive is available. DOJ denied year-filter and sitemap requests.
+- [Codex] Attorney General opinions, 1789–1974. All 278 selections across 43 volumes have PDF page
+  links. 26 have opinion text, including seven new transcriptions in volumes 4, 9, 12, 14 and 20.
+  252 have introductions only. Continue transcribing constitutional opinions and checking the exact
+  start, end and OCR against the scans. See data/executive/ag-openings.json for PDF pages.
+- [Codex] Decision below. All 269 reviewed decisions now have direct links (245 local). Sorrell and
+  Hyatt (2016) resolved. Added 149 state and 16 district decisions. Continue the wider docket outside
+  this set, including appeals with missing or truncated syllabi and ambiguous consolidated cases.
+  Do not edit sc-lower.js's circuit entries.
+- [Codex] State surveys. Draft review only. Wisconsin now counts as medical under the low-THC rule.
+  Marijuana holds: KS, MS, PA, TN. Oklahoma privacy takes effect Jan 1, 2027. Missouri, Iowa and
+  Florida changes remain drafts. See PLANS/state-survey-review.md for negative checks, holds and
+  source access stops. Continue the remaining negatives and holds across issues. Check recent enactments,
+  effective dates, court orders and local quotes before publication.
   For each hold, read the official current code and classify it (cite, stance, short word-for-word quote) or keep it on
   hold with a reader-facing reason (AR, MS and TN codes on the site are old editions). For each "none", confirm against
   the official code that no such law exists as of Dec 2026, say where you searched, and flag laws passed but not yet in
