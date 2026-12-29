@@ -15,6 +15,7 @@ citations (article_statutes.py), plus a short hand-kept list of nicknames in dat
 Outputs
   data/raw/uscode/acts/<b>.js    window.USC_ACTS["<b>"] = {law id: record}, 256 files; a law's file is
                                   fnv1a(law id) % 256 (docs/app-acts.js mirrors it). Record fields are listed in rec().
+  docs/data/usc/acts-find-more.js   window.USC_ACTS_FIND_MORE = {v, rows}: the Popular Name Tool's names, same rows
   docs/data/usc/acts-find.js     window.USC_ACTS_FIND = {v, rows: [[name, law, part slug, kind, weight, code link,
                                   sections]]}: every name an act or part of an act goes by, for search. kind: s short title, t the short title of
                                   something inside a law (row 8 names the law),
@@ -880,7 +881,11 @@ def main():
     print(f'defined terms: {len(tb)} files ({tsz / 1e6:.1f} MB)')
     rows.sort(key=lambda r: (-r[4], r[0].lower()))
     built = time.strftime('%Y%m%d%H%M')
-    write_js(os.path.join(USC, 'acts-find.js'), 'USC_ACTS_FIND', {'v': built, 'rp': T.get('rp'), 'nb': NB, 'rows': rows})
+    # the Popular Name Tool's "... Act" names go in a second file, which the searches load only for such words (ACT_WORD in app-acts.js)
+    more = [r for r in rows if r[3] == 'o' and re.search(r'\b(acts?|laws?|amendments?|resolutions?)\b', r[0], re.I)]
+    seen = {id(r) for r in more}
+    write_js(os.path.join(USC, 'acts-find.js'), 'USC_ACTS_FIND', {'v': built, 'rp': T.get('rp'), 'nb': NB, 'rows': [r for r in rows if id(r) not in seen]})
+    write_js(os.path.join(USC, 'acts-find-more.js'), 'USC_ACTS_FIND_MORE', {'v': built, 'rows': more})
     sizes = sorted(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print(f'{len(recs)} law records in {len(buckets)} files ({sum(sizes) / 1e6:.1f} MB, largest {sizes[-1] / 1e3:.0f} KB); '
           f'{len(rows)} search names ({os.path.getsize(os.path.join(USC, "acts-find.js")) / 1e3:.0f} KB); '
