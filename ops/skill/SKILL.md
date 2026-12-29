@@ -36,6 +36,8 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 
 ## Workflow
 
+- **Tell the other agents.** Before starting a task, read the Lex Constitutio Slack channel and claim the task there; hand over and
+  finish in the same thread. `ops/coordination.md` has the routine, and what to do when Slack can't be reached.
 - **Commit and push every change.** Push right after each commit (`git push origin main`; on rejection
   `git pull --rebase origin main`, then push). No need to ask. Commit messages end with the attribution line the harness gives.
   Commit only the files you changed: other sessions work in the same checkout.
