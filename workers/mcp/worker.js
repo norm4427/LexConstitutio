@@ -138,7 +138,8 @@ async function citatorRecord(id, year) {
   for (const y of year ? [year, year - 1, year + 1] : []) {
     if (!ix.includes(String(y))) continue;
     const C = await load(ENV, `citator/${y}.js`);
-    if (C && Object.hasOwn(C, id)) return C[id];
+    if (!C) throw new Error('citator year file missing');
+    if (Object.hasOwn(C, id)) return { ...C[id], shardYear: y };
   }
   return null;
 }
@@ -184,11 +185,12 @@ const TOOLS = [
   {
     name: 'get_citing_decisions',
     title: 'Later decisions citing a case',
-    description: 'Later Supreme Court decisions that cite a case (the site\'s citator), with how each treated it (overruling language, limited, questioned, distinguished, followed, cited), how many sentences discuss it, and the citing sentence. Negative treatment is computed from the opinions\' words and confirmed by a model; it can be wrong.',
+    description: 'Later Supreme Court decisions that cite a case (the site\'s citator), with how each treated it (overruling language, limited, questioned, distinguished, followed, cited), opinion types citing it, discussion depth and available excerpts. The list may be truncated. Negative treatment is computed from the opinions\' words and confirmed by a model; it can be wrong.',
     inputSchema: {
       type: 'object',
       properties: {
         case_id: { type: 'string', description: 'Case id from search_cases.' },
+        opinion: { type: 'string', enum: ['any', 'court', 'concurrence', 'dissent', 'separate_only', 'unknown'], description: 'Which opinions cite the case. Court includes pluralities. A mixed concurrence and dissent matches both filters.' },
         treatment: { type: 'string', enum: ['any', 'negative', 'overruling', 'limited', 'questioned', 'distinguished', 'followed', 'cited'], description: 'Only this treatment (default any). "negative" is overruling, limited or questioned.' },
         sort: { type: 'string', enum: ['depth', 'newest', 'oldest'], description: 'depth (default): the decisions that discuss it most first.' },
         limit: { type: 'integer', minimum: 1, maximum: 20, description: 'How many (1 to 20, default 10).' }
@@ -317,7 +319,7 @@ async function getCase(a) {
       later_decisions_citing: cit ? cit.n || 0 : 0,
       discussed_in_depth_by: cit ? cit.dp || 0 : 0,
       followed_or_reaffirmed_by: cit ? cit.p || 0 : 0,
-      first_negative_treatment: cit && cit.f && cit.f[0] ? { treatment: TREAT[cit.f[0][0]] || cit.f[0][0], by: cit.f[0][1], year: cit.f[0][2], sentence: cit.f[0][3] || null, by_url: caseUrl(cit.f[0][1]) } : null,
+      first_negative_treatment: cit && cit.f && cit.f[0] ? { confidence: 'uncertain', treatment: TREAT[cit.f[0][0]] || cit.f[0][0], by: cit.f[0][1], year: cit.f[0][2], sentence: cit.f[0][3] || null, by_url: caseUrl(cit.f[0][1]) } : null,
       ...ov
     },
     doctrines: docs
@@ -343,9 +345,19 @@ async function citingDecisions(a) {
   if (!c) throw new UserError(`No case "${id}" on Lex Constitutio. Use search_cases to find its id.`);
   const rec = await citatorRecord(id, c.y || parseInt(String(c.dec || '').slice(0, 4), 10) || 0);
   const limit = int(a.limit, 10, 1, 20);
+  const part = a.opinion ?? 'any';
+  const types = { any: /.*/, court: /m/, concurrence: /[cx]/, dissent: /[dx]/, separate_only: /^[cdx]+$/, unknown: /^$/ };
+  if (!Object.hasOwn(types, part)) throw new UserError('Unknown opinion filter.');
   const want = { any: null, negative: 'olq', overruling: 'o', limited: 'l', questioned: 'q', distinguished: 'd', followed: 'f', cited: 'c' }[a.treatment || 'any'];
-  if (want === undefined) throw new UserError('Unknown treatment.');
-  let l = ((rec && rec.l) || []).filter(r => !want || want.includes(r[3]));
+  if (want !== null && typeof want !== 'string') throw new UserError('Unknown treatment.');
+  const listed = rec?.l || [];
+  const parts = listed.length ? await load(ENV, `citator-parts/${rec.shardYear}.js`) : null;
+  const where = r => parts?.[id]?.[r[0]] || '';
+  const kinds = { m: 'court_or_plurality', c: 'concurrence', d: 'dissent', x: 'concurrence_and_dissent_in_part' };
+  // Placement is for the citation as a whole. It cannot identify which
+  // opinion supplied a particular excerpt in a mixed decision.
+  let l = listed.map(r => r[3] !== 'c' && types.separate_only.test(where(r)) ? [r[0], r[1], r[2], 'c', r[4]] : r)
+    .filter(r => types[part].test(where(r)) && (!want || want.includes(r[3])));
   const sort = a.sort || 'depth';
   l = l.slice().sort(sort === 'newest' ? (x, y) => y[1] - x[1] : sort === 'oldest' ? (x, y) => x[1] - y[1] : (x, y) => y[2] - x[2] || y[1] - x[1]);
   const top = l.slice(0, limit);
@@ -353,9 +365,13 @@ async function citingDecisions(a) {
   return {
     case: { id, name: c.n, citation: c.cit || null, url: caseUrl(id) },
     flag: (await flagOf(id) || {}).label || null,
-    total_citing: rec ? rec.n || 0 : 0, matching: l.length, returned: top.length,
-    note: 'Treatment is per citing majority opinion, computed from its words; "sentences" counts the sentences in all its opinions that discuss the case.',
-    decisions: top.map((r, i) => ({ id: r[0], name: names[i].name, citation: names[i].citation, year: r[1], treatment: TREAT[r[3]] || r[3], sentences: r[2], sentence: r[4] || null, url: caseUrl(r[0]) }))
+    total_citing: rec ? rec.n || 0 : 0, listed: listed.length, list_truncated: (rec?.n || 0) > listed.length,
+    court: 'Supreme Court of the United States', matching: l.length, returned: top.length,
+    note: 'Filters and matching counts cover the listed decisions only. Opinion types locate citations across the decision, not the source of a particular excerpt. Depth counts sentences across all opinions. Computed treatment is uncertain. Check the passage and the holding before relying on it.',
+    decisions: top.map((r, i) => ({ id: r[0], name: names[i].name, citation: names[i].citation, year: r[1],
+      decided: names[i].decided || null, cited_in: where(r) ? [...where(r)].map(k => kinds[k]) : ['unknown'],
+      treatment: TREAT[r[3]] || r[3], confidence: r[3] === 'c' ? 'citation_only' : 'uncertain',
+      sentences: r[2], sentence: r[4] || null, url: caseUrl(r[0]) }))
   };
 }
 

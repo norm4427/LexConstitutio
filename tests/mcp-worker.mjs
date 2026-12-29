@@ -107,11 +107,28 @@ test('get_case rejects bad and unknown ids', async () => {
 test('citing decisions: sorted, filtered, capped at 20', async () => {
   const { data } = await call('get_citing_decisions', { case_id: '1940-1955/347us483', limit: 100 });
   assert.ok(data.total_citing > 50);
+  assert.ok(data.list_truncated && data.total_citing > data.listed && data.listed === data.matching);
+  assert.ok(data.decisions.every(d => d.decided && d.cited_in.length && d.confidence));
   assert.equal(data.returned, 20);
   assert.ok(data.decisions.every(d => d.name && d.url));
   for (let i = 1; i < data.decisions.length; i++) assert.ok(data.decisions[i - 1].sentences >= data.decisions[i].sentences);
   const neg = await call('get_citing_decisions', { case_id: '1940-1955/347us483', treatment: 'followed', sort: 'newest' });
   assert.ok(neg.data.decisions.every(d => d.treatment === 'Followed or reaffirmed'));
+});
+
+test('opinion placement is independent of treatment, including a verified overruling', async () => {
+  const ask = args => call('get_citing_decisions', { case_id: '1989/89-474', ...args });
+  const { data } = await ask({ opinion: 'separate_only' });
+  const cited = data.decisions.find(d => d.id === '2025/24-5774');
+  assert.deepEqual(cited.cited_in, ['concurrence']);
+  assert.equal(cited.confidence, 'citation_only');
+  assert.match(cited.sentence, /Grady/);
+  assert.match(data.flag, /Overruled/);
+  const neg = (await ask({ treatment: 'negative', opinion: 'court' })).data;
+  assert.ok(neg.decisions.some(d => d.id === '1992/91-1231' && d.confidence === 'uncertain'));
+  assert.ok(!neg.decisions.some(d => d.id === cited.id));
+  assert.equal((await ask({ opinion: 'other' })).isError, true);
+  assert.equal((await ask({ treatment: 'constructor' })).isError, true);
 });
 
 test('check_citator_flags', async () => {
