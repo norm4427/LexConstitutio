@@ -126,7 +126,7 @@
       hint: 'A name, 1992 EHB 90, or words such as mining permit', rx: /((?:19|20)\d\d)\s*(E\.?H\.?B\.?)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'EHB', name: n => n, who: b => b, paren: r => /^\d/.test(r[13]) ? "Pa. Env't Hearing Bd." : `Pa. Env't Hearing Bd. ${r[3]}`,
       no: r => r[4], site: 'ehb.pa.gov', file: "Board's volume", scan: "This text was read by software from a picture of the page and has some misread letters, so check a quotation against the Board's volume.",
       later: "This page doesn't show what a court did next. House numbers, private telephone numbers and lists of lawyers are left out." },
-    caota: { tab: 'California tax appeals', state: true, wait: true, title: 'California tax appeals', years: true, home: 'https://ota.ca.gov/opinions/', by: 'California Office of Tax Appeals', sum: 'The issues',
+    caota: { tab: 'California tax appeals', state: true, title: 'California tax appeals', years: true, home: 'https://ota.ca.gov/opinions/', by: 'California Office of Tax Appeals', sum: 'The issues',
       intro: n => `Find and read ${n} opinions in California tax appeals: the State Board of Equalization's on franchise and income tax, and the Office of Tax Appeals' since 2018.`,
       hint: 'A name, 2019-OTA-408P, or words such as late filing penalty', rx: /(?!)/, name: n => n, who: b => b, paren: r => /SBE/.test(r[13]) ? 'Cal. State Bd. of Equalization' : 'Cal. Off. of Tax Appeals',
       no: r => r[4], site: 'ota.ca.gov', file: "Office's PDF", scan: "This text was typed or read from an old page and has some misread letters, so check a quotation against the office's PDF.",
