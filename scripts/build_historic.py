@@ -3,8 +3,12 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from urllib.request import urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from text_check import words
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs/data/historic'
@@ -105,6 +109,55 @@ def blocks(lines):
     return rows
 
 
+# How Thorpe's type was misread, over and over. A misread word is replaced only when exactly one real word fits.
+MISREAD = [('Av', 'w'), ('A^', 'v'), ("A'", 'v'), ('j^', 'p'), ('i^', 'p'), ('l^', 'p'), ('l^', 'b'), ('}^', 'y'), ('j^', 'y'), ('3^', 'y'), ('h^', 'ly'), ('w^', 'w'),
+           ('l)', 'b'), ('])', 'p'), ('i)', 'p'), ('})', 'p'), ('j)', 'p'), ('i:)', 'p'), (']:)', 'p')]
+TOKEN = re.compile(r"[A-Za-z][A-Za-z^\'3]*(?:(?:[)}\]:]{1,2}|[ij\]]:\))[A-Za-z^]+|\}\^)*\^?|(?<=\s)[\]}]\)[A-Za-z]+")
+
+
+def tidy(text):
+    """Repair the recurring misreadings (Xo for No, Avhich for which, peoj^le for people) in one paragraph."""
+    real = words()
+
+    def fits(word):
+        found, todo, seen = set(), [word], {word}
+        if len(word) > 3 and word[-1] == '^' and word[:-1].isalpha() and word[-2].islower() and word[:-1].lower() in real - {'lon'}:
+            return {word[:-1]}
+        while todo:
+            w = todo.pop()
+            if w != word and w.isalpha() and w.lower() in real - {'pho', 'wien'}:
+                found.add(w[0] + w[1:].lower() if w[0].isupper() and not word.startswith('OA') else w.lower())
+                continue
+            for bad, good in MISREAD:
+                i = w.find(bad)
+                while i >= 0:
+                    new = w[:i] + good + w[i + len(bad):]
+                    if new and new not in seen and len(seen) < 400:
+                        seen.add(new)
+                        todo.append(new)
+                    i = w.find(bad, i + 1)
+        return found
+
+    def fix(m):
+        word = m[0]
+        if word.lower() in real or not any(bad in word for bad, _ in MISREAD):
+            return word
+        found = fits(word)
+        if len(found) != 1 or len(min(found)) < 2:
+            return word
+        new = found.pop()
+        before = m.string[:m.start()].rstrip(' “"[')
+        starts = word.startswith('Av') and (not before or before[-1] in '.—')
+        return new[0].upper() + new[1:] if starts or word.startswith('AA') or new == 'vernon' else new
+
+    text = TOKEN.sub(fix, text)
+    text = re.sub(r'\bXo(?=[ ,])(?! *[.\d])', 'No', text)
+    text = re.sub(r'\btlie\b', 'the', text)
+    text = re.sub(r'\bimtil\b', 'until', re.sub(r'^[•■] ?(?=\w)', '', text))
+    return re.sub(r'\b([a-z]{2,})- ([a-z]{2,})\b', lambda m: m[1] + m[2] if len(m[1] + m[2]) > 6
+                  and m[1] + m[2] in real and not {m[1], m[2]} <= real else m[0], text)
+
+
 def write(key, value, name, out):
     js = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
     (out / f'{name}.js').write_text(f'window.{key}={js};', encoding='utf8')
@@ -155,6 +208,8 @@ def build(raw, out, download=False):
                           **{'from': int(start)}, until=None if stop == '-' else int(stop),
                           snapshots=groups, source=f'https://archive.org/details/{book}', volume=int(vol)))
         rows = correct(blocks(chapter), fixes.pop(doc, []), vol)
+        for r in rows:
+            r['text'] = tidy(r['text'])
         write(f'HISTORIC_TEXT=window.HISTORIC_TEXT||{{}};window.HISTORIC_TEXT["{doc}"]', rows, doc, out)
     if fixes:
         raise ValueError(f"Unknown editions: {list(fixes)}")

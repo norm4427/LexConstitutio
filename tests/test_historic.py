@@ -30,7 +30,7 @@ class Historical(unittest.TestCase):
                 self.assertTrue(any(row['article'] == 'I' and row['section'] == '1' and 'legislative' in row['text'] for row in data))
 
     def test_scan_corrections(self):
-        from scripts.build_historic import correct
+        from scripts.build_historic import correct, tidy
         fixes = json.loads((ROOT.parents[2] / 'data/historic_fixes.json').read_text(encoding='utf8'))
         volumes = {row['id']: row['volume'] for row in json.loads(get("index").split("=", 1)[1])}
         seen = set()
@@ -43,10 +43,16 @@ class Historical(unittest.TestCase):
                 self.assertGreater(fix['page'], 0)
                 self.assertNotEqual(fix['was'], fix['now'])
                 rows = json.loads(get(name).split('["' + name + '"]=', 1)[1])
-                self.assertEqual(rows[n]['text'], fix['now'])
+                self.assertEqual(rows[n]['text'], tidy(fix['now']))
                 with self.assertRaises(ValueError):
                     correct(rows, [fix], volumes[name])
                 rows[n]['text'] = fix['was']
                 self.assertEqual(correct(rows, [fix], volumes[name])[n]['text'], fix['now'])
         self.assertIn('ought frequently to assemble', get('nh-1784'))
         self.assertIn('holden to answer', get('ct-1818'))
+
+    def test_recurring_misreadings(self):
+        from scripts.build_historic import tidy
+        for bad, good in [('Xo person shall', 'No person shall'), ('laAvs Avhich the peoj^le', 'laws which the people'),
+                          ('An}^ goA^ernor', 'Any governor'), ('Lo^an county', 'Lo^an county'), ('Avery county', 'Avery county')]:
+            self.assertEqual(tidy(bad), good)

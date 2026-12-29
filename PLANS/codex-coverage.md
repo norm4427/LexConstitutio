@@ -54,5 +54,10 @@ After rebuilding both datasets, the following matches changed.
 | 1868 | Free press | Maine | — |
 | 1868 | Free speech | Maryland | — |
 | 1868 | Self-incrimination | Maine, Mississippi, Oregon | — |
+| 1791 | Fifth and Fourteenth Amendment due process (each) | North Carolina | — |
+| 1868 | Free press | New Hampshire | — |
+| 1868 | Grand jury | Mississippi | — |
+
+The last three rows come from the review (Claude, December 29). `tidy()` in `scripts/build_historic.py` now repairs the misreadings that recur throughout the scans ("Xo" for "No", "Avhich" for "which", "peoj^le" for "people"), only where exactly one real word fits: about 2,300 words in all 61 editions. Five more quoted paragraphs were corrected against the page images. Rarer misreadings remain in passages the clause pages do not quote.
 
 Kansas § 18 now says “remedy”. The existing rules exclude remedy clauses from both due-process matches. No matching rules changed.
