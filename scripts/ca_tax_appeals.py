@@ -126,7 +126,7 @@ RUNNING = re.compile(r'^\W*(?:Appeals?|Petitions?|Consolidated Appeals?|In the M
 OPENS = re.compile(r"^\W*(?:O ?P ?I ?N ?I ?O ?N|(?:[A-Z'’]+ ){0,9}(?:OPINION|ORDER)(?: [A-Z'’]+){0,12})\W*(?:\d/?)?\W*$")
 JUDGE = re.compile(r"^\W*((?:[A-Z][A-Za-z’'-]*\.? ?){2,5}),? (?:Presiding |Chief |Lead )?(?:Administrative Law Judges?|ALJ|Hearing Officer)\s?:\s*")
 ENDS = re.compile(r'^\W*(?:(?:Presiding |Chief |Lead )?Administrative Law Judges?\b.{0,40}$|We [Cc]oncur|I [Cc]oncur\W*$|Date Issued|ATTEST|.{0,40}, ?(?:Acting )?(?:Chair(?:man|woman)?|Member|Executive (?:Secretary|Director))\W*(?:\S+ ?){0,4}$|Executive (?:Secretary|Director))', re.S)
-ISSUE = re.compile(r"[^.]*\b(?:(?:issues?|questions?)\b[^.]{0,120}\b(?:is|are|was|were|concerns?|presented|be decided)\b[^.]{0,120}\b(?:whether|did|is|the|what|if)\b|[Ww]e must (?:decide|determine) whether)[^.]*(?:\.(?=\d|[A-Za-z]\.)[^.]*)*\.")
+ISSUE = re.compile(r"[^.]*\b(?:(?:issues?|questions?)\b[^.]{0,120}\b(?:is|are|was|were|concerns?|presented|be decided)\b[^.]{0,120}\b(?:whether|did|is|the|what|if)\b|[Ww]e must (?:decide|determine) whether)[^.]*(?:(?:\.(?=\d|[A-Za-z]\.|,| [a-z])|(?<=\b[A-Z])\.|(?<=\bM[rs])\.|(?<=\bvs)\.|(?<=\bv)\.|(?<=\b(?:St|Dr|No|Co))\.(?= [A-Z\d])|(?<=\bMrs)\.)[^.]*)*\.")
 
 
 bare = lambda s: re.sub('[^a-z]', '', s.lower())
