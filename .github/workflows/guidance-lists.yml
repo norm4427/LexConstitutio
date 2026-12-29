@@ -1,0 +1,45 @@
+# Agencies' own guidance lists (#/code/guidance/lists): on the 3rd of each month, reads the lists EPA, FDA, the NLRB, HUD and the EEOC
+# keep on their websites, and commits docs/data/guidance-lists/ when something changed. An agency that can't be read keeps its earlier list.
+name: Agency guidance lists
+on:
+  schedule:
+    - cron: '20 10 3 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read   # scripts/wait_publish.sh
+concurrency:
+  group: guidance-lists
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          python -u scripts/build_guidance_lists.py
+          python -m unittest tests.test_guidance_lists
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp -r docs/data/guidance-lists /tmp/guidance-lists
+          sh scripts/wait_publish.sh
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            rm -rf docs/data/guidance-lists && cp -r /tmp/guidance-lists docs/data/guidance-lists
+            [ -n "$(git status --porcelain docs/data/guidance-lists)" ] || { echo "Nothing new"; exit 0; }
+            sh scripts/stamp.sh code
+            git add docs/data/guidance-lists docs/index.html
+            git commit -qm "Agency guidance lists: monthly refresh"
+            git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1

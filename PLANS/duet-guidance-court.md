@@ -1,6 +1,6 @@
 # Court decisions that set agency guidance aside (Dec 24, 2026)
 
-`#/code/guidance/court` lists 34 final rulings, newest first, with the court's own sentence, why it ruled, and what has
+`#/code/guidance/court` lists 43 final rulings, newest first, with the court's own sentence, why it ruled, and what has
 happened since. The same rulings show on the guidance document's row (3 of them are Federal Register documents the site
 lists), on the Code sections and on the CFR parts they are about.
 
@@ -9,7 +9,7 @@ lists), on the Code sections and on the CFR parts they are about.
   quotation that is not in the opinion word for word, a document that is not on the guidance page, and a Code section or
   CFR part the opinion never names.
 - Site file: `docs/data/guidance-court.js`. It is outside `docs/data/guidance/`, which the weekly workflow replaces.
-- Outcome. **Set aside** (21): vacated, or an order that vacated it was affirmed. **Set aside in part** (2). **Held unlawful** (11):
+- Outcome. **Set aside** (27): vacated, or an order that vacated it was affirmed. **Set aside in part** (2). **Held unlawful** (14):
   the order reached only the parties (injunctions; Notice 2017-10) or left the remedy to the trial court.
 - A ruling is in only if it is final. Preliminary injunctions and stays say a challenger is likely to win, not that the guidance is unlawful.
 - The titles, notes and "Later" lines are AI-written from the opinions and the sources below, and are labelled AI on the page.
@@ -59,13 +59,13 @@ An entry with no "Later" line means nothing was found in the search made, not th
   inconsistent with the regulation, but the court set aside petition denials, not a document).
 - **Outcome not clear enough.** Texas Medical Ass'n v. HHS (5th Cir. en banc, Aug. 11, 2026): the trial court vacated FAQ 14 with
   parts of the July 2021 rule; the en banc judgment is "affirmed in part, reversed in part" and doesn't say what became of the FAQ.
-- **The opinion is not on the site, so it could not be read or quoted.** These are the best-known older cases: Appalachian Power v.
-  EPA (208 F.3d 1015), General Electric v. EPA (290 F.3d 377), CropLife America v. EPA (329 F.3d 876), Chamber of Commerce v. Department
-  of Labor (174 F.3d 206), Syncor v. Shalala (127 F.3d 90), Truckers United for Safety v. FHWA (139 F.3d 934), Hemp Industries Ass'n v.
-  DEA (333 F.3d 1082), Hoctor v. USDA (82 F.3d 165), Community Nutrition Institute v. Young (818 F.2d 943), U.S. Telephone Ass'n v.
-  FCC (28 F.3d 1232), Pickus v. Board of Parole (507 F.2d 1107). The appeals collection holds constitutional decisions and is thin before 2010.
+- **Added Dec 29 from the cloud.** Nine of the best-known older cases, whose opinions the site doesn't hold: read in the
+  public-domain copies at law.resource.org (field `text`; the build checks each sentence there) and linked to the site's page of
+  later courts' descriptions (`#/appeals/208-F.3d-1015`): Appalachian Power, General Electric, CropLife, Chamber of Commerce v. DOL,
+  Syncor, Hemp Industries, Hoctor, Community Nutrition, Pickus.
+- **U.S. Telephone Ass'n v. FCC** (28 F.3d 1232) set aside the FCC's 1991 fine schedule, but the site has no page for it to link to.
+- **Truckers United for Safety v. FHWA** (139 F.3d 934) doesn't belong: the court dismissed and denied the challenge.
 
 ## Next
-- Add those older opinions to the site on the PC, then read and list them. Two are probably about documents on the guidance page.
 - Revisit the two Supreme Court cases, and the Nashville appeal.
 - The weekly guidance workflow could flag a new decision that cites a listed document next to a word like "vacate", for reading by hand.

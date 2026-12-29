@@ -168,8 +168,7 @@ panel and the History tab's linked Pub. L. numbers); site search for Title IX, O
 
 ## Limits and gaps
 
-- **No Popular Name Table or classification tables** from the cloud. Laws whose only name is in the Popular Name Table
-  (mostly very old acts and nicknames) are found only by Pub. L. number or by the hand-kept list.
+- The Popular Name Table and Table III were added Dec 29, 2026 (`scripts/usc_tables.py`); see "Next" items 2 and 7.
 - **Session-law text** is linked (GovInfo Statutes at Large PDF and Public and Private Laws), not stored or shown on
   the site; original versus current text is shown by linking the enacted text next to the current Code text and the
   site's dated Code versions (`hv`), not as a redline of the enacted law.
@@ -368,20 +367,18 @@ Done in round 2: the 29 U.S.C. 701–718 outline gap, the act name under each Co
 state act names.
 
 High value, lower effort:
-1. Add `build_acts.py --upload` and `build_state_acts.py --upload` to the weekly U.S. Code job (PC).
-2. Popular Name Table on the PC (uscode.house.gov serves it as XML/HTML in the release download); feed it into
-   `aliases.json`-style rows with source "Popular Name Table", which would name most of the remaining unnamed laws.
+1. Done Dec 29 for federal acts: the weekly "Acts of Congress" workflow (`acts.yml`). State act names still wait for the PC.
+2. Done Dec 29 from the cloud (`usc_tables.py --names`): 13,638 names of 8,465 laws, matched only by exact cite or Pub. L. number.
 3. Done Dec 22: act names beside the sections a decision cites (`build_act_names.py`).
-4. Doctrines on act pages, once Antigravity item 28 (doctrines on statute and Code pages) is live: same data, one more
-   panel.
+4. Done Dec 29: doctrines on act pages.
 5. Done Dec 22: defined terms marked inside the section text (`LexActs.markTerms`).
 
 High value, higher effort:
 6. State session laws: done in round 3 for 35 codes. Official links, round 4 (Dec 23): California added, Minnesota and
    Virginia patterns for laws whose line has no link, and 14 more states' patterns waiting for a PC test
    (`check_state_law_links.py`). Still left: history lines for the 15 codes printed without them here.
-7. Classification tables (GovInfo has none; uscode.house.gov on the PC): exact Pub. L. section → Code section for every
-   law since 1957, including uncodified and repealed sections, so amending laws get full crosswalks too.
+7. Done Dec 29 from the cloud (`usc_tables.py --table3`): Table III, every section of 23,209 laws and where it went, on each
+   act page's "Every section" tab, with the newest classification tables on top.
 8. Rulemaking chain: Federal Register final rules → the CFR parts → the statute, with effective dates, and court
    decisions that vacated a rule (from the existing citing-case data, matched by the rule's FR citation).
 9. Enacted-law text on the site from GovInfo's Statutes at Large and Public and Private Laws USLM (2005 on), so the

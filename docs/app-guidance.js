@@ -3,6 +3,7 @@
    Federal Register API (public domain).
    Routes: #/code/guidance/court[?q=<words>&o=<outcome>&w=<why>]: court decisions that set guidance aside, a hand-read list
    (scripts/guidance_court.py, data/guidance_court.json); each also shows on its document, Code sections and CFR parts.
+   #/code/guidance/lists: guidance on agencies' own websites (app-guidance-lists.js).
    #/code/guidance[?q=<words>&a=<agency>&k=<kind>&f=<force>&s=<stage>&y=<year>&c=<title>:<part>&u=<title>:<section>&d=<document>]
    Data: data/guidance/index.js (GD_INDEX), <year>.js (GD_TEXT), refs.js (GD_REFS);
    data/guidance-court.js (GD_COURT.rows [document, agency, issued, FR number, [refs], outcome, why, court, address, date, name, citation, quotation, note, later]).
@@ -19,6 +20,7 @@
   const fmtDate = d => (d ? C.fmtDate(d) : '');
   const frLink = doc => `https://www.federalregister.gov/d/${encodeURIComponent(doc)}`;
   const court = () => { const v = window.GD_COURT; return v ? Promise.resolve(v) : C.loadScriptOnce(window.lcUrl('data/guidance-court.js')).then(() => window.GD_COURT); };
+  const lists = () => (window.LexGuidanceLists ? Promise.resolve(window.LexGuidanceLists) : C.loadScriptOnce(window.lcUrl('app-guidance-lists.js')).then(() => window.LexGuidanceLists));
   const PEREZ = '#/case/2014/13-1041';
 
   const CHIP = { n: ['Not binding', ''], p: ['Partly binding', 'part'], s: ['Binds agency staff', 'staff'], t: ['Not binding by type', ''], u: ['Force not stated', 'none'] };
@@ -68,7 +70,7 @@
           <select class="input" id="gc-w" aria-label="Why">${opts(WHY, 6, st.w, 'Every reason')}</select>
           <select class="input" id="gc-o" aria-label="Outcome">${opts(OUT, 5, st.o, 'Every outcome')}</select></div>
           <p class="muted-line" id="gc-n" role="status"></p><ul class="fr-list" id="gc-l"></ul>
-          <p class="attrib">Read from the opinions on this site, as of ${esc(fmtDate(D.built))}. “Held unlawful” means the order covered only the parties, or left the remedy to the trial court. Orders that only pause guidance while a case goes on aren’t listed. ${caution} Notes marked AI are AI-written.</p></section></div>`;
+          <p class="attrib">Read from the opinions on this site, as of ${esc(fmtDate(D.built))}. For ${fmt(R.filter(r => r[8].startsWith('appeals/')).length)} older decisions the opinion was read at <a href="https://law.resource.org/" target="_blank" rel="noopener">Public.Resource.Org</a>, and the link opens this site’s page of how later courts describe the case. “Held unlawful” means the order covered only the parties, or left the remedy to the trial court. Orders that only pause guidance while a case goes on aren’t listed. ${caution} Notes marked AI are AI-written.</p></section></div>`;
       const draw = () => {
         const w = st.q.toLowerCase().split(/\s+/).filter(Boolean);
         const L = R.filter(r => (!st.o || r[5] === st.o) && (!st.w || r[6].includes(st.w)) && w.every(x => `${r[0]} ${r[1]} ${r[10]} ${r[11]} ${courtName(r[7])} ${r[9].slice(0, 4)}`.toLowerCase().includes(x)));
@@ -112,7 +114,9 @@
     </ul><p>A label reports the document’s words or type. Courts sometimes find that a document called guidance works as a binding rule and set it aside: <a href="${ROOT}/court">see the rulings</a>.</p></details>`;
 
   function view(seg, head) {
-    if ((seg[2] || '').split('?')[0] === 'court') return courtView(head);
+    const sub = (seg[2] || '').split('?')[0];
+    if (sub === 'court') return courtView(head);
+    if (sub === 'lists') return lists().then(L => L.view(head));
     const params = new URLSearchParams((location.hash.split('?')[1] || ''));
     const here = location.hash;
     const P = Object.fromEntries(['q', 'a', 'k', 'f', 's', 'y', 'c', 'u', 'd'].map(k => [k, (params.get(k) || '').trim()]));
@@ -126,6 +130,7 @@
         `How federal agencies say they read and enforce the law: ${fmt(I.rows.length)} guidance documents, policy statements, interpretive rules and rulings announced in the Federal Register since ${esc(I.first)}, labelled by whether they bind anyone.`)}
         <section class="section fr-wrap">${legend}
           ${K ? `<p class="gd-court"><a href="${ROOT}/court">Guidance set aside in court: ${fmt(K.rows.length)} rulings</a></p>` : ''}
+          <p class="gd-court"><a href="${ROOT}/lists">Agencies’ own lists: EPA, FDA, HUD, labor board and EEOC guidance</a></p>
           <form class="code-tools fr-tools" id="gd-f">
             <input type="search" class="input" name="q" placeholder="Words in the title" aria-label="Words in the title" value="${esc(P.q)}">
             <select class="input" name="a" aria-label="Agency">${opts(I.agencies.map(([n, c], i) => [i, `${n} (${fmt(c)})`]), P.a, 'Any agency')}</select>
@@ -137,7 +142,7 @@
           </form>
           <p class="muted-line" id="gd-msg" role="status"></p>
           <ul class="fr-list" id="gd-list"></ul>
-          <p class="attrib">From the Federal Register (Office of the Federal Register, National Archives; public domain), as of ${esc(fmtDate(I.built))}. Titles open the notice on federalregister.gov, which links to the document. A label is set by a script from the notice’s words. Later changes to a document may not be shown, and guidance that agencies post only on their own sites isn’t included.</p>
+          <p class="attrib">From the Federal Register (Office of the Federal Register, National Archives; public domain), as of ${esc(fmtDate(I.built))}. Titles open the notice on federalregister.gov, which links to the document. A label is set by a script from the notice’s words. Later changes to a document may not be shown, and guidance that agencies post only on their own sites isn’t here: some of it is on <a href="${ROOT}/lists">their own lists</a>.</p>
         </section></div>`;
       const f = document.getElementById('gd-f');
       f.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(f); location.hash = href({ q: (d.get('q') || '').trim(), a: d.get('a'), f: d.get('f'), k: d.get('k'), s: d.get('s'), y: d.get('y'), c: P.c, u: P.u }); });
@@ -179,7 +184,9 @@
       const [k, t, s] = key.split(':');
       put('beforeend', `<details class="ag-cov"><summary>Agency guidance (${fmt(list.length)})</summary><ul class="fr-mini">${list.slice(0, 6).map(i => T[i]).map(r => `<li><a href="${href({ d: r[0] })}">${esc(r[1])}</a> <em>${CHIP[r[6]] ? CHIP[r[6]][0] : 'Withdrawal notice'}${r[5] === 'd' ? ', draft or proposed' : ''} · ${esc(fmtDate(r[3]))}</em></li>`).join('')}</ul>${list.length > 6 ? `<p><a href="${href({ [k]: `${t}:${s}` })}">All ${fmt(list.length)}</a></p>` : ''}</details>`);
     })).catch(() => {});
-    return Promise.all([ruled, named]);
+    const listed = lists().then(L => L.countFor(key)).then(x => x && Promise.all([ruled, named]).then(() =>
+      put('beforeend', `<p class="fr-meta gd-listed"><a href="${esc(x.href)}">${fmt(x.n)} more document${x.n === 1 ? '' : 's'} on agencies’ own guidance lists</a></p>`))).catch(() => {});
+    return Promise.all([ruled, named, listed]);
   }
   window.LexGuidance = { view, mountRef, _test: { row, courtRow, courtName, issued } };
 })();
