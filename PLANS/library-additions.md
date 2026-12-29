@@ -45,11 +45,18 @@ Other reasons:
 Sources not used: founders.archives.gov (bot check), the Liberty Fund and HathiTrust (refused with 403), Wikisource (rate limited
 during the review, not refused).
 
-## Possible next wave
+## Possible next wave (added December 28, 2026 — item 37)
 
-Jefferson's *Memoir, Correspondence and Miscellanies* (Gutenberg 16781-16784), Beveridge's *Life of John Marshall* (40388, 40389,
-40445, 40533), Van Buren on political parties (35932), Pound (32168), the other volumes of *History of Woman Suffrage* and of
-Richardson's *Messages*, and Cardozo's *Nature of the Judicial Process* (Wikisource).
+13 public-domain Project Gutenberg works (32 eBooks, ~5.65 million words) added in `scripts/library_additions.py` and built with `scripts/library_books.py` (no passages added to the Originalist's Corner; see `PLANS/antigravity-library-wave.md` for `text_check.py` results and footnote checks):
+
+- Jefferson's *Memoir, Correspondence, and Miscellanies* (`jefferson-memoir`, Gutenberg 16781–16784)
+- Beveridge's *Life of John Marshall* (`beveridge-marshall`, Gutenberg 40388, 40389, 40445, 40533)
+- Van Buren's *Inquiry into the Origin and Course of Political Parties* (`van-buren-parties`, Gutenberg 35932)
+- Pound's *An Introduction to the Philosophy of Law* (`pound-philosophy-law`, Gutenberg 32168)
+- *History of Woman Suffrage* Vols. I and III–VI (`woman-suffrage-1`, `3`, `4`, `5`, `6`; Gutenberg 28020, 28556, 29870, 29878, 30051)
+- Richardson's *Messages and Papers of the Presidents* missing volumes: Van Buren–Buchanan (`presidents-van-buren-buchanan`, 11034, 10815, 12464, 12463, 10951, 11125, 11021), Grant–Arthur (`presidents-grant-arthur`, 13012, 13021, 12318, 12754), Cleveland–McKinley (`presidents-cleveland-mckinley`, 15863, 13617, 14137, 14446, 13893), and Theodore Roosevelt Supplement (`presidents-roosevelt`, 13891)
+
+Left out: Cardozo's *Nature of the Judicial Process* (Wikisource, not Gutenberg) and Richardson Vol. 10 (appendix/index section, `14584`).
 
 ## Word search
 
