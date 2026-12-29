@@ -54,7 +54,7 @@ pull requests too, so that counts as the claim.
 `.github/workflows/slack.yml` runs `scripts/slack_events.py`, which posts to the channel as an app:
 
 - a pull request from Codex, Duet, Antigravity or Kiro is ready for review, merged, or closed unmerged (Claude's own open and merge
-  within minutes, so they appear only in the daily summary);
+  within minutes, so they appear only in the daily summary, as do pull requests that conflict with `main`);
 - publishing the site, copying its data to storage, or the Supreme Court or circuit refresh failed on `main`;
 - once a day, about 8:20 AM Eastern in winter: what was merged, which pull requests wait for review, and which jobs' latest run on `main`
   failed. Nothing is posted when there is nothing to say.

@@ -1,10 +1,10 @@
 # Posts a few events to the Lex Constitutio Slack channel (what and why: ops/coordination.md).
 # Needs the repository secret SLACK_WEBHOOK_URL (a Slack incoming webhook). Without it every run ends quietly, posting nothing.
-# pull_request_target, so that a pull request with merge conflicts is announced too. It can read the secret, so this workflow must
-# only ever check out main, never the pull request's own code.
+# pull_request, not pull_request_target, which GitHub blocks in public repositories by default since Dec 2, 2026. So a pull request
+# that conflicts with main gets no message of its own; the daily summary lists it.
 name: Slack updates
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, ready_for_review, closed]
   workflow_run:   # other jobs' failures are in the daily summary
     workflows: [Publish the site, Site data to R2, Supreme Court refresh, Circuit courts refresh]
@@ -20,7 +20,7 @@ permissions:
 jobs:
   post:
     if: >-
-      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'workflow_run' || contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion))
     runs-on: ubuntu-latest
     timeout-minutes: 5
