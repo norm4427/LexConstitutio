@@ -1,0 +1,34 @@
+# Opinions of the Illinois Pollution Control Board (#/code/state-agency/ilpcb): the cases and their decisions from the Clerk's Office
+# On-Line of pcb.illinois.gov. By hand until the reader is written; each run goes on from the cache of the last.
+name: Illinois pollution control decisions
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'Minutes to spend downloading (at most 300)', default: '300'}
+permissions:
+  contents: read
+concurrency:
+  group: il-pcb
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/ilpcb
+          key: ilpcb-${{ github.run_id }}
+          restore-keys: ilpcb-
+      - name: Cases and what was decided in them
+        run: |
+          python -u scripts/il_pcb.py --lists --minutes ${MINUTES:-240}
+        env:
+          MINUTES: ${{ inputs.minutes }}
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
+        with:
+          path: data/raw/agency/ilpcb
+          key: ilpcb-${{ github.run_id }}
