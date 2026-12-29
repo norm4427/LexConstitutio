@@ -71,7 +71,7 @@ def main():
             tk = m[0]
             if tk not in cited:
                 continue
-            src = next(((acts[d[0]], d[0]) for d in (m[4] if len(m) > 4 and m[4] else []) if d[0] in acts and acts[d[0]].get('nm0')), None)
+            src = next(((acts[d[0]], d[0]) for d in (m[4] if len(m) > 4 and m[4] else []) if acts.get(d[0], {}).get('nm0') and not acts[d[0]].get('nmo')), None)
             if src:
                 n, p = name(src[0], '')
                 law2 = src[1]

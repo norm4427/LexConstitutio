@@ -8,6 +8,8 @@ citations (article_statutes.py), plus a short hand-kept list of nicknames in dat
     python scripts/build_acts.py            build from data/raw/uscode/shards and docs/data/usc (on the PC after
                                             build_uscode.py; away from it, after build_usc_search.py --fetch-site)
     python scripts/build_acts.py --check    also print the test acts (Title IX, Title VII, the ACA, Section 1983)
+    python scripts/build_acts.py --fetch    first, away from the PC: copy the regulation lists, the index of earlier versions
+                                            and the CFR outlines from the site's mirror (after build_usc_search.py --fetch-site)
     python scripts/build_acts.py --upload   gzip and copy to r2:statutes/usc/acts/ and usc/data/ (r2_statutes_sync.py)
 
 Outputs
@@ -18,7 +20,8 @@ Outputs
                                   something inside a law (row 8 names the law),
                                   (the Code's notes), p a titled part of a named act ("Title IX of the Education Amendments
                                   of 1972", from the source credits), c a hand-kept name (aliases.json, with its source),
-                                  a initials of a short title, x a Code section's popular name ("Section 1983").
+                                  a initials of a short title, o a name from the Law Revision Counsel's Popular Name Tool
+                                  (data/acts/popular-names.json, scripts/usc_tables.py), x a Code section's popular name ("Section 1983").
 
 Relations and where each comes from (stored with the record, shown on the page):
   m   member     the section's source credit starts with this law ("Pub. L. 92-318, title IX, §901"): the section is
@@ -35,11 +38,13 @@ import collections, glob, html, json, math, os, re, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import usc_credits as U
+import usc_tables
 
 SHARDS = os.path.join(ROOT, 'data', 'raw', 'uscode', 'shards')
 USC = os.path.join(ROOT, 'docs', 'data', 'usc')
 OUT = os.path.join(ROOT, 'data', 'raw', 'uscode', 'acts')
 OUT_TERMS = os.path.join(ROOT, 'data', 'raw', 'uscode', 'acts-terms')
+POPULAR = os.path.join(ROOT, 'data', 'acts', 'popular-names.json')
 ALIASES = os.path.join(ROOT, 'data', 'acts', 'aliases.json')
 NB = 256
 GONE = {'repealed', 'omitted', 'transferred', 'reserved', 'vacant', 'renumbered'}
@@ -212,6 +217,35 @@ def codification_derivations(note_html):
             parts, sec = U.parts_of(re.split(r'\d+\s+Stat\.', post)[0])
             out.append((law, label, dt, sec, U._stat(post)[0], rs))
     return out
+
+
+def popular_names():
+    """[(name, law, parts, act section, date, Stat. cite, Code section)] from the Popular Name Tool."""
+    if not os.path.exists(POPULAR):
+        return []
+    return [(nm, law, [p.replace('-', ' ', 1) for p in slug.split('/')] if slug else [], sec, date, stat, at)
+            for nm, law, slug, sec, date, stat, at in json.load(open(POPULAR, encoding='utf-8'))['rows']]
+
+
+def fetch_inputs():
+    """What a build away from the PC needs besides the Code's text, from the site's mirror."""
+    import gzip, urllib.error, urllib.request
+    base = 'https://statutes.lexconstitutio.com/'
+    todo = [(f'usc/data/r{t}.js', os.path.join(USC, f'r{t}.js')) for t in us_titles()[1]] + [('usc/data/hist-index.js', os.path.join(USC, 'hist-index.js'))]
+    todo += [(f'cfr/data/t{n}.js', os.path.join(ROOT, 'data', 'raw', 'cfr-outline', f't{n}.js')) for n in range(1, 51)]
+    n = 0
+    for url, path in todo:
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(base + url, headers={'User-Agent': 'LexConstitutio/1.0 (static site build script)'}), timeout=60).read()
+        except urllib.error.HTTPError as e:   # a title with no regulations, or no CFR title of that number
+            if e.code == 404:
+                continue
+            raise
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b)
+        n += 1
+    print(f'{n} of {len(todo)} files fetched')
 
 
 def cfr_headings():
@@ -428,6 +462,24 @@ def main():
         if '--strict' in sys.argv:
             sys.exit(1)
 
+    # ---------------------------------------------------------------- the Popular Name Tool
+    known = {(re.sub(r'^the ', '', n[0].lower()), n[1]) for n in names}
+    more = []                       # names of laws that have left no trace in the Code's own notes and credits
+    for nm, law, parts, sec, date, stat, at in popular_names():
+        if (nm.lower(), law) in known:
+            continue
+        if law.startswith('code:'):
+            if tuple(at.split('/', 1)) in order:
+                names.append((nm, law, [], 'x', 'Popular Name Tool', at, 'section', ''))
+        elif law in L:
+            at = at if tuple(at.split('/', 1)) in order else ''
+            names.append((nm, law, parts, 'o', 'Popular Name Tool', at, 'part' if parts else 'part?' if sec else 'act', ''))
+            if date:
+                L[law]['dates'][date] += 1
+        else:
+            more.append((nm, law, parts))
+    print(f'{sum(1 for n in names if n[3] == "o")} more names from the Popular Name Tool, {len(more)} for laws not in the Code', flush=True)
+
     # ---------------------------------------------------------------- names the Code's text uses
     # "The Sherman Act, referred to in ..., is act July 2, 1890, ch. 647": a name counts when at least two notes use it
     # for the same law (or one note, for a law with no other name) and no other law takes more than a fifth of its uses
@@ -438,7 +490,7 @@ def main():
         use[nm.lower()][(law, slug)] += 1
         spell[(nm.lower(), law, slug)][nm] += 1
         first_at.setdefault((nm.lower(), law, slug), tk)
-    known = {law for _, law, *_ in names}
+    known = {n[1] for n in names if n[3] != 'o'}
     nref = 0
     for key, c in use.items():
         ((law, slug), n), total = c.most_common(1)[0], sum(c.values())
@@ -453,11 +505,11 @@ def main():
 
     # ---------------------------------------------------------------- the Major statutes pages
     major = {}
+    by_number = usc_tables.major_laws()
     sp = os.path.join(ROOT, 'docs', 'data', 'statutes.js')
     if os.path.exists(sp):
         for x in load_js(sp)['statutes']:
-            m = re.match(r'(\d+)\s*[-–−]\s*(\d+)$', (x.get('publaw') or '').strip())
-            law = f'pl-{m.group(1)}-{m.group(2)}' if m and int(m.group(1)) >= 85 else None
+            law = by_number.get(x['id'])
             part = re.match(r'(Title [IVX]+)\b', x.get('n') or '')
             g = re.search(r'govinfo\.gov/link/uscode/(\w+)/([\w\-]+)', (x.get('link') or {}).get('url', ''))
             if not law and g:
@@ -493,6 +545,10 @@ def main():
     for nm, law, parts, kind, src, at, scope, head in sorted((x for x in names if x[3] == 'r'), key=lambda x: -int(re.search(r'\d+', x[4]).group())):
         if law not in name_of:
             name_of[law] = (nm, 'r')
+    # then the first the Popular Name Tool gives it, without the tag that tells it from others ("Clayton Act (Antitrust)")
+    for nm, law, parts, kind, src, at, scope, head in names:
+        if kind == 'o' and scope == 'act' and law not in name_of:
+            name_of[law] = (re.sub(r' \([^()]*\)$', '', nm), 'o')
 
     def label_of(law, r):
         if law == 'rs':
@@ -546,6 +602,8 @@ def main():
             rec['s'] = s
         if name_of.get(law, ('',))[0]:
             rec['nm0'] = name_of[law][0]
+            if name_of[law][1] == 'o':
+                rec['nmo'] = 1          # known only from the Popular Name Tool
         r['m'].sort(key=lambda x: sort_key(x[0]))
         r['a'].sort(key=lambda x: sort_key(x[0]))
         r['am'].sort(key=lambda x: sort_key(x[0]))
@@ -624,7 +682,7 @@ def main():
             first = live[0] if live else (tks[0] if tks else at or (rec.get('am') or rec.get('n') or [['']])[0][0])
             w = weight(tks) if slug else w_law
             # a name of something inside the law (kind 't'), so the finder never presents it as the whole act
-            inner = kind == 's' and not slug and nm != rec.get('nm0') and (scope != 'act' or law in name_of and not name_of[law][0])
+            inner = kind in ('s', 'o') and not slug and nm != rec.get('nm0') and (scope != 'act' or law in name_of and not name_of[law][0])
             ww = min(99, int(12 * math.log10(1 + w)) + min(20, len(tks) // 5) + (8 if kind == 'c' else 0) - (10 if scope == 'part?' else 0))
             if (nm.lower(), law, slug) in seen:
                 continue
@@ -664,6 +722,17 @@ def main():
         if (r[0].lower(), r[1], r[2]) not in seen:
             seen.add((r[0].lower(), r[1], r[2]))
             rows.append(r)
+
+    # laws the Code no longer shows: their pages come from Table III (scripts/usc_tables.py)
+    for nm, law, parts in more:
+        slug = U.part_slug(parts)
+        if (nm.lower(), law, slug) not in seen:
+            seen.add((nm.lower(), law, slug))
+            rows.append([nm, law, slug, 'o', 0, '', 0])
+    for nm, law, parts, kind, *_ in names:
+        if kind == 'o' and law not in recs and (nm.lower(), law, U.part_slug(parts)) not in seen:
+            seen.add((nm.lower(), law, U.part_slug(parts)))
+            rows.append([nm, law, U.part_slug(parts), 'o', 0, '', 0])
 
     # aggregates: regulations, citing decisions, articles, earlier versions, the amending laws; for each law and each of
     # its titled parts
@@ -757,6 +826,13 @@ def main():
     if '--no-terms' not in sys.argv:
         defined_terms(recs, defs_at, base_of, paths, status, titles, sort_key)
     # headings of the sections a record lists (its own, added, restated), so its pages need no outline files
+    # how many lines Table III has for the law: the page's "Every section" tab (data/raw/uscode/acts-t3/)
+    for law, x in usc_tables.laws().items():
+        if law in recs:
+            recs[law]['t3'] = len(x['r'])
+            # a mistyped citation in one credit can put the law in the wrong volume of the Statutes at Large
+            if x['s'] and x['s'].split(' Stat.')[0] != recs[law].get('s', '').split(' Stat.')[0]:
+                recs[law]['s'] = x['s']
     for law, rec in recs.items():
         h = {}
         for f in ('m', 'a', 'dv'):
@@ -832,7 +908,9 @@ def check(recs, rows):
 
 
 if __name__ == '__main__':
-    if '--upload' in sys.argv:
+    if '--fetch' in sys.argv:
+        fetch_inputs()
+    elif '--upload' in sys.argv:
         import r2_statutes_sync
         r2_statutes_sync.main(['acts', 'acts-terms', 'data'])
     else:

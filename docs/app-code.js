@@ -1360,5 +1360,5 @@
   }
   // the lists parseCite needs for state codes
   const ready = () => Promise.all([titles(), states()]);
-  window.LexCode = { view, mountCase, mountArticle, parseCite, caseRefs, section, ready, cite };
+  window.LexCode = { view, mountCase, mountArticle, parseCite, caseRefs, section, ready, cite, mountDoctrines };
 })();
