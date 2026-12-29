@@ -19,7 +19,7 @@ printed in brackets in the opinion's caption. The clerk's docket entries name cl
 scripts/district_courts.py took out goes to data/raw/trade/cuts.tsv for a person to read before a first upload, never to a log.
 Output files are the ones scripts/federal_claims.py describes. .github/workflows/trade-court.yml runs it every week.
 """
-import collections, datetime, glob, gzip, json, multiprocessing, os, re, shutil, sys
+import collections, datetime, difflib, glob, gzip, json, multiprocessing, os, re, shutil, sys
 
 import claims_older as O
 import federal_claims as F
@@ -45,6 +45,12 @@ KEPT = {5: 1970, 19: 1950, 28: 1981}                        # titles whose secti
 # decisions the Supreme Court heard and decided: {id here: (the site's case id, the name there, date, outcome)}. Checked against both texts.
 REVIEWED = {
     '2025-66': ('2025/24-1287', 'Learning Resources, Inc. v. Trump', '2026-02-20', 'affirmed'),      # its No. 25-250
+    '2003-c818877': ('2008/07-1059', 'United States v. Eurodif S. A.', '2009-01-26', 'reversed and remanded'),
+    '1998-c2488854': ('2000/99-1434', 'United States v. Mead Corp.', '2001-06-18', 'vacated the reversal of this decision'),
+    '1996-c2596584': ('1998/97-2044', 'United States v. Haggar Apparel Co.', '1999-04-21', 'vacated and remanded'),
+    '1995-c2249995': ('1997/97-372', 'United States v. United States Shoe Corp.', '1998-03-31', 'affirmed'),
+    '1977-c2137017': ('1977/77-539', 'Zenith Radio Corp. v. United States', '1978-06-21', 'affirmed the reversal of this decision'),
+    '1943-c8125548': ('scdb/1944-089', 'Barr v. United States', '1945-02-05', 'reversed'),
 }
 
 JUDGES = ('Edward D. Re|Paul P. Rao|Morgan Ford|Scovel Richardson|Frederick Landis|James L. Watson|Herbert N. Maletz|Bernard Newman|Nils A. Boe|Gregory W. Carman|Jane A. Restani|Dominick L. DiCarlo|'
@@ -92,7 +98,7 @@ def subjects(t, code=None):
 
 
 # ---------------------------------------------------------------- since 2007
-SLIP = re.compile(r'\bSLIP\s+OP(?:INION|\.)?(?:\s+NO\.?)?[\s.:_]*(\d\d)[\s_]*[-–—][\s_]*(\d{1,3})\b', re.I)
+SLIP = re.compile(r'\bSLIP\.?\s+OP(?:INION|\.)?(?:\s+NO\.?)?[\s.:_]*(\d\d)[\s_]*[-–—][\s_]*(\d{1,3})\b', re.I)
 PANEL = re.compile(r'\W*Per Curiam ?:', re.I)
 NOTICE = re.compile(r'This is to advise|Issued CONFIDENTIAL|NOTICE OF ISSUANCE', re.I)
 SERVED = re.compile(r'^\W*NOTICE OF ENTRY AND SERVICE')
@@ -203,25 +209,65 @@ def called(raw, text):
 
 
 # ---------------------------------------------------------------- before 2007
+CUSTOMS = 'Oliver Wilson Lawrence Johnson Mollison Cline Donlon Ekwall Tilson Keefe Cole Kincheloe Dallinger Evans Walker Nichols McClelland Brown Sullivan Beckworth Rosenstein'.split()     # the Customs Court's other judges
+SEAT = {**{j.lower(): j for j in CUSTOMS}, **LAST}
+AGREED = re.compile(r'stipulated and agreed|(?:submitted|decision|agreed|based|written|oral|the following|accordance)\b[^.]{0,90}\bstipulat|agreed statement of facts|stipulation (?:of|entered|between)', re.I)
+
+
+def seat(name, day):
+    """The judge a scanned name stands for ("Laweence", "Coleabstract"), or nothing"""
+    k = re.sub(r'abstract.*', '', name.lower())
+    old = [x for x in SEAT if x not in ('re',)]
+    if k in ('kao', 'bao', 'nao', 'eao') and day < '1990':
+        k = 'rao'
+    k = k if k in SEAT else next(iter(difflib.get_close_matches(k, old, 1, 0.7)), '') if len(k) > 3 else ''
+    return SEAT.get(k, '')
+
+
+def tidy(n, t):
+    """Initials and Mac names the source's capitals got wrong ("Nsk Ltd.", "Fujian MacHinery"), by the opinion's own text"""
+    n = re.sub(r'^(?:Protests?|Appeals?|Reappraisements?|Petitions?) [\w/-]+(?:,? etc\.?,?)? of ', '', n)
+    n = re.sub(r'\bMacHin(?=e)', 'Machin', re.sub(r'\bUnitd\b', 'United', n))
+    n = re.sub(r'\bMac[A-Z][a-z]+\b', lambda m: m.group() if m.group() in t or m.group().capitalize() not in t and m.group().lower() not in t else m.group().capitalize(), n)
+    return re.sub(r'\b[A-Z][a-z]{1,4}\b', lambda m: m.group().upper() if m.group().lower() not in ('inc', 'co', 'corp', 'ltd', 'and', 'son', 'sons', 'joan', 'david', 'koyo', 'dba', 'in', 'of', 'the') and not re.search(rf'\b{m.group()}\b', t) and len(re.findall(rf'\b{m.group().upper()}\b', t)) > 2 else m.group(), n)
+
+
 def older(r):
     """A CourtListener record -> its row and text, or why it is left out"""
     if r['date'] >= SPLIT:
         return 'later'
-    r['cites'] = [re.sub(r"\bCt\. Int'l Trade\b", 'C.I.T.', c) for c in r['cites']]
+    r['cites'] = [re.sub(r"(?<=\d )(?:Ct\. Int'l Trade|CIT)(?= \d)", 'C.I.T.', c) for c in r['cites']]
     items, notes = O.text(r, OWN)
     t = ' '.join(plain(x[1]) for x in items)
     if len(t) < SHORT:
         return 'short'
-    own = [c for c in r['cites'] if OWN.match(c)]
+    if r['date'] < '1980-11' and len(t) < 4000 and AGREED.search(t[:2500]):
+        return 'entered on the parties\u2019 agreement'
+    own = [c for c in r['cites'] if OWN.match(c) and not re.match(r'\d{4} ', c)]
+    year = next((m for m in (re.match(r'(?:19|20)(\d\d) C\.I\.T\. (\d+)$', c) for c in r['cites']) if m and m.group(1) == r['date'][2:4]), None)      # "2004 C.I.T. 17" is Slip Op. 04-17
     fed = next((c for c in r['cites'] if FED.match(c)), '')
     head = [plain(x[1]) for x in items[:14]]
     by = judge(head) if r['date'] >= '1980-11' else ''
     if not by:
         a = squash(next((o['author'] for o in r['ops'] if o['type'] in ('020lead', '010combined') and o['author']), '') or (r['judges'] or '').split(',')[0])
         w = re.sub(r"[^A-Za-z’' -]", '', re.sub(r',? (?:Chief |Senior )?Judge.*| [CP]\.? ?J\b.*', '', a)).split()
-        by = LAST.get(w[-1].lower(), w[-1].title()) if w else ''
-    m = SLIP.search(' '.join(head)[:3000]) if r['date'] >= '1980-11' else None
-    return ([f"{r['date'][:4]}-c{r['id']}", called(O.named(r), t), by, r['date'], re.sub(r'^(?:Court )?Nos?\.\s*', '', squash(r['docket'] or ''))[:90],
+        by = seat(w[-1], r['date']) if w else ''
+    docket = re.sub(r'^(?:Nos?\.|\() ?', '', squash(r['docket'] or ''))
+    m = None
+    if r['date'] >= '1980-11':                              # its own number stands alone at the top; one inside a sentence is another opinion's
+        m = SLIP.search(docket) or next((SLIP.search(h) for h in head if len(h) < 120 and SLIP.match(h.lstrip('( ['))), None)
+        m = m if m and m.group(1) == r['date'][2:4] else year
+        docket = re.sub(r'^(?:Consol\w*\.? )?(?:Court )?(?:Nos?\.? ?)?(?=\d)', '', SLIP.sub('', docket).strip(' ;.,()'))
+    elif not own and not (fed and re.search(r'C\. ?(?:R\. ?)?D\.|Protest', docket)):
+        return 'another court\u2019s'                         # patent appeals and Court of Claims cases filed here by mistake
+    for n in notes:                                         # the note's number printed twice
+        if len(n) > 1 and plain(n[:1]).strip() == plain(n[1:2]).strip():
+            del n[1]
+            while len(n) > 1 and not n[1][0].strip(' .'):
+                del n[1]
+            if len(n) > 1:
+                n[1][0] = re.sub(r'^\s*\.\s+', '', n[1][0])
+    return ([f"{r['date'][:4]}-c{r['id']}", tidy(called(O.named(r), t), t), by, r['date'], docket[:90].strip(' ;,'),
              [own[0] if own else '', fed, f'Slip Op. {m.group(1)}-{int(m.group(2))}' if m else ''], subjects(t)], {'p': items, 'f': notes})
 
 
@@ -307,6 +353,13 @@ class Own(Links):
 
 
 _G = {}
+PUBLIC = re.compile(r'\bAm\. St\.|7[12]8 Fifth Avenue|Law St\b|Constitution Ave|1100 L Street|Varick|\d+-\d-\d$|63-C-1064|A588')      # reporters, a case name, customs offices, ledger and case numbers
+
+
+def private(t, homes=()):
+    """The private details in a passage, less the prices ("9 volumes @ 6.60") and other things that only look like one"""
+    import district_courts as D
+    return [x for x in D.private(t, homes) if not PUBLIC.search(t[x[0]:x[1]]) and not (x[2] == 'mail' and not re.search(r'@ ?[A-Za-z][\w.-]*\.[A-Za-z]{2,}', t[x[0]:x[1]]))]
 
 
 def second(a):
@@ -316,14 +369,14 @@ def second(a):
     r, T = a
     L, y, log, cited, out, last = _G['links'], r['y'], [], [], [], 0
     paras = [''.join(x for x, _ in p[1]) for p in T['p'] if p[0] != 'row'] + [''.join(x for x, _ in n) for n in T['f']]
-    homes = {D.core(p[s:e]) for p in paras for s, e, k in D.private(p) if k == 'home'}
+    homes = {D.core(p[s:e]) for p in paras for s, e, k in private(p) if k == 'home'}
 
     def mark(runs):
         runs = [[re.sub(r'_{5,}', ' ', t), i] for t, i in runs]
         t = ''.join(x for x, _ in runs)
         for _ in range(3):                                  # what stands beside a cut can show the next one
             spans, end = [], 0
-            for s, e, k in sorted(D.private(t, homes)):
+            for s, e, k in sorted(private(t, homes)):
                 if s >= end:
                     spans.append((s, e, D.LEFT[k]))
                     log.append(f"{r['id']}\t{k}\t{t[max(0, s - 80):s]}<<{t[s:e]}>>{t[e:e + 40]}".replace('\n', ' '))
@@ -464,6 +517,8 @@ def main():
             up[i].append(x)
     cases = supreme()
     for i, (case, name, date, did) in REVIEWED.items():
+        if i not in ids and '--check' in sys.argv:
+            continue
         if i not in ids or case not in cases.values():
             raise SystemExit(f'{i}: not found')
         up[i].append([f'#/case/{case}', name, next(k for k, v in cases.items() if v == case), date, did.capitalize()])
@@ -474,7 +529,7 @@ def main():
     print(n)
     if '--check' in sys.argv:
         return
-    if len(rows) - len(before) < 2500 or len(poor) > 0.03 * len(rows):
+    if len(rows) - len(before) < 2500 or len(before) < 12000 or len(poor) > 0.03 * len(rows):
         raise SystemExit('fewer opinions than expected: not publishing')
     shutil.rmtree(OUT, ignore_errors=True)                  # nothing from an earlier build stays
     label = {r['id']: [r['name'], r['by'], r['day'], r['show'], ''] for r in rows}
@@ -503,23 +558,27 @@ def main():
                            'subjects': sorted(n, key=FIRST.index), 'constitution': con})
 
 
-def scan():
-    """Lists what is left for a person to read. The log is public: counts only; the passages go to scan.tsv"""
+def look(f):
+    """What a person should read in one reader file"""
     import district_courts as D
     from military_appeals import shown
-    n, rows, files = collections.Counter(), [], glob.glob(os.path.join(OUT, 'tx', '*.json'))
-    for f in files:
-        with open(f, encoding='utf-8') as g:
-            t = json.load(g)
-        i = os.path.basename(f)[:-5]
-        for q in [shown(p[1]) for p in t['p'] if p[0] != 'row'] + [' '.join(p[1]) for p in t['p'] if p[0] == 'row'] + [shown(p) for p in t['f']]:
-            for k, rx in D.RX_LOOK:
-                for m in rx.finditer(q):
-                    n[k] += 1
-                    rows.append(f'{k}\t{i}\t{q[max(0, m.start() - 110):m.end() + 60]}')
-            if D.private(q):
-                n['PRIVATE'] += 1
-                rows.append(f'PRIVATE\t{i}\t{q[:300]}')
+    with open(f, encoding='utf-8') as g:
+        t = json.load(g)
+    i, rows = os.path.basename(f)[:-5], []
+    for q in [shown(p[1]) for p in t['p'] if p[0] != 'row'] + [' '.join(p[1]) for p in t['p'] if p[0] == 'row'] + [shown(p) for p in t['f']]:
+        for k, rx in D.RX_LOOK:
+            rows += [(k, f'{k}\t{i}\t{q[max(0, m.start() - 110):m.end() + 60]}') for m in rx.finditer(q)]
+        if private(q):
+            rows.append(('PRIVATE', f'PRIVATE\t{i}\t{q[:300]}'))
+    return rows
+
+
+def scan():
+    """Lists what is left for a person to read. The log is public: counts only; the passages go to scan.tsv"""
+    files = glob.glob(os.path.join(OUT, 'tx', '*.json'))
+    with multiprocessing.Pool() as pool:
+        got = [x for L in pool.imap(look, files, 20) for x in L]
+    n, rows = collections.Counter(k for k, _ in got), [x for _, x in got]
     with open(os.path.join(RAW, 'scan.tsv'), 'w', encoding='utf-8') as g:
         g.write('\n'.join(rows))
     print('scan:', len(files), 'opinions;', dict(n))

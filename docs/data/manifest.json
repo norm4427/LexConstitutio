@@ -126,10 +126,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 8026,
-   "records": 251472,
+   "files": 8397,
+   "records": 275220,
    "address": "data/sx/",
-   "bytes": 60303565
+   "bytes": 67903363
   },
   {
    "name": "article-words",
@@ -151,16 +151,16 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 728196,
+   "records": 728187,
    "address": "data/optext-words/",
-   "bytes": 4121336
+   "bytes": 4121288
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
    "files": 8696,
-   "records": 128964,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261227-1450/"
+   "records": 128973,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261229-2045/"
   },
   {
    "name": "code-search",
@@ -203,7 +203,7 @@
   {
    "name": "site/const-search",
    "what": "Files served from storage: const-search",
-   "files": 2831,
+   "files": 2858,
    "address": "https://opinions.lexconstitutio.com/site/const-search/"
   },
   {
@@ -311,7 +311,7 @@
   {
    "name": "site/state-const",
    "what": "Files served from storage: state-const",
-   "files": 7866,
+   "files": 7910,
    "address": "https://opinions.lexconstitutio.com/site/state-const/"
   },
   {
