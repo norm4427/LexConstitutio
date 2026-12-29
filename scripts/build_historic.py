@@ -110,7 +110,27 @@ def write(key, value, name, out):
     (out / f'{name}.js').write_text(f'window.{key}={js};', encoding='utf8')
 
 
+def correct(rows, fixes, volume):
+    # Paragraphs are zero-based in the pinned OCR. Page is one-based in the PDF.
+    seen = set()
+    for fix in fixes:
+        n = fix['paragraph']
+        if (not 0 <= n < len(rows) or n in seen or rows[n]['text'] != fix['was']
+                or fix['volume'] != int(volume) or fix['page'] < 1 or not fix['now'].strip()):
+            raise ValueError(f"Review correction for {fix['edition']} paragraph {n}")
+        seen.add(n)
+        row = rows[n]
+        row['text'] = fix['now']
+        section = SECTION.match(row['text'])
+        if section:
+            row['section'] = section[1] or section[2]
+    return rows
+
+
 def build(raw, out, download=False):
+    fixes = {}
+    for fix in json.loads((ROOT / 'data/historic_fixes.json').read_text(encoding='utf8')):
+        fixes.setdefault(fix['edition'], []).append(fix)
     out.mkdir(exist_ok=True, parents=True)
     raw.mkdir(exist_ok=True, parents=True)
     volumes = {}
@@ -134,7 +154,10 @@ def build(raw, out, download=False):
         index.append(dict(id=doc, state=state, name=NAMES[state], edition=int(edition),
                           **{'from': int(start)}, until=None if stop == '-' else int(stop),
                           snapshots=groups, source=f'https://archive.org/details/{book}', volume=int(vol)))
-        write(f'HISTORIC_TEXT=window.HISTORIC_TEXT||{{}};window.HISTORIC_TEXT["{doc}"]', blocks(chapter), doc, out)
+        rows = correct(blocks(chapter), fixes.pop(doc, []), vol)
+        write(f'HISTORIC_TEXT=window.HISTORIC_TEXT||{{}};window.HISTORIC_TEXT["{doc}"]', rows, doc, out)
+    if fixes:
+        raise ValueError(f"Unknown editions: {list(fixes)}")
     write('HISTORIC_INDEX', index, 'index', out)
     print(len(index), 'editions')
 

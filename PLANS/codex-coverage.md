@@ -36,3 +36,23 @@ Before Dec 23 there were 94 direct matches. The latest 32 state appeals were che
 ## Verification
 
 Run unittest discovery under `tests` for `test_historic.py`, `test_crs_legal.py` and `test_coverage_readers.py`. Chrome checks at widths 1280 and 390 covered both historical and CRS lists and readers, the executive catalog, OLC page changes, an Attorney General opinion and the Miranda link.
+
+## Thorpe quotation review, December 28
+
+The initial clause files had 757 rows across both years, including repeated quotations from 506 distinct paragraphs in 49 editions. I located all 506 in the seven Internet Archive PDF scans and ran a second OCR read on the page images. I checked discrepancies against the images, including the misread “frequently” and “holden”. I did not visually proofread every word of every paragraph. The corrections cover 201 of those paragraphs. Two additional records preserve existing Rhode Island charter corrections that a clean rebuild otherwise loses. Each record uses a zero-based paragraph index and one-based PDF page number. The builder checks the pinned source and original paragraph before applying a correction.
+
+After rebuilding both datasets, the following matches changed.
+
+| Year | Clause | Added | Dropped |
+|---|---|---|---|
+| 1791 | Self-incrimination | New Hampshire | — |
+| 1791 | Seventh Amendment | Georgia | — |
+| 1868 | Confrontation | Maryland, Nebraska | — |
+| 1868 | Counsel | Iowa | — |
+| 1868 | Double jeopardy | New York | — |
+| 1868 | Fifth and Fourteenth Amendment due process (each) | Iowa | Kansas |
+| 1868 | Free press | Maine | — |
+| 1868 | Free speech | Maryland | — |
+| 1868 | Self-incrimination | Maine, Mississippi, Oregon | — |
+
+Kansas § 18 now says “remedy”. The existing rules exclude remedy clauses from both due-process matches. No matching rules changed.

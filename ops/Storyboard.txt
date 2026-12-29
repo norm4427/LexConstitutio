@@ -45,7 +45,7 @@ for that site. Change nothing here but the Status of your own items.
   list every state that a correction adds to or drops from a clause's count.
   Files: those two scripts, docs/data/historic/, docs/data/state-cp/, docs/data/state-counterparts.js, tests/test_historic.py.
   Check: every "now" is on the page image; the tests pass; PLANS/codex-coverage.md says how many passages were read and changed.
-  Status: not started
+  Status: PR #534 open. 201 source paragraphs corrected. Full visual proofing remains.
 - [Codex] codex/opinion-text: Supreme Court opinions whose stored text is wrong or incomplete.
   Another case's text: Hall v. United States (scdb/1875-125), United States v. Schofield (scdb/1889-048), Ruggles v. Manistee
   (scdb/1886-310), Washburn & Moen v. Norwood (scdb/1891-116), Montanile (2015/14-723, shows a one-line dismissal), Chiafalo v.
