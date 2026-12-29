@@ -1,7 +1,7 @@
 # Handoff
 
 Where the work stands. Older entries are in this file's git history; what is left to do is in `ops/Storyboard.txt`.
-What each agent is doing right now is in the Slack channel: `ops/coordination.md`.
+Claude is the coordinator. Who is doing what right now, and each agent's queue, is in the Slack channel: `ops/coordination.md`.
 
 ## Dec 23, 2026 · New method for local-model case briefs and method tags (Claude)
 

@@ -15,8 +15,9 @@ rules without being reminded. When a rule here conflicts with a newer instructio
   with data files `docs/data/*.js` (`window.X=` assignments) built by scripts in `scripts/`.
 - The owner's to-do list is `ops/Storyboard.txt` in the repo (moved Dec 15 so cloud sessions have it; keep it current and
   remove items once done). A copy of this skill is at `ops/skill/`: after editing either copy, copy it to the other and commit.
-- Items marked **[Codex]** in the Storyboard's CODEX TASKS list are built by the owner in Codex. Never start, edit or finish
-  them or their files; when the owner says one is done, review it (rules, licensing, preview) and move it off the list.
+- Items marked **[Codex]** in the Storyboard's CODEX TASKS list are Codex's, in the order of its queue in the Slack channel. Never start,
+  edit or finish them or their files unless the coordinator moves one; when Codex hands one over, review it (rules, licensing, preview)
+  and move it off the list.
 - `HANDOFF.md` records setup and in-progress work from other computers; read it at the start of a session. `ROADMAP.md` is the
   running plan (requirements, ground rules, progress log) and holds the current **usage-stewardship** rules; read it before
   batch work and add new standing rules to it.
@@ -36,6 +37,9 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 
 ## Workflow
 
+- **Claude coordinates** (owner, Dec 29, 2026): it decides the order of work, assigns it to the other agents, reviews and merges, and
+  updates the owner twice a day, largely on its own. Steps that can't be undone and items on hold still need the owner. Near the
+  weekly limit it hands over to Codex. All of this is in `ops/coordination.md`.
 - **Tell the other agents.** Before starting a task, read the Lex Constitutio Slack channel and claim the task there; hand over and
   finish in the same thread. `ops/coordination.md` has the routine, and what to do when Slack can't be reached.
 - **Commit and push every change.** Push right after each commit (`git push origin main`; on rejection

@@ -4,6 +4,8 @@ The Dec 2026 roadmap is finished (Dec 9) and its scheduled runner is retired. Wh
 spend usage and the ground rules. The old run log is in this file's git history. Open work is in
 `ops/Storyboard.txt`.
 
+The coordinator hands over to Codex at about 80% of the week's usage: `ops/coordination.md`.
+
 ## Usage stewardship (owner's instruction, Nov 29: this batch must not use up the week)
 
 - **Budget.** This whole batch may use at most **80% of the weekly limit**, leaving the rest for the owner. Stop new
