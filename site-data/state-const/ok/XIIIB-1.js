@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XIIIB-1"]=[["3168987","2016-01-12","In re Initiative Petition No. 403 State Question No. 779","2016 OK 1",2,5,14,"The Board of Regents supervise higher education. Okla. Const. art. XIIIB, § 1."]];

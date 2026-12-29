@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XIF-1"]=[["2556168","2011-04-25","Smith v. County Commissioners","418 Md. 692",2,1,6,"Further, Art. 25B, § l’s definition of “public local law” excludes specifically \"resolutions of the county government enacted under public local laws.\" See also Md. Const, art. XI-F, § 1."]];

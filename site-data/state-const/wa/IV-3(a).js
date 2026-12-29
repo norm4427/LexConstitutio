@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/IV-3(a)"]=[["4907312","1998-01-08","Gerberding v. Munro","134 Wash. 2d 188",2,1,28,"See also Wash. Const, art. IV § 3(a) (amend. 25) (setting mandatory retirement age for judges but authorizing Legislature to fix a lesser age)."]];

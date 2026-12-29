@@ -34,6 +34,9 @@ FIXES = {
     ('ne', 'IV-27'): ['Executive offices; creation of', [(r'^Executive offices; creation of (?=No)', '')]],
     ('ne', 'XVII-10'): ['Failed to carry at election', [(r'^10\. \(Failed to carry at election\.\) ', ''), (r'there is no section 10 of$', 'there is no section 10 of Article XVII.')]],
     ('ar', 'XVI-1'): [None, [(r' \[As amended in 1918 — see$', '')]],
+    ('me', 'IVP3-6'): [None, [(r'^Section 7\.$', '')]],
+    ('sc', 'V-4'): ['Powers of Chief Justice; rules; admission to practice of law and discipline of persons admitted',
+                    [(r'^Powers of Chief Justice; rules; admission to practice of law and discipline of persons admitted\.$', '')]],
     ('va', 'SCH-4'): [None, [(r'^Schedule Section 5$', '')]],
     ('ok', 'XXVIII-2'): ['Exclusion of beer or cereal malt beverages containing not more than 3.2% of alcohol by weight', [(r'^containing not more .*? by weight (?=Text eff)', '')]],
     ('ok', 'XXVIII-3'): ['Enactment of laws by Legislature - Nondiscriminatory sales to licensed wholesale distributors - Winemakers', [(r'^Nondiscriminatory .*? Winemakers (?=Text eff)', '')]],
@@ -50,6 +53,15 @@ DROP = {'ga': ['XI'], 'sd': ['XXX-23'], 'az': ['IX-2.1', 'IX-2.2', 'IX-2.3'],
 # texts that stood under another section's number: {state: {right key: (where it stands, heading, article title)}}
 MOVED = {'ga': {'IX-7.5': ('IX-5.5', 'Cooperation with local governments', ''), 'VII-2A.1': ('VII-2.1', 'State grants; adjustment amount', '')},
          'sc': {'VIIIA-1': ('VIII-1', 'Powers of General Assembly', 'Alcoholic Liquors and Beverages')}}
+# headings that swallowed the first sentence: where the heading ends
+HEAD_ENDS = {('ga', 'VIII-5.5'): 'Power of boards to contract with each other', ('mo', 'IV-22'): 'Department of revenue, duties of — director, appointment of',
+             ('mo', 'IV-51'): 'Appointments, how made — failure to confirm, effect of',
+             ('mo', 'VI-19'): 'Certain cities may adopt charter form of government — procedure to frame and adopt — notice required — effect of'}
+# sections printed inside the one before: "Section 6-A. Discrimination against persons prohibited. No person shall be ..."
+INSIDE = {'me': r'Section (\d+)-([A-Z])\. (.+?)\. (?=[A-Z])', 'wa': r'<b>SECTION (\d+)(\([a-z]\)) ([A-Z ]+)\.</b> '}
+# numbers read wrongly: Alabama's 93.10 as 93.1; in Georgia "Section VI, Article IX of the Constitution of 1976" as the start of a section
+RENUMBER = {'al': {'IV-93.1': 'IV-93.10', 'XI-213.1': 'XI-213.10', 'XI-213.2': 'XI-213.20', 'XI-213.3': 'XI-213.30', 'XI-213.4': 'XI-213.40'},
+            'ga': {f'VII-6.{n}': f'VII-4.{n}' for n in range(6, 14)}}
 ENDED = {'ok': {f'XXVIII-{n}' for n in ('1', '1.a', '2', '3', '4', '5', '6', '7', '8', '9', '10')}}      # "Text effective until Oct. 1, 2018" (now XXVIII-A)
 
 
@@ -91,6 +103,9 @@ def booklet(st):
     return tree, out
 
 
+SC_4A = 'Submission of Supreme Court rules to judiciary committees; disapproval by General Assembly'
+
+
 def load():
     return json.loads(DATA.read_text(encoding='utf-8'))
 
@@ -130,6 +145,12 @@ def label(st, k):
 def clean(st, k, sec):
     """Takes page furniture out of one section, in place."""
     head, subs = FIXES.get((st, k), [None, []])
+    end = HEAD_ENDS.get((st, k))
+    if end and sec['h'].startswith(end + ' '):
+        first = sec['h'][len(end) + 1:].rstrip('.') + '.'
+        m = re.match(r'\(([a-z])\) ', first)
+        sec['b'] = [[1, m[1], f'<b class="usc-num">({m[1]})</b> {first[m.end():]}'] if m else [0, '', first], *sec['b']]
+        sec['h'] = end
     was = sec.get('h')
     if head:
         sec['h'] = head
@@ -197,6 +218,9 @@ def mend(tk, tree, sections):
                 own = S.get(f'{m[1]}-{m[2]}') if m else None
                 if own and [x[2] for x in own['b']] == [m[3]]:
                     own.update(h=m[3], b=[[0, '', m[5]]], hist=[[f'Effective: {m[4]}', m[4][-4:], '', '']], src=f'Effective: {m[4]}')
+    for old, new in RENUMBER.get(st, {}).items():
+        if old in S and new not in S:
+            S = {new if k == old else k: {**s, 'n': label(st, new)} if k == old else s for k, s in S.items()}
     for k, s in S.items():
         clean(st, k, s)
     for k, (frm, head, title) in MOVED.get(st, {}).items():
@@ -211,7 +235,30 @@ def mend(tk, tree, sections):
                 old = {'n': old['n']}
             was = (old or {}).get('h', '')      # "On demand of the Mayor of …" are only the first words of the text that stood here
             S[k] = section(st, k, head or ('' if was.endswith('…') else was), text, old)
+    for k in [k for k in S if st in INSIDE or (st, k) == ('sc', 'V-4')]:
+        b, last = S[k].get('b') or [], None
+        for i, r in enumerate(list(b)):
+            m = re.match(INSIDE[st], r[2]) if st in INSIDE else re.match(r'(?=All rules and amendments to rules governing)', r[2])
+            if m:
+                a = k.split('-')[0]
+                last = 'V-4A' if st == 'sc' else f'{a}-{m[1]}-{m[2]}' if st == 'me' else f'{a}-{m[1]}{m[2]}'
+                h = SC_4A if st == 'sc' else m[3] if st == 'me' else m[3].capitalize().replace('supreme court', 'Supreme Court').replace('superior court', 'Superior Court')
+                S[last] = {'n': label(st, last), 'h': h, 'b': [[*r[:2], r[2][m.end():]]]}
+                S[k] = {**S[k], 'b': b[:i]} if len(S[k]['b']) == len(b) else S[k]
+            elif last:
+                S[last]['b'].append(r)
     # the outline
+    for home, n in rows(tree):
+        n[0] = RENUMBER.get(st, {}).get(n[0], n[0])
+    if st == 'ga':      # words of the text taken for the titles of sections, and the section that never was
+        for art in [n for n in tree if isinstance(n[3], list)]:
+            groups = [g for g in art[3] if isinstance(g[3], list)]
+            for g in groups:
+                if g[2] == 'A' or g[2][:1] == ',' or g[2][:1].islower():
+                    g[2] = ''
+            if art[1] == 'VII' and [g[1] for g in groups][-2:] == ['4', '6']:
+                groups[-2][3] += groups[-1][3]
+                art[3].remove(groups[-1])
     at = {n[0]: (home, n) for home, n in rows(tree)}
     for k in [k for k in at if k not in S]:
         home, n = at.pop(k)
@@ -227,7 +274,13 @@ def mend(tk, tree, sections):
             tree.insert(0, row)
             home = tree
         else:
-            home = next((h for x, (h, _) in at.items() if x.split('-')[0] == a and '-' in x), None) if '-' in k else None
+            pre = k.rsplit('.', 1)[0] + '.' if st in ('ga', 'nj') and '.' in k else a + '-'      # Georgia's outline has the sections of an article as groups
+            home = next((h for x, (h, _) in at.items() if x.startswith(pre)), None) if '-' in k else None
+            if home is None and st == 'ga' and '-' in k:      # Article VII, Section II-A
+                art = next(n for n in tree if n[1] == a and isinstance(n[3], list))
+                sec_no = pre.split('-')[1][:-1]
+                home = []
+                art[3].insert(next(i for i, g in enumerate(art[3]) if order(g[1]) > order(sec_no)), ['section', sec_no, '', home])
             if home is None:      # a new article
                 keys = [next(rows([n]))[1][0].split('-')[0] for n in tree]
                 if a[:2] == 'AM':

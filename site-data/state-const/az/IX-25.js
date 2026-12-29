@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/IX-25"]=[["4772469","2020-08-03","State ex rel. Brnovich v. City of Phoenix","",4,1,0,"¶1 Article 9, section 25 of the Arizona Constitution prohibits the state and local governments from imposing or increasing taxes or other “transaction-based” fees on services."]];

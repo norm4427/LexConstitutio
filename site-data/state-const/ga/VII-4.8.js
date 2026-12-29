@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/VII-4.8"]=[["3205830","2016-05-23","Georgia Department of Labor v. Rtt Associates, Inc.","299 Ga. 78",1,1,7,"See Ga. Const. Art. VII, Sec. IV, Par. VIII."]];

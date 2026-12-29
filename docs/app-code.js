@@ -79,7 +79,7 @@
       if (q) return [`Art. ${a}, § ${q[1]}, ¶ ${q[2]}`, `art. ${a}, § ${q[1]}, ¶ ${q[2]}`];
       if ((J.cp || []).includes(a)) return [`Art. ${a}, ¶ ${k}`, `art. ${a}, ¶ ${k}`];
     }
-    const n = J && J.carab && /^[IVXL]+$/.test(a) ? R2I(a) : J && J.key === 'ca' ? a.replace(/([IVXL])([A-H])$/, '$1 $2') : ART(a);
+    const n = J && J.carab && /^[IVXL]+$/.test(a) ? R2I(a) : J && J.key === 'ca' ? ART(a).replace('-', ' ') : ART(a);
     return [`Art. ${n}, § ${k}`, `art. ${n}, § ${k}`];
   }
   // constitutions added Dec 17 (J.cx): whole articles "III", parts "IVP1-3", amendments "AM80-1", schedules "SCH-3",
