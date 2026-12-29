@@ -265,13 +265,18 @@ def federal_amendment(text, m, label):
 
 
 _S = r"(?:§|[Ss]ec(?:tion|s?\.)?) ?"
-# forms build_state_cases doesn't label: California's lettered articles, Arizona's two-part ones, Oregon's two article VIIs
+# forms build_state_cases doesn't label: lettered articles (Maryland's XI-I has the key XII0, see constitution_gaps.py), Arizona's two-part ones, Oregon's two article VIIs
 MORE = {
     'ca': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?(X|XIII|XIX) ?([A-D]),? {_S}(\d{{1,2}}(?:\.\d)?)"), lambda m: f'{m.group(1)}{m.group(2)}-{m.group(3)}')],
     'az': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?(4|IV|8|VIII),? (?:[Pp]t\.|[Pp]art) ?(1|2|I|II),? {_S}(\d{{1,2}})"),
             lambda m: f"{'IV' if m.group(1) in ('4', 'IV') else 'VIII'}P{'1' if m.group(2) in ('1', 'I') else '2'}-{m.group(3)}")],
     'or': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?VII,? ?\(([Aa]mended|[Oo]riginal)\),? {_S}(\d{{1,2}}[a-z]?)"),
             lambda m: f"{'VII' if m.group(1)[0] in 'Aa' else 'VIIO'}-{m.group(2)}")],
+    'md': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?(?:XI|11) ?-? ?([A-I]),? {_S}(\d{{1,2}}(?:[aA](?![A-Za-z]))?)"),
+            lambda m: f"{'XII0' if m.group(1) == 'I' else 'XI' + m.group(1)}-{m.group(2)}")],
+    'ok': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?(VII|7|XII|12|XIII|13|XXV|25|XXVIII|28) ?-? ?([AB]),? {_S}(\d{{1,2}}(?:[a-z](?![A-Za-z]))?)"),
+            lambda m: f"{sc.to_roman(m.group(1)) if m.group(1).isdigit() else m.group(1)}{m.group(2)}-{m.group(3)}")],
+    'sc': [(re.compile(rf"\b[Aa]rt(?:icle|\.) ?(?:VIII|8) ?-? ?A,? {_S}(1)\b"), lambda m: 'VIIIA-1')],
 }
 
 

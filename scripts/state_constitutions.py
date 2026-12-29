@@ -790,6 +790,7 @@ def source_line(st):
 
 def main():
     from build_state_codes import U, write_jur, or_case
+    from constitution_gaps import credit
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     want = args or list(CFG)
     if '--verify' in sys.argv:
@@ -818,7 +819,7 @@ def main():
             J['name'] = J['name'].replace(' (historical', ' and Constitution (historical') if '(historical' in J['name'] else J['name'] + ' and Constitution'
         line = source_line(st)
         J['src'] = re.sub(r'\s*Constitution: .*$', '', J.get('src', '')).strip()
-        J['src'] = (J['src'] + ' ' + line).strip()
+        J['src'] = credit(st, (J['src'] + ' ' + line).strip())
         J['consSrc'] = OFFICIAL.get(st) or cfg['home']
         print(f'{st}: {ent["n"]} constitution entries ({ent["live"]} in force); notes: {collections.Counter(p[0] for p in problems)}', flush=True)
         for p in problems:

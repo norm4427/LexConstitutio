@@ -64,8 +64,8 @@
   // constitution key "I-7" -> [, article label, section]; Oregon keys carry suffixes: XIF1-3 is Art. XI-F(1), § 3
   function CK(t, k) {
     const c = /^([IVXL]+[A-Z]?\d?)-(.+)$/.exec(k);
-    if (!c || t !== 'orcons') return c;
-    return [c[0], c[1] === 'VII' ? 'VII (Amended)' : ART(c[1]), c[2]];
+    if (!c) return c;
+    return [c[0], t === 'orcons' && c[1] === 'VII' ? 'VII (Amended)' : ART(c[1]), c[2]];
   }
   const R2I = r => { let n = 0, p = 0; for (const ch of r.split('').reverse()) { const v = { I: 1, V: 5, X: 10, L: 50 }[ch] || 0; n += v < p ? -v : v; p = Math.max(p, v); } return n; };
   // [label, citation] of a constitution section: N.H. "Pt. I, Art. 15", Vt. "Ch. II, § 28", N.J. "Art. IV, § 7, ¶ 2", Ind./Kan. Arabic articles
@@ -75,11 +75,11 @@
     if (m === 'nh') return [`Pt. ${a}, Art. ${k}`, `pt. ${a}, art. ${k}`];
     if (m === 'vt') return a === 'I' ? [`Ch. I, Art. ${k}`, `ch. I, art. ${k}`] : [`Ch. ${a}, § ${k}`, `ch. ${a}, § ${k}`];
     if (m === 'nj') {
-      const q = /^(\d+)\.(\d+)$/.exec(k);
+      const q = /^(\d+A?)\.(\d+)$/.exec(k);
       if (q) return [`Art. ${a}, § ${q[1]}, ¶ ${q[2]}`, `art. ${a}, § ${q[1]}, ¶ ${q[2]}`];
       if ((J.cp || []).includes(a)) return [`Art. ${a}, ¶ ${k}`, `art. ${a}, ¶ ${k}`];
     }
-    const n = J && J.carab && /^[IVXL]+$/.test(a) ? R2I(a) : ART(a);
+    const n = J && J.carab && /^[IVXL]+$/.test(a) ? R2I(a) : J && J.key === 'ca' ? a.replace(/([IVXL])([A-H])$/, '$1 $2') : ART(a);
     return [`Art. ${n}, § ${k}`, `art. ${n}, § ${k}`];
   }
   // constitutions added Dec 17 (J.cx): whole articles "III", parts "IVP1-3", amendments "AM80-1", schedules "SCH-3",
@@ -90,6 +90,9 @@
     if (J && J.sch && (m = /^SCH-(.+)$/.exec(k))) return [`${J.sch}, § ${m[1]}`, `${J.sch.toLowerCase().replace(/schedule$/, 'sched.')} § ${m[1]}`];
     // Kansas's Bill of Rights and Maryland's Declaration of Rights (scripts/cons_rights.py)
     if (J && (m = /^(BR|DR)-(\d+)$/.exec(k))) return m[1] === 'BR' ? [`Bill of Rts. § ${m[2]}`, `Bill of Rts. § ${m[2]}`] : [`Decl. of Rts. Art. ${m[2]}`, `Decl. of Rts. art. ${m[2]}`];
+    // articles without sections and schedules, wherever they stand ("III", "SCH-3")
+    if (J && (m = /^([IVXL]+)$/.exec(k))) { const a = J.carab ? R2I(k) : k; return [`Art. ${a}`, `art. ${a}`]; }
+    if (J && !J.cx && (m = /^SCH-(.+)$/.exec(k))) return /^(mt|nd)$/.test(J.key) ? [`Transition Schedule, § ${m[1]}`, `transition sched. § ${m[1]}`] : [`Schedule, § ${m[1]}`, `sched. § ${m[1]}`];
     if (!J || !J.cx) return null;
     if (J.cmode === 'sec') return /^\d+[A-Z]?$/i.test(k) ? [`§ ${k}`, `§ ${k}`] : (m = /^SCH-(.+)$/.exec(k)) ? [`Schedule, § ${m[1]}`, `sched. § ${m[1]}`] : null;
     if (J.cmode === 'ma') {
@@ -104,15 +107,15 @@
     if ((m = /^SCH-(.+)$/.exec(k))) return [`Schedule, § ${m[1]}`, `sched. § ${m[1]}`];
     if ((m = /^([IVXL]+)P(\d)-(.+)$/.exec(k))) return [`Art. ${n(m[1])}, Pt. ${m[2]}, § ${m[3]}`, `art. ${n(m[1])}, pt. ${m[2]}, § ${m[3]}`];
     if ((m = /^(VI1)-(.+)$/.exec(k))) return [`Art. VI.I, § ${m[2]}`, `art. VI.I, § ${m[2]}`];
-    if ((m = /^([IVXL]+|VI1)$/.exec(k))) return [`Art. ${n(m[1])}`, `art. ${n(m[1])}`];
+    if (k === 'VI1') return ['Art. VI.I', 'art. VI.I'];
     return null;
   }
   function ART(a) {
     let m;
     if (a === 'VIIO') return 'VII (Original)';
-    if ((m = /^XII(\d)$/.exec(a))) return `XI-I(${m[1]})`;
+    if ((m = /^XII(\d)$/.exec(a))) return m[1] === '0' ? 'XI-I' : `XI-I(${m[1]})`;      // XII0: Maryland's Article XI-I
     if ((m = /^XI([A-HJ-Q])(\d)?$/.exec(a))) return `XI-${m[1]}${m[2] ? `(${m[2]})` : ''}`;
-    if ((m = /^(X)([AB])$/.exec(a))) return `${m[1]}-${m[2]}`;
+    if ((m = /^([IVXL]*[IVX])([A-H])$/.exec(a))) return `${m[1]}-${m[2]}`;
     return a;
   }
   const UNC = (t, k) => (window.USC_UNCONST || {})[`${t}/${k}`];
