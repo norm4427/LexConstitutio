@@ -16,6 +16,7 @@
     {"q": "24-5004", "want": [["circuit", "Ateba v\\. Karoline Leavitt"]], "best": true, "tag": "docket"},
     {"q": "No. 25-5109", "want": [["circuit", "^Associated Press v\\. Taylor Budowich", "2025-06-06"]], "ok": [["circuit", "^Associated Press v\\. Taylor Budowich", "2025-07-22"], ["circuit", "^Associated Press v\\. Taylor Budowich", "2025-06-12"], ["circuit", "^Associated Press v\\. Taylor Budowich", "2025-04-13"], ["circuit", "^Associated Press v\\. Taylor Budowich", "2025-04-10"]], "tag": "docket"},
     {"q": "646 F.3d 605", "want": [["circuit", "^Leavitt v\\. Arave", "646 F\\.3d"]], "best": true, "tag": "cite"},
+    {"q": "591 U.S. 894", "want": [["case", "^McGirt v\\. Oklahoma$"]], "best": true, "tag": "cite"},
     {"q": "410 U.S. 113", "want": [["case", "^Roe v\\. Wade$"]], "best": true, "tag": "cite"},
     {"q": "410 U.S. 153", "want": [["case", "^Roe v\\. Wade$"]], "best": true, "tag": "cite"},
     {"q": "347 U.S. 483", "want": [["case", "^Brown v\\. Board of Education of Topeka \\(1\\)"]], "best": true, "tag": "cite"},

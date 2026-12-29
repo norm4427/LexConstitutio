@@ -687,7 +687,7 @@
       const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];
       const hit = CP.byCite.get(vol + ' ' + pg);
       if (hit) add(hit, 100, 'citation');
-      else { let prev = null; for (const o of list) { if (o.pg <= pg) prev = o; else break; } if (prev && pg - prev.pg < 200) add(prev, 90, `page ${pg} falls within this case (it starts at ${prev.pg})`); }
+      else { let prev = null; for (const o of list) { if (o.pg <= pg) prev = o; else break; } if (prev && pg - prev.pg < 200) add(prev, 90, `possible match for page ${pg}. Nearest earlier indexed page: ${prev.pg}. Check the opinion.`); }
     } else if (P.usVol) for (const o of (CP.vols.get(P.usVol) || []).slice(0, 60)) add(o, 70, 'volume ' + P.usVol);
     if (!R.groups.case) return;
     R.groups.case.sort((a, b) => b.score - a.score);

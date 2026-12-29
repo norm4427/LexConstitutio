@@ -63,6 +63,7 @@ test('search by name finds Brown v. Board first', async () => {
 test('search by citation, docket number and word start', async () => {
   assert.equal((await call('search_cases', { query: '347 U.S. 483' })).data.results[0].id, '1940-1955/347us483');
   assert.equal((await call('search_cases', { query: '24-621' })).data.results[0].id, '2025/24-621');
+  assert.equal((await call('search_cases', { query: '591 U.S. 894' })).data.results[0].id, '2019/18-9526');
   const pre = await call('search_cases', { query: 'Youngstown Sheet tube' });
   assert.match(pre.data.results[0].name, /Youngstown/);
   const dobbs = await call('search_cases', { query: 'dobbs jackson' });

@@ -39,20 +39,20 @@ For example, `camplr-o1112` now reaches `18a/Crim-24` with two mentions. All thr
 | October Term | Court rows | Matched | Matching U.S. citation | In reader index |
 | --- | ---: | ---: | ---: | ---: |
 | 2018 | 73 | 73 | 73 | 72 |
-| 2019 | 63 | 63 | 62 | 61 |
+| 2019 | 63 | 63 | 63 | 61 |
 | 2020 | 68 | 68 | 68 | 66 |
 | 2021 | 66 | 66 | 66 | 65 |
 | 2022 | 58 | 58 | 58 | 57 |
 | 2023 | 60 | 60 | 60 | 60 |
 | 2024 | 67 | 67 | 67 | 67 |
 | 2025 | 74 | 74 | 74 | 73 |
-| Total | 529 | 529 | 528 | 521 |
+| Total | 529 | 529 | 529 | 521 |
 
 Matching uses the normalized principal docket, term and exact date. One case, Sharp v. Murphy, is filed under OT2018 in Lex. A unique docket, decision date and reporter match identifies it in OT2019. Shared pages alone never establish identity. The denominator includes one D1 decree, but excludes the separate opinions relating to orders and in-chambers inventories. These are publication rows, not counts of argued merits decisions, docket numbers or separate writings.
 
 The eight without reader entries include three dismissals as improvidently granted (18-459, 19-963, 21-1397), an equally divided affirmance (20-807), a vacatur and remand (18-1447), companion dispositions (17-1107, 19-518) and the D1 decree. Review these against the PDFs before deciding on inclusion. They should not be reported as eight lost merits opinions.
 
-Replaying the 529 displayed dates and citations inside synthetic single-link table rows produced **528 dates and 526 complete citations before, 529 of each after**. The prior parser dropped one unpadded day and two alternate U.S. abbreviation styles. The revised `scripts/court_list.py` also accepts double-quoted PDF links. This tests parsing, not current raw HTML markup or the daily job. McGirt (2019/18-9526) still has a placeholder instead of 591 U.S. 894 in the published snapshot. The test verifies that the corrected parser fills it alongside the existing 140 S. Ct. 2452. Refresh OT19 with `python scripts/court_list.py 19` from a checked official page, verify the PDF page and use the normal case shard, citation and search rebuilds before publication. The refresh normally covers only the last two terms. No partial case index was published here.
+Replaying the 529 displayed dates and citations inside synthetic single-link table rows produced **528 dates and 526 complete citations before, 529 of each after**. The prior parser dropped one unpadded day and two alternate U.S. abbreviation styles. The revised `scripts/court_list.py` also accepts double-quoted PDF links. This tests parsing, not current raw HTML markup or the daily job. McGirt (2019/18-9526) had a placeholder in the published snapshot. The [OT19 list, row 61](https://www.supremecourt.gov/opinions/slipopinion/19) identifies 591 U. S. 894 on July 9, 2020. Correcting the parallel cite alongside 140 S. Ct. 2452 raised agreement from 528 to 529. The PDF link already pointed to print page 453 of the second file. Rebuilt case shards and caseindex with the normal scripts, added the matching MCP term and count, and updated the single display record and exact citation posting in sx using the builder’s encoding and the existing S. Ct. posting as an identity check. This preserves R2-only entries during an offline repair. Search for 591 U.S. 894 previously suggested Trump v. Mazars based on proximity. It now finds McGirt exactly. The full-text search and citation graph were not regenerated. The next citator rebuild can use 63 more complete U.S. citations from the parallel field (28,985 to 29,048 mappings, excluding suppressed shared pages). None of these additions conflicted with another mapped case.
 
 ## Other coverage and gaps
 

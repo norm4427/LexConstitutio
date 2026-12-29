@@ -148,7 +148,12 @@ def site_cites(cases):
             out[c['id']] = []
             continue
         m = re.match(r'(\d+) U\.S\. (\d+)', own)
-        out[c['id']] = [norm_cite(*m.groups())] if m else [x for x in (learned.get(c['id']),) if x]
+        # A complete parallel U.S. citation from the Court's term list can
+        # identify cases that the older opinion-derived cache never saw.
+        printed = re.fullmatch(r'(\d+) U\.S\. (\d+)', c.get('citUS') or '')
+        report = m or printed
+        fallback = learned.get(c['id'])
+        out[c['id']] = [norm_cite(*report.groups())] if report else ([fallback] if fallback else [])
         m = SCT.match(own)
         if m:
             out[c['id']].append(f'{int(m.group(1))} S. Ct. {int(m.group(2))}')
