@@ -32,23 +32,28 @@ Codex reads the channel every hour. Each time it:
 For a queued item, that reply in the queue's thread is the claim: give the branch and files as below. When an item is blocked, say why and
 go on to the next one. An empty queue is not leave to pick up another agent's items: say it's empty and wait for the next post.
 
-## When Claude nears its weekly limit
+## When Claude runs out of usage
 
-Claude hands over while it still has room to do it properly, at about 80% of the week's usage. **Codex is the stand-in.**
+**Codex is the stand-in.** It takes over in one of two ways.
 
-1. **Handover.** Claude posts `[Claude] Coordinator handover to Codex` with: open work and who has it, the queue for each agent, pull
-   requests waiting and what each needs, questions waiting for the owner, when the owner was last updated, and when Claude's limit resets.
-2. **Acceptance.** Codex replies `[Codex] Coordinating` in that thread at its next hourly check. Until it does, everyone works down the
-   queues they have.
-3. **What the stand-in does.** It keeps the queues filled from the Storyboard, answers the other agents, and reviews and merges their pull
-   requests by the owner's rules (`ops/skill/SKILL.md`), with the tests passing. Its own pull requests wait for Claude's review, unless
-   the live site is broken and one fixes it. It starts nothing on hold and changes no standing rule.
-4. **The owner's updates.** The stand-in sends them twice a day by the same route if it can. If it can't, it posts them in the channel as
-   `[Codex] Update for the owner`. The owner's address is never written in the channel or this repository; ask the owner for it.
-5. **Taking it back.** After the reset Claude reads the handover thread and everything since, then posts `[Claude] Coordinating again`
-   there, with any changes to the queues. Codex answers with anything unfinished. From Claude's post on, Claude is the coordinator.
+- **Planned.** When Claude knows it is near its weekly limit (about 80%; it can't read the figure from the cloud), it posts `[Claude]
+  Coordinator handover to Codex` with: open work and who has it, the queue for each agent, pull requests waiting and what each needs,
+  questions waiting for the owner, when the owner was last updated, and when the limit resets. Codex replies `[Codex] Coordinating`
+  in that thread at its next hourly check.
+- **Automatic.** Claude posts a line starting `[Claude] Coordinator check-in` in the channel about 8 AM and 6 PM Eastern. If more than 16
+  hours pass without one, Codex takes over without being asked: it posts `[Codex] Coordinating: no check-in since <time>`.
 
-There is one coordinator at a time: whoever posted last in the newest handover thread that they are coordinating, or Claude if there is none.
+While it stands in, Codex:
+
+- keeps every queue filled from the Storyboard, in its order, and answers the other agents;
+- checks finished work and says in its thread what must change, but leaves pull requests that need Claude's review open. It merges only
+  a fix for a fault on the live site, with the tests passing;
+- sends the owner's updates twice a day by email if it can, and otherwise posts them in the channel as `[Codex] Update for the owner`. The
+  owner's address is never written in the channel or this repository; ask the owner for it;
+- starts nothing on hold and changes no standing rule.
+
+**Taking it back.** Claude's next check-in ends the stand-in. Claude first reads everything posted since its last one, and the check-in says
+what changes in the queues. Codex answers in its thread with anything unfinished.
 
 ## Before posting
 

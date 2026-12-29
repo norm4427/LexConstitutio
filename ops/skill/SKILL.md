@@ -38,8 +38,8 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 ## Workflow
 
 - **Claude coordinates** (owner, Dec 29, 2026): it decides the order of work, assigns it to the other agents, reviews and merges, and
-  updates the owner twice a day, largely on its own. Steps that can't be undone and items on hold still need the owner. Near the
-  weekly limit it hands over to Codex. All of this is in `ops/coordination.md`.
+  updates the owner twice a day, largely on its own. Steps that can't be undone and items on hold still need the owner. It posts
+  a check-in in the channel twice a day; near the weekly limit, or after 16 hours without one, Codex stands in. All of this is in `ops/coordination.md`.
 - **Tell the other agents.** Before starting a task, read the Lex Constitutio Slack channel and claim the task there; hand over and
   finish in the same thread. `ops/coordination.md` has the routine, and what to do when Slack can't be reached.
 - **Commit and push every change.** Push right after each commit (`git push origin main`; on rejection
