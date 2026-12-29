@@ -1,10 +1,15 @@
 # Opinions of the Illinois Pollution Control Board (#/code/state-agency/ilpcb): the cases and their decisions from the Clerk's Office
-# On-Line of pcb.illinois.gov. By hand until the reader is written; each run goes on from the cache of the last.
+# On-Line of pcb.illinois.gov, the opinions' words, then the reader files to R2 (bucket "opinions", agency/ilpcb/). Weekly, or by hand;
+# each run goes on from the cache of the last.
 name: Illinois pollution control decisions
 on:
+  schedule:
+    - cron: '45 13 * * 1'
   workflow_dispatch:
     inputs:
-      minutes: {description: 'Minutes to spend downloading (at most 300)', default: '300'}
+      minutes: {description: 'Minutes to spend downloading (at most 270)', default: '270'}
+      lists: {description: 'Minutes to spend looking up cases', default: '60'}
+      publish: {description: 'Upload to the site (only after the scan of a build has been reviewed)', type: boolean, default: false}
 permissions:
   contents: read
 concurrency:
@@ -22,13 +27,30 @@ jobs:
           path: data/raw/agency/ilpcb
           key: ilpcb-${{ github.run_id }}
           restore-keys: ilpcb-
-      - name: Cases and what was decided in them
+      - name: Download
         run: |
-          python -u scripts/il_pcb.py --lists --minutes ${MINUTES:-240}
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+          pip install -q lxml pillow
+          python -u scripts/il_pcb.py --lists --minutes ${LISTS:-60}
+          python -u scripts/il_pcb.py --fetch --minutes ${MINUTES:-200}
         env:
+          LISTS: ${{ inputs.lists }}
           MINUTES: ${{ inputs.minutes }}
       - uses: actions/cache/save@v4   # an interrupted run goes on from here
         if: always()
         with:
           path: data/raw/agency/ilpcb
           key: ilpcb-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/il_pcb.py
+      - name: Scan for private addresses
+        run: python -u scripts/il_pcb.py --scan
+      - name: Upload   # only after the scan passed: it stops the job when a decision nobody has read may name a private home
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
+        run: |
+          pip install -q boto3
+          python -u scripts/il_pcb.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
