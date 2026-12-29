@@ -200,8 +200,10 @@
     const kw = R.kw && Object.keys(R.kw).length ? `<h2 class="section-h">Words each justice used most, October Term ${esc(term)}</h2>
       <div class="st-scroll"><table class="st-table arg-table"><tbody>${rows.filter(([name]) => (R.kw[name] || []).length).map(([name, a]) => `<tr><td>${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</td><td>${R.kw[name].map(w => `<a href="${C.hashFor('arguments', { term, q: w })}">${esc(w)}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted-line">Words a justice said much more often than the rest of the bench that Term (weighted log-odds; Monroe, Colaresi &amp; Quinn 2008), leaving out common words and calling the case. Click a word to see where it was said.</p>` : '';
+    const initQ = params.get('q') || '', initBy = params.get('by') || '';
+    const byVal = (initBy === 'bench' || initBy === 'adv' || rows.some(([name]) => name === initBy)) ? initBy : '';
     const search = `<h2 class="section-h">Search what was said at argument, October Term ${esc(term)}</h2>
-      <form id="arg-search" class="arg-controls"><input type="search" id="arg-sq" placeholder="a word or phrase, e.g. original meaning" value="${esc(params.get('q') || '')}"> <label class="arg-filter">Spoken by <select id="arg-sw"><option value="">anyone</option><option value="bench">the justices</option><option value="adv">counsel</option>${rows.map(([name, a]) => `<option value="${esc(name)}">${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</option>`).join('')}</select></label> <button type="submit">Search</button></form>
+      <form id="arg-search" class="arg-controls"><input type="search" id="arg-sq" placeholder="a word or phrase, e.g. original meaning" value="${esc(initQ)}"> <label class="arg-filter">Spoken by <select id="arg-sw"><option value="">anyone</option><option value="bench"${byVal === 'bench' ? ' selected' : ''}>the justices</option><option value="adv"${byVal === 'adv' ? ' selected' : ''}>counsel</option>${rows.map(([name, a]) => `<option value="${esc(name)}"${byVal === name ? ' selected' : ''}>${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</option>`).join('')}</select></label> <button type="submit">Search</button></form>
       <div id="arg-sr"></div>`;
     const advT = (list, withTerms) => `<div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Arguments</th>${withTerms ? '<th>Terms</th>' : ''}</tr></thead><tbody>
       ${list.map(r => `<tr><td><a href="#/advocate/${esc(slug(r[0]))}">${esc(r[0])}</a></td><td>${fmt(r[1])}</td>${withTerms ? `<td>${esc(r[2])}–${esc(r[3])}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
@@ -217,8 +219,18 @@
     document.getElementById('arg-term').addEventListener('change', e => { location.hash = C.hashFor('arguments', { term: e.target.value }); });
     const form = document.getElementById('arg-search');
     if (form) {
-      form.addEventListener('submit', e => { e.preventDefault(); searchTerm(term, document.getElementById('arg-sq').value, document.getElementById('arg-sw').value, document.getElementById('arg-sr')); });
-      if (params.get('q')) searchTerm(term, params.get('q'), '', document.getElementById('arg-sr'));
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const q = (document.getElementById('arg-sq').value || '').trim();
+        const by = document.getElementById('arg-sw').value || '';
+        if (q.length < 2) { searchTerm(term, q, by, document.getElementById('arg-sr')); return; }
+        const p = { term, q };
+        if (by) p.by = by;
+        const nextHash = C.hashFor('arguments', p);
+        if (location.hash === nextHash) searchTerm(term, q, by, document.getElementById('arg-sr'));
+        else location.hash = nextHash;
+      });
+      if (initQ) searchTerm(term, initQ, byVal, document.getElementById('arg-sr'));
     }
   }
 
@@ -234,19 +246,20 @@
       try { (await C.caseNames()).cases.forEach(c => names.set(c.id, c.n)); } catch (e) { /* names are optional */ }
       const sessions = [], seen = new Set();
       Object.keys(S).filter(id => id.startsWith(term + '/')).forEach(id => S[id].forEach(s => { if (s.x && !seen.has(s.x)) { seen.add(s.x); sessions.push([id, s]); } }));
-      const hits = []; let done = 0, i = 0;
+      const hits = []; let done = 0, i = 0, missing = 0;
       const want = k => !by || (by === 'bench' ? isBench(k) : by === 'adv' ? !isBench(k) : isBench(k) && k.split(':')[1] === by);
       const next = async () => {
         while (i < sessions.length && out._tok === token) {
           const [id, s] = sessions[i++];
           const T = await loadText(s.x).catch(() => null);
-          done++;
+          done++; if (!T) missing++;
           if (T) s.t.forEach((t, k) => { const tx = T[k] || ''; re.lastIndex = 0; if (!(t[4] & 1) && want(s.sp[t[0]]) && re.test(tx)) hits.push([id, s, t, tx]); });
           if (out._tok === token) out.innerHTML = `<p class="muted-line"><span class="spinner sm"></span> Searched ${done} of ${sessions.length} arguments…</p>`;
         }
       };
       await Promise.all([next(), next(), next(), next()]);
       if (out._tok !== token) return;
+      if (sessions.length && missing === sessions.length) throw new Error('no transcripts');
       if (!hits.length) { out.innerHTML = `<p class="muted-line">Nothing found in ${sessions.length} arguments.</p>`; return; }
       const byCase = new Map();
       hits.forEach(h => { if (!byCase.has(h[0])) byCase.set(h[0], []); byCase.get(h[0]).push(h); });

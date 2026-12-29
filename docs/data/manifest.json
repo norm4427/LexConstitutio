@@ -14,7 +14,7 @@
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 12244512
+   "bytes": 12244698
   },
   {
    "name": "cited",
@@ -50,7 +50,7 @@
    "what": "Later decisions citing each case",
    "files": 234,
    "address": "data/citator/",
-   "bytes": 19392364
+   "bytes": 19391453
   },
   {
    "name": "headnotes",
@@ -63,9 +63,9 @@
    "name": "circuit-index",
    "what": "Courts of appeals decisions, by court and year",
    "files": 1045,
-   "records": 100225,
+   "records": 100234,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 37989398
+   "bytes": 37992833
   },
   {
    "name": "ddc",
@@ -127,9 +127,9 @@
    "name": "site-search",
    "what": "Site search",
    "files": 8026,
-   "records": 251463,
+   "records": 251472,
    "address": "data/sx/",
-   "bytes": 60293440
+   "bytes": 60303565
   },
   {
    "name": "article-words",

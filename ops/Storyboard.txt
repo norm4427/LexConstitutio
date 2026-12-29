@@ -11,20 +11,25 @@ Other sessions must not start, edit or "finish" these items or their files, unle
 queue's thread when one is done; then Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Still open:
 - Texas criminal procedure (a separate code, not court rules): unassigned.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc; notes in PLANS/codex-coverage.md): check outstanding openings
-  in volumes 7–35 and fill gaps after volume 44.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 19 have opinion text,
-  including ten selections in volume 1, three in volume 2 and five in volume 3. Continue transcribing constitutional opinions
-  from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 102 direct
-  links (data/decision-below.tsv). Two are left: Norfolk Southern v. Sorrell and Franchise Tax Board v. Hyatt (2016). Continue the remaining docket. Don't edit
-  sc-lower.js's circuit entries.
-- [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry and marijuana are done, except that marijuana leaves KS, MS, PA, TN and WI unclassified.
-  Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
-  respectively. The age verification and data privacy reviews are partial. Continue checking negative
-  findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
-  orders and local quotes before publication. Missouri, Iowa and Florida changes are draft only.
+
+Codex, reviewed and merged Dec 29 (PR 531). What is left; notes in PLANS/codex-coverage.md and PLANS/state-survey-review.md.
+- [Codex] Office of Legal Counsel opinions. Checked all 706 indexed openings in volumes 7–35 against
+  the contents, including seven newly added openings. 1,367 volume entries overall. All ten current DOJ
+  downloads are in the 44 separate postings. Still open after volume 44: reconcile the older 2021–26
+  postings when an authorized archive is available. DOJ denied year-filter and sitemap requests.
+- [Codex] Attorney General opinions, 1789–1974. All 278 selections across 43 volumes have PDF page
+  links. 26 have opinion text, including seven new transcriptions in volumes 4, 9, 12, 14 and 20.
+  252 have introductions only. Continue transcribing constitutional opinions and checking the exact
+  start, end and OCR against the scans. See data/executive/ag-openings.json for PDF pages.
+- [Codex] Decision below. All 269 reviewed decisions now have direct links (245 local). Sorrell and
+  Hyatt (2016) resolved. Added 149 state and 16 district decisions. Continue the wider docket outside
+  this set, including appeals with missing or truncated syllabi and ambiguous consolidated cases.
+  Do not edit sc-lower.js's circuit entries.
+- [Codex] State surveys. Draft review only. Wisconsin now counts as medical under the low-THC rule.
+  Marijuana holds: KS, MS, PA, TN. Oklahoma privacy takes effect Jan 1, 2027. Missouri, Iowa and
+  Florida changes remain drafts. See PLANS/state-survey-review.md for negative checks, holds and
+  source access stops. Continue the remaining negatives and holds across issues. Check recent enactments,
+  effective dates, court orders and local quotes before publication.
   For each hold, read the official current code and classify it (cite, stance, short word-for-word quote) or keep it on
   hold with a reader-facing reason (AR, MS and TN codes on the site are old editions). For each "none", confirm against
   the official code that no such law exists as of Dec 2026, say where you searched, and flag laws passed but not yet in
@@ -37,29 +42,6 @@ New for Codex, Dec 28. Finish and hand over the open branch codex/storyboard-cov
 before each one. One codex/<item> branch and PR each (if you can't open a PR, push the branch and say so), left unmerged for
 Claude Code. Data, scripts, tests and PLANS notes only: no changes to page code or styles. A 403, captcha or robots ban means stop
 for that site. Change nothing here but the Status of your own items.
-- [Codex] codex/state-quotes: correct the scan errors in the 1791 and 1868 state constitution quotations. Clause pages quote about
-  640 passages from Thorpe (1909) as the scan reads them, e.g. "ought frecjuently to assemble" and "hoi den to answer"; a rough word check
-  flags about 200, in 52 editions.
-  Do: read every quoted passage against the archive.org page image and correct it word for word, keeping real period spelling. Keep
-  the corrections in a new file, data/historic_fixes.json (edition, paragraph, was, now, volume and page), and have
-  scripts/build_historic.py apply them, so a rebuild keeps them. Then run build_historic.py and build_state_counterparts.py, and
-  list every state that a correction adds to or drops from a clause's count.
-  Files: those two scripts, docs/data/historic/, docs/data/state-cp/, docs/data/state-counterparts.js, tests/test_historic.py.
-  Check: every "now" is on the page image; the tests pass; PLANS/codex-coverage.md says how many passages were read and changed.
-  Status: not started
-- [Codex] codex/opinion-text: Supreme Court opinions whose stored text is wrong or incomplete.
-  Another case's text: Hall v. United States (scdb/1875-125), United States v. Schofield (scdb/1889-048), Ruggles v. Manistee
-  (scdb/1886-310), Washburn & Moen v. Norwood (scdb/1891-116), Montanile (2015/14-723, shows a one-line dismissal), Chiafalo v.
-  Washington (2019/19-465, shows the short order in the companion case). No opinion of the Court: New Jersey Steam Navigation
-  (scdb/1848-026). Dissent run on inside the opinion of the Court: Wong Kim Ark (1850-1900/169us649), from "I cannot concur in the
-  opinion and judgment".
-  Do: confirm each fault first (python scripts/case_lookup.py --text <id> <words>). Take the text from the U.S. Reports (GovInfo, the
-  Library of Congress scans or supremecourt.gov) with scripts/build_opinions_slip.py --one, and read it against the page images: older
-  scans need correcting by hand. Notes on earlier repairs: PLANS/opinion-text-cleanup.md.
-  Files: data/opinions_from_print/ only, plus PLANS/codex-opinion-text.md with the source and pages used for each case.
-  Check: python scripts/text_check.py on each file; every opinion has the right author and kind. Claude Code publishes them with the
-  "Opinion text repair" Action.
-  Status: not started
 - [Codex] codex/case-records: the votes and summaries PR 516 could not settle ("Not settled" in PLANS/duet-worker-team.md).
   Votes: settle these nine from the U.S. Reports page that lists who joined: Mireles v. Waco, Penn-Olin, Zatko, Seven-Up Bottling,
   Mitchell v. Forsyth, Humphrey v. Moore, Halbert v. Michigan, Collector v. Day, Lone Wolf v. Hitchcock. Then search the opinions on R2
@@ -114,31 +96,6 @@ Rules for Antigravity:
   not, say so in the PR and Claude Code runs them.
 - Note what you checked, what you're unsure of and any rebuild steps left in PLANS/antigravity-<item>.md.
 
-34. "How the states word this" for the other 41 states (antigravity/state-clauses-<n>, about ten states per PR, in the order of
-   data/state-const/reader-keys.json). Clause pages match today's state constitutions to federal clauses for IL, MA, NH, VT, NJ, VA,
-   GA, SC and DE only.
-   Do: python scripts/build_const_search.py --fetch for the text, then add each state to scripts/build_state_federal_clauses.py the way
-   the nine are done. With this many states, add a state picker to the section in the last PR, not before.
-   Files: that script, docs/data/state-federal-clauses.js, docs/data/clause-parts/, tests/state-federal-clauses.cjs; for the picker,
-   docs/app-clause-hub.js and docs/styles-constitution.css.
-   Watch for what the last review had to fix: notes that claimed more than the section says (a two-thirds rule that wasn't there),
-   the wrong subsection quoted, provisions missed (bars on aid to religious schools, privacy, recess appointments, the separate
-   impeachment clauses), and sections since replaced by an amendment. Read each whole section, not only its heading. Matches stay
-   labelled as AI-made and checked.
-   Check: the script's --check, node tests/state-federal-clauses.cjs, node tests/clause-data.cjs, and five clause pages per batch.
-   Status: not started
-35. Real-browser check of features that were only tested by script (antigravity/browser-check).
-   Pages: #/acts, #/act/pl-92-318/title-ix, #/act/pl-111-148 (all six tabs), #/code/42/1983, #/analogues, #/analogues?s=militia,
-   #/arguments, #/doctrines/second-amendment?by=arguments, #/doctrines/fourth-amendment?by=arguments, #/bills, #/bill/118/hr/21,
-   #/research-guides, #/executive, #/code/materials/il/evidence, #/code/agency, #/code/fedreg, #/survival,
-   #/corner/constitution?c=second-amendment, ?c=fourth-amendment and ?c=equal-protection.
-   Do: use each page as a reader would: every tab, filter, sort, "show more", back button, shared link, the keyboard alone, and print,
-   at 390 and 1280 pixels, light and dark. Sideways scrolling, script errors and the main pages' looks were checked Dec 28; this is about using them.
-   Skip a page if a PLANS note shows that someone has done this since Dec 22.
-   Report a fault only if it happens twice. Fix it only in that page's own docs/app-*.js or its own stylesheet. List anything
-   that sits in docs/app.js, docs/styles.css, docs/index.html, the menu or the data, and don't change it.
-   Check: a table in the PLANS note with each page, what you tried, what failed, and before and after.
-   Status: not started
 36. Appeals decisions on clause pages (antigravity/clause-appeals). Doctrine pages list the courts of appeals decisions that apply them;
    clause pages have none (left over from PLANS/duet-clause-hubs.md).
    Do: a new scripts/build_clause_appeals.py, modelled on build_doctrine_appeals.py, that reads the provisions each decision cites ("k" in
@@ -147,7 +104,6 @@ Rules for Antigravity:
    "am6", "am14s1", "a2s2c1" and "a2s2c2" each cover several clauses, so those pages get no list. Say "cite this clause", never "turn on"
    or "apply" it.
    Files: the new script and data folder, docs/app-clause-hub.js, docs/styles-constitution.css, a new tests/clause-appeals.cjs, README.md.
-   Start after item 34's last PR is merged, because both change app-clause-hub.js.
    Check: open 30 random rows across ten clauses and confirm that the opinion cites the clause; report how many did. Under 1 MB in all.
    Status: not started
 37. Next library works from Project Gutenberg (antigravity/library-wave). PLANS/library-additions.md, "Possible next wave": Jefferson's Memoir,
@@ -197,6 +153,9 @@ start these)
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
+- state constitutions reader, faults found reviewing PRs 533-539 (Dec 29): New Mexico has 109 of 260 sections cut off mid-sentence;
+  Oregon art. I, § 34 (slavery, amended 2022) is missing; many North Dakota sections show their first line as the heading. After a
+  repair, run build_state_federal_clauses.py so the clause pages quote the whole text.
 - agency guidance: agencies' own lists; more court decisions that set guidance aside (34 live; what is left: PLANS/duet-guidance-court.md) (PLANS/agency-guidance.md).
 
 
@@ -205,8 +164,6 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
   1. done Dec 24 (Kiro): ten candidates now pass, written into links.json by hand; Maine failed; FL, IL and DC stay candidates.
   2. python scripts/state_session_laws.py --check, then --upload (California, Minnesota and Virginia need only this step).
   3. commit data/state_laws/links.json. (The page code is already live; no stamp needed.)
-- decisions below: find Norfolk Southern v. Sorrell (170 S.W.3d 35) and Franchise Tax Board v. Hyatt (130 Nev. 662) with the
-  CourtListener key or bulk data, and add them to HAND in scripts/decision_below.py.
 - after PR 516: python scripts/build_justice_profiles.py, then build_research_index.py when convenient. Whenever build_extras.pl or
   build_flashcards.pl runs, run summary_fixes.py and flashcard_fixes.py after it, or the old wrong lines come back.
 - 50-state surveys: quote check and publish each issue Codex finishes.
