@@ -76,7 +76,7 @@
     const have = new Set(F.rows.map(r => r[0].toLowerCase() + '|' + r[1]));
     const exact = new Map(), rows = F.rows.concat((more || []).filter(r => !have.has(r[0].toLowerCase() + '|' + r[1])));
     rows.forEach((r, i) => {
-      for (const k of new Set([norm(r[0]), short(norm(r[0]))])) {
+      for (const k of new Set([norm(r[0]), short(norm(r[0])), r[3] === 'o' ? norm(r[0].replace(/\s*\([^)]*\)\s*$/, '')) : ''])) {   // "Dawes Act (Indians)" is what "Dawes Act" means
         if (!k) continue;
         if (!exact.has(k)) exact.set(k, []);
         exact.get(k).push(i);
