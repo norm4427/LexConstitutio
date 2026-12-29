@@ -4254,7 +4254,7 @@
     if (clause) {
       const el = document.getElementById('u-' + clause.unit);
       if (el) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }, 180);   // after the router restores scroll
-      app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + a.dataset.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+      app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jumpTo(document.getElementById('acs-' + a.dataset.sec)); }));
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
       loadScriptOnce('app-clause-commentary.js').then(() => window.LexClauseCommentary && LexClauseCommentary.mount(clause.id)).catch(() => {});   // Outside commentary links (Founders' Constitution & NCC)
       loadScriptOnce('app-authority-statements.js').then(() => window.LexAuthorityStatements && LexAuthorityStatements.mount(clause.id)).catch(() => {});   // House constitutional authority statements (since 2011)
@@ -4267,6 +4267,22 @@
   }
   // A clause page's sections come from several files that load side by side: each goes to its own place, whichever arrives first
   const CLAUSE_ORDER = ['overview', 'commentary', 'cases', 'scholarship', 'state-cases', 'connected', 'timeline', 'states-today', 'statecp', 'drafting', 'amendments', 'founding', 'statutes', 'usc', 'congress', 'outside'];
+  /* Scroll to a section, and again if parts that load on the way have moved it, until the reader scrolls. */
+  function jumpTo(el) {
+    if (!el) return;
+    const stops = ['wheel', 'touchstart', 'keydown', 'mousedown'], end = Date.now() + 4000;
+    let timer, last = null;
+    const stop = () => { clearInterval(timer); stops.forEach(k => removeEventListener(k, stop, true)); };
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    stops.forEach(k => addEventListener(k, stop, { capture: true, passive: true }));
+    timer = setInterval(() => {
+      if (Date.now() > end || !el.isConnected) { stop(); return; }
+      const top = Math.round(el.getBoundingClientRect().top), still = top === last;   // still: the smooth scroll is over
+      last = top;
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      if (still && Math.abs(top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) > 8 && !(atEnd && top > 0)) el.scrollIntoView({ block: 'start' });
+    }, 150);
+  }
   function clauseSection(panel, id, label, section) {   // section: its HTML or element, with id "acs-<id>"
     const after = CLAUSE_ORDER.slice(CLAUSE_ORDER.indexOf(id) + 1);
     const next = after.map(k => panel.querySelector('#acs-' + k)).find(Boolean);
@@ -4276,7 +4292,7 @@
     if (!nav) return;
     const a = document.createElement('a'); a.href = '#'; a.dataset.sec = id; a.textContent = label;
     nav.insertBefore(a, after.map(k => nav.querySelector(`[data-sec="${k}"]`)).find(Boolean) || null);
-    a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    a.addEventListener('click', e => { e.preventDefault(); jumpTo(document.getElementById('acs-' + id)); });
   }
   function clausePanel(c) {
     const jname = id => journalById[id]?.name || '';
