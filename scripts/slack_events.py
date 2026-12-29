@@ -118,10 +118,10 @@ def post(text):
 
 def main():
     kind = os.environ.get('GITHUB_EVENT_NAME', 'workflow_dispatch')
-    if kind in ('pull_request_target', 'workflow_run'):
+    if kind in ('pull_request', 'workflow_run'):
         with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as f:
             event = json.load(f)
-        text = pr_message(event) if kind == 'pull_request_target' else run_message(event)
+        text = pr_message(event) if kind == 'pull_request' else run_message(event)
         if text:
             post(text)   # a Slack fault is a warning here, not a red cross on someone's pull request
         return 0
