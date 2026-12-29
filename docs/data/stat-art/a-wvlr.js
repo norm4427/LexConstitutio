@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["wvlr"]={"wvlr-1924":[["flxlvi/790.338",6],["flxxxii/456.072",4],["18/48",2],["26/501",1],["flxxxii/456.073",1]]};

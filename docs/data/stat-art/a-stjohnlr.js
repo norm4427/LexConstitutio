@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["stjohnlr"]={"stjohnlr-o6793":[["18/1519",3],["18/2252",1]]};

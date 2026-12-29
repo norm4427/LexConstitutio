@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["valpolr"]={"valpolr-o1375":[["28/2254",1]]};

@@ -1,1 +1,0 @@
-window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-duquesneulrev"]={"ct-0f4e3949":[["18/3500",6]]};
