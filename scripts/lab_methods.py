@@ -7,6 +7,7 @@ is speaking and what the marked words are about, and only then for a verdict. "b
 method_gold2.json is a second set, labelled before any model saw it, to confirm what the first set suggested (LAB_GOLD=its path).
   python scripts/lab_methods.py --model qwen3:8b [--part 1/4]     answers -> $LAB_OUT/methods_<model>.jsonl
   python scripts/lab_methods.py --score FILE...                   precision and recall by model and prompt
+  python scripts/lab_methods.py --cues                         word-only baseline on both labelled sets
 """
 import collections, json, os, sys
 
@@ -50,21 +51,69 @@ def old(model, g):
     return any(c.get('verdict') == 'own' and c.get('method') == g['m'] for c in r.get('checks') or []), r
 
 
+def gold_records():
+    """Reuse both labelled sets when scoring. LAB_GOLD may select a custom set."""
+    from pathlib import Path
+    folder = Path(__file__).resolve().parents[1] / 'data' / 'lab'
+    paths = [Path(GOLD)] if os.environ.get('LAB_GOLD') else [folder / 'method_gold.json', folder / 'method_gold2.json']
+    gold = {}
+    for path in paths:
+        for g in json.loads(path.read_text(encoding='utf-8')):
+            if g['n'] in gold or g['y'] not in ('y', 'n'):
+                raise ValueError(f"Bad or duplicate gold label {g['n']}")
+            gold[g['n']] = g
+    return gold
+
+
+def measure(rows, gold):
+    totals = collections.defaultdict(collections.Counter)
+    seen = collections.defaultdict(set)
+    for r in rows:
+        model, number = r['model'], r['n']
+        g = gold[number]
+        if number in seen[model] or g['m'] != r['m'] or r['y'] is not (g['y'] == 'y'):
+            raise ValueError(f'Duplicate or conflicting result for {model} passage {number}')
+        seen[model].add(number)
+        if not all(type(r[k]) is bool for k in ('old', 'new')):
+            raise ValueError(f'Expected boolean predictions for {model} passage {number}')
+        both = r['old'] and r['new']
+        evidence = both and bool(M.vet(r['ro'].get('checks'), [(1, g['t'], [g['m']])]))
+        for name, yes in [('old', r['old']), ('new', r['new']), ('both', both), ('evidence', evidence)]:
+            totals[model, name]['tp' if yes and r['y'] else 'fp' if yes else 'fn' if r['y'] else 'tn'] += 1
+    return totals
+
+
+def report(totals, n):
+    if not totals:
+        raise ValueError('No results to score')
+    for (m, p), c in sorted(totals.items()):
+        print(f"{m:14} {p:8}  scored {sum(c.values())}/{n}   precision {c['tp']}/{c['tp'] + c['fp']} = {c['tp'] / max(1, c['tp'] + c['fp']):.0%}   recall {c['tp']}/{c['tp'] + c['fn']} = {c['tp'] / max(1, c['tp'] + c['fn']):.0%}")
+
+
 def score(files):
-    T = collections.defaultdict(collections.Counter)
-    for f in files:
-        for line in open(f, encoding='utf-8'):
-            r = json.loads(line)
-            r['both'] = r['old'] and r['new']
-            for p in ('old', 'new', 'both'):
-                T[r['model'], p]['tp' if r[p] and r['y'] else 'fp' if r[p] else 'fn' if r['y'] else 'tn'] += 1
-    for (m, p), c in sorted(T.items()):
-        print(f"{m:14} {p:4}  precision {c['tp']}/{c['tp'] + c['fp']} = {c['tp'] / max(1, c['tp'] + c['fp']):.0%}   recall {c['tp']}/{c['tp'] + c['fn']} = {c['tp'] / max(1, c['tp'] + c['fn']):.0%}")
+    def records():
+        for path in files:
+            with open(path, encoding='utf-8') as f:
+                for line in f:
+                    yield json.loads(line)
+    gold = gold_records()
+    report(measure(records(), gold), len(gold))
+
+
+def cues():
+    gold = gold_records()
+    result = collections.Counter()
+    for g in gold.values():
+        yes = M.CUES[g['m']].search(g['t'])
+        result['tp' if yes and g['y'] == 'y' else 'fp' if yes else 'fn' if g['y'] == 'y' else 'tn'] += 1
+    report({('word only', 'cues'): result}, len(gold))
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if '--score' in a:
+    if '--cues' in a:
+        cues()
+    elif '--score' in a:
         score(a[a.index('--score') + 1:])
     elif '--model' in a:
         model = a[a.index('--model') + 1]

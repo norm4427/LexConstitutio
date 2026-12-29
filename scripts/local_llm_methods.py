@@ -19,8 +19,9 @@ a case with a model error is left for the next run.
   python scripts/local_llm_methods.py --stats | --sample 20
 
 --generate2 is the replacement (Dec 2026): one passage at a time, asked two different ways (scripts/lab_methods.py), and a tag is kept only
-when both answers say yes. On 115 hand-labelled passages Gemma 4 26B tested that way was right on 48 of the 51 tags it gave and found
-48 of 56; the first method with qwen3:8b had about 3 in 10 wrong. Own review store: data/raw/methods/two_checks.jsonl (same shape; quote may be empty).
+when both answers say yes and the quote passes the checks above. Before the quote gate, on 115 hand-labelled passages
+Gemma 4 26B with both prompts was right on 48 of the 51 tags it gave and found
+48 of 56; the first method with qwen3:8b had about 3 in 10 wrong. Own review store: data/raw/methods/two_checks.jsonl (same shape; older rows may lack evidence).
 """
 import glob, json, os, random, re, sys, time
 from datetime import date
@@ -205,8 +206,12 @@ def generate2(n, model, ids=None):
                         calls += 1
                         yes, r = L.old(model, g)
                         if yes:
-                            q = vet([{**c, 'p': i} for c in r.get('checks') or []], [(i, p, [m])])
-                            tags.append([i, m, q[0][2] if q else ''])
+                            # The old prompt numbers its single passage [1].
+                            # Validate against exactly what the model saw before
+                            # restoring the location in the original opinion.
+                            q = vet(r.get('checks'), [(1, g['t'], [m])])
+                            if q:
+                                tags.append([i, m, q[0][2]])
                 ops.append({'k': k, 'a': a, 'n': len(ps), 't': tags})
         except OSError as e:        # the model server is away or timed out: leave the case for the next run
             print('  model error', cid, e, flush=True); errors += 1; time.sleep(30); continue
