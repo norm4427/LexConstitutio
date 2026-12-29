@@ -246,19 +246,20 @@
       try { (await C.caseNames()).cases.forEach(c => names.set(c.id, c.n)); } catch (e) { /* names are optional */ }
       const sessions = [], seen = new Set();
       Object.keys(S).filter(id => id.startsWith(term + '/')).forEach(id => S[id].forEach(s => { if (s.x && !seen.has(s.x)) { seen.add(s.x); sessions.push([id, s]); } }));
-      const hits = []; let done = 0, i = 0;
+      const hits = []; let done = 0, i = 0, missing = 0;
       const want = k => !by || (by === 'bench' ? isBench(k) : by === 'adv' ? !isBench(k) : isBench(k) && k.split(':')[1] === by);
       const next = async () => {
         while (i < sessions.length && out._tok === token) {
           const [id, s] = sessions[i++];
           const T = await loadText(s.x).catch(() => null);
-          done++;
+          done++; if (!T) missing++;
           if (T) s.t.forEach((t, k) => { const tx = T[k] || ''; re.lastIndex = 0; if (!(t[4] & 1) && want(s.sp[t[0]]) && re.test(tx)) hits.push([id, s, t, tx]); });
           if (out._tok === token) out.innerHTML = `<p class="muted-line"><span class="spinner sm"></span> Searched ${done} of ${sessions.length} arguments…</p>`;
         }
       };
       await Promise.all([next(), next(), next(), next()]);
       if (out._tok !== token) return;
+      if (sessions.length && missing === sessions.length) throw new Error('no transcripts');
       if (!hits.length) { out.innerHTML = `<p class="muted-line">Nothing found in ${sessions.length} arguments.</p>`; return; }
       const byCase = new Map();
       hits.forEach(h => { if (!byCase.has(h[0])) byCase.set(h[0], []); byCase.get(h[0]).push(h); });

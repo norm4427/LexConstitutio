@@ -4277,10 +4277,9 @@
     stops.forEach(k => addEventListener(k, stop, { capture: true, passive: true }));
     timer = setInterval(() => {
       if (Date.now() > end || !el.isConnected) { stop(); return; }
-      const top = Math.round(el.getBoundingClientRect().top), still = top === last;   // still: the smooth scroll is over
+      const top = Math.round(el.getBoundingClientRect().top);
+      if (top === last) el.scrollIntoView({ block: 'start' });   // the smooth scroll is over: no move unless the page has shifted
       last = top;
-      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-      if (still && Math.abs(top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) > 8 && !(atEnd && top > 0)) el.scrollIntoView({ block: 'start' });
     }, 150);
   }
   function clauseSection(panel, id, label, section) {   // section: its HTML or element, with id "acs-<id>"
