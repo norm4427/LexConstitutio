@@ -37,6 +37,7 @@ import collections, glob, gzip, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_case_impact as bci  # noqa: E402
 import us_cites  # noqa: E402
+from citator_evidence import read_parts, reconcile  # noqa: E402
 
 TEXT = 'data/raw/cap/text'
 CACHE = 'data/raw/citator/mentions2.json.gz'   # 2: also reads S. Ct. cites and the U.S. cites in data/us-cites.json (the first cache lacks 2017-2022)
@@ -147,7 +148,12 @@ def site_cites(cases):
             out[c['id']] = []
             continue
         m = re.match(r'(\d+) U\.S\. (\d+)', own)
-        out[c['id']] = [norm_cite(*m.groups())] if m else [x for x in (learned.get(c['id']),) if x]
+        # A complete parallel U.S. citation from the Court's term list can
+        # identify cases that the older opinion-derived cache never saw.
+        printed = re.fullmatch(r'(\d+) U\.S\. (\d+)', c.get('citUS') or '')
+        report = m or printed
+        fallback = learned.get(c['id'])
+        out[c['id']] = [norm_cite(*report.groups())] if report else ([fallback] if fallback else [])
         m = SCT.match(own)
         if m:
             out[c['id']].append(f'{int(m.group(1))} S. Ct. {int(m.group(2))}')
@@ -456,6 +462,10 @@ def export(cases, res, add=False):
             stat['cases added'] += len(new)
             if old or new:
                 out[y] = {**old, **new}
+    # The opinion locator runs independently. Retain depth but withhold
+    # computed treatment when only separate opinions contain the citation.
+    skipped = sum(len(reconcile(d, read_parts(y))) for y, d in out.items())
+    print(f'{skipped} separate-opinion conflicts withheld')
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)
     total = 0

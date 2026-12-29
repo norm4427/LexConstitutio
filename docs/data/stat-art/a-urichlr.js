@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["urichlr"]={"urichlr-o1351":[["18/1623",1],["21/841",1],["21/846",1]]};

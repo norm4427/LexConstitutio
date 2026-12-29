@@ -769,7 +769,8 @@
         snip: snippetHtml(u.t, marks, P.tests.length || opt.bool), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
     }));
     const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
-    items.failed = checked.filter(it => it?.failed).length;
+    items.failedIds = batch.filter((_, i) => checked[i]?.failed).map(it => it.id);
+    items.failed = items.failedIds.length;
     items.splice(0, items.length, ...hits);
     return items;
   }

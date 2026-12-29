@@ -11,7 +11,7 @@ writes nothing, has no accounts and needs no sign-in. Notes: [PLANS/duet-mcp-ser
 | --- | --- | --- |
 | `search_cases` | Supreme Court cases by name words, U.S. Reports citation or docket number, most cited first; year range | `data/mcp/` (`scripts/build_mcp_data.py`) |
 | `get_case` | name, citation, dates, docket, question, summary, holding, links, citator flag, what overruled it or what it overruled, citing counts, doctrine pages | `data/case/`, `data/citator/`, `citator-flags.js`, `overruled.js`, `data/case-doctrines/` |
-| `get_citing_decisions` | later decisions citing a case, with treatment, number of sentences and the citing sentence; filter by treatment | `data/citator/` |
+| `get_citing_decisions` | later decisions citing a case, with date, treatment confidence, depth and available excerpts. Filter by treatment or opinion type | `data/citator/`, `data/citator-parts/` |
 | `check_citator_flags` | flags for up to 50 cases at once | `citator-flags.js` |
 | `list_doctrines`, `get_doctrine` | doctrine pages, their leading and other cases, related articles (title, citation, link) | `doctrines-index.js`, `data/doctrine-lists/` |
 | `find_scholarship_on_case` | law review articles citing a case (title, citation, link) | `data/ft/`, `data/seo/a/` |
@@ -19,6 +19,12 @@ writes nothing, has no accounts and needs no sign-in. Notes: [PLANS/duet-mcp-ser
 
 Articles are only named and linked, never quoted or summarised, because many are in copyright. Doctrine sides (camps)
 are left out while they are drafts. Oyez summaries are labelled CC BY-NC 4.0.
+
+In `get_citing_decisions`, `opinion` accepts `any`, `court` (including pluralities), `concurrence`, `dissent`,
+`separate_only` and `unknown`. A mixed writing matches both separate opinion filters. `cited_in` is a list of the
+opinions containing the citation. The locator cannot assign an excerpt to a particular author. A missing location
+means unknown. `matching` is calculated over `listed` records. Look at `list_truncated` before using totals.
+A treatment signal is a lead to check against the opinion. Verified partial and full overrulings remain distinct.
 
 ## Deploy (PC)
 

@@ -248,8 +248,14 @@ def rule_problem(part, s, text, rec):
         return 'only the outcome'
     if n < 6 or n > 70:
         return 'length'
-    for y in re.findall(r'\b\d[\d,.]*\d\b|\b\d\b', s):
-        if y.strip(',.').replace(',', '') not in re.sub(r'(?<=\d),(?=\d)', '', low):
+    # Don't let "12" pass on the strength of "2012" or "12.5".
+    # A comma before three digits is a thousands separator, not a decimal.
+    def numbers(value):
+        for match in re.finditer(r'\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?', value):
+            yield match.group().replace(',', '')
+    available = set(numbers(low))
+    for y in numbers(s):
+        if y not in available:
             return f'number not in the text: {y}'
     for w in NAMEW.findall(s)[1:]:
         k = re.sub(r"['’]s?$", '', w).lower()

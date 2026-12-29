@@ -81,6 +81,20 @@ for that site. Change nothing here but the Status of your own items.
   Status: not started
 
 
+- [Codex] Comparative research audit, PR 552. Partial. The source, license, effort and validation register
+  for these items is ops/research-audit.md and its three linked notes. Baseline 6bfed5aa.
+  * B.3 citator. Withheld 123 conflicting labels. Review the 84 labelled rows with unknown opinion placement
+    first. Keep holding-level changes and circuit flags pending evidence. Added opinion filters and export cautions.
+  * Brief checks, proximity and alerts. Held 26 shared Supreme Court citation keys for review. Fixed
+    pins, same-span matches and failed reads. Next use
+    independent briefs to check short citations, ranges and parallel reporters (ops/brief-citation-review.md).
+  * Coverage. Fixed McGirt and 165 broken article links. Check eight unindexed Court rows against the PDFs
+    and older gaps by reporter (ops/coverage-comparison.md). Keep the opinion repair assignment above separate.
+  * B.12 history. Linked credits and guarded CFR dates (ops/legislative-comparison.md). Remaining table,
+    session and rulemaking source work stays in its existing queue.
+  * B.8 local review. Added evidence checks. Blocked on rescoring private outputs and human validation.
+    No new model output published. Cross-jurisdiction definition checks and ranking tests remain open.
+
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
 Rules for Antigravity:
 - Work in the clone you already have open. Before each item: git checkout main, then git pull. Read ops/skill/SKILL.md

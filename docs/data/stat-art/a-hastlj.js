@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["hastlj"]={"hastlj-190":[["28/2254",25],["28/2243",5],["28/2255",2],["42/1983",1]]};

@@ -18,21 +18,30 @@ SITE = 'https://www.supremecourt.gov'
 PART = {'589US1PP': 41, '589US2PP': -108, '590US2PP': -412, '591US2PP': -441, '592US1PP': 40}
 
 
+def us_report(value):
+    """The Court also prints '591 U. S. 894' (OT19) and '608 U.S 278' (OT25)."""
+    m = re.fullmatch(r'(\d{1,3})\s+U\.\s*S\.?\s+(\d{1,4})', (value or '').strip())
+    return f'{m[1]} U.S. {m[2]}' if m else ''
+
+
 def rows(page, yy):
     """The Court's list for one Term: [{d, n, dec, cit, pdf, h}], newest first. An empty Term's address shows another Term's
     list, so rows dated outside the Term are left out."""
     out = []
     for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', page, re.S):
         td = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)]
-        a = re.search(r"href='(/opinions/[^']+?\.pdf)[^']*'", tr)
-        if len(td) < 6 or not a or not re.fullmatch(r'\d{1,2}/\d\d/\d\d', td[1]):
+        a = re.search(r'''href\s*=\s*["'](/opinions/[^"']+?\.pdf)[^"']*["']''', tr)
+        if len(td) < 6 or not a or not re.fullmatch(r'\d{1,2}/\d{1,2}/\d\d', td[1]):
             continue
         m, day, y = map(int, td[1].split('/'))
-        dec = datetime.date(2000 + y, m, day)
+        try:
+            dec = datetime.date(2000 + y, m, day)
+        except ValueError:
+            continue
         if not datetime.date(2000 + yy, 9, 25) <= dec <= datetime.date(2001 + yy, 10, 10):
             continue
         h = re.search(r'title="([^"]*)"', tr)
-        out.append({'d': re.sub(r',?\s*Orig\.?$', '-orig', td[2]).split(' ')[0].rstrip(','), 'n': td[3], 'dec': dec.isoformat(), 'cit': td[5] if re.fullmatch(r'\d+ U\.S\. \d+', td[5]) else '',
+        out.append({'d': re.sub(r',?\s*Orig\.?$', '-orig', td[2]).split(' ')[0].rstrip(','), 'n': td[3], 'dec': dec.isoformat(), 'cit': us_report(td[5]),
                     'pdf': a.group(1), 'h': html.unescape(h.group(1)).strip() if h else ''})
     return out
 

@@ -35,6 +35,14 @@ class Cites(unittest.TestCase):
         self.assertEqual({h[2] for h in cite_hits(text)}, {'585 U.S. 667', '138 S. Ct. 2392', '5 U.S. 137'})
         self.assertIn('597 U.S. 215', site_cites([self.cases['2021/19-1392']])['2021/19-1392'])
 
+    def test_parallel_reporter_without_cached_inference(self):
+        key = '2019/18-9526'
+        self.assertEqual(self.cases[key]['citUS'], '591 U.S. 894')
+        self.assertEqual(site_cites([self.cases[key]])[key], ['591 U.S. 894', '140 S. Ct. 2452'])
+        self.assertEqual(site_cites([dict(self.cases[key], sp=1)])[key], [])
+        row, = [r for r in js('caseindex.js')['n'] if r[0] == key]
+        self.assertEqual(row[7], '591 U.S. 894')
+
     def test_recent_years_have_lists(self):
         years = js('citator-index.js')
         for y in range(2017, 2023):

@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["denvlr"]={"denvlr-o1451":[["25/463f",1],["25/465",1],["25/71",1]]};

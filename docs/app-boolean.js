@@ -24,7 +24,7 @@
   const OP_RX = /^(?:\/(?:s|p|\d{1,3})|\+(?:s|p|\d{1,3})|near\/\d{1,3})$/i;
   function detect(q) {
     return /(?:^|\s)(?:AND|OR|NOT|BUT NOT|&|%)(?=\s|$)|(?:^|\s)[/+](?:s|p|\d{1,3})(?=\s|$)|\w!(?=\s|\)|$)|\w\*|\*\w|[()]/.test(String(q || '')) ||
-      /(?:^|\s)\/[sp](?=\s|$)/i.test(String(q || ''));
+      /(?:^|\s)[/+][sp](?=\s|$)/i.test(String(q || ''));
   }
   function fold(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(?<=[a-z])['’]s\b/g, '').replace(/['’]/g, '');
@@ -183,7 +183,9 @@
     const out = [];
     const byP = new Map();
     for (const h of b) { if (!byP.has(h[0])) byP.set(h[0], []); byP.get(h[0]).push(h); }
-    for (const x of a) for (const y of byP.get(x[0]) || []) if (near(x, y)) out.push([x[0], Math.min(x[1], y[1]), Math.min(x[2], y[2]), Math.max(x[3], y[3]), Math.max(x[4], y[4])]);
+    // One occurrence cannot supply both operands, including a wildcard
+    // and a literal that resolve to the exact same span.
+    for (const x of a) for (const y of byP.get(x[0]) || []) if ((x[2] !== y[2] || x[3] !== y[3]) && near(x, y)) out.push([x[0], Math.min(x[1], y[1]), Math.min(x[2], y[2]), Math.max(x[3], y[3]), Math.max(x[4], y[4])]);
     return out;
   }
   function hits(n, D) {

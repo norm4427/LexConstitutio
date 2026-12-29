@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["duqlr"]={"duqlr-o1364":[["18/3500",6]],"duqlr-o2230":[["29/206",6],["42/2000e-2",4],["42/2000e",1]],"duqlr-o2509":[["va18.2/18.2-16",1]],"duqlr-o3283":[["18/3591",1]]};

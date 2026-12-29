@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["villlr"]={"villlr-1585":[["18/9",2],["18/922",2],["47/152",1]]};

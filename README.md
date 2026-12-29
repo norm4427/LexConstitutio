@@ -711,3 +711,19 @@ Run `python scripts/build_state_codes.py co ga ar ms tn` with private source fil
 For Mississippi § 93-25-303, keep the Legislature’s [approved bill](https://billstatus.ls.state.ms.us/documents/2015/html/SB/2300-2399/SB2301SG.htm) and [action history](https://billstatus.ls.state.ms.us/2015/pdf/history/SB/SB2301.xml) as SB2301SG.htm and SB2301.xml under Statutes Data/Mississippi/Legislature. The importer verifies both digests and checks the chapter, effective date, neighboring sections and numbered paragraphs against the 2015 enactment identified in release 78.
 
 Refresh heading search with `python scripts/build_uscode.py --refresh-headings` on an existing build. Run `python scripts/build_usc_cites.py --add-states co,ga,ar,ms,tn` to index just these jurisdictions against the opinion cache. On a legacy Windows build, run `python scripts/build_usc_cites.py --recover-streams` before copying citation files. The reader and builder encode colons as `~3A` in storage only. Run `python scripts/check_code_release.py` to check outline counts, text keys, citation files and sample provisions before upload. Upload leaf files before the public indexes.
+
+### Research integrity checks
+
+From a full checkout, run these offline before and after a citation or journal refresh. The [comparative audit](ops/research-audit.md) describes the denominators, source revisions and remaining gaps.
+
+```sh
+python scripts/audit_research_coverage.py --json > ../research-coverage.json
+python scripts/reindex_article_statutes.py
+python scripts/citator_evidence.py --csv ../citator-conflicts.csv
+node tests/briefcheck-integrity.cjs --audit
+node scripts/search_eval.js --check
+node scripts/search_eval.js
+python scripts/lab_methods.py --cues
+```
+
+Keep reports outside the site. Review exceptions first. On a clean branch, `python scripts/reindex_article_statutes.py --write` repairs only the journal side from the statute lists. The citator builders check opinion placement automatically. For a separate correction to existing lists run `python scripts/citator_evidence.py --write`, then `python scripts/build_citator_extras.py`. Repeat the checks and inspect the diff before publishing. Use `sh scripts/stamp.sh code` for a targeted repair with all dependent data already rebuilt, then `python scripts/fix_text.py` last. The normal full build still applies to catalog changes.
