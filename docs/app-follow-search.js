@@ -38,20 +38,25 @@
     const from = b && b.from > R.from ? b.from : b ? R.from : start, typed = p.after && p.after.length === 4 ? p.after + '-01-01' : p.after || '';
     const filters = { court: p.court, optype: p.optype, author: p.author, st: p.st, level: p.level, after: typed > from ? typed : from };
     const hits = await X.bool(ast, { limit: MOST + 1, filters });
+    if (hits.whole === false && hits.list) throw Error('This search leaves out some word endings. Use a narrower term to follow it.');
     if (!hits.rows && !hits.list || (hits.list || []).length > MOST) throw Error('This search matches too many decisions to follow. Add a word, or choose one court.');
     const list = hits.list || [], seen = new Set(b ? b.seen : []);
-    let fresh = b ? b.fresh || [] : [], ids = list.map(h => h.id);
+    let retry = false, fresh = b ? b.fresh || [] : [], ids = list.map(h => h.id);
     if (b) {
       const batch = list.filter(h => !seen.has(h.id)), asked = batch.slice();
       if (batch.length) {
         await X.snippets(batch, '', { n: batch.length, bool: ast, filters });
         // one that couldn't be read is looked at again next time
-        if (batch.failed) { const got = new Set(batch.map(h => h.id)), un = new Set(asked.filter(h => !got.has(h.id)).map(h => h.id)); ids = ids.filter(i => !un.has(i)); }
+        if (batch.failed) {
+          const failed = new Set(batch.failedIds || asked.map(h => h.id));
+          ids = ids.filter(i => !failed.has(i));
+          retry = true;
+        }
         const date = h => (/\d{4}(-\d\d-\d\d)?$/.exec(h.meta) || [''])[0], have = new Set(fresh.map(f => f[0]));
         fresh = batch.filter(h => !have.has(h.href)).sort((x, y) => date(y).localeCompare(date(x))).map(h => [h.href, h.title, h.meta, h.snip || '']).concat(fresh).slice(0, KEEP);
       }
     }
-    return { b: { base: X.FT.base, from: start, seen: ids, fresh }, words };
+    return { b: { base: X.FT.base, from: retry ? from : start, seen: ids, fresh, retry }, words };
   }
 
   /* Followed searches whose index has a newer build are run again, one at a time: at most `max` of them.
@@ -64,12 +69,14 @@
         const id = k.slice(2), s = isState(id), was = read()[k];
         try {
           now[s] = now[s] || await base(s);
-          if (!was || !was.b || was.b.base === now[s]) continue;
+          if (!was || !was.b || (was.b.base === now[s] && !was.b.retry)) continue;
           if (max-- <= 0) break;
           const { b } = await run(id, was.b), F = read();
           if (!F[k] || F[k].t !== was.t) continue;      // changed in the meantime: next time
           F[k].b = b;
-          if (write(F) && b.fresh.length > (was.b.fresh || []).length) out.changed++;
+          if (!write(F)) { out.failed++; continue; }
+          if (b.retry) out.failed++;
+          if (b.fresh.some(row => !(was.b.fresh || []).some(old => old[0] === row[0]))) out.changed++;
         } catch (e) { out.failed++; }
       }
       return out;
