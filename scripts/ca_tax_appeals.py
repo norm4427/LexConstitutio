@@ -208,6 +208,8 @@ def one(r):
         m = ISSUE.search(whole)
         about = squash(m.group()) if m else ''
         about = re.sub(r'(?<=[a-z.,])\d{1,2}/?(?= )|\s?\d/(?= )|[⁰¹²³⁴⁵⁶⁷⁸⁹]+', '', about)
+        about = re.sub(r'^[^.?!]{0,60}(?:\.\d\d)?[^.?!]{0,160}?(?<![.?!”"]) (?=The (?:\w+ ){0,3}(?:questions?|issues?) )', '', about)      # the end of a sum in the margin
+        about = re.sub(r'^[^A-Za-z“"(‘]+(?=[A-Z])', '', about)
     if len(about) > 600:
         about = about[:about.rfind(' ', 0, 600)] + ' …'
     flat = [text(x[1]) for x in items]
