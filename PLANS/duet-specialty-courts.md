@@ -88,22 +88,19 @@ Live at `#/fisa-court`, 63 decisions since 2002. `scripts/fisa_court.py` explain
 automated reading; the sites of the intelligence agencies, with most Section 702 opinions, refuse it. Left out: motions,
 scheduling orders, second copies. By hand now and then: `--fetch` lists what the court has posted since.
 
-## Fourth court (Dec 24): the Court of International Trade, 2007 on
+## Fourth court (Dec 24 and 29): the Court of International Trade and the Customs Court, 1938 on
 
-Live at `#/trade-court`, about 2,700 opinions from GovInfo, refreshed every week by `.github/workflows/trade-court.yml`.
-`scripts/trade_court.py` explains the build. Left for whoever picks it up: **the years before 2007**, meaning this court from 1980 and
-the Customs Court from 1926.
+Live at `#/trade-court`: about 2,700 opinions since 2007 from GovInfo, refreshed every week by `.github/workflows/trade-court.yml`, about
+4,100 of 1980-2006 and about 8,300 of the Customs Court from CourtListener's bulk data. `scripts/trade_court.py` explains the build.
 
-- Source: CourtListener's bulk data, read by the "State courts build" workflow. Run 51642041820 extracts `cit,cusc,ccpa`; its
-  artifacts `cl-cit` and `cl-cusc` last until about Jan 7, 2027. After that run the workflow again with extract on and build off.
-- The code is written but has never been run on real data: `trade_court.py --make DIR`, then the plain build picks the result up.
-- Then: read samples of each decade against CourtListener's copy; look for misfiled courts and wrong dates, misread judges' names,
-  thousands of one-paragraph protest decisions (900 letters is the present limit); read `cuts.tsv` and `scan.tsv` in full before any upload.
-- Then: `--send` keeps the result on R2, and the workflow needs a `--get` step before "Build". Change "since 2007" in the page's intro
-  and note (`SETS.trade` in `docs/app-agency-text.js`, with a CourtListener credit and `other`, as `SETS.claims` has) and in `docs/app-coverage.js`.
-- Supreme Court review goes in `REVIEWED` by hand, checked against both texts. Candidates: United States Shoe (1998), Mead (2001),
-  Haggar (1999), Eurodif (2009), Zenith (1978).
-- The Court of Customs and Patent Appeals (`ccpa`) heard the appeals until 1982 and could become its own set.
+- The older set comes from "State courts build" run 51642041820 (artifacts `cl-cit` and `cl-cusc`, until about Jan 7, 2027) and is kept on R2
+  under `trade-src/`. To read it again, run that workflow with extract on, then this one with `older_run`.
+- Left out of the older set: opinions under 900 letters (about 32,700, nearly all one-paragraph protest notes), Customs Court rulings under
+  4,000 letters entered on the parties' agreement (about 4,500), second copies, and patent appeals misfiled under the Customs Court.
+- CourtListener has nothing of the Customs Court before the *Customs Court Reports* began in 1938; 1926-1938 is only in *Treasury Decisions*.
+- Few Federal Circuit decisions before 2010 are on the site, so older opinions seldom show an appeal. Supreme Court review is in `REVIEWED`,
+  checked by hand against both texts; other Customs Court cases that reached the Court may be missing from it.
+- The Court of Customs and Patent Appeals (`ccpa`) heard the appeals until 1982 and could become its own set (artifact `cl-ccpa`, same run).
 
 ## PC steps for this PR
 
