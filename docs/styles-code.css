@@ -402,7 +402,7 @@ a.act-ref { text-decoration-style: dotted; }
 .gd-q b { font-weight: 600; }
 .gd-note { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 5px 0 2px; max-width: 78ch; }
 .gd-court { margin: 2px 0 10px; font-size: 14px; font-weight: 600; }
-.gd-court a, .gd-case a { color: var(--accent); }
+.gd-court a, .gd-case a, .gd-listed a { color: var(--accent); }
 a.fr-chip { text-decoration: none; }
 .gd-note .dc-ai { display: inline-block; font: 600 12.5px/1 var(--sans); padding: 3px 5px; border-radius: var(--r); border: 1px solid var(--line-2); color: var(--ink-3); vertical-align: 1px; cursor: help; }
 .ag-cov ul.fr-list { padding-left: 0; }

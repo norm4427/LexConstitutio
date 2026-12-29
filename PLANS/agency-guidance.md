@@ -10,7 +10,9 @@ Live at `#/code/guidance`; regulation parts and U.S. Code sections list the docu
 - No label says a document is binding on the public: a rule that is belongs in the CFR.
 
 ## Next
-- Agencies' own lists, for guidance never announced in the Federal Register. Closed to scripts: SEC, FCC, DOL, HHS appeals,
-  SSA, CFTC. Open: justice.gov (10 seconds a request), uspto.gov, epa.gov outside /search/.
-- More court decisions that set guidance aside: 34 are in, and what is left is listed in `PLANS/duet-guidance-court.md`.
+- Done Dec 29: agencies' own lists, `#/code/guidance/lists` (`scripts/build_guidance_lists.py`, monthly workflow): EPA 9,451, FDA 2,791,
+  HUD 2,586, NLRB General Counsel memos 302, EEOC 58. Titles, dates and links only; no force label, only the agency's own sentence.
+  Closed to the script (403), so left out: SEC, FCC, DOL, DOJ, HHS, SSA, Education, Transportation, FTC, FDIC, FERC, USDA, IRS
+  (its guidance files). Not looked at closely: NRC, CMS, USPTO, SBA, DHS parts, FEC, CFPB.
+- Done Dec 29: nine older court decisions added, 43 in all. What is left is in `PLANS/duet-guidance-court.md`.
 - Guidance in the header search and in the research assistant's sources.

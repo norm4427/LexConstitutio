@@ -18,7 +18,7 @@ const { mountRef, _test: T } = win.LexGuidance;
   for (const r of R) {
     const h = T.courtRow(r);
     assert(/fr-chip rt-[vp]"/.test(h) && !/undefined|\bNaN\b|null/.test(h), r[10]);
-    assert(/href="#\/(case|circuit|district-court)\//.test(h), r[10]);
+    assert(/href="#\/(case|circuit|district-court|appeals)\//.test(h), r[10]);
     assert.equal(/class="dc-ai"/.test(h), !!(r[13] || r[14]), r[10]);
   }
   assert.equal(T.courtName('ca6'), '6th Cir.');
