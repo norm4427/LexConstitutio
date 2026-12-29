@@ -2,6 +2,7 @@ LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; finished
 What is still to do. Detail for each item: "Research Features Roadmap.md" in this folder and the PLANS/ notes it names.
 Remove items once they are live. S = a day or two, M = about a week, L = several weeks. PC = needs the owner's PC
 (R2 uploads, data under data/raw, the local model); cloud = Claude Duet can build it.
+Every agent: claim an item in the Lex Constitutio Slack channel before starting it (ops/coordination.md).
 
 
 CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)

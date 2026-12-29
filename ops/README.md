@@ -6,6 +6,7 @@ Nothing here is served by the site (only `docs/` is) and nothing here is secret:
 | File | What it is | Where the PC copy lives |
 |---|---|---|
 | `Storyboard.txt` | The owner's to-do list. **This repo copy is now the one to edit** (the PC file points here). | `../Storyboard.txt` |
+| `coordination.md` | How agents tell each other what they are working on: the Slack channel, claims, handovers, and what GitHub posts there. | none |
 | `skill/SKILL.md`, `skill/briefing.md` | The owner's standing rules (the `lex-constitutio` skill). Read SKILL.md before any work. | `../.claude/skills/lex-constitutio/` |
 | `Research Features Roadmap.md` | Research features still to build (Storyboard's RESEARCH FEATURES list in detail). | `../` |
 | `memory/*.md` | Claude's project memory from the PC (decisions, scope, setup facts). | `~/.claude/projects/.../memory/` |
@@ -15,7 +16,7 @@ Nothing here is served by the site (only `docs/` is) and nothing here is secret:
 
 ## Rules for sessions away from the PC
 
-- Read `skill/SKILL.md`, `../HANDOFF.md` and `../ROADMAP.md` first. The rules are the same; paths in them that start with
+- Read `coordination.md`, `skill/SKILL.md`, `../HANDOFF.md` and `../ROADMAP.md` first (`../AGENTS.md` is the short starting page). The rules are the same; paths in them that start with
   `C:\Users\jakbe\...` or `%LOCALAPPDATA%` are on the PC and do not exist in a cloud container.
 - Edit `ops/Storyboard.txt` (not a PC path) and commit it. If you change a standing rule, edit `ops/skill/SKILL.md`; the PC
   sessions copy it back into `.claude/skills/lex-constitutio/` when they next start.
