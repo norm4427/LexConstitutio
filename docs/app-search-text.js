@@ -841,8 +841,7 @@
   // keep the checked results, best first; count the ones whose text failed to load
   function settle(items, checked) {
     const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
-    items.failedIds = batch.filter((_, i) => checked[i]?.failed).map(it => it.id);
-    items.failed = items.failedIds.length;
+    items.failed = checked.filter(it => it?.failed).length;
     items.splice(0, items.length, ...hits);
     return items;
   }
