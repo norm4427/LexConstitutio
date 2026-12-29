@@ -105,7 +105,7 @@ Rules for Antigravity:
    or "apply" it.
    Files: the new script and data folder, docs/app-clause-hub.js, docs/styles-constitution.css, a new tests/clause-appeals.cjs, README.md.
    Check: open 30 random rows across ten clauses and confirm that the opinion cites the clause; report how many did. Under 1 MB in all.
-   Status: not started
+   Status: PR #564 open (107 clauses, 17,875 decisions, 169,769 B total; 30/30 spot check confirmed)
 37. Next library works from Project Gutenberg (antigravity/library-wave). PLANS/library-additions.md, "Possible next wave": Jefferson's Memoir,
    Correspondence and Miscellanies, Beveridge's Life of John Marshall, Van Buren on political parties, Pound, and the missing volumes of
    the History of Woman Suffrage and of Richardson's Messages.
