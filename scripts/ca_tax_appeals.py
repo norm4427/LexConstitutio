@@ -50,7 +50,7 @@ def listed():
             cite = f"{y if y > 1999 else y % 100}-{kind}-{n:03d}{('' if kind == 'OTA' else '-') + end if end else ''}"
             k = f"{y}-{kind.lower()}-{n:03d}{end.lower() if end != 'P' else ''}"
             rest = [clean(x) for x in td[1:]]
-            row = {'id': k, 'cite': cite, 'y': y, 'name': clean(a[2]), 'url': html.unescape(a[1]).replace('http://', 'https://'),
+            row = {'id': k, 'cite': cite, 'y': y, 'name': clean(a[2]), 'url': html.unescape(a[1]).replace('http://', 'https://').replace('.govhref/', '.gov/'),
                    'prec': kind == 'SBE' or end == 'P', 'kind': kind, 'issues': rest[-1] if len(rest) > 4 and not CITE.fullmatch(rest[-1]) and 'recedential' not in rest[-1] else ''}
             if k not in out or row['issues'] and not out[k]['issues']:
                 out[k] = row
