@@ -1,0 +1,28 @@
+// The citing list and the research export must agree about uncertain evidence.
+const assert = require('node:assert/strict');
+global.window = global;
+require('../docs/app-citator.js');
+const { citingHtml, citingCsv } = LexCitator._test;
+const byId = new Map(['a', 'b', 'c'].map(id => [id, { n: 'Case ' + id }]));
+const rec = { n: 3, l: [['a', 2023, 3, 'q', 'a passage'], ['b', 2020, 1, 'c', 'b passage'], ['c', 2019, 2, 'f', 'c passage']] };
+const st = { tr: new Set(), band: new Set(), part: new Set(), parts: { b: 'x', c: 'md' }, scope: 'sc' };
+const html = () => citingHtml({}, rec, null, byId, st);
+const csv = () => citingCsv({}, rec, null, byId, st);
+assert.match(html(), /data-part="u"[^>]*>Unknown <small>1/);
+assert.match(html(), /treatment labels are uncertain/);
+assert.match(csv(), /Concurrence; Dissent,1,Mentioned,b passage,scotus,citation only/);
+assert.match(csv(), /Opinion of the Court; Dissent,2,Discussed,c passage,scotus,uncertain/);
+st.part.add('u');
+assert.match(html(), /Opinion unknown/);
+assert.doesNotMatch(html(), /Case [bc]/);
+assert.match(csv(), /Questioned,Unknown,3,Discussed,a passage,scotus,uncertain/);
+assert.equal(csv().trim().split('\n').length, 2);
+st.parts = null;
+assert.match(html(), /data-part="u"[^>]*>Unknown <small>3/);
+st.parts = { a: 'm', b: 'x', c: 'd' };
+st.part.clear();
+assert.doesNotMatch(html(), /data-part="u"/);
+st.scope = 'ca';
+const cr = { n: 1, l: [['ca2', 2020, '123', 3, 'f', 'check', 'Example', '']] };
+assert.match(citingCsv({}, rec, cr, byId, st), /Followed or applied,,3,Discussed,check,ca2,uncertain/);
+assert.doesNotMatch(citingHtml({}, rec, cr, byId, st), /data-part=/);
