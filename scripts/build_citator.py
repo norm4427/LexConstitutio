@@ -37,6 +37,7 @@ import collections, glob, gzip, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_case_impact as bci  # noqa: E402
 import us_cites  # noqa: E402
+from citator_evidence import read_parts, reconcile  # noqa: E402
 
 TEXT = 'data/raw/cap/text'
 CACHE = 'data/raw/citator/mentions2.json.gz'   # 2: also reads S. Ct. cites and the U.S. cites in data/us-cites.json (the first cache lacks 2017-2022)
@@ -456,6 +457,10 @@ def export(cases, res, add=False):
             stat['cases added'] += len(new)
             if old or new:
                 out[y] = {**old, **new}
+    # The opinion locator runs independently. Retain depth but withhold
+    # computed treatment when only separate opinions contain the citation.
+    skipped = sum(len(reconcile(d, read_parts(y))) for y, d in out.items())
+    print(f'{skipped} separate-opinion conflicts withheld')
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)
     total = 0

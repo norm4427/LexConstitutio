@@ -13,6 +13,7 @@ Run: python scripts/build_citing_parts.py [cache folder]      (run it after buil
 """
 import collections, concurrent.futures, gzip, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
+from citator_evidence import audit
 from build_citator import cite_hits, site_cites, party_key, HEAD, SEPARATE
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -133,6 +134,8 @@ def main():
     for fn in os.listdir(out):
         if fn not in keep:
             os.remove(os.path.join(out, fn))
+    _, withheld = audit(write=True)
+    print(f'{len(withheld)} separate-opinion conflicts withheld. Run build_citator_extras.py next.')
     c = collections.Counter(v for t in found.values() for v in t.values())
     print(f'{known} of {pairs} listed citations placed;', dict(c.most_common(8)))
 
