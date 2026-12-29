@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["fugitive-slave"]={"id":"fugitive-slave","key":"a4s2c3","n":1,"rows":[["ca6",1978,359657,"Gary L. Penick v. Columbus Board of Education, and the Ohio State Board of…","1978-07-14","583 F.2d 787",0]]};
