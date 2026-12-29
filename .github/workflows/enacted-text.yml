@@ -1,0 +1,46 @@
+# The words Congress first enacted for each U.S. Code section (scripts/build_enacted.py), from the Statutes at Large volumes on GovInfo,
+# for the "As enacted" tab. Puts about 40,000 small files on R2; deletes nothing. Monthly, and by hand after a U.S. Code rebuild.
+# "upload" off only builds.
+name: Enacted text
+on:
+  schedule:
+    - cron: '40 8 9 * *'
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Put the files on R2
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: enacted-text
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q lxml
+      - name: Build
+        run: |
+          python -u scripts/build_usc_search.py --fetch-site | tail -2
+          python -u scripts/build_enacted.py --jobs 4 | tail -140
+          test "$(find data/raw/uscode/enacted -name '*.js' | wc -l)" -gt 35000
+      - name: Upload
+        if: github.event_name == 'schedule' || inputs.upload
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python -u scripts/r2_statutes_sync.py enacted
