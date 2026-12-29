@@ -58,11 +58,11 @@
   for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
   const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
   const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
-                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling'];
+                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling', 'guidance'];
   const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/',
                  clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/',
                  doctrine: '#/doctrines/', issue: '#/issue/i', split: '#/split/', stateconst: '#/state-constitution/',
-                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', ruling: '#/ruling/', author: '#/author/', article: '#/article/' };
+                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', ruling: '#/ruling/', guidance: '#/code/guidance', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
@@ -255,6 +255,11 @@
       cut(m[0]);
     } else if (!cites.length && USVOL_RE.test(s) && !/[a-z]{3,}/i.test(s.replace(USVOL_RE, ' '))) {
       P.usVol = +USVOL_RE.exec(s)[1]; cut(USVOL_RE);
+    }
+    // numbered agency guidance: "GC 26-04" (NLRB), "PIH 2026-01", "Mortgagee Letter 2025-06"
+    if ((m = /\b(gc|pih|ml|mortgagee letter)(?:\s+(?:memo(?:randum)?|notice))?[\s-]*(?:\d\d)?(\d\d)-0*(\d{1,3})\b/i.exec(s))) {
+      P.keys.push({ key: `#g${m[1].length > 3 ? 'ml' : m[1].toLowerCase()}${m[2]}-${m[3]}`, W: 12, kind: 'guidance' });
+      cut(m[0]);
     }
     // docket numbers: "No. 24-5004", "02-1472", "19-35420"
     while (!/\b(?:pub(?:lic)?\.?\s*l(?:aw|\.)?|p\.\s?l\.)\s*(?:no\.?\s*)?\d/i.test(s) && (m = /(?:\bnos?\.?\s*)?(?:^|[^\w-])(\d{1,2}-\d{1,6}(?:-[a-z]{1,4})?)(?![\w-])/i.exec(s))) {
@@ -568,8 +573,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'ruling', 'circuit', 'statecase', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'stateop', 'code', 'arttext', 'article'];
-  const SHOW = { case: 6, ruling: 4, circuit: 6, statecase: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, stateop: 4, code: 4, arttext: 3, article: 6 };
+  const ORDER = ['case', 'ruling', 'circuit', 'statecase', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'guidance', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'stateop', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, ruling: 4, circuit: 6, statecase: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, guidance: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, stateop: 4, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'stateop', 'code', 'arttext']);
   const FULL = 100;
@@ -772,6 +777,7 @@
     stateconst: { label: 'State constitution', plural: 'State constitutions' },
     cfr: { label: 'CFR part', plural: 'Federal regulations' },
     fedreg: { label: 'Federal Register', plural: 'Federal Register' },
+    guidance: { label: 'Agency guidance', plural: 'Agency guidance' },
     analogue: { label: 'Historical analogue', plural: 'Historical analogues' },
     journal: { label: 'Journal', plural: 'Journals' }
   };
@@ -783,7 +789,7 @@
     ruling: () => 'a shorter Supreme Court ruling', justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
     statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', stateact: () => 'a state act', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
     doctrine: () => 'a constitutional doctrine', issue: () => 'a legal issue', split: () => 'a circuit split',
-    stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document',
+    stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document', guidance: () => 'an agency guidance document',
     analogue: () => 'a historical analogue subject', journal: () => 'a law journal'
   };
   function interpretation(R) {

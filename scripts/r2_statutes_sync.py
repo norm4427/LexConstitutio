@@ -19,7 +19,7 @@ REMOTE_OF = {'find': 'data'}   # the acts' names alone, for the Acts workflow, w
 STAGE = os.path.join(RAW, 'gz')
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:statutes/usc/'
-PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'acts': 'acts', 'acts-terms': 'acts-terms', 'acts-t3': 'acts-t3', 'find': 'find', 'state-laws': 'state-laws', 'bills': 'bills', 'data': '../../../docs/data/usc'}
+PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'acts': 'acts', 'acts-terms': 'acts-terms', 'acts-t3': 'acts-t3', 'find': 'find', 'enacted': 'enacted', 'state-laws': 'state-laws', 'bills': 'bills', 'data': '../../../docs/data/usc'}
 
 
 def stage(part):

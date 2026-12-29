@@ -126,10 +126,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 8026,
-   "records": 251472,
+   "files": 8397,
+   "records": 275220,
    "address": "data/sx/",
-   "bytes": 60303565
+   "bytes": 67903363
   },
   {
    "name": "article-words",

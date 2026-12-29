@@ -382,7 +382,8 @@ High value, higher effort:
 8. Rulemaking chain: Federal Register final rules → the CFR parts → the statute, with effective dates, and court
    decisions that vacated a rule (from the existing citing-case data, matched by the rule's FR citation).
 9. Enacted-law text on the site from GovInfo's Statutes at Large and Public and Private Laws USLM (2005 on), so the
-   enacted section and today's Code section can be compared side by side.
+   enacted section and today's Code section can be compared side by side. **Built (Dec 29, 2026):** the "As enacted"
+   tab, from `scripts/build_enacted.py`, for volumes 1 to 138; sections it cannot match with certainty have no tab.
 10. State session-law text, when a PC or allowed host can reach the state legislature sites.
 
 Lower value:
