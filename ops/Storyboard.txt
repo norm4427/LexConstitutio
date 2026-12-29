@@ -153,8 +153,10 @@ start these)
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
 - connected statutes: the ranked list at the end of PLANS/duet-statutory-research.md. The Popular Name Table and the
   classification tables need the PC.
-- state constitutions: transitional schedules and ordinances of the 1800s that the reader lacks (Pennsylvania, Ohio, Nevada, Michigan,
-  Kansas, Kentucky, Arkansas, Colorado); a comparison with a second copy (scripts/constitution_gaps.py) lists them. Low priority.
+- state constitutions: the transitional schedules and ordinances of the 1800s that the reader still lacks (Pennsylvania, Ohio, Nevada,
+  Michigan, Kansas, Kentucky, Arkansas, Colorado). Low priority. Texts go in data/state-const/gaps.json (scripts/constitution_gaps.py).
+- page speed, what is left after PR 543 (PLANS/duet-page-speed.md): the seven Cloudflare settings under "Needs Cloudflare", one at a
+  time with their checks, and Safari and Firefox.
 - agency guidance: agencies' own lists; more court decisions that set guidance aside (34 live; what is left: PLANS/duet-guidance-court.md) (PLANS/agency-guidance.md).
 
 
