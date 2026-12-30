@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       sets: {description: 'Folders of the bucket "opinions" (or "statutes:folder"), as a JSON list', default: '["scotus/op","circuit/op","state/op","district/op","claims","military","trade","regs","agency","rest"]'}
+      look: {description: 'numbers, or filings (briefs and motions listed as opinions, scripts/filings_scan.py)', default: numbers}
       fix: {description: 'Take the numbers out and put the changed files back', type: boolean, default: false}
 permissions:
   contents: read
@@ -42,7 +43,7 @@ jobs:
           fi
           df -h / | tail -1
       - name: Fix
-        if: ${{ inputs.fix && matrix.set != 'rest' }}
+        if: ${{ inputs.fix && inputs.look != 'filings' && matrix.set != 'rest' }}
         run: |
           python -u scripts/private_scan.py /tmp/set --fix /tmp/out
           [ -d /tmp/out ] || exit 0
@@ -54,7 +55,7 @@ jobs:
           rclone copy "$REMOTE" /tmp/set --files-from /tmp/changed.txt -q
       - name: Scan
         run: |
-          python -u scripts/private_scan.py /tmp/set /tmp/report.json
+          python -u scripts/${{ inputs.look == 'filings' && 'filings_scan' || 'private_scan' }}.py /tmp/set /tmp/report.json
           gzip -9 /tmp/report.json
           openssl cms -encrypt -binary -aes256 -outform DER -in /tmp/report.json.gz -out report.cms scripts/private_scan.pem
           echo "NAME=scan-$(echo "$SET" | tr /: --)" >> "$GITHUB_ENV"
