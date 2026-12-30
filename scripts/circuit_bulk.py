@@ -131,7 +131,12 @@ def records(table, cols, stream=False):
     r = csv.reader(io.TextIOWrapper(raw, encoding='utf-8', errors='replace', newline=''), escapechar='\\', doublequote=False)
     head = next(r)
     ix = [(c, head.index(c)) for c in cols if c in head]
+    need = max(i for _, i in ix)
     for x in r:
+        if len(x) <= need:                             # cut off in the middle of a row: a damaged download
+            if proc:
+                proc.kill()
+            raise RuntimeError(f'{table}: a row with {len(x)} of {len(head)} columns, so the download was damaged; run it again')
         yield {c: x[i] for c, i in ix}
     if feed:
         feed.join()
