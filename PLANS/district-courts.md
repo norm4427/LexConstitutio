@@ -38,6 +38,7 @@ Circuit's records it needs would serve Maryland too.
    `NOT`, `READ` and `DID` tables hold what the reading settled) -> `data/district-supreme.json`. After the build, `--publish` writes
    `docs/data/sc-district.js` for the Supreme Court pages.
 5. `--build`: joins second copies, takes out personal details, writes the index and the reader files.
+   Then run `python scripts/decision_below.py --routes`, which points the Supreme Court pages' "Decision below" at the new court's decisions.
 6. `--scan`: stops the run if a personal detail is left; `--scan --show` writes what a person should read to `data/raw/district/dcd-scan.tsv`.
 
 `.github/workflows/district-courts.yml` runs steps 2, 3, 5 and 6 from an extract's run id and, with `upload` on, sends the opinions to R2
