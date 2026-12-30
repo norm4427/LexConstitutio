@@ -11,7 +11,7 @@ D = '[-\u2010-\u2015\u2212]'
 FORM = re.compile(rf'(?<![\w.$§/%=-])\d{{3}} ?{D} ?\d\d ?{D} ?\d{{4}}(?![\w/%]|{D}\w|-?final|\.pdf|, \d{{4}}\b \(| \((?:Tex|HHS)\b)')
 NAMED = re.compile(r'((?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY)(?: [Aa]ccount| ACCOUNT)? (?:[Nn]umbers?|NUMBERS?|[Nn]o\.|[Cc]ards?|#)[^"{}\[\]\d]{0,60}?|\bSSA?N\b[^"{}\[\]\d]{0,12}?|\b(?:SS|S\.S\.) ?(?:No\.?|#) ?)(?<![\w.$-])(\d{3}[-\u2010-\u2015. ]{0,3}[\dA-Z]\d[-\u2010-\u2015. ]{0,3}\d{4})(?![\w-])')
 # what makes it another kind of number: a rule, a page, a docket, a contract
-RULE = re.compile(r'(?:\b(?:OAR|WAC|AC|A\.R\.|MOU|FPMR|TM|Code|[Cc]odified as|[Rr]ules?|[Rr]egulations?|[Ss]ections?|r\.)(?: §)? ?|§+ ?(?:\d+ ?[-\u2010-\u2015] )?|\b[Oo]p\. at |\d at |\d(?:d|th|nd|rd)? \d{1,4}, |\bSOAH (?:[Dd]ocket |DOCKET )?N[Oo0]\.? ?|\bsoAH NO\. ?)$', re.S)
+RULE = re.compile(r'(?:\b(?:OAR|WAC|AC|A\.R\.|MOU|FPMR|TM|Code|[Cc]odified as|[Rr]ules?|[Rr]egulations?|[Ss]ections?|r\.)(?: §)? ?|§+ ?(?:\d+ ?[-\u2010-\u2015] )?|\b(?:[Oo]p\.|[A-Z]\.\d?d?) at |\d at |\d(?:d|th|nd|rd)? \d{1,4}, |\bSOAH (?:[Dd]ocket |DOCKET )?N[Oo0]\.? ?|\bsoAH NO\. ?)$', re.S)
 OTHER = re.compile(r'(?:\bNos?\.? ?|\b(?:[Dd]ocket|[Cc]ontract|[Cc]ase|[Aa]ccount|[Cc]laim|RFP|[Pp]ermit|[Pp]roject|[Ll]oan|[Pp]arcel|[Pp]olicy|[Oo]rder|[Rr]eport|[Tt]el\w*|[Pp]hone|[Ff]ax)\.?(?: [Nn]umbers?| [Nn]os?\.?|:)? ?#?|\b[Ss]erial [Nn]umber |\bapplication \()$')
 # where the "file number" was the person's own: Pennsylvania's pension boards, Minnesota's workers' compensation court, old driver's licences
 OWN = re.compile(r'\b(?:SSA?N?|[Ss]ocial [Ss]ecurity)\b[^"]{0,40}$|Employe{1,2}s.{1,2} Retirement Board[^"]{0,50}$|[Ll]icense\b[^"]{0,90}, to wit: No\. $|\bTrust Account number $|\bDebt No\.[^"]{0,30}$')
