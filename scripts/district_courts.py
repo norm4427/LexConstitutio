@@ -35,11 +35,14 @@ COURTS = {
     'mdd': {'up': 'ca4', 'name': 'U.S. District Court for the District of Maryland', 'short': 'District of Maryland', 'bb': 'D. Md.', 'upn': 'Fourth Circuit', 'upbb': '4th Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
     'njd': {'up': 'ca3', 'name': 'U.S. District Court for the District of New Jersey', 'short': 'District of New Jersey', 'bb': 'D.N.J.', 'upn': 'Third Circuit', 'upbb': '3d Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
     'ded': {'up': 'ca3', 'name': 'U.S. District Court for the District of Delaware', 'short': 'District of Delaware', 'bb': 'D. Del.', 'upn': 'Third Circuit', 'upbb': '3d Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
+    'nyed': {'up': 'ca2', 'name': 'U.S. District Court for the Eastern District of New York', 'short': 'Eastern District of New York', 'bb': 'E.D.N.Y.', 'upn': 'Second Circuit', 'upbb': '2d Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
 }
 KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
 CFG = COURTS[KEY]
 THIRD = KEY in ('paed', 'njd', 'ded')   # the Third Circuit's courts
-LATER = KEY in ('vaed', 'mdd') or THIRD  # the rules written since Virginia
+LATER = KEY in ('vaed', 'mdd', 'nyed') or THIRD  # the rules written since Virginia
+SINCE = THIRD or KEY in ('mdd', 'nyed')  # since Pennsylvania
+LAST = KEY in ('njd', 'ded', 'nyed')    # since New Jersey
 NEW = KEY == 'mad' or LATER             # the rules written since Massachusetts
 PRISON = KEY == 'cand' or NEW          # courts whose papers print prisoners' numbers after a name: "John Roe (K-12345)"
 UP = CFG['up']
@@ -236,6 +239,19 @@ REVIEWED = {'1883805': ['am14s1'], '1735707': ['a1s1c1'], '1986566': ['am5'], '8
             **dict.fromkeys(('1525692',), ['am6']),
             **dict.fromkeys(('2371530', '9806700'), ['a2s1c1']),
             **dict.fromkeys(('1742186',), ['am11']),
+            # Eastern New York: Boraas v. Belle Terre, Califano v. Goldfarb, Harris v. McRae, Board of Estimate v. Morris (districts), Kwong Hai Chew, Abel, the census, welfare and licence hearings
+            '1404456': ['am14s1'], '1457102': ['am5', 'am14s1'], '2349351': ['am14s1'], '1458855': ['am14s1'], '1981990': ['am14s1'], '8788106': ['am14s1'], '1867946': ['am14s1'], '8791034': ['am14s1'], '2096020': ['am14s1'], '1425429': ['am14s1'], '1601875': ['am14s1'], '2245076': ['am14s1'],
+            '8834384': ['am14s1'], '1979538': ['am14s1'], '1769526': ['am14s1'], '1424690': ['am14s1'], '1601592': ['am14s1'], '1571838': ['am14s1'], '2347700': ['am14s1'], '1389165': ['am14s1'], '1639837': ['am14s1'], '1897296': ['am14s1'],
+            '1519924': ['am14s1'], '1613498': ['am14s1'], '1816195': ['am14s1'], '1402809': ['am14s1'], '1634148': ['am14s1'], '1490466': ['am14s1'], '8906694': ['am14s1'], '2252611': ['am14s1'], '9034181': ['am14s1'], '1425764': ['am14s1'],
+            '8720287': ['am14s1'], '2269904': ['am14s1'], '1895214': ['am14s1'], '2346795': ['am14s1'], '1432333': ['am14s1'], '2576581': ['am14s1'], '2417310': ['am14s1'], '2370380': ['am14s1'], '2580443': ['am14s1'], '2316075': ['am14s1'],
+            '2504137': ['am14s1'], '2507831': ['am14s1'], '2493870': ['am14s1'], '2493636': ['am14s1'], '2504315': ['am14s1'], '2431753': ['am14s1'], '2469175': ['am14s1'], '2142174': ['am14s1'], '2009353': ['am14s1'], '8769973': ['am14s1'],
+            '1870003': ['am14s1'], '2468484': ['am14s1'], '2144947': ['am14s1'], '8716926': ['am14s1'], '7309208': ['am14s1'], '7315141': ['am14s1'], '7315063': ['am14s1'], '7313371': ['am14s1'], '7323719': ['am14s1'], '7332612': ['am14s1'],
+            '9842289': ['am14s1'], '9840887': ['am14s1'], '9841850': ['am14s1'], '9845108': ['am14s1'], '9840824': ['am14s1'], '10896776': ['am14s1'], '10896310': ['am14s1'], '8751867': ['am5'], '8741899': ['am5'], '1874776': ['am5'],
+            '1501698': ['am5'], '1669446': ['am5'], '1872999': ['am5'], '1769889': ['am5'], '2350370': ['am5'], '2354709': ['am5'], '1810428': ['am5'], '2387837': ['am5'], '1447348': ['am5'], '1681537': ['am5'],
+            '1944548': ['am5'], '1467626': ['am5'], '2429313': ['am5'], '2533682': ['am5'], '2463088': ['am5'], '2493808': ['am5'], '2510585': ['am5'], '2415799': ['am5'], '1812376': ['am5'], '2363858': ['am5'],
+            '2002322': ['am5'], '2344676': ['am4'], '8710338': ['am4'], '2567544': ['am4'], '8719099': ['am4'], '2367419': ['am1'], '8907188': ['am1'], '2594672': ['am1'], '9049026': ['am1'], '9839969': ['am1'],
+            '10782516': ['am1'], '8722997': ['am1'], '1480885': ['a1s8c3'], '8889397': ['a1s8c3'], '2378107': ['a1s8c3'], '8766890': ['a1s8c3'], '2337884': ['a1s8c3'], '1597828': ['a6c2'], '2290293': ['a6c2'], '8806610': ['am6'],
+            '9839211': ['am8'], '9841056': ['am8'], '1958038': ['a3s1'], '8718620': ['a1s2c3'],
             # Delaware: Evans v. Buchanan (Wilmington's schools), the legislative veto, quick takings of property, prisons
             **dict.fromkeys(('1893949', '1515427', '2091970', '1377712', '1444497', '1424669', '1620310', '1416055', '1416033', '1415726', '1420154', '2299292', '1797616', '8800222', '2339675', '8801207', '2347395', '1892543', '2368208', '1769475', '1811837', '1514960', '9031963', '2370777', '1665850', '1440275', '2137961', '1654111', '2412760', '2453917', '2563290', '8720117', '8723578', '8723775', '2319711', '2596806', '2427985', '8704330', '1523686',), ['am14s1']),
             **dict.fromkeys(('8766456', '8785474', '1665045', '2474499', '1687979',), ['am5']),
@@ -388,16 +404,18 @@ OUTCOME = {'7052933': 'reversed', '3053141': 'affirmed in part, reversed in part
            '3011176': 'affirmed in part, reversed in part', '8968601': 'affirmed in part, reversed in part', '691321': 'affirmed in part, reversed in part', '334221': 'affirmed in part, reversed in part',
            '3009548': 'affirmed in part, vacated in part', '683142': 'affirmed in part, vacated in part', '9437468': 'affirmed in part, vacated in part', '520997': 'affirmed in part, vacated in part',
            '3010581': 'affirmed in part, vacated in part', '3011299': 'affirmed in part, vacated in part', '8475798': 'affirmed in part, vacated in part', '10754157': '',
-           '256521': 'affirmed', '318245': 'affirmed', '8460535': 'affirmed', '612572': 'affirmed', '10041457': 'affirmed', '10670721': 'affirmed', '493227': 'affirmed', '463744': 'vacated', '399428': 'vacated', '3020708': 'vacated', '6445114': 'vacated', '9421043': 'vacated', '480185': 'reversed', '10969119': 'reversed', '299372': 'affirmed in part, reversed in part', '317158': 'affirmed in part, reversed in part', '10974707': 'affirmed in part, reversed in part', '3010914': 'affirmed in part, reversed in part', '678506': 'affirmed in part, reversed in part', '3009939': 'affirmed in part, reversed in part'}
+           '256521': 'affirmed', '318245': 'affirmed', '8460535': 'affirmed', '612572': 'affirmed', '10041457': 'affirmed', '10670721': 'affirmed', '493227': 'affirmed', '463744': 'vacated', '399428': 'vacated', '3020708': 'vacated', '6445114': 'vacated', '9421043': 'vacated', '480185': 'reversed', '10969119': 'reversed', '299372': 'affirmed in part, reversed in part', '317158': 'affirmed in part, reversed in part', '10974707': 'affirmed in part, reversed in part', '3010914': 'affirmed in part, reversed in part', '678506': 'affirmed in part, reversed in part', '3009939': 'affirmed in part, reversed in part',
+           # Eastern New York
+           '6945034': 'affirmed', '228285': 'affirmed', '242977': 'affirmed', '7017437': 'affirmed', '249045': 'affirmed', '252560': 'affirmed', '259119': 'affirmed', '291569': 'affirmed', '293248': 'affirmed', '294545': 'affirmed', '297159': 'affirmed', '320588': 'affirmed', '324967': 'affirmed', '8923169': 'affirmed', '442868': 'affirmed', '509285': 'affirmed', '511577': 'affirmed', '513192': 'affirmed', '526047': 'affirmed', '557994': 'affirmed', '654592': 'affirmed', '7034580': 'affirmed', '766482': 'affirmed', '768550': 'affirmed', '7085469': 'affirmed', '780480': 'affirmed', '782206': 'affirmed', '783403': 'affirmed', '784763': 'affirmed', '788725': 'affirmed', '8463697': 'affirmed', '795608': 'affirmed', '8644030': 'affirmed', '2653': 'affirmed', '2630': 'affirmed', '8676110': 'affirmed', '8491515': 'affirmed', '8491527': 'affirmed', '2451': 'affirmed', '257': 'affirmed', '145309': 'affirmed', '151052': 'affirmed', '3164642': 'affirmed', '4344980': 'affirmed', '4431697': 'affirmed', '4640617': 'affirmed', '4644808': 'affirmed', '4658449': 'affirmed', '4889493': 'affirmed', '6449294': 'affirmed', '9373171': 'affirmed', '9411464': 'affirmed', '10339943': 'affirmed', '10364429': 'affirmed', '10661588': 'affirmed', '285928': 'reversed', '298604': 'reversed', '327141': 'reversed', '346576': 'reversed', '588173': 'reversed', '597426': 'reversed', '7035012': 'reversed', '734117': 'reversed', '739906': 'reversed', '769503': 'reversed', '770710': 'reversed', '7083932': 'reversed', '790405': 'reversed', '4632223': 'reversed', '9766988': 'reversed', '317776': 'vacated', '403769': 'vacated', '437630': 'vacated', '445580': 'vacated', '7037182': 'vacated', '1920': 'vacated', '8438832': 'vacated', '8443903': 'vacated', '7852695': 'vacated', '361255': 'affirmed in part, reversed in part', '8920942': 'affirmed in part, reversed in part', '391014': 'affirmed in part, reversed in part', '432007': 'affirmed in part, reversed in part', '539812': 'affirmed in part, reversed in part', '771574': 'affirmed in part, reversed in part', '2707': 'affirmed in part, reversed in part', '804401': 'affirmed in part, reversed in part', '2802547': 'affirmed in part, reversed in part', '4413795': 'affirmed in part, reversed in part', '4764136': 'affirmed in part, reversed in part', '10784628': 'affirmed in part, reversed in part', '248932': 'affirmed in part, vacated in part', '437629': 'affirmed in part, vacated in part', '557792': 'affirmed in part, vacated in part', '664638': 'affirmed in part, vacated in part', '718194': 'affirmed in part, vacated in part', '730074': 'affirmed in part, vacated in part', '755383': 'affirmed in part, vacated in part', '7079141': 'affirmed in part, vacated in part', '783829': 'affirmed in part, vacated in part', '8456602': 'affirmed in part, vacated in part', '789878': 'affirmed in part, vacated in part', '796834': 'affirmed in part, vacated in part', '1386323': 'affirmed in part, vacated in part', '8482622': 'affirmed in part, vacated in part', '605': 'affirmed in part, vacated in part', '2320756': 'affirmed in part, vacated in part', '218592': 'affirmed in part, vacated in part', '800656': 'affirmed in part, vacated in part', '4318296': 'affirmed in part, vacated in part', '776874': 'reversed in part, vacated in part', '1462747': 'reversed in part, vacated in part', '10714773': 'reversed in part, vacated in part'}
 WRONG_CITE = {'200028', '200371'}                    # CourtListener gives Conley's later appeals the citation of the first, 249 F.3d 38
 
 
 def outcome(r):
-    if not (THIRD or KEY == 'mdd') or str(r['id']) in OUTCOME:
+    if not SINCE or str(r['id']) in OUTCOME:
         return outcome_plain(r)
-    if KEY == 'mdd' and any(re.search(r'DISMISSED|MODIFIED', m[0]) and 'AFF' in m[0] for o in r['ops'] for m in RX_CAPS.finditer(re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', o.get('text') or '')))):
+    if KEY in ('mdd', 'nyed') and any(re.search(r'DISMISSED|MODIFIED', m[0]) and 'AFF' in m[0] for o in r['ops'] for m in RX_CAPS.finditer(re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', o.get('text') or '')))):
         return ''                                      # "AFFIRMED IN PART, DISMISSED IN PART"
-    return outcome_plain(r) or (last_line(r) if KEY == 'mdd' else will_be(r))
+    return outcome_plain(r) or (last_line(r) if KEY in ('mdd', 'nyed') else will_be(r))
 
 
 RX_WILL = re.compile(r"\b(?:judgments?|orders?|decisions?)(?: of (?:conviction|sentence|the [Dd]istrict [Cc]ourt|the court below))?(?: (?:dismissing|granting|denying) the [a-z ]{4,30})? will (?:therefore |accordingly |thus )?be (affirmed|reversed|vacated)\b(?! (?:in |as |insofar|except|with respect|without prejudice))")
@@ -501,7 +519,8 @@ def slim_up(path):
 
 
 # read by hand: the two air disasters of 1983 and 1988; the same plaintiff's other suits; other plaintiffs against the same official
-NOT_APPEAL = {('1362128', '687748'), ('9734979', '10654927'), ('9733742', '10654927'), ('2510809', '200598'), ('1967512', '679962'), ('1738050', '310763'), ('2523027', '7110805'), ('1749052', '271897'), ('8806714', '8908758'), ('7306970', '855520'), ('1813239', '7080751'),
+NOT_APPEAL = {('2570863', '788815'), ('2493613', '788815'), ('2463207', '788815'), ('2493380', '788815'), ('8753296', '788815'), ('2528192', '788815'), ('2574316', '788815'), ('2574246', '788815'), ('2570863', '8458367'), ('2463207', '8458367'),      # Eastern New York: one docket number for many prisoners' cases
+              ('1362128', '687748'), ('9734979', '10654927'), ('9733742', '10654927'), ('2510809', '200598'), ('1967512', '679962'), ('1738050', '310763'), ('2523027', '7110805'), ('1749052', '271897'), ('8806714', '8908758'), ('7306970', '855520'), ('1813239', '7080751'),
               ('2541952', '149265'), ('1593688', '762025'), ('1455658', '762025'), ('8720806', '8442065'),
               ('1949656', '8622535'), ('1949656', '1024059'), ('1949656', '8495432'), ('2453678', '1021535'), ('1429657', '8475049'), ('2415532', '8475049'), ('2492531', '8467646'), ('2115437', '8480231'), ('2474339', '2797011'), ('7319704', '8696848'),
               ('8795327', '301090'), ('2133557', '329490'), ('9046625', '695772'), ('9046043', '695772')}
@@ -637,6 +656,9 @@ if KEY == 'paed':
                     'Alejandro': 'Nitza I. Quiñones Alejandro'})
 if KEY == 'mdd':
     MISREAD.update({'Blaketablecontents': 'Catherine C. Blake', 'Jamesbredar': 'James K. Bredar', 'Frankkaufman': 'Frank A. Kaufman', 'Opinions': '', 'Wrote': '', 'Maryland': '', 'Baltimore': '', 'Greenbelt': '', 'Md': ''})
+if KEY == 'nyed':
+    MISREAD.update({'Unites': '', 'Introduction': '', 'Weinsteintablecontents': 'Jack B. Weinstein', 'Cdlvweinstein': 'Jack B. Weinstein', 'Doralirizarry': 'Dora L. Irizarry', 'Melanqon': 'Tucker L. Melançon', 'MeLAUGHLIN': 'McLaughlin', 'Umted': '',
+                    'Witz': 'Moscowitz', 'Code': '', 'Pursuant': '', 'Tjsca': ''})
 if KEY == 'ded':
     MISREAD.update({'Chum': 'Latchum', 'Lat': '', 'Tudge': '', 'Dusen': 'Van Dusen'})
 if KEY == 'njd':
@@ -711,6 +733,8 @@ Matthew J. Skahill|Sharon A. King|Elizabeth A. Pascal|J. Brendan Day|Justin T. Q
 ROSTER['ded'] = '''Leonard P. Stark|Richard G. Andrews|Sue L. Robinson|Gregory M. Sleet|Colm F. Connolly|Maryellen Noreika|Jennifer L. Hall|Gregory B. Williams|Joshua D. Wolson|Joseph J. Farnan, Jr.|Kent A. Jordan|Roderick R. McKelvie|Joseph J. Longobardi|Murray M. Schwartz
 James L. Latchum|Walter K. Stapleton|Caleb M. Wright|Caleb R. Layton III|Edwin D. Steel, Jr.|Paul Leahy|Richard S. Rodney|John P. Nields|Hugh M. Morris|Edward G. Bradford II|Jane R. Roth|Mary Pat Thynge|Christopher J. Burke|Sherry R. Fallon|Laura D. Hatcher
 Eleanor G. Tennyson|Mark A. Kearney|Gerald Austin McHugh|John Biggs, Jr.|Stephanos Bibas|Mitchell S. Goldberg|Eduardo C. Robreno|Noel L. Hillman|Joseph F. Bataillon|Harvey Bartle III'''.replace('\n', '|').split('|')
+# and of the Eastern District of Pennsylvania
+ROSTER['nyed'] = '''LaShann DeArcy Hall|Margo K. Brodie|Pamela K. Chen|Joan M. Azrack|Ann M. Donnelly|Kiyo A. Matsumoto|Rachel P. Kovner|Eric Komitee|Diane Gujarati|Hector Gonzalez|Natasha C. Merle|Nina R. Morrison|Orelia E. Merchant|Nusrat J. Choudhury|Gary R. Brown|Joseph F. Bianco|Roslynn R. Mauskopf|Dora L. Irizarry|Nicholas G. Garaufis|Sandra J. Feuerstein|Brian M. Cogan|I. Leo Glasser|Sterling Johnson, Jr.|William F. Kuntz II|John Gleeson|David G. Trager|Reena Raggi|Eugene H. Nickerson|Charles P. Sifton|Leonard D. Wexler|Thomas C. Platt|Joanna Seybert|Frederic Block|Sandra L. Townes|Edward R. Korman|Raymond J. Dearie|Eric N. Vitaliano|Carol Bagley Amon|Denis R. Hurley|Allyne R. Ross|Nina Gershon|Arthur D. Spatt|Jack B. Weinstein|Jacob Mishler|John F. Dooling, Jr.|Orrin G. Judd|John R. Bartels|Mark A. Costantino|George C. Pratt|Henry Bramwell|Edward R. Neaher|Joseph M. McLaughlin|Walter Bruchhausen|Leo F. Rayfiel|Joseph C. Zavatt|George Rosling|Anthony J. Travia|Robert A. Inch|Marcus B. Campbell|Grover M. Moscowitz|Clarence G. Galston|Mortimer W. Byers|Matthew T. Abruzzo|Harold M. Kennedy|Edwin L. Garvin|Van Vechten Veeder|Ramon E. Reyes, Jr.|Taryn A. Merkl|Lois Bloom|Cheryl L. Pollak|Marilyn D. Go|Viktor V. Pohorelsky|James Orenstein|Roanne L. Mann|Lara K. Eshkenazi|James R. Cho|Steven L. Tiscione|Arlene R. Lindsay|A. Kathleen Tomlinson|E. Thomas Boyle|Michael L. Orenstein|William D. Wall|Steven M. Gold|Robert M. Levy|Peggy Kuo|Vera M. Scanlon|Sanket J. Bulsara|Marcia M. Henry|Joseph A. Marutollo|James M. Wicks|Anne Y. Shields|Steven I. Locke|Lee G. Dunst'''.replace('\n', '|').split('|')
 # and of the Eastern District of Pennsylvania
 ROSTER['paed'] = '''Mitchell S. Goldberg|Juan R. Sánchez|Petrese B. Tucker|Paul S. Diamond|Gene E. K. Pratter|C. Darnell Jones II|Wendy Beetlestone|Mark A. Kearney|Gerald J. Pappert|Gerald Austin McHugh|Nitza I. Quiñones Alejandro|Joseph F. Leeson, Jr.
 Jeffrey L. Schmehl|Edward G. Smith|Chad F. Kenney|Joshua D. Wolson|Karen Spencer Marston|John M. Gallagher|John Milton Younge|Kai N. Scott|Kelley Brisbon Hodge|John F. Murphy|Mia R. Perez|Catherine Henry|Gail A. Weilheimer|Mary Kay Costello
@@ -792,7 +816,7 @@ VA = MA + (r"|(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )(?!(?:19|20)\d\d )\d{3,5},? (?
 PA = VA + (r"|(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )(?!(?:19|20)\d\d )\d{2,5}(?:[-–]\d+)?,? (?:[NSEW]\.|North|South|East|West) (?:" + NOT_NAME + r"(?!Carolina|Dakota|Virginia|Jersey|Korea|America|Africa|Side)[A-Z][a-z'’]+|\d{1,3}(?:st|nd|rd|th))\b(?! (?:v\.|Inc|LLC|Corp|Cir|F\.|S\.))")
 # of Baltimore and Washington's Maryland suburbs: Philadelphia's, since "1200 N. Example" is common there too
 MD = PA
-LOCAL = {'njd': PA, 'ded': PA, 'nysd': NY, 'cand': CA, 'mad': MA, 'vaed': VA, 'paed': PA, 'mdd': MD}
+LOCAL = {'nyed': PA + '|' + NY, 'njd': PA, 'ded': PA, 'nysd': NY, 'cand': CA, 'mad': MA, 'vaed': VA, 'paed': PA, 'mdd': MD}
 RX_STREET = re.compile((STREET + '|' + LOCAL[KEY] if KEY in LOCAL else STREET).replace("[a-z'’]", "[a-zà-ÿ'’]"))
 # an address broken over two paragraphs: "she resided at 180" / "Hawthorne Avenue, Apartment 2A"
 RX_BROKEN = [re.compile(r"\b(?:resid(?:es?|ed|ing)|lives?|lived|living|home|residence|apartment) (?:is |was |located )?at (\d{1,5})$"), re.compile(r"^((?:[A-Z][a-z'’]+ ){1,2}" + WAY + r",? (?:Apt|Apartment|Unit)\.? ?#? ?\w{1,4})\b"),
@@ -804,7 +828,7 @@ RX_HOME = re.compile(r"\b(?:resid(?:e[ds]?|ing|ent|ence|ences)|liv(?:es|ed|ing)|
 RX_OFFICE = re.compile(r"\b(?:Suite|Ste|Floor|offices?|Inc|LLC|L\.L\.C|LLP|P\.C|Corp|Corporation|Company|Co\.|Bank|restaurant|stores?|supermarket|market|Pharmacy|station(?! ?wagon)|terminal|hotel|inn|nightclub|night ?club|clinic|hospital|school|university|church|"
                        r"embassy|chancery|headquarters|Department|Dep['’]t|Bureau|Commission|Agency|Administration|Attorney General|Counsel|Attorneys? for|shelter|office building|museum|jail|prison|courthouse|court|library|theater|theatre|mailroom|garage|center|liquor|Mayor|White House|Clerk)\b", re.I)
 # addresses of courts and agencies, whatever stands next to them
-RX_PUBLIC = re.compile(r"402 E(?:ast|\.) State|50 Walnut|400 Cooper|401 Market St|970 Broad|25 (?:W(?:est|\.) )?Market St|124 Halsey|844 (?:N(?:orth|\.) )?King|824 (?:N(?:orth|\.) )?Market|820 (?:N(?:orth|\.) )?French|500 (?:N(?:orth|\.) )?King|1181 Paddock|1301 E(?:ast|\.) 12th|168 Frontage|215 (?:S(?:outh|\.) )?Burlington|4295 (?:Route|Rt)|8 Production|625 Evans|101 W(?:est|\.) Lombard|6500 Cherrywood|18[678]\d\d Roxbury|1[34][18]\d\d McMullen|30420 Revells|7931 House of Corr|(?:401|300|500) E(?:ast|\.) (?:Eager|Madison)|1[01][01] N(?:orth|\.) Calvert|36 S(?:outh|\.) Charles|200 St\. Paul Pl|(?:6401|7500) Security B|9000 Rockville Pike|5600 Fishers|10903 New Hampshire|6776 Reisterstown|31 Hopkins|50 Maryland Ave|14735 Main S|6221 Osage|913 Filbert|3535 Market|1[05]15 Market|1500 Market|5500 Pine|401 N(?:orth|\.) 21st|600 University Ave|1800 Elmerton|1920 Technology Park|(?:400|440) N(?:orth|\.) Broad|700 Robbins|601 Market|615 Chestnut|504 (?:W\.|West) Hamilton|(?:1515|1650|1600|1500) Arch|1301 Filbert|1401 (?:JFK|J\.?F\.?K|John F)|(?:750|100) (?:Race|South Broad|S\. Broad)|(?:7901|8001|8151|8201|8215|8301) State R|(?:Three|3) S(?:outh|\.) Penn Sq|900 (?:E\.|East) (?:Market|Eagle)|401 Courthouse Sq|2100 Jamieson|600 Granby|701 (?:East|E\.) Broad St|(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen|4[55]0 Golden Gate|28[04] (?:South|S\.) (?:1st|First)|1301 Clay|1515 Clay|3140 Boeing|1390 Market|850 Bryant|(?:1|One) Dr\. Carlton|95 (?:7th|Seventh) St|70 (?:West|W\.) Hedding|5325 Broder|1455 Market St")
+RX_PUBLIC = re.compile(r"225 Cadman|(?:100|610) Federal Pl|2 Federal Pl|27[15] Cadman|(?:1|One) Pierrepont|147 Pierrepont|15 Metro ?[Tt]ech|1[0-9] MetroTech|100 Carman|1[01]0 Center Dr|80 29th St|1[02]0 Schermerhorn|125-01 Queens B|88-[01]\d Sutphin|320 Jay|360 Adams|(?:1|One) West St|100 Veterans|262 Old Country|1490 Franklin|26 Federal Pl|120 Livingston|65 Court St|110 Livingston|(?:1|One) Police Pl|900 Fulton|240 Old Country|400 County Seat|7 Metro|402 E(?:ast|\.) State|50 Walnut|400 Cooper|401 Market St|970 Broad|25 (?:W(?:est|\.) )?Market St|124 Halsey|844 (?:N(?:orth|\.) )?King|824 (?:N(?:orth|\.) )?Market|820 (?:N(?:orth|\.) )?French|500 (?:N(?:orth|\.) )?King|1181 Paddock|1301 E(?:ast|\.) 12th|168 Frontage|215 (?:S(?:outh|\.) )?Burlington|4295 (?:Route|Rt)|8 Production|625 Evans|101 W(?:est|\.) Lombard|6500 Cherrywood|18[678]\d\d Roxbury|1[34][18]\d\d McMullen|30420 Revells|7931 House of Corr|(?:401|300|500) E(?:ast|\.) (?:Eager|Madison)|1[01][01] N(?:orth|\.) Calvert|36 S(?:outh|\.) Charles|200 St\. Paul Pl|(?:6401|7500) Security B|9000 Rockville Pike|5600 Fishers|10903 New Hampshire|6776 Reisterstown|31 Hopkins|50 Maryland Ave|14735 Main S|6221 Osage|913 Filbert|3535 Market|1[05]15 Market|1500 Market|5500 Pine|401 N(?:orth|\.) 21st|600 University Ave|1800 Elmerton|1920 Technology Park|(?:400|440) N(?:orth|\.) Broad|700 Robbins|601 Market|615 Chestnut|504 (?:W\.|West) Hamilton|(?:1515|1650|1600|1500) Arch|1301 Filbert|1401 (?:JFK|J\.?F\.?K|John F)|(?:750|100) (?:Race|South Broad|S\. Broad)|(?:7901|8001|8151|8201|8215|8301) State R|(?:Three|3) S(?:outh|\.) Penn Sq|900 (?:E\.|East) (?:Market|Eagle)|401 Courthouse Sq|2100 Jamieson|600 Granby|701 (?:East|E\.) Broad St|(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen|4[55]0 Golden Gate|28[04] (?:South|S\.) (?:1st|First)|1301 Clay|1515 Clay|3140 Boeing|1390 Market|850 Bryant|(?:1|One) Dr\. Carlton|95 (?:7th|Seventh) St|70 (?:West|W\.) Hedding|5325 Broder|1455 Market St")
 RX_PERSON = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr)\. (?:[A-Z][\w.'’-]* ?){1,4}|[Pp]ro [Ss]e|[Pp]laintiffs?|[Dd]efendants?|[Pp]etitioners?),? ?(?:(?:of|at),? )?$")
 MONTH = r"(?:Jan(?:uary|\.)?|Feb(?:ruary|\.)?|Mar(?:ch|\.)?|Apr(?:il|\.)?|May|June?|July?|Aug(?:ust|\.)?|Sept?(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?)"
 DATE = r"(?:[\dO]{1,2}[/-][\dO]{1,2}[/-](?:19|20)?\d\d|" + MONTH + r" \d{1,2}(?:st|nd|rd|th)?, ?\d{4}|\d{1,2} " + MONTH + r",? \d{4})(?!\d|[/-]\d)"
@@ -864,7 +888,7 @@ RX_PRIVATE = [
     ('home', re.compile(r"\b(\d{2,5} [A-Z][a-z]+ (?:street|avenue|road|drive|lane))(?= \[sic\])")), ('home', re.compile(r"\b(\d{2,5} [NSEW]\.? \d\d?(?:st|nd|rd|th)) in Philadelphia\b")),
     ('phone', re.compile(r"(?<![\d-])(\d{3}-\d{4})(?=,? (?:ext[’']?s?\b|\(lives|\d{3}-\d{4}|\[number))")), ('dob', re.compile(r"\b[Dd]ate of birth is [^.]{5,40}?\(not (" + MONTH + r" \d{1,2}, \d{4})\)")),
     ('account', re.compile(r"\bV\. ?A\. File No\. ?(\d[\d ]{6,12}\d)\b")), ('ssn', re.compile(r"\bsocial security[^.]{0,60}? ending in (\d{4})\b", re.I)),
-] if THIRD or KEY == 'mdd' else []) + ([
+] if SINCE else []) + ([
     # Maryland's prisoners: "JOHN ROE, #123-456", "(#123456)", "DOC # 123-456", "SID # 1234567", "Prisoner Identification No. 123-456"
     ('account', re.compile(r"\b(?!Parcel|Grievance|Bates|Claim|Exhibit|Doc|Ex\b|Tract|Lot|ECF|Case|Report)[A-Z][A-Za-z'’]*\.?,? \(?# ?(\d{3}-\d{3,4})\b(?![-\d])")), ('account', re.compile(r"\b(?:DOC|SID|DPSCS|DPDS|[Ii]nmate|[Pp]risoner|[Dd]etainee)\b\.?(?: ?(?:[Ii]dentification|ID|I\.D\.))?(?: ?(?:[Nn]umber|[Nn]os?\.?|#))+:? ?(\d{3}-?\d{3,4})\b")),
     # the second of two numbers ("#123-456, #234-5678", "#123-456, 1234567"), one broken by a space, a cab's plate, numbers in a wiretap order or a list of calls
@@ -886,7 +910,15 @@ RX_PRIVATE = [
     # a number between a prisoner's name and the prison's, in the list of parties: "John Roe, 123456/7654321A South Example State Prison"
     ('account', re.compile(r"\b(?!NJ\b|N\.J|DE\b|PA\b|NY\b|Jersey|Delaware|Box|BOX|New|Room|Suite)[A-Z][A-Za-z.'’]+,? (?:No\. ?|# ?)?(\d{5,9}-?[A-Z]?(?: ?/ ?[A-Z]?-?\d{3,9}(?: \d{3})?[ -]?[A-Z]?)?)(?=,? (?:[A-Z][\w.'’-]+ ){0,5}(?:Jail|JAIL|Prison|PRISON|Correction\w*|CORRECTION\w*|Detention|Treatment|Penitentiary|Facility|FACILITY|Hospital|P\.? ?O\.? Box)\b)")),
     ('home', re.compile(r"\b(\d{1,4}(?:-\d+)? Beach \d{1,3}(?:st|nd|rd|th) (?:Street|St\b\.?)(?:,? (?:Apartment|Apt\.?|#) ?\w{1,4})?)")),
-] if KEY in ('njd', 'ded') else [])
+] if LAST else []) + ([
+    # an arrest form: "Roe, Jane 1/2/1960 12 Example Drive Seaford 11783 631 555 0100"; a telephone number with spaces
+    ('dob', re.compile(r"\b[A-Z][a-z]+, [A-Z][a-z]+(?: [A-Z][a-z]*\.?)? (\d{1,2}/\d{1,2}/(?:19|20)?\d\d)(?= \d+ [A-Z])")), ('phone', re.compile(r"(?<![\d.§-])((?:212|347|516|631|646|718|917|929) \d{3} \d{4})(?![\d-])")),
+    # a prisoner's number written the newer way ("19A0000", "NYSID: 09A0000, 12A0000"); "attained the age of 60 years on July 1, 1970"
+    ('account', re.compile(r"(?<![\w-])(\d\d[A-HRT]\d{4})\b")), ('dob', re.compile(r"\battained the age of \d\d years on (" + DATE + ")")),
+    # streets the general pattern misses: "1200 St. Example's Place", "80 Brighton 1st Place", "15 Example Court", "9 Example Str."
+    ('home', re.compile(r"(?<![\d.,§$:–-])(?<!No\. )\b(\d{1,5}(?:-\d+)? (?:St\. [A-Z][a-z]+['’]?s? (?:Place|Pl\b\.?|Avenue|Ave\b\.?|Street)|Brighton \d+(?:st|nd|rd|th) (?:Place|Street|Court|Lane|Walk|Road|Terrace)|[A-Z][a-z]+ Str\.))")),
+    ('home', re.compile(r"(?:\b(?:at|to|of|from|in) |[·\n] ?)(\d{1,3}(?:-\d\d)? (?!(?:Family|County|District|Supreme|Civil|Criminal|Circuit|State|Federal|Housing|Surrogate|Appellate|Trial|Municipal|Justice|High|Superior|Town|Village|City|The|This)\b)[A-Z][a-z]+ Court)\b(?! of)")),
+] if KEY == 'nyed' else [])
 LEFT = {'ssn': '[number left out]', 'dob': '[date left out]', 'phone': '[number left out]', 'mail': '[e-mail address left out]', 'account': '[number left out]', 'home': '[address left out]'}
 
 
@@ -902,6 +934,11 @@ RX_SHORE = re.compile(r"\d+, (?:Mr|Mrs|Ms|Dr)\. |2-A, Fremont|2-24, Harlem|95 So
 # New Jersey and Delaware: old statutes, misread cites, towns, companies named after an address, jails and city halls
 RX_JERSEY = re.compile(r"\d+(?:[-–]\d+)? Gr?d Cir|\d+ THE COURT|\d+,? (?:Comp|Rev|Okl|Emergent Issues)\.? St|\d+ E\. (?:Ed|Claim)|2018 Asbury|24,? West Orange|24716 West|7450 West|2457, South|1-3 Industrial|319 East State|(?:30-)?35 Hackensack Ave|1100 Woodbridge|5060 Atlantic|10 De\. St|12 Mile Circle|650 Fifth|13 Sussex|603, Elsmere|509, Anglers|35, Delaware|700 Universe|354 Doremus|330 Federal"
                        r"|431 E(?:ast|\.)? Palisade|8 Erie|34 Label|49 Prospect Street|(?:9|11|5-7) South Street|41 Still|13 South Shore|615 River Road|491 Broad\b(?! St)", re.I)
+# Eastern New York: headings with a letter ("40 E. Actual Innocence"), reviews, maps, orders and companies, prisons, and lawyers' own offices
+RX_ISLAND = re.compile(r"\d+ E\. (?:Actual|Direct|Lack|Findley)|(?:19|21) How\. St|(?:19|20)\d\d (?:Family Court|Special Village|Art Village)|18 Family Court|56, 1 St|9 Broadcast Pl|353 N\. Eng|10 North Inpatient|11 North Hempstead|9, Manhattan B|1738 Canoe|27 South Fork|813 Scheyer|1344 Ridge Rd|4492 South Livonia|995 Fifth|532 Madison Ave\.? Gour|10-12 S(?:\.|outh) Wash|1902 Art"
+                       r"|639 Exchange|594 Route 216|35?4?5? Hunter Street, Oss|(?:345|354) Hunter|271 Matteawan|200 Quick|3531 Gaines|611 Edgecombe|988 Merytle|272 Atlantic|370 Jay|200 Center Dr|195 Montague|1 Lefrak|330 Independence|40-?06 Oser|433 River S|250 Church|1476 Deer Park Ave\. · Suite|655 Main S|200 Old Country|1000 Hempstead T|50 State S", re.I)
+# court and city telephones, conference lines, legal help and lawyers' numbers printed in Eastern New York's orders
+RX_BROOK = re.compile(r"613[-. ]{1,2}\d{4}|\(?631\)?[-. ]{1,2}712|382-4729|626-7383|297-2575|808-6929|336-1280|828-7666|356[-. ]{1,2}\d{4}|212\)?[-. ]{1,2}788|595-7890|516\)?[-. ]{1,2}573|557-1379|330-7100|254-6765|254-7000|^\(?(?:1-)?\(?(?:8[0578][05-8])\)?|PSLAP|lbpd\.com", re.I)
 # prisoners' legal help and the bar's referral service, printed in orders to people without a lawyer
 RX_AID = re.compile(r"299[-.]?\s?7\d\d\d|597-?\s?\d{4}|580-?2156|482-23?8[38]|222-72\d\d|456-1414|696-6775|504-7887|777-0113|353-1200|(?:names?|and) @|482-?4123|654-?0400|627-?7577|338-?0610|742-?0625|951-?8000|settlementsupportcenter|@eff|@citizen|588-?7721|973-?4145|242-?0905|436-?9595|587-?4357|561-?160[79]")
 RX_HALL = re.compile(r"630 Sansome|75 Hawthorne|826 (?:Fourth|4th)|5555 Giant|901 Court|5701 8th|3501 Civic|750 7th|1221 Oak|1850 Muir|200 Franklin P|\d{1,2} Goodlett|101 Civic|10 Bryant")
@@ -930,7 +967,7 @@ def private(t, also=(), named=()):
             # Delaware numbers its criminal cases "State v. Roe, ID No. 9999999999"; the federal courthouse's telephones
             if KEY == 'ded' and (k == 'account' and re.match(r'I\.? ?D\b', m[0]) and len(re.sub(r'\D', '', m[g])) > 7 or k == 'phone' and re.search(r'302[-.) ]+573[-. ]', m[g]) or k == 'dob' and re.search(r'worked at', m[0])):
                 continue
-            if k == 'home' and KEY in ('njd', 'ded') and (RX_PUBLIC.match(m[g]) or RX_JERSEY.match(m[g])):
+            if k == 'home' and LAST and (RX_PUBLIC.match(m[g]) or RX_JERSEY.match(m[g])):
                 continue
             if k == 'mail' and re.search(r'\. ?(?:gov|mil)$|uscourts?\.', m[0]):
                 continue
@@ -963,11 +1000,15 @@ def private(t, also=(), named=()):
                 continue
             if NEW and (k in ('mail', 'phone') and RX_AID.search(m[0]) or k == 'account' and re.search(r'Policy (?:Number )?$', t[max(0, m.start(g) - 14):m.start(g)])):
                 continue
-            if (THIRD or KEY == 'mdd') and k == 'account' and re.search(r'(?:Policy,? (?:No\. )?<?|Case ID No\. |Document ID No\. |Claim ID# ?|(?:Report|Misconduct|Summons|Grievance) (?:No\. |# ?)|Co\., No\. )$', t[max(0, m.start(g) - 24):m.start(g)]):
+            if SINCE and k == 'account' and re.search(r'(?:Policy,? (?:No\. )?<?|Case ID No\. |Document ID No\. |Claim ID# ?|(?:Report|Misconduct|Summons|Grievance) (?:No\. |# ?)|Co\., No\. )$', t[max(0, m.start(g) - 24):m.start(g)]):
                 continue                                      # a policy, a case, a report: "ADM-201", "Report # 757280"
-            if KEY in ('njd', 'ded') and (k == 'account' and re.search(r'(?:Trans\.? ID\.?|Claimant ID|Charge|Material License|liquor license|Intake ID|USM|arrest of alien|summons|Card, No\.|Card)[^A-Za-z]{0,3}(?:[Nn]umber |No\. )?[^A-Za-z]{0,3}$', t[max(0, m.start(g) - 40):m.start(g)])
+            if LAST and (k == 'account' and re.search(r'(?:Trans\.? ID\.?|Claimant ID|Charge|Material License|liquor license|Intake ID|USM|arrest of alien|summons|Card, No\.|Card)[^A-Za-z]{0,3}(?:[Nn]umber |No\. )?[^A-Za-z]{0,3}$', t[max(0, m.start(g) - 40):m.start(g)])
                                           or k == 'mail' and 'Stat' in m[g] or k == 'phone' and re.search(r'(?:645|297|776|292)[-. ]{1,3}\d{4}', m[g])):
                 continue                                      # the state courts' filing numbers, licences, forms, the courts' and the state's telephones
+            # case numbers ("70-C-1064"), officers' shields and doctors' licences, the schools chancellor's rules, conference lines, dates of films, letters and comments
+            if KEY == 'nyed' and (m[g].startswith("785 St. Nich") or k == 'account' and (re.match(r'\d\d-C-', m[g]) or re.search(r"(?:\bLIC|\bTax(?: ID| Reg\w*)?|Badge|Shield|Officer|Reg\. A-|Chancellor['’]s Reg\.?|Opinion|Ste|Serial|Meeting ID|Accounts Nos\.|[Vv]in,?(?: No\.)?|Stathatos,)[^A-Za-z]{0,3}(?:[Nn]o\.|[Nn]umber)?[^A-Za-z]{0,4}$", t[max(0, m.start(g) - 40):m.start(g)], re.I) and not re.search(r'VIN', m[0]) or re.match(r'[AW]-\d{3}$|SP\d|EX-', m[g]))
+                                  or k in ('phone', 'mail') and (RX_BROOK.search(m[g]) or re.search(r'\(8\d\d\) ?$', t[:m.start(g)])) or k == 'dob' and re.search(r'notification|\bby July|film|\b[Cc]omment', t[m.start():m.start(g)] + t[m.end(g):m.end(g) + 14])):
+                continue
             if KEY == 'mdd' and (k == 'account' and (re.search(r'\b(?:DCD|OPS|WCI|NBCI|DOC Directive)\b[ #/]*(?:PID|ID)?[ #]*$', t[max(0, m.start(g) - 24):m.start(g)]) or re.match(r'IB\d', m[g])) or k == 'ssn' and re.search(r'§ ?$', t[:m.start(g)])
                                  or k == 'dob' and re.search(r'\b(?:updated|until)\b', t[m.start():m.start(g)]) or k == 'phone' and re.search(r'(?:Order|Bill|Report|Rule) [Nn]umber $', t[:m.start(g)])):
                 continue                                      # a prison directive, a research paper, a section of the Code
@@ -991,7 +1032,7 @@ def private(t, also=(), named=()):
             continue                                      # "21 Ohio St. 14", "105 S. Ct. 12"
         if KEY == 'cand' and (RX_LINE.match(m[0]) or RX_HALL.match(m[0]) or m[0].endswith('Highway') and t[m.end():].startswith(' Patrol') or re.match(r'\d{1,2} ', m[0]) and re.search(r' (?:County|Police|Defendants)\b', m[0])):
             continue
-        if NEW and RX_BAY.match(m[0]) or KEY == 'mdd' and RX_SHORE.match(m[0]) or KEY in ('njd', 'ded') and RX_JERSEY.match(m[0]):
+        if NEW and RX_BAY.match(m[0]) or KEY == 'mdd' and RX_SHORE.match(m[0]) or LAST and RX_JERSEY.match(m[0]) or KEY == 'nyed' and RX_ISLAND.match(t[m.start():m.end() + 12]):
             continue
         if RX_PUBLIC.match(m[0]) or RX_PUBLIC.match(m[0].title()):
             continue
@@ -1032,7 +1073,8 @@ def birthdays(paras):
 # every telephone number in these is a person's: two bookmaking cases and a list of callers
 PHONES = {'1367376', '2124454', '1420524'}
 HOMES = {'1606438', '9806937', '9807248', '9807257', '9800319', '9802872', '9803215', '9804741', '8725417', '9737027', '9742178', '10223270', '2344557', '9604409', '9594928', '10660657', '1873433', '7315889', '9881598', '2371012',
-         '2578748', '2468255', '2292833', '2308153', '1479976', '1422677', '1650796', '2542016', '2354259', '7335407', '2095229', '8793427'}
+         '2578748', '2468255', '2292833', '2308153', '1479976', '1422677', '1650796', '2542016', '2354259', '7335407', '2095229', '8793427',
+         '9838139', '9845265', '7315063'}
 
 
 def in_name(name):
@@ -1123,14 +1165,14 @@ def write_file(job):
         also = {core(h) for h in homes}
         days = birthdays([p for x in d['ops'] for p in x['p'] + [q for f in x.get('fn') or [] for q in f[1]]])
         if cid in HOMES:
-            homes |= {m[0] for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0]) if not (KEY in ('njd', 'ded') and re.search(RX_PUBLIC.pattern, m[0], re.I))}
+            homes |= {m[0] for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0]) if not (LAST and re.search(RX_PUBLIC.pattern, m[0], re.I))}
             homes |= {m[1] for x in d['ops'] for p in x['p'] for m in re.finditer(r"(?<![\w-])(?<!Room )(\d{1,5} [A-Z][^,;\n]{3,40}(?:\n[A-Z ]{3,20})?),? N\.?J\.? 0\d{4}\b", p[0]) if not RX_PUBLIC.search(m[0])} if KEY == 'njd' else set()
             also |= {core(h) for h in homes}
         # a telephone or prisoner's number taken out once is taken out wherever the decision repeats it
-        same = {p[0][s:e]: k for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k in ('phone', 'account', 'mail') and e - s > 6} if KEY in ('njd', 'ded') else {}
+        same = {p[0][s:e]: k for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k in ('phone', 'account', 'mail') and e - s > 6} if LAST else {}
         if cid in PHONES:
             same = dict(same, **{m[0]: 'phone' for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for m in re.finditer(r'(?<![\d-])\d{3}-?\d{4}(?![\d-])', p[0])})
-        if cid in HOMES and KEY in ('njd', 'ded'):
+        if cid in HOMES and LAST:
             same = dict(same, **{h: 'home' for h in homes})
         bare = None if cid in NO_SHORT else short_forms(homes)
         for x in d['ops']:
