@@ -1,1 +1,1 @@
-window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["counterfeiting"]={"id":"counterfeiting","key":"a1s8c6","n":1,"rows":[["ca4",2023,9408902,"United States v. Emilio Moran","2023-06-21","70 F.4th 797",0]]};
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["counterfeiting"]={"id":"counterfeiting","key":"a1s8c6","n":1,"rows":[["ca4",2023,9408902,"United States v. Emilio Moran","2023-06-21","70 F.4th 797",5]]};

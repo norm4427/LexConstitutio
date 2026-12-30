@@ -47,7 +47,7 @@ for (const [cid, meta] of Object.entries(IDX.c)) {
   assert.ok(sh && sh.key === key, `Bad shard for ${cid}`);
   assert.ok(sh.rows.length > 0 && sh.rows.length <= meta.n && sh.rows.length === meta.k, `Count mismatch for ${cid}`);
   const seen = new Set();
-  const seenDkt = new Set();
+  const seenDkt = {};
   for (const r of sh.rows) {
     assert.equal(r.length, 7, `Expected 7 fields per row in ${cid}`);
     const [court, year, eid, name, date, cit] = r;
@@ -56,14 +56,24 @@ for (const [cid, meta] of Object.entries(IDX.c)) {
     assert.ok(!seen.has(idKey), `Duplicate opinion ${idKey} in ${cid}`);
     seen.add(idKey);
     if (cit && ((cit.includes(' F.') && !cit.includes('___')) || cit.startsWith('No. '))) {
-      const dk = `${court}|${cit}`;
-      assert.ok(!seenDkt.has(dk), `Duplicate cite/docket ${dk} in ${cid}`);
-      seenDkt.add(dk);
+      // the same docket may come back years later with another decision; within a year it is the same one reissued
+      const dk = `${court}|${cit}`, near = (seenDkt[dk] || []).filter(d => !cit.startsWith('No. ') || Math.abs(new Date(d) - new Date(date)) <= 365 * 864e5);
+      assert.ok(!near.length, `Duplicate cite/docket ${dk} in ${cid}`);
+      (seenDkt[dk] = seenDkt[dk] || []).push(date);
     }
   }
   checkedClauses++;
 }
 assert.ok(checkedClauses >= 90, `Expected >=90 solo-key clauses with decisions, got ${checkedClauses}`);
+
+// "Most cited" needs the counts, and every circuit in the filter needs decisions to show
+{
+  const rows = load('data/clause-appeals/fourth-amendment.js', 'CLAUSE_APPEALS_D')['fourth-amendment'].rows;
+  assert.ok(Math.max(...rows.map(r => r[6])) > 50, 'later citations are missing');
+  for (const [ct, n] of IDX.c['fourth-amendment'].ct) assert.ok(rows.filter(r => r[0] === ct).length >= Math.min(n, 12), `too few decisions from ${ct}`);
+  const D2 = load('data/doc-appeals/fourth-amendment.js', 'DOC_APPEALS_D')['fourth-amendment'].rows;
+  assert.ok(Math.max(...D2.map(r => r[6])) > 50, 'later citations are missing on doctrine pages');
+}
 
 // 4. Rendered HTML checks: wording ("cite this clause", never "turn on" or "apply"), controls, links
 const sampleCid = 'fourth-amendment';

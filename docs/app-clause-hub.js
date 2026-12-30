@@ -314,9 +314,9 @@
     const sorted = filtered.slice().sort((a, b) => sort === 'cited'
       ? (b[6] - a[6] || String(b[4]).localeCompare(String(a[4])))
       : (String(b[4]).localeCompare(String(a[4])) || b[6] - a[6]));
-    if (!sorted.length) return '<li class="muted-line">No decisions in this sample for the selected circuit.</li>';
+    if (!sorted.length) return '<li class="muted-line">No decisions from this circuit.</li>';
     return sorted.slice(0, 12).map(([c, y, eid, name, date, cit, cites]) =>
-      `<li><a class="t" href="#/circuit/${esc(c)}/${y}/${esc(eid)}">${esc(name)}</a><div class="m">${esc(CT_LABEL[c] || c)} · ${esc(date)}${cit ? ' · ' + esc(cit) : ''}${cites ? ` · ${fmt(cites)} later citation${cites === 1 ? '' : 's'}` : ''}</div></li>`
+      `<li><a class="t" href="#/circuit/${esc(c)}/${y}/${esc(eid)}">${esc(name)}</a><div class="m">${esc(CT_LABEL[c] || c)} · ${esc(C.fmtDate(date))}${cit ? ' · ' + esc(cit) : ''}${cites ? ` · ${fmt(cites)} later citation${cites === 1 ? '' : 's'}` : ''}</div></li>`
     ).join('');
   }
 
@@ -326,8 +326,8 @@
     const opts = '<option value="">All circuits</option>' + (meta.ct || []).map(([c, n]) =>
       `<option value="${esc(c)}">${esc(CT_LABEL[c] || c)} (${fmt(n)})</option>`
     ).join('');
-    const note = meta.n > shard.rows.length
-      ? ` Showing a sample of ${fmt(shard.rows.length)} newest and most-cited decisions of ${fmt(meta.n)}.`
+    const note = meta.n > 12
+      ? ' The list shows the 12 newest or most cited, from all circuits or the one chosen.'
       : '';
     return `<div class="ach-ap" id="ach-appeals">
       <h5>Appeals decisions <small>${fmt(meta.n)} cite this clause</small></h5>
@@ -340,7 +340,7 @@
         <select class="ach-ap-ct" aria-label="Filter by circuit">${opts}</select>
       </div>
       <ul class="mini-list ach-ap-list">${appealsRowsHtml(shard.rows, 'new', '')}</ul>
-      <p class="attrib">Court of appeals index (CourtListener, public domain).${note}${idx.built ? ` Updated ${esc(idx.built)}.` : ''}</p>
+      <p class="attrib">Court of appeals index (CourtListener, public domain).${note}${idx.built ? ` Updated ${esc(C.fmtDate(idx.built))}.` : ''}</p>
     </div>`;
   }
 

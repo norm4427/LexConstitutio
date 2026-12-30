@@ -2,6 +2,15 @@
 
 Branch: `antigravity/clause-appeals` (from `main`, after Item 34 / PR #539 merged)
 
+## Review (Claude Code, Dec 30)
+- Every "later citations" count was 0, because the index holds opinion ids as numbers and `site-data/ccit` as text: "Most cited" only repeated
+  "Newest". Fixed here and in `build_doctrine_appeals.py`, which had the same fault live.
+- The circuit filter often came up empty (50 rows for all circuits). Now the 12 newest and 12 most cited from each circuit.
+- 192 of 1,676 decisions filed under a whole section or under the Second or Third Amendment were not about the clause: 32 of 43 "Third
+  Amendment" rows were Fannie Mae contracts and complaints, 17 of 18 "Migration or Importation" rows cited only "art. I, § 9".
+  `--check` now reads the words around each such citation.
+- A docket's decisions more than a year apart are kept as separate decisions. The numbers below are from before the review.
+
 ## Summary
 - Added `scripts/build_clause_appeals.py`, modelled on `scripts/build_doctrine_appeals.py`, reading each decision's cited constitutional provisions (`"k"` in `docs/data/circuit-index/*.js`) and incoming citation counts from `site-data/ccit/*.js`.
 - Eligible clauses: **128 solo-key clauses** in `docs/data/clause-xwalk.js`. Explicitly skips the 6 shared keys (`am1`, `am5`, `am6`, `am14s1`, `a2s2c1`, `a2s2c2`) and any other key mapped to multiple clauses in `CLAUSE_XWALK["u"]` (21 clauses excluded).

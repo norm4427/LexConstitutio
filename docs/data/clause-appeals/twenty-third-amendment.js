@@ -1,1 +1,1 @@
-window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twenty-third-amendment"]={"id":"twenty-third-amendment","key":"am23s1","n":1,"rows":[["ca7",2018,8439758,"Segovia v. United States","2018-01-18","880 F.3d 384",0]]};
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twenty-third-amendment"]={"id":"twenty-third-amendment","key":"am23s1","n":1,"rows":[["ca7",2018,8439758,"Segovia v. United States","2018-01-18","880 F.3d 384",4]]};

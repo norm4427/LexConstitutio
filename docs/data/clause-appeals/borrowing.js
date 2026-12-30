@@ -1,1 +1,1 @@
-window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["borrowing"]={"id":"borrowing","key":"a1s8c2","n":1,"rows":[["ca3",2012,8441219,"Treasurer of New Jersey v. United States Department of the Treasury","2012-06-27","684 F.3d 382",0]]};
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["borrowing"]={"id":"borrowing","key":"a1s8c2","n":1,"rows":[["ca3",2012,8441219,"Treasurer of New Jersey v. United States Department of the Treasury","2012-06-27","684 F.3d 382",9]]};

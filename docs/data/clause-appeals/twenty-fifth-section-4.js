@@ -1,1 +1,1 @@
-window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twenty-fifth-section-4"]={"id":"twenty-fifth-section-4","key":"am25s4","n":1,"rows":[["cadc",2018,4463548,"PHH Corp. v. Consumer Financial Protection Bureau","2018-01-31","881 F.3d 75",0]]};
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twenty-fifth-section-4"]={"id":"twenty-fifth-section-4","key":"am25s4","n":1,"rows":[["cadc",2018,4463548,"PHH Corp. v. Consumer Financial Protection Bureau","2018-01-31","881 F.3d 75",16]]};
