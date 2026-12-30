@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["disqualification"]={"id":"disqualification","key":"am14s3","n":2,"rows":[["ca1",2023,9443744,"Castro v. Scanlan","2023-11-21","86 F.4th 947",0],["ca11",2022,8444399,"Marjorie Taylor Greene v. Secretary of State for the State of Georgia","2022-11-03","52 F.4th 907",0]]};

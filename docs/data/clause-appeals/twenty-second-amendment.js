@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twenty-second-amendment"]={"id":"twenty-second-amendment","key":"am22s1","n":1,"rows":[["ca2",2026,10784629,"Care One, LLC v. NLRB","2026-02-05","No. 23-7475",0]]};

@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["journal-clause"]={"id":"journal-clause","key":"a1s5c3","n":2,"rows":[["ca9",2026,10956639,"Kinnucan v. National Security Agency","2026-08-24","No. 24-7642",0],["ca9",2014,2678484,"Chula Vista Citizens for Jobs & Fair Competition v. Norris","2014-06-16","755 F.3d 671",0]]};

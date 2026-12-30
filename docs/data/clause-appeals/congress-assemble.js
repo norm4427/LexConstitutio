@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["congress-assemble"]={"id":"congress-assemble","key":"a1s4c2","n":1,"rows":[["cadc",1984,7902633,"Barnes v. Kline","1984-08-29","759 F.2d 21",0]]};

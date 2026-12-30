@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["original-electoral-count"]={"id":"original-electoral-count","key":"a2s1c3","n":2,"rows":[["cadc",2023,9448446,"James Blassingame v. Donald Trump","2023-12-01","87 F.4th 1",0],["cadc",2015,2824667,"Sissel v. United States Department of Health & Human Services","2015-08-07","799 F.3d 1035",0]]};

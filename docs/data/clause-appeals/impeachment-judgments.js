@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["impeachment-judgments"]={"id":"impeachment-judgments","key":"a1s3c7","n":1,"rows":[["cadc",1991,564763,"Walter L. Nixon, Jr. v. United States","1991-08-05","938 F.2d 239",0]]};
