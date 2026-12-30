@@ -81,6 +81,54 @@ class SummaryFixes(unittest.TestCase):
                 if u.get('reworded'):
                     self.assertIn('Corrected by AI.', c['b'], c['c'])
 
+    def test_dispositions_match_their_dockets(self):
+        from build_case_shards import bucket
+        fixes = {i: f for i, f in J['cases'].items() if f.get('docket')}
+        self.assertEqual(len({f['docket'] for f in fixes.values()}), len(fixes))
+        self.assertTrue(set('16-273 22-425 14-1458 14-1516 20-1541 20-449 24-413 20-429 15-486 '
+                            '19-1212 20-794 20-37 20-138 19-1328 22-592 16-1017'.split())
+                        <= {f['docket'] for f in fixes.values()})
+        for i, f in fixes.items():
+            docket = f['docket']
+            self.assertEqual(C[i]['d'], docket, i)
+            if C[i].get('dec'):
+                self.assertEqual(C[i]['dec'], f['order_date'], i)
+            self.assertIn(f['source'], [f'https://www.supremecourt.gov/docketfiles/{docket}.htm',
+                                        f'https://www.supremecourt.gov/docket/docketfiles/html/public/{docket}.html'])
+            line = C[i]['ds']
+            self.assertEqual(line, sf.new_line(f), i)
+            self.assertIn('Corrected by AI', line)
+            self.assertIn(f['order_date'], line)
+            self.assertIn(docket, line)
+            shard = sf.load(f'case/{bucket(i)}.js')[1][i]
+            self.assertEqual(shard['ds'], line)
+            self.assertEqual(shard.get('dec'), C[i].get('dec'), i)
+        for path in ['flashcards.js'] + glob.glob('docs/data/fc-court-*.js'):
+            for card in sf.load(os.path.basename(path))[1]['cards']:
+                f = fixes.get(card['c'])
+                if f and 'from Supreme Court docket' in card['b']:
+                    self.assertEqual(card['b'].count(f['source']), 1, card['id'])
+
+    def test_reported_dissenters(self):
+        from build_case_shards import bucket
+        expected = {
+            '1991/91-311': {'John Paul Stevens', 'Antonin Scalia', 'Anthony Kennedy'},
+            '1963/503': {'Byron White', 'William O. Douglas', 'Hugo Black'},
+            '1991/91-5052': {'John Paul Stevens', 'Harry Blackmun'},
+            'scdb/1952-034': {'William O. Douglas', 'Sherman Minton', 'Fred M. Vinson'},
+            '2004/03-10198': {'Clarence Thomas', 'Antonin Scalia', 'William Rehnquist'},
+        }
+        v = vf.read(vf.PATH)[1]
+        fixes = json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
+        idx = {j[0]: k for k, j in enumerate(v['j'])}
+        for i, names in expected.items():
+            row, f = v['c'][i], fixes[i]
+            self.assertEqual({v['j'][j][0] for j, flag in row[3]}, names, i)
+            self.assertEqual(len({j for j, flag in row[2] + row[3]}), 8 if i.startswith('1991/') else 9, i)
+            self.assertEqual(vf.corrected(row, f, idx), row)
+            self.assertEqual(sf.load(f'casex/{bucket(i)}.js')[1][i]['v'], row, i)
+            self.assertTrue(f['says'] and '#page=' in f['source'])
+
     def test_votes(self):
         V, X = vf.read(vf.PATH)[1], json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
         for i, f in X.items():

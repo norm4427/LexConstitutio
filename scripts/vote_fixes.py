@@ -6,6 +6,9 @@ wrote separately, else 0}, judgment?: [those of them who agreed with the result 
 build_votes.py runs this at its end. After it: build_stats.py, build_analytics.py, build_page_picks.py (justice pages), build_justice_profiles.py, flashcard_fixes.py.
     python scripts/vote_fixes.py            apply
     python scripts/vote_fixes.py --scan DIR list contradictions between votes.js and the opinion files in DIR (docs/data/op, data/raw/op_lookup)
+    python scripts/vote_fixes.py --nonparticipation [--fetch 100] > review.jsonl
+        Compare cached R2 opinions with votes.js. Repeat to add another batch and regenerate the full report.
+        Check each lead against the U.S. Reports before editing. Without --fetch this makes no requests.
 """
 import glob, json, os, re, sys, unicodedata
 
@@ -116,9 +119,112 @@ def scan(folder):
     return out
 
 
+def participation_text(raw, cid):
+    """Require the requested case, without executing the downloaded JavaScript."""
+    s = raw.decode('utf-8')
+    m = re.search(r'window\.OPINIONS\["([^"]+)"\]\s*=\s*', s)
+    if not m or m[1] != cid:
+        raise ValueError('unexpected opinion ID or response')
+    obj = json.JSONDecoder().raw_decode(s, m.end())[0]
+    text = ' '.join(p[0] if isinstance(p, list) else p for op in obj['ops'] for p in op['p'])
+    if not text.strip():
+        raise ValueError('empty opinion')
+    return ' '.join(text.split())
+
+
+def participation_hits(cid, text, votes):
+    """Report every occurrence, including unnamed Chief Justices and cases with no vote.
+    The names are review leads only: a passage may refer to an earlier case."""
+    r = votes['c'].get(cid)
+    sides = [[votes['j'][i][0] for i, k in side] for side in r[2:4]] if r else [[], []]
+    for m in re.finditer(r'\btook no part\b', text, re.I):
+        before = re.split(r'[.!?] +', text[max(0, m.start() - 160):m.start()])[-1]
+        letters = re.sub('[^a-z ]', '', fold(before).lower().replace('-', ''))
+        names = [n for side in sides for n in side if re.search(rf'\b{surname(n)}\b', letters)]
+        yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1],
+                   listed_names=names, passage=before + text[m.start():m.end() + 110])
+
+
+def scan_r2(limit, start=None):
+    """Read the R2 portion of the site index. Only fetch missing texts when explicitly requested."""
+    import case_lookup
+    import time
+    import urllib.request
+    import urllib.error
+    from pathlib import Path
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+
+    index = case_lookup.load('op-index.js')
+    votes = case_lookup.load('votes.js')
+    ids = index['r2']
+    if start:
+        ids = ids[ids.index(start):]
+    base = index['base']
+    if base != 'https://opinions.lexconstitutio.com/scotus/op/':
+        raise ValueError('unexpected R2 origin, check op-index.js before fetching')
+    opener = urllib.request.build_opener(NoRedirect)
+    fetched = scanned = hits = 0
+    for cid in ids:
+        if not re.fullmatch(r'[\w-]+/[\w-]+', cid):
+            raise ValueError(f'unexpected case ID: {cid}')
+        name = cid.replace('/', '_') + '.js'
+        dest = Path(case_lookup.KEEP) / name
+        cached = next((p for p in (dest, Path(ROOT, 'data/raw/op_r2', name)) if p.is_file()), None)
+        try:
+            if cached:
+                text = participation_text(cached.read_bytes(), cid)
+            elif fetched < limit:
+                req = urllib.request.Request(base + name, headers={'User-Agent': 'LexConstitutio-build/1.0'})
+                for attempt in range(2):
+                    time.sleep(1)
+                    try:
+                        with opener.open(req, timeout=40) as response:
+                            raw = response.read()
+                        break
+                    except urllib.error.HTTPError:
+                        raise
+                    except (urllib.error.URLError, TimeoutError, ConnectionError):
+                        if attempt:
+                            raise
+                text = participation_text(raw, cid)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dest.with_suffix('.js.part')
+                tmp.write_bytes(raw)
+                tmp.replace(dest)
+                fetched += 1
+            else:
+                continue
+        except (OSError, ValueError, LookupError, TypeError) as exc:
+            sys.exit(f'{cid}: stopped after {scanned} opinions: {exc}')
+        scanned += 1
+        for hit in participation_hits(cid, text, votes):
+            print(json.dumps(hit), flush=True)
+            hits += 1
+    print(f'R2: {scanned}/{len(ids)} scanned, {fetched} fetched, {hits} passages for review', file=sys.stderr)
+
+
+def participation_cli():
+    import argparse
+    parser = argparse.ArgumentParser(description='Print R2 nonparticipation leads as JSON lines. Never edits votes.')
+    parser.add_argument('--nonparticipation', action='store_true')
+    parser.add_argument('--fetch', type=int, default=0, help='maximum new opinions, one request per second')
+    parser.add_argument('--start', help='start at this case ID, inclusive')
+    args = parser.parse_args()
+    if args.fetch < 0:
+        parser.error('--fetch must be nonnegative')
+    scan_r2(args.fetch, args.start)
+
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--scan']:
         for x in scan(os.path.abspath(sys.argv[2])):
             print(x[0], x[1], f'{x[2][0]}-{x[2][1]}', ' || '.join(x[3]), sep=' | ')
+    elif sys.argv[1:2] == ['--nonparticipation']:
+        participation_cli()
+    elif sys.argv[1:]:
+        sys.exit(__doc__)
     else:
         main()

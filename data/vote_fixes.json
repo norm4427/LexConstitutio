@@ -878,6 +878,63 @@
    },
    "says": "Mr. Justice Roberts took no part in the consideration or decision of this case. | Mr. Justice Reed, dissenting. | Mr. Justice Frankfurter, dissenting. | By Mr. Justice Jackson: ... I would return the case to the Commission",
    "now": "5-3"
+  },
+  "1991/91-311": {
+   "case": "Mireles v. Waco",
+   "was": "7-1",
+   "dissent": {
+    "Antonin Scalia": 1,
+    "Anthony Kennedy": 0
+   },
+   "says": "Justice Stevens, dissenting. | Justice Scalia, with whom Justice Kennedy joins, dissenting.",
+   "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep502/usrep502009/usrep502009.pdf#page=6",
+   "now": "5-3"
+  },
+  "1963/503": {
+   "case": "United States v. Penn-Olin Chemical Company",
+   "was": "7-2",
+   "dissent": {
+    "William O. Douglas": 1,
+    "Hugo Black": 0
+   },
+   "says": "Mr. Justice White dissents. | Mr. Justice Douglas, with whom Mr. Justice Black agrees, dissenting.",
+   "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep378/usrep378158/usrep378158.pdf#page=20",
+   "now": "6-3",
+   "majority": {
+    "John Marshall Harlan II": 0
+   }
+  },
+  "1991/91-5052": {
+   "case": "Zatko v. California",
+   "was": "8-0",
+   "dissent": {
+    "John Paul Stevens": 1,
+    "Harry Blackmun": 0
+   },
+   "says": "Justice Thomas took no part in the consideration or decision of these motions. | Justice Stevens, with whom Justice Blackmun joins, dissenting.",
+   "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep502/usrep502016/usrep502016.pdf#page=3",
+   "now": "6-2"
+  },
+  "scdb/1952-034": {
+   "case": "National Labor Relations Board v. Seven-Up Bottling Company of Miami, Inc.",
+   "was": "8-1",
+   "dissent": {
+    "Sherman Minton": 1,
+    "Fred M. Vinson": 0
+   },
+   "says": "Mr. Justice Douglas, dissenting. | Mr. Justice Minton, with whom The Chief Justice joins, dissenting.",
+   "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep344/usrep344344/usrep344344.pdf#page=9",
+   "now": "6-3"
+  },
+  "2004/03-10198": {
+   "case": "Halbert v. Michigan",
+   "was": "7-2",
+   "dissent": {
+    "William Rehnquist": 0
+   },
+   "says": "Thomas, J., filed a dissenting opinion, in which Scalia, J., joined, and in which Rehnquist, C. J., joined as to all but Part III–B–3",
+   "source": "https://www.govinfo.gov/content/pkg/USREPORTS-545/pdf/USREPORTS-545-605.pdf#page=4",
+   "now": "6-3"
   }
  }
 }
