@@ -13,6 +13,20 @@ D = '[-\u2010-\u2015\u2212]'
 FORM = re.compile(rf'(?<![\w.$§/-])\d{{3}} ?{D} ?\d\d ?{D} ?\d{{4}}(?![\w/]|{D}\d)')
 NAMED = re.compile(r'(?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY|\bSSA?N\b|\bS\.S\. ?(?:N\.|No|#)|\bSS ?(?:No|#))[^"{}\[\]]{0,60}?(?<![\w.$-])(\d{3}[ .–—-]{0,3}[\dA-Z]\d[ .–—-]{0,3}\d{4})(?![\w-])')
 
+# numbers a scanner broke up: a letter for a digit, stray spaces, or the number set in the next box of a form
+X = r'[\dOoIlSBAZ]'
+S = r'[ .–—-]{0,3}'
+BROKEN = re.compile(r'(?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY|\bSSA?N\b|\bS\.S\. ?(?:N\.|No|#)|\bSS ?(?:No|#)).{0,150}?(?<![\w.$])((?:' + X + S + '){8}' + X + r')(?!\w)')
+SPACED = re.compile(rf'(?<![\w.$§/%-])\d ?\d ?\d ?{D} ?\d ?\d ?{D} ?\d ?\d ?\d ?\d(?![\w/%]|{D}\d)')
+
+
+def broken(t):
+    for m in BROKEN.finditer(t):
+        if sum(c.isdigit() for c in m[1]) >= 7 and (re.search(D, m[1]) or not re.search(r'[ .]', m[1])):
+            yield m.start(1), m.end(1)
+    for m in SPACED.finditer(t):
+        yield m.span()
+
 
 def one(p):
     with open(p, 'rb') as f:
@@ -27,6 +41,8 @@ def one(p):
     t = re.sub(r'\\[nrt]|\s', ' ', t)
     at = {m.start(): (m.end(), 'form') for m in FORM.finditer(t)}
     at.update({m.start(1): (m.end(1), 'named') for m in NAMED.finditer(t)})
+    for a, b in broken(t):
+        at.setdefault(a, (b, 'broken'))
     return p, [[k, t[a:b], t[max(0, a - 110):b + 50]] for a, (b, k) in sorted(at.items())]
 
 

@@ -10,6 +10,9 @@ OUT = '[number left out]'
 D = '[-\u2010-\u2015\u2212]'
 FORM = re.compile(rf'(?<![\w.$§/%=-])\d{{3}} ?{D} ?\d\d ?{D} ?\d{{4}}(?![\w/%]|{D}\w|-?final|\.pdf|, \d{{4}}\b \(| \(Tex\b)')
 NAMED = re.compile(r'((?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY)(?: [Aa]ccount| ACCOUNT)? (?:[Nn]umbers?|NUMBERS?|[Nn]o\.|[Cc]ards?|#)[^"{}\[\]\d]{0,60}?|\bSSA?N\b[^"{}\[\]\d]{0,12}?|\b(?:SS|S\.S\.) ?(?:No\.?|#) ?)(?<![\w.$-])(\d{3}[-\u2010-\u2015. ]{0,3}[\dA-Z]\d[-\u2010-\u2015. ]{0,3}\d{4})(?![\w-])')
+# the same after its name with what a scanner did to it: a letter for a digit, spaces inside
+X = r'[\dOoIlSBAZ]'
+BROKEN = re.compile(rf'((?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY)(?: [Aa]ccount)? (?:[Nn]umber|NUMBER|[Nn]o\.|#)[^"{{}}\[\]\d]{{0,20}}?|\bSSA?N\b[^"{{}}\[\]\d]{{0,12}}?)(?<![\w.$-])((?:{X} ?){{3}}{D} ?(?:{X} ?){{2}}{D} ?(?:{X} ?){{3}}{X})(?![\w-])')
 # what makes it another kind of number: a rule, a page, a docket, a contract
 RULE = re.compile(r'(?:\b(?:OAR|WAC|AC|A\.R\.|MOU|FPMR|TM|Code|[Cc]odified as|[Rr]ules?|[Rr]egulations?|[Ss]ections?|r\.)(?: §)? ?|§+ ?(?:\d+ ?[-\u2010-\u2015] )?|\b(?:[Oo]p\.|[A-Z]\.\d?d?) at |\d at |\d(?:d|th|nd|rd)? \d{1,4}, |\bSOAH (?:[Dd]ocket |DOCKET )?N[Oo0]\.? ?|\bsoAH NO\. ?)$', re.S)
 OTHER = re.compile(r'(?:\bNos?\.? ?|\b(?:[Dd]ocket|[Cc]ontract|[Cc]ase|[Aa]ccount|[Cc]laim|RFP|[Pp]ermit|[Pp]roject|[Ll]oan|[Pp]arcel|[Pp]olicy|[Oo]rder|[Rr]eport|[Tt]el\w*|[Pp]hone|[Ff]ax)\.?(?: [Nn]umbers?| [Nn]os?\.?|:)? ?#?|\b[Ss]erial [Nn]umber |\bapplication \()$')
@@ -33,11 +36,12 @@ def mask(s):
         return m[0] if NONE.search(re.sub(r'\D', '', m[0])) or m[0][:3] in kin or other(m) else OUT
 
     def named(m):
-        return m[0] if NONE.search(re.sub(r'\D', '', m[2])) else m[1] + OUT
+        return m[0] if NONE.search(re.sub(r'\W|_', '', m[2])) else m[1] + OUT
     for _ in range(9):       # a list after one "Social Security numbers"
         new = NAMED.sub(named, s)
         if new == s:
             break
         s = new
+    s = BROKEN.sub(lambda m: m[1] + OUT if sum(c.isdigit() for c in m[2]) >= 7 and not NONE.search(re.sub(r'\W|_', '', m[2])) else m[0], s)
     kin = {m[0][:3] for m in FORM.finditer(s) if other(m)}       # contracts of one office begin alike, and a list names them once
     return FORM.sub(form, s)
