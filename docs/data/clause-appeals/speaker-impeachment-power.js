@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["speaker-impeachment-power"]={"id":"speaker-impeachment-power","key":"a1s2c5","n":1,"rows":[["ca3",2010,176375,"Pa Prison Society v. Cortes","2010-10-01","622 F.3d 215",3]]};

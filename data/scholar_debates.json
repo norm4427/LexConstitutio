@@ -1,6 +1,6 @@
 {
- "about": "Where scholars disagree (#/debates). Hand-picked questions with the answers named articles give. Written by Claude (Duet, Dec 28 2026) from the articles’ own text; every \"t\" is checked word for word by scripts/build_scholar_debates.py. \"p\" is the paragraph in site-data/article-text/t/<id>.js; \"ev\" lists the paragraphs each summary rests on, for reviewers.",
- "updated": "2026-12-28",
+ "about": "Where scholars disagree (#/debates). Hand-picked questions with the answers named articles give. Written by Claude (Duet, Dec 28 2026; second set and four corrected answers Dec 30 2026) from the articles’ own text; every \"t\" is checked word for word by scripts/build_scholar_debates.py. \"p\" is the paragraph in site-data/article-text/t/<id>.js; \"ev\" lists the paragraphs each summary rests on, for reviewers.",
+ "updated": "2026-12-30",
  "debates": [
   {
    "id": "originalism-and-living-constitutionalism",
@@ -423,12 +423,12 @@
      ]
     },
     {
-     "t": "History doesn’t settle it for the Court",
-     "s": "Marbury backed away from judicial supremacy.",
+     "t": "The history runs against it, and the question is still open",
+     "s": "Marbury backed away from judicial supremacy, and the Court lost the biggest fights over it.",
      "works": [
       {
        "a": "concomm-11245",
-       "s": "Kramer argues as a historian. Federalists claimed the last word for the courts in the 1790s, voters turned that claim down, and Marshall avoided it in Marbury. Who should have the last word today is left open.",
+       "s": "Kramer argues as a historian. Federalists claimed the last word for the courts in the 1790s, voters turned that claim down, and Marshall gave it up in Marbury. When the dispute came to a head later, as in 1857 and 1937, the public’s claim to the last word won. Whether Americans would still insist on that is left open.",
        "q": [
         {
          "p": 148,
@@ -847,7 +847,7 @@
      ]
     },
     {
-     "t": "Both a personal right and a right to militias, under broad state control",
+     "t": "Both a personal right and a right to militias, open to state regulation",
      "s": "States could decide who counted among “the people”.",
      "works": [
       {
@@ -864,7 +864,7 @@
          "lead": "On what was expected of state governments:"
         }
        ],
-       "grants": "Shalhope says the earlier view was much too modern.",
+       "grants": "Shalhope says the earlier view was much too modern, but denies that citizens held their arms “in trust for the state”.",
        "ans": [
         {
          "a": "concomm-10763",
@@ -1055,16 +1055,21 @@
      ]
     },
     {
-     "t": "It depends on the kind of legitimacy, and on the country",
-     "s": "There is something to lose on both sides.",
+     "t": "Narrow bans can be legitimate, even at some cost to democracy",
+     "s": "Free and equal people could accept them, and antidiscrimination laws still bind.",
      "works": [
       {
        "a": "concomm-10993",
-       "s": "Brown accepts that hate speech laws may cost later laws some democratic legitimacy. But narrow bans may also be part of a system that free and equal people could all accept, and antidiscrimination laws justified in that way remain legitimate.",
+       "s": "Brown accepts that hate speech laws may cost later laws some democratic legitimacy, but suggests that political legitimacy comes first: whether free and equal people could all accept the system. Narrow bans can pass that test and may even be needed to pass it. Antidiscrimination laws pass it too, so people still have to obey them.",
        "q": [
         {
          "p": 23,
          "t": "It seems to me that free and equal people might reasonably look upon the adequate protection of their equal civic dignity, such as via group defamation laws (sensu stricto), as a precondition of any notional agreement to joining the political community."
+        },
+        {
+         "p": 25,
+         "t": "In brute terms, it means that the community is less politically legitimate than it could be.",
+         "lead": "On a community that keeps striking down narrow hate speech laws, if the argument is right:"
         }
        ],
        "ans": [
@@ -1075,14 +1080,26 @@
         }
        ],
        "ev": [
+        0,
         2,
+        9,
         11,
-        23
-       ]
-      },
+        17,
+        18,
+        23,
+        25
+       ],
+       "grants": "Brown defends only narrow laws, not every law on hateful expression, and says that neither rejecting nor defending such laws all together can be justified."
+      }
+     ]
+    },
+    {
+     "t": "It depends on the country",
+     "s": "Banning hate speech always does some damage. Allowing it can do damage too.",
+     "works": [
       {
        "a": "concomm-11490",
-       "s": "Post writes only about whether people in fact accept their government as legitimate, not about any duty to obey. Banning hate speech can weaken that acceptance, and so can allowing it.",
+       "s": "Post writes only about whether people in fact accept their government as legitimate, not about any duty to obey. On that measure a ban always does some damage, because the people it silences may come to distrust the system. Allowing hate speech does damage too, unless the groups it targets still feel safe and included.",
        "q": [
         {
          "p": 15,
@@ -1109,8 +1126,10 @@
         0,
         4,
         12,
+        13,
         15
-       ]
+       ],
+       "grants": "Post says no one doubts that hate speech causes many kinds of harm."
       }
      ]
     }
@@ -1317,6 +1336,718 @@
         6,
         29,
         56
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "twenty-seventh-amendment",
+   "q": "Is the Twenty-Seventh Amendment really part of the Constitution?",
+   "doctrines": [
+    "political-question",
+    "interpretation"
+   ],
+   "cases": [
+    "scdb/1920-099",
+    "1900-1940/307us433"
+   ],
+   "since": [],
+   "intro": "In 1789 Congress sent the states an amendment to stop its members from raising their own pay before the next election. Only six states ratified it at first. A campaign in the 1980s revived it, and in 1992 the national archivist certified it and both houses of Congress agreed.",
+   "crux": "The dispute is over whether a proposed amendment can expire. Article V sets no deadline. In Dillon v. Gloss (1921) the Supreme Court said that ratification must come within a reasonable time, and in Coleman v. Miller (1939) it left the question of lapsed time to Congress. The authors also differ on who gets to say.",
+   "chosen": "Three short pieces from one journal. Levinson answers Van Alstyne; Denning and Vile write mainly about reviving the Equal Rights Amendment. Laurence Tribe and the Justice Department argued that the amendment is valid. Levinson describes their arguments, but they were not read for this page, so nobody here makes the full case for it.",
+   "related": [],
+   "pos": [
+    {
+     "t": "Doubtful: it was ratified far too late",
+     "s": "The Supreme Court had said that ratifications must come close together in time.",
+     "works": [
+      {
+       "a": "concomm-11390",
+       "s": "Van Alstyne relies on Dillon v. Gloss, where a unanimous Court said that states must ratify within a reasonable time and treated this very proposal as one that had lapsed. In 1992 Congress declared the amendment valid without holding hearings. So Van Alstyne’s casebook prints it with an asterisk.",
+       "q": [
+        {
+         "p": 37,
+         "t": "It rejected the idea as being inconsistent with any sensible understanding of the Article V extraordinary consensus.",
+         "lead": "On how the Court saw an amendment that gathers ratifications over centuries:"
+        },
+        {
+         "p": 38,
+         "t": "In the Court's own one recorded opinion, the answer is \"No.\"",
+         "lead": "On whether a proposal from 1789 could still be ratified:"
+        }
+       ],
+       "grants": "Van Alstyne supposes that there is now a Twenty-Seventh Amendment, since Congress has said so.",
+       "ev": [
+        1,
+        23,
+        28,
+        34,
+        36,
+        37,
+        38
+       ]
+      }
+     ]
+    },
+    {
+     "t": "There is no agreed answer, so scholars have to choose",
+     "s": "How they print and teach it may decide whether it counts.",
+     "works": [
+      {
+       "a": "concomm-10723",
+       "s": "Levinson goes through who might decide: the Court, Congress, the archivist or the Justice Department’s lawyers. No court had ruled on whether the amendment was valid, so editors of casebooks had to print it, leave it out or mark it with an asterisk. That choice, Levinson argues, helps make the Constitution.",
+       "q": [
+        {
+         "p": 65,
+         "t": "there is, at least at this time, no consensually-agreed-upon, positivistic \"given\" that allows us to say that we are simply engaging in description when granting the amendment the status of \"law.\""
+        },
+        {
+         "p": 66,
+         "t": "Whether it will become an unquestioned part of the Constitution may well depend on our own willingness to observe (and then teach) it as such.",
+         "lead": "On law professors:"
+        }
+       ],
+       "ans": [
+        {
+         "a": "concomm-11390",
+         "p": 53,
+         "t": "It is worth noting that Van Alstyne's dismay about Congress's performance presupposes that it had a constitutional role to perform at all."
+        }
+       ],
+       "ev": [
+        21,
+        37,
+        44,
+        48,
+        49,
+        53,
+        63,
+        65,
+        66
+       ]
+      }
+     ]
+    },
+    {
+     "t": "On paper yes, but with less force than the others",
+     "s": "Courts and Congress have treated it as something less than a full amendment.",
+     "works": [
+      {
+       "a": "concomm-11040",
+       "s": "Denning and Vile call the ratification irregular, and warn supporters of the Equal Rights Amendment not to copy it. They find fault with both ways of reading Article V: under fixed rules a proposal never dies, and Congress approved this one too fast to be a careful judge. The first courts asked to apply the amendment let automatic pay raises for Congress stand.",
+       "q": [
+        {
+         "p": 25,
+         "t": "Under the \"rules\" of Article V, Congress did the correct thing by certifying the amendment, since it contained no time limit on its ratification and the requisite number of states ratified it."
+        },
+        {
+         "p": 32,
+         "t": "No doubt in part because of the Amendment's suspect pedigree, the courts and most members of Congress have tended to treat the Twenty-Seventh as a \"demi-amendment,\" lacking the full authority of the twenty-six that preceded it."
+        }
+       ],
+       "grants": "Denning and Vile say that this amendment, unlike the Equal Rights Amendment, had no deadline and grew more popular with age.",
+       "ev": [
+        8,
+        13,
+        14,
+        22,
+        25,
+        26,
+        32,
+        36,
+        48
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "free-speech-thinkers-or-democracy",
+   "q": "Should free speech law be built around the thinking mind, or around democratic debate?",
+   "doctrines": [
+    "free-speech"
+   ],
+   "cases": [
+    "1940-1955/319us624"
+   ],
+   "since": [],
+   "intro": "Seana Shiffrin argued in 2011 that freedom of speech protects people as thinkers, who need to speak and to hear others in order to develop and know their own minds. Several scholars commented in the same symposium, and Shiffrin replied. Three of the comments are read here.",
+   "crux": "Nobody here denies that speech matters to the mind. They split on what a theory of free speech is for. Weinstein judges one by the rules that courts would make from it; Shiffrin says that courts getting a theory wrong doesn’t make it wrong. Scanlon and Williams question the starting point: a single interest, or a single person.",
+   "chosen": "One 2011 symposium. The site does not hold the text of Shiffrin’s main article, A Thinker-Based Approach to Freedom of Speech, so Shiffrin’s view is taken from the reply. The symposium’s other half, on Edwin Baker’s theory, was not read for this page. Steven Shiffrin, listed below, is a different author.",
+   "related": [
+    "concomm-11284",
+    "concomm-11264",
+    "concomm-10687",
+    "concomm-11457"
+   ],
+   "pos": [
+    {
+     "t": "The thinking mind",
+     "s": "A legitimate state must protect the conditions that free thought needs.",
+     "works": [
+      {
+       "a": "concomm-10972",
+       "s": "Shiffrin argues that a democracy depends on citizens who can think and judge for themselves, and has to treat them that way. So it must protect what they need to think freely, and freedom of speech is essential to that. If courts might water down so broad a right, the answer is better explanation, not a smaller theory.",
+       "q": [
+        {
+         "p": 2,
+         "t": "the state cannot retain its legitimacy while undermining the conditions necessary for the development and exercise of each member’s capacities for free thought."
+        },
+        {
+         "p": 17,
+         "t": "There is something quite strange about criticizing the content of a theory on the ground that it will be misunderstood, defied, or ignored in a particular institutional context or by particular institutional actors."
+        }
+       ],
+       "grants": "Shiffrin says that the predictions about courts may be accurate, and that this is not the only theory of free speech that should count.",
+       "ans": [
+        {
+         "a": "concomm-10630",
+         "p": 34,
+         "t": "Jim raises two concerns that roughly amount to worries about over-inclusivity"
+        },
+        {
+         "a": "concomm-10389",
+         "p": 2,
+         "t": "Let me start with Tim’s question about the relationship between freedom of speech and freedom of thought."
+        },
+        {
+         "a": "concomm-10877",
+         "p": 18,
+         "t": "I am in large agreement with Susan, as she herself suggests."
+        }
+       ],
+       "ev": [
+        0,
+        2,
+        17,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Democratic debate first, with looser protection for the rest",
+     "s": "If everything got the strongest protection, political dissent would end up with less.",
+     "works": [
+      {
+       "a": "concomm-10630",
+       "s": "Weinstein admires Shiffrin’s theory but doubts that it would work in court. If research on a deadly toxin or crude advances to strangers had the same strong protection as political speech, judges would make exceptions for the harm they do. The same exceptions could then be used against protesters.",
+       "q": [
+        {
+         "p": 25,
+         "t": "A much better theory is one that reserves the most rigorous protection for the speech by which individuals participate in the democratic process, while at the same time providing meaningful but more flexible protection for other important free speech values, including important autonomy interests."
+        },
+        {
+         "p": 4,
+         "t": "her theory would, if ever put into practice, dilute the rigorous protection that current doctrine provides political dissent."
+        }
+       ],
+       "grants": "Weinstein calls Shiffrin’s account of these interests coherent and appealing, and says that the First Amendment should protect them and mostly does.",
+       "ans": [
+        {
+         "a": "concomm-10972",
+         "p": 20,
+         "t": "Significantly, Seana does not disagree with my prediction that courts applying her theory might not protect this"
+        }
+       ],
+       "ev": [
+        2,
+        4,
+        12,
+        13,
+        15,
+        17,
+        23,
+        25
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Many different interests, not one",
+     "s": "Speakers, listeners and bystanders have reasons that change with the subject.",
+     "works": [
+      {
+       "a": "concomm-10389",
+       "s": "Scanlon finds the thinking mind too general a starting point. People have different reasons to want political speech, religious debate or other expression protected, and those reasons differ in weight. A theory also has to ask which kinds of speech governments are likely to overregulate. Shiffrin’s argument may fit freedom of thought better than freedom of speech.",
+       "q": [
+        {
+         "p": 11,
+         "t": "An account of freedom of expression needs rather to be based on the diverse reasons we have, as potential speakers, audiences, and bystanders to want ourselves to have access to means of expression or want others to have such access."
+        },
+        {
+         "p": 16,
+         "t": "The fact that all of these forms of speech involve the externalization of the contents on one’s mind is too general to be a helpful guide."
+        }
+       ],
+       "grants": "Scanlon finds the breadth of Shiffrin’s account appealing, and is not certain where the limits of free speech should fall.",
+       "ev": [
+        6,
+        7,
+        11,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "t": "The systems people speak in, not only each speaker",
+     "s": "People learn to think and speak for themselves through others.",
+     "works": [
+      {
+       "a": "concomm-10877",
+       "s": "Williams agrees that autonomy is a central value, but sees it as a process: people build it by telling their own stories, with and through others. So the law should ask whether schools, media, campaigns and public funding let people do that. Some regulation of those systems could be allowed even at a cost to some speech.",
+       "q": [
+        {
+         "p": 30,
+         "t": "The protection for freedom of speech should be understood as protection for the health and good functioning of such systems rather than only as protection for individual rights."
+        },
+        {
+         "p": 22,
+         "t": "In other words, the question in any given case is not whether such persons are currently autonomous enough to demand rights, but how to structure their rights so as to facilitate their autonomy."
+        }
+       ],
+       "grants": "Williams agrees with Shiffrin and Baker that autonomy is an important basis for the First Amendment.",
+       "ev": [
+        14,
+        22,
+        24,
+        26,
+        30,
+        31,
+        35
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what-makes-the-constitution-republican",
+   "q": "What makes the Constitution a “republican” one?",
+   "doctrines": [
+    "interpretation",
+    "judicial-review"
+   ],
+   "cases": [],
+   "since": [],
+   "intro": "In Our Republican Constitution (2016) Randy Barnett argued that the Constitution rests on the sovereignty of each person and not of the majority, and called that view republican. At a symposium on the book, others said the word stands for more than that.",
+   "crux": "The split is over what freedom in a republic requires. For Barnett it is mainly limits on government that protect each person’s rights. Balkin and Solum both say that people can be unfree without being interfered with, if someone else has power over them. Balkin adds a duty to serve the public good, and Solum adds good character.",
+   "chosen": "Three articles from one symposium on Barnett’s book, which was not read for this page. The text of a fourth, by Sanford Levinson, is not held by this site. Three others from the symposium are read for the question on economic laws.",
+   "related": [
+    "concomm-10514"
+   ],
+   "pos": [
+    {
+     "t": "Limits that protect each person from the majority",
+     "s": "Legislators and judges alike are servants of the people, one by one.",
+     "works": [
+      {
+       "a": "concomm-11249",
+       "s": "Barnett answers the symposium. A majority’s vote does not make a law legitimate by itself, because each person’s consent can only be presumed, and nobody would be presumed to consent to everything. Elections are a check on those in power. Judges are another, and should hold laws to those limits.",
+       "q": [
+        {
+         "p": 31,
+         "t": "democratic majoritarianism is not the answer to the problem of constitutional legitimacy, but the problem that a republican constitution is needed to solve."
+        },
+        {
+         "p": 75,
+         "t": "For adherents to the Republican Constitution, elections serve as a vital check on the power of the servants of the people by their masters."
+        }
+       ],
+       "grants": "Barnett says that this is not an originalist book, and does not claim to give the full meaning of republicanism.",
+       "ans": [
+        {
+         "a": "concomm-10489",
+         "p": 19,
+         "t": "Balkin suggests mine does, primarily due to sins of omission rather than commission, but by sinning nonetheless. As might be expected, I disagree."
+        },
+        {
+         "a": "concomm-11136",
+         "p": 78,
+         "t": "In his rich essay, Solum defends the following propositions."
+        }
+       ],
+       "ev": [
+        10,
+        17,
+        19,
+        31,
+        75,
+        80
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Freedom from domination, and a government that serves the public good",
+     "s": "Barnett’s version is closer to classical liberalism than to republicanism.",
+     "works": [
+      {
+       "a": "concomm-10489",
+       "s": "Balkin says that Barnett has put the word “republican” on a different tradition. Historical republicanism opposed aristocracy and corruption, asked officials to serve the public good, and wanted government to answer to the people. Balkin thinks it speaks to present fears of oligarchy, and would keep the best of both traditions.",
+       "q": [
+        {
+         "p": 8,
+         "t": "by emphasizing the classical liberal tradition to the exclusion of the historical republican tradition, he has given us an impoverished account of American constitutionalism."
+        },
+        {
+         "p": 52,
+         "t": "We cannot simply leave republicanism on the cutting room floor."
+        }
+       ],
+       "grants": "Balkin accepts that the founders believed in natural rights and worried about too much democracy, and that historical republicanism had its own faults, such as complacency about slavery.",
+       "ev": [
+        0,
+        4,
+        8,
+        38,
+        42,
+        44,
+        52,
+        53
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Rights, plus citizens and officials of good character",
+     "s": "Rights alone don’t keep people from being ruled by others.",
+     "works": [
+      {
+       "a": "concomm-11136",
+       "s": "Solum sketches a theory meant to add to Barnett’s. Freedom means not being subject to someone else’s arbitrary power, and limits on government are not enough to secure it. A people that governs itself also needs virtues such as practical wisdom and justice, so helping people acquire them should be an aim of the law.",
+       "q": [
+        {
+         "p": 50,
+         "t": "republican liberty requires rights plus virtuous citizens and officials."
+        },
+        {
+         "p": 45,
+         "t": "The virtues are the end of a republican constitution: the aim of legislation should be to promote human flourishing, and that requires the acquisition, maintenance, and exercise of the virtues."
+        }
+       ],
+       "grants": "Solum calls this a sketch and not a full theory, and defends Barnett’s choice of the word “republican”.",
+       "ans": [
+        {
+         "a": "concomm-10489",
+         "p": 6,
+         "t": "arguing that Barnett’s view is “natural rights liberalism”"
+        }
+       ],
+       "ev": [
+        5,
+        9,
+        11,
+        13,
+        45,
+        47,
+        49,
+        50
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "courts-and-economic-laws",
+   "q": "Should courts look harder at whether ordinary economic laws make sense?",
+   "doctrines": [
+    "economic-liberty",
+    "rational-basis-bite",
+    "judicial-review"
+   ],
+   "cases": [
+    "1940-1955/348us483",
+    "1900-1940/304us144",
+    "1900-1940/198us45"
+   ],
+   "since": [],
+   "intro": "Courts uphold most economic laws if a legislature could have had some rational purpose, whether or not it was the real one. In Our Republican Constitution (2016) Randy Barnett asked for a more realistic look. Three others at a symposium on the book gave different reasons to doubt it, and Barnett replied.",
+   "crux": "Barnett and Barrett agree that a faction can capture a legislature. They split on which mistake is worse: to leave such a law standing, or to strike down one that voters were entitled to have. Mazzone doubts that a court making rules for the whole country would do the job, and Campbell doubts that the founders gave it to judges.",
+   "chosen": "Four articles from one symposium on Barnett’s book, which was not read for this page. The same reply by Barnett is read for the question on what makes the Constitution republican.",
+   "related": [
+    "concomm-10514"
+   ],
+   "pos": [
+    {
+     "t": "Yes: ask for the real purpose, and check that the law fits it",
+     "s": "It is what judges already do for the rights they call fundamental.",
+     "works": [
+      {
+       "a": "concomm-11249",
+       "s": "Barnett would have legislatures say what proper purpose a law serves, and have courts ask whether the law is an irrational or arbitrary way to reach it. Judges already ask that when some rights are at stake, and Barnett sees no good reason to choose among rights. Most laws, Barnett says, would pass.",
+       "q": [
+        {
+         "p": 39,
+         "t": "courts should require that legislatures commit themselves to a proper end they claim to be achieving"
+        },
+        {
+         "p": 69,
+         "t": "At its core, it merely requires that legislatures exercise their powers in good faith and with a modicum of care.",
+         "lead": "On the proposal:"
+        }
+       ],
+       "grants": "Barnett accepts Barrett’s point that a legislature has no single motive for a court to find, and says that the book should have been more precise.",
+       "ans": [
+        {
+         "a": "concomm-10731",
+         "p": 41,
+         "t": "Those who, like Barrett, question placing one’s “faith in courts” need to explain why judges get to choose some rights as “fundamental” and some classifications as “suspect” but not others."
+        },
+        {
+         "a": "concomm-11020",
+         "p": 31,
+         "t": "Jason Mazzone’s principal objection to this proposal is"
+        },
+        {
+         "a": "concomm-11282",
+         "p": 7,
+         "t": "more contestable, or at least in flux, at the founding than Campbell’s unqualified conclusion seems to assert."
+        }
+       ],
+       "ev": [
+        33,
+        38,
+        39,
+        41,
+        69
+       ]
+      }
+     ]
+    },
+    {
+     "t": "No: judges’ mistakes are harder to undo than legislatures’",
+     "s": "Laws are compromises, and a compromise isn’t irrational.",
+     "works": [
+      {
+       "a": "concomm-10731",
+       "s": "Barrett argues that a legislature has many members with different motives, and that its laws are compromises that rarely fit one purpose neatly. When the Supreme Court wrongly strikes one down, the whole country is bound and the error is very hard to correct. A bad law can be repealed, and a state’s law affects only that state.",
+       "q": [
+        {
+         "p": 25,
+         "t": "In sum, the Court’s current approach, which accepts hypothetical purposes and demands only minimal rationality, accounts for the normal functioning of the legislative process."
+        },
+        {
+         "p": 37,
+         "t": "Deferential judicial review of run-of-the-mill legislation is consistent with the reality that the harm inflicted by the Supreme Court’s erroneous interference in the democratic process is harder to remedy than the harm inflicted by an ill-advised statute."
+        }
+       ],
+       "grants": "Barrett agrees that courts have sometimes accepted reasons that are hard to believe, as when only licensed funeral directors could sell caskets.",
+       "ev": [
+        19,
+        21,
+        23,
+        25,
+        34,
+        37
+       ],
+       "note": "Barrett was a law professor when this was published, and has been a Supreme Court justice since 2020."
+      }
+     ]
+    },
+    {
+     "t": "It won’t work while one court decides for the whole country",
+     "s": "A court whose rules apply everywhere tends to keep rights small.",
+     "works": [
+      {
+       "a": "concomm-11020",
+       "s": "Mazzone argues that Barnett’s plan doesn’t suit a system with one supreme court at the top. A court that makes rules for every state has to think about their effect everywhere, so it is cautious. Rights might grow if state courts were free to go further than the Supreme Court, an idea Mazzone finds in opinions by Justices Stevens and Sotomayor.",
+       "q": [
+        {
+         "p": 14,
+         "t": "The Supreme Court, then, responsible for setting rules for the entire system, is predisposed to going small rather than big."
+        },
+        {
+         "p": 18,
+         "t": "But a consolidated system of judicial authority—in which once a decision is reached it applies everywhere—does not easily facilitate a challenge by and ruling tailored to the single rights-bearing citizen."
+        }
+       ],
+       "grants": "Mazzone says that some success is possible with existing tools, but that rights as broad as Barnett wants would likely need the courts to be restructured.",
+       "ev": [
+        2,
+        10,
+        14,
+        17,
+        18,
+        45,
+        58,
+        60
+       ]
+      }
+     ]
+    },
+    {
+     "t": "The founders left natural rights mostly to legislatures",
+     "s": "Calling something a natural right didn’t mean that judges would enforce it.",
+     "works": [
+      {
+       "a": "concomm-11282",
+       "s": "Campbell describes how the political leaders of the founding era talked about natural rights. Most of them, property included, could be regulated for the public good by the people’s representatives. That way of thinking called for judges to defer to legislatures, and for good government more than for less of it.",
+       "q": [
+        {
+         "p": 57,
+         "t": "Most retained natural rights were therefore individual rights that could be collectively defined and controlled by legislatures, with virtually no room for judicial oversight."
+        },
+        {
+         "p": 4,
+         "t": "In short, natural rights called for good government, not necessarily less government."
+        }
+       ],
+       "grants": "Campbell doesn’t claim that everyone at the founding thought this way or that courts should follow it today, and says that other rights, such as jury trial, could be defended in court.",
+       "ev": [
+        2,
+        3,
+        4,
+        28,
+        30,
+        57
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "federal-courts-principle-or-politics",
+   "q": "Are the Supreme Court’s rulings on federal court power driven by principle or by politics?",
+   "doctrines": [
+    "federal-jurisdiction",
+    "younger-abstention",
+    "adequate-state-grounds"
+   ],
+   "cases": [
+    "1970/2",
+    "1982/82-256"
+   ],
+   "since": [],
+   "intro": "Many rulings decide whether a claim against a state is heard by a federal court or a state one. The Court widened access to federal court in the 1960s and then narrowed it. Michael Wells and Richard Fallon argued for years about why, and about how the subject should be taught.",
+   "crux": "Both see conflict in the rulings, and both think that judges’ views about rights play some part. They split on how large a part, and on what to do about it. Wells wants scholars to explain what really moves the judges. Fallon wants them to work out which legal arguments are good ones, and thinks judges are bound to give them.",
+   "chosen": "Two authors answering each other in one journal, Wells in 1989, 1995 and 1997 and Fallon in 1995. Fallon’s articles of 1988 and 1994, which began each round, appeared elsewhere and were not read for this page. A 1995 review by Barry Friedman that calls the whole debate dated was read and left out, because it answers a different question.",
+   "related": [],
+   "pos": [
+    {
+     "t": "More politics than the Court admits",
+     "s": "Talk of federalism often covers a view about which side should win.",
+     "works": [
+      {
+       "a": "concomm-10597",
+       "s": "Wells answers Fallon’s 1988 article, which traced the rulings to two rival pictures of the federal system. Federal courts have been friendlier to claims of individual rights, Wells says, so justices who favor those rights open the federal courts and justices who favor the states close them. Where the two explanations part, politics fits the cases better.",
+       "q": [
+        {
+         "p": 5,
+         "t": "The primary reason the Warren Court broadened federal jurisdiction for civil rights plaintiffs and habeas corpus petitioners was to enhance their chances of winning lawsuits."
+        },
+        {
+         "p": 75,
+         "t": "This happens often enough to justify the assertion that naked politics explains most of the law of judicial federalism.",
+         "lead": "On judges who use rules about courts to reach the results they want:"
+        }
+       ],
+       "grants": "Wells says that history and principle do restrain judges somewhat, and names votes that don’t fit this account.",
+       "ev": [
+        0,
+        5,
+        36,
+        40,
+        55,
+        64,
+        75
+       ]
+      },
+      {
+       "a": "concomm-10634",
+       "s": "Wells turns to the usual way of teaching the subject, which comes from Henry Hart and Herbert Wechsler’s 1953 casebook. It takes for granted that neutral concerns, such as respect for state courts and consistent rules, should decide these cases. Wells says that this has to be argued for, and that it will be a strong argument in some cases and a weak one in others.",
+       "q": [
+        {
+         "p": 114,
+         "t": "It is wrong to treat coherence or any other proposition of legal theory as though it were immutable and absolute across every doctrinal context."
+        }
+       ],
+       "grants": "Wells says that the Court’s practice of putting other goals first doesn’t show that the Court is right to do so.",
+       "ev": [
+        0,
+        7,
+        47,
+        49,
+        70,
+        80,
+        114
+       ]
+      },
+      {
+       "a": "concomm-10654",
+       "s": "Two years later Wells makes the point about the casebook’s fourth edition, which Fallon helped edit. Students should see the political interests behind the rulings as well as the reasons the Court gives, and should have to decide which ought to count.",
+       "q": [
+        {
+         "p": 113,
+         "t": "The influence of substance resembles a gravitational force that, while invisible to the eye, pulls in one direction or another without necessarily controlling the outcome of a given dispute.",
+         "lead": "By “substance” Wells means which side the judges want to win:"
+        },
+        {
+         "p": 205,
+         "t": "Students benefit from learning not only the conventions of argument but also the real forces that lie behind the Court's pieties."
+        }
+       ],
+       "grants": "Wells says that politics doesn’t decide every case, and that each ruling taken alone could be defended on neutral grounds.",
+       "ans": [
+        {
+         "a": "concomm-10855",
+         "p": 148,
+         "t": "As I argue in the paragraphs below, Fallon is mistaken if he thinks that naked substance can be reconciled with Hart & Wechsler."
+        }
+       ],
+       "ev": [
+        12,
+        68,
+        107,
+        113,
+        191,
+        205
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Views on rights matter, but so do the legal reasons",
+     "s": "A judge has to tie each decision to principles, even if the ideal isn’t always met.",
+     "works": [
+      {
+       "a": "concomm-10855",
+       "s": "Fallon says that Wells misreads the usual approach. It never shut out concern for rights; it asks for rules that make sense across many cases. Its main job is to show what counts as a good legal argument, not to predict who wins. Judges freed from giving principled reasons would treat the losing side unfairly.",
+       "q": [
+        {
+         "p": 63,
+         "t": "the paradigm's principal function is not to predict outcomes, but to suggest, invoke, and elucidate some of the norms that help to constitute legal argument about Federal Courts issues in a legal culture in which argument and disagreement are characteristic phenomena."
+        },
+        {
+         "p": 35,
+         "t": "But what Wells calls \"substance\" is clearly a part of the mix."
+        }
+       ],
+       "grants": "Fallon agrees that in some important cases a wish to reach a particular result seems to have been crucial, and names Michigan v. Long.",
+       "ans": [
+        {
+         "a": "concomm-10634",
+         "p": 0,
+         "t": "In a recent article, Professor Michael Wells attacks what I had characterized as \"the Hart and Wechsler paradigm\" for analysis of Federal Courts issues."
+        }
+       ],
+       "ev": [
+        27,
+        35,
+        41,
+        63,
+        65,
+        70,
+        71,
+        75,
+        90,
+        104
        ]
       }
      ]
