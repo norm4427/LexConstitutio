@@ -287,13 +287,13 @@
   {
    "name": "site/points",
    "what": "Files served from storage: points",
-   "files": 2642,
+   "files": 2641,
    "address": "https://opinions.lexconstitutio.com/site/points/"
   },
   {
    "name": "site/points-cir",
    "what": "Files served from storage: points-cir",
-   "files": 6372,
+   "files": 6368,
    "address": "https://opinions.lexconstitutio.com/site/points-cir/"
   },
   {
@@ -311,7 +311,7 @@
   {
    "name": "site/state-const",
    "what": "Files served from storage: state-const",
-   "files": 7910,
+   "files": 7909,
    "address": "https://opinions.lexconstitutio.com/site/state-const/"
   },
   {
@@ -335,7 +335,7 @@
   {
    "name": "site/sts",
    "what": "Files served from storage: sts",
-   "files": 1923,
+   "files": 1919,
    "address": "https://opinions.lexconstitutio.com/site/sts/"
   }
  ]

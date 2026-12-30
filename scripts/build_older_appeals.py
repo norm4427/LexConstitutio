@@ -137,7 +137,7 @@ def main():
     by, _rows = collections.defaultdict(set), collections.defaultdict(list)
     for to, b, score, text in B.table('paren'):
         a, b = head.get(op.get(to)), op.get(b)
-        if a and b and head.get(b) != a:
+        if a and b and b not in B.IDS and head.get(b) != a:
             by[a].add(b)
             if B.OPENS.match(text):
                 _rows[a].append((text, b, float(score or 0)))
