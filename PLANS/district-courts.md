@@ -98,6 +98,6 @@ check the upload count before adding one, and add one court at a time.
 
 ## Left
 
-- Other districts, not chosen yet. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
+- Other districts, not chosen yet. `COURTS`, `CFG`, `DIST` in `docs/app-circuits.js` and the page's court list are the places to change; the appeals step reads the circuit's own records.
 - `docs/data/sc-lower.js` gives Halperin v. Kissinger as the decision below Nixon v. Fitzgerald: an error carried over from the Supreme Court Database.
 - Later history is found only in the D.C. Circuit, and many unpublished judgments give no reasons and no case number.

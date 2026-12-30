@@ -40,4 +40,7 @@ for (const f of fs.readdirSync(path.join(root, 'site-data/district')).filter(f =
 }
 assert.ok(Object.keys(T).length >= 100);
 assert.deepEqual(Object.keys(T).filter(id => !back.has(id)), []);
+// the Supreme Court pages name each court by its own abbreviation
+const circuits = fs.readFileSync(path.join(root, 'docs/app-circuits.js'), 'utf8'), courts = read('docs/data/district-courts.js').DISTRICT_COURTS.courts;
+for (const [k, c] of Object.entries(courts)) assert.ok(circuits.includes(`${k}: '${c.bb}'`), k);
 console.log('ok');
