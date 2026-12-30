@@ -140,13 +140,16 @@ def participation_hits(cid, text, votes):
     from case_lookup import sentences
     r = votes['c'].get(cid)
     sides = [[votes['j'][i][0] for i, k in side] for side in r[2:4]] if r else [[], []]
-    for m in re.finditer(r'\btook(?:\s+|-\s*)no(?:\s+|-\s*)part\b', text, re.I):
+    for m in re.finditer(r'\btook[\s‐‑-]+no[\s‐‑-]+part\b', text, re.I):
         # Remmer, 350 U.S. 382: "Mr. Chief Justice Warren and Mr. Justice Harlan".
         # Keep titles and initials together, but exclude names from the preceding sentence.
         context = text[max(0, m.start() - 200):m.start()]
-        boundary = (sentences(re.sub(r'\bMR\.', 'Mr.', context)) or [''])[-1]
+        # OCR reads the second "Mr." as "Me." in 352 U.S. 59. Normalize only
+        # to locate the sentence boundary, preserving the original passage.
+        normalized = re.sub(r'\bM[re]\.(?=\s+(?:Chief\s+)?Justice\b)', 'Mr.', context, flags=re.I)
+        boundary = (sentences(normalized) or [''])[-1]
         before = context.rstrip()[-len(boundary):] if boundary else ''
-        letters = re.sub('[^a-z ]', '', fold(before).lower().replace('-', ''))
+        letters = re.sub('[^a-z ]', '', fold(before).lower().replace(',', ' '))
         names = [n for side in sides for n in side if re.search(rf'\b{surname(n)}\b', letters)]
         yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1],
                    listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
@@ -185,6 +188,7 @@ def scan_batch(limit, start):
     import time
     import urllib.request
     import urllib.error
+    from http.client import IncompleteRead
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args):
@@ -219,7 +223,7 @@ def scan_batch(limit, start):
                         break
                     except urllib.error.HTTPError:
                         raise
-                    except (urllib.error.URLError, TimeoutError, ConnectionError):
+                    except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead):
                         if attempt:
                             raise
                 text = participation_text(raw, cid)
@@ -230,7 +234,7 @@ def scan_batch(limit, start):
                 fetched += 1
             else:
                 continue
-        except (OSError, ValueError, LookupError, TypeError) as exc:
+        except (OSError, ValueError, LookupError, TypeError, IncompleteRead) as exc:
             sys.exit(f'{cid}: stopped after {scanned} opinions: {exc}')
         scanned += 1
         for hit in participation_hits(cid, text, votes):

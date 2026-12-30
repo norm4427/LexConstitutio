@@ -85,6 +85,15 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(hit['listed_names'], [])
         self.assertTrue(hit['chief_mentioned'])
 
+    def test_ocr_titles_and_spacing_keep_both_names(self):
+        votes = {'j': [['Stanley Forman Reed'], ['William J. Brennan Jr.']],
+                 'c': {'1956/18': [1, 1, [[0, 1]], [[1, 3]]]}}
+        for phrase in ('Mr. Justice Reed and Me. Justice Brennan took no part',
+                       'REED,BRENNAN took no‑part', 'Reed and Brennan took no - part'):
+            hit, = vf.participation_hits('1956/18', 'Affirmed. ' + phrase, votes)
+            self.assertEqual(hit['listed_names'], ['Stanley Forman Reed', 'William J. Brennan Jr.'])
+            self.assertEqual(hit['passage'], phrase)
+
     def test_one_downloader_allows_offline_review_and_restart(self):
         with vf.downloader_lock(self.cache):
             with self.assertRaisesRegex(SystemExit, 'Cannot lock'):
@@ -98,6 +107,17 @@ class Nonparticipation(unittest.TestCase):
         self.fetch.side_effect = [TimeoutError(), io.BytesIO(opinion(IDS[0]))]
         self.assertIn('1/2 scanned', self.run_scan(1)[1])
         self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
+
+    def test_truncated_response_retries_once_without_caching_partial_data(self):
+        from http.client import IncompleteRead
+        self.fetch.side_effect = [IncompleteRead(b'a'), IncompleteRead(b'b')]
+        with self.assertRaisesRegex(SystemExit, '1991/1: stopped after 0 opinions: IncompleteRead'):
+            self.run_scan(2)
+        self.assertEqual(self.fetch.call_count, 2)
+        self.assertFalse(self.cache.exists())
+        self.fetch.side_effect = [IncompleteRead(b'a'), io.BytesIO(opinion(IDS[0]))]
+        self.assertIn('1/2 scanned', self.run_scan(1)[1])
+        self.assertEqual(self.sleep.call_count, 4)
 
     def test_stop_at_denial(self):
         self.fetch.side_effect = HTTPError(BASE, 403, 'Forbidden', {}, None)
