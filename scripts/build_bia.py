@@ -18,6 +18,8 @@ overruled"), so it doesn't include what the courts of appeals or the Supreme Cou
 import collections, gzip, hashlib, html, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
+from private_numbers import mask
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'agency', 'bia')
 OUT = os.path.join(ROOT, 'data', 'raw', 'agency', 'bia-out')
@@ -465,7 +467,10 @@ def upload(out=OUT, prefix='agency/bia/'):
     def put(path):
         key = prefix + os.path.relpath(path, out).replace(os.sep, '/')
         with open(path, 'rb') as f:
-            data = gzip.compress(f.read(), 9, mtime=0)
+            data = f.read()
+        if path.endswith('.json'):
+            data = mask(data.decode('utf-8')).encode()
+        data = gzip.compress(data, 9, mtime=0)
         if have.get(key) == hashlib.md5(data).hexdigest():
             return 0
         s3.put_object(Bucket='opinions', Key=key, Body=data, ContentEncoding='gzip', ContentType='application/json; charset=utf-8',

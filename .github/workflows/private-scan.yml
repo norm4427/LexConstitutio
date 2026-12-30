@@ -1,10 +1,12 @@
-# By hand: looks for Social Security numbers printed in the texts on R2 (scripts/private_scan.py). Nothing is changed. Log and
+# By hand: looks for Social Security numbers printed in the texts on R2 (scripts/private_scan.py).
+# With `fix` it puts back the files that private_numbers.py takes numbers out of. Log and
 # files of a run are public, so only counts are printed and the report is encrypted for the session that asked.
 name: Private number scan
 on:
   workflow_dispatch:
     inputs:
-      sets: {description: 'Folders of the bucket "opinions", as a JSON list', default: '["scotus/op","circuit/op","state/op","district/op","claims","military","trade","regs","agency","rest"]'}
+      sets: {description: 'Folders of the bucket "opinions" (or "statutes:folder"), as a JSON list', default: '["scotus/op","circuit/op","state/op","district/op","claims","military","trade","regs","agency","rest"]'}
+      fix: {description: 'Take the numbers out and put the changed files back', type: boolean, default: false}
 permissions:
   contents: read
 jobs:
@@ -34,14 +36,27 @@ jobs:
             rclone lsf r2:opinions --dirs-only; rclone lsf r2:opinions/search --dirs-only; rclone lsf r2:opinions/backup --dirs-only || true
             rclone copy r2:opinions /tmp/set --s3-no-head-object --transfers 64 --checkers 64 --fast-list -q --exclude '/{search,backup,adminlaw,regs,agency,claims,military,trade}/**' --exclude '/{scotus,circuit,state,district}/op/**' --exclude '*.{pdf,mp3}'
           else
-            rclone copy "r2:opinions/$SET" /tmp/set --s3-no-head-object --transfers 64 --checkers 64 --fast-list -q --exclude '*.{pdf,mp3}'
+            case "$SET" in statutes:*) REMOTE="r2:statutes/${SET#statutes:}";; *) REMOTE="r2:opinions/$SET";; esac
+            echo "REMOTE=$REMOTE" >> "$GITHUB_ENV"
+            rclone copy "$REMOTE" /tmp/set --s3-no-head-object --transfers 64 --checkers 64 --fast-list -q --exclude '*.{pdf,mp3}'
           fi
           df -h / | tail -1
+      - name: Fix
+        if: ${{ inputs.fix && matrix.set != 'rest' }}
+        run: |
+          python -u scripts/private_scan.py /tmp/set --fix /tmp/out
+          [ -d /tmp/out ] || exit 0
+          H="--s3-no-check-bucket --transfers 16 --ignore-times --retries 3 --header-upload Cache-Control:public,max-age=86400"
+          rclone copy /tmp/out "$REMOTE" --include '*.js' $H --header-upload 'Content-Encoding: gzip' --header-upload 'Content-Type: application/javascript; charset=utf-8' || true       # rclone reports 501 for files R2 has stored
+          rclone copy /tmp/out "$REMOTE" --include '*.json' $H --header-upload 'Content-Encoding: gzip' --header-upload 'Content-Type: application/json; charset=utf-8' || true
+          (cd /tmp/out && find . -type f | cut -c3-) > /tmp/changed.txt      # read back what is there now, so the scan below checks the store
+          (cd /tmp/set && xargs -d '\n' rm < /tmp/changed.txt)
+          rclone copy "$REMOTE" /tmp/set --files-from /tmp/changed.txt -q
       - name: Scan
         run: |
           python -u scripts/private_scan.py /tmp/set /tmp/report.json
           gzip -9 /tmp/report.json
           openssl cms -encrypt -binary -aes256 -outform DER -in /tmp/report.json.gz -out report.cms scripts/private_scan.pem
-          echo "NAME=scan-$(echo "$SET" | tr / -)" >> "$GITHUB_ENV"
+          echo "NAME=scan-$(echo "$SET" | tr /: --)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with: {name: '${{ env.NAME }}', path: report.cms, retention-days: 3}
