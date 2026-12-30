@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["nynd-1940"]={"_g":{"8811158":["1939","Healey v. Murnaghan","34 F. Supp. 203",0],"8772373":["1905","In re Hicks","133 F. 739",0]},"1458542":{"n":0,"l":[],"o":["8811158","8772373"],"on":2}};

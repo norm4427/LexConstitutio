@@ -1,9 +1,9 @@
 # Federal district courts (#/district-courts)
 
-Ten courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Twelve courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
 the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026),
-the District of Delaware (`ded`, Dec 30, 2026) and the Eastern District of New York (`nyed`, Dec 30, 2026).
+the District of Delaware (`ded`, Dec 30, 2026) and the Eastern, Western and Northern Districts of New York (`nyed`, `nywd`, `nynd`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -87,7 +87,8 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
 Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
 challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases. New Jersey came
 eighth and Delaware ninth: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
-Eastern New York came tenth: of the courts left it was the one the decisions here cite most.
+Eastern New York came tenth: of the courts left it was the one the decisions here cite most. Western and Northern New York followed: the same extract and circuit records
+serve them, and with them every federal trial court in New York is here.
 
 ## Eastern Virginia
 
@@ -153,7 +154,7 @@ Eastern New York came tenth: of the courts left it was the one the decisions her
 ## Eastern New York
 
 - Extract: "State courts build" run 52793844953 (courts `nyed,nywd,nynd,ca2`), artifacts kept until about Jan 13, 2027. Every step takes `--court nyed`. The same
-  run holds the Western and Northern Districts of New York, not built yet.
+  run holds the Western and Northern Districts of New York.
 - 4,698 of 31,829 decisions, about 110 of them put in by hand (`REVIEWED`).
 - Appeals: 518 decisions with one, about 115 outcomes read in the Second Circuit's own last lines and set by hand. One docket number stood for many prisoners' cases heard
   together (Walker v. James, Galdamez v. Keane), so those links are left out (`NOT_APPEAL`).
@@ -164,12 +165,25 @@ Eastern New York came tenth: of the courts left it was the one the decisions her
 - Not private, and kept: Buildings Department records ("the DOB issued"), shield, tax and licence numbers, the legal help clinic's telephones, older case numbers
   ("99-C-9999"), property that names a case.
 
+## Western and Northern New York
+
+- Same extract as Eastern New York (run 52793844953). Every step takes `--court nywd` or `--court nynd`. The rules for private details that the two share are in `UPSTATE`.
+- 2,380 of 14,265 and 2,776 of 11,791 decisions, some put in by hand (`REVIEWED`: Keyishian, the Buffalo schools, Fox, the Oneida land).
+- Appeals: 149 and 201 decisions with one, about 285 outcomes read in the Second Circuit's own words and set by hand; fifteen links to another case left out (`NOT_APPEAL`).
+- Supreme Court: 11 and 16 decisions tied to the case or ruling that reviewed them, all read by hand, eight added by hand (Mauclet, Bruen, NRA v. Vullo, five affirmed in one line).
+  Not in the source or not constitutional: Endicott Johnson v. Perkins, Rock Royal, Schine.
+- Northern New York's decisions open with a list of the parties that prints the full address of anyone without a lawyer ("JANE ROE 99 Example Street Troy, New York 12180
+  Plaintiff, pro se") and jail and prison numbers after a name. Lawyers' offices printed in that list are often cut too, which costs the reader nothing.
+  After any change to these rules, compare the cuts with the build before: one edit silently dropped 29 addresses and only the comparison showed it.
+- Cut by mistake before the rules were changed: "1789 Treaty", "8 Realtime Court Reporter", "Section 1983 claims against", state form numbers (RP-9999), courthouses, jails, chambers' telephones.
+- Parties' papers: none found.
+
 ## Parties' papers among the opinions
 
 The source lists some letters, motions and briefs as a court's opinions, often with the judge's one-line ruling written on them ("memo endorsed"). They carry
 more private details than opinions do. Fifty-eight were taken out of Southern New York on Dec 30, 2026; `data/district_filings.txt` keeps them out of later builds.
 For a new court, look for entries from 2019 on with "Dear Judge", "respectfully submitted" or "certificate of service" and no court heading, or run
-`scripts/filings_scan.py` on the built files, and read them before the upload. Eastern New York had none.
+`scripts/filings_scan.py` on the built files, and read them before the upload. On Dec 30, 2026 all twelve courts were checked: Northern California had two, the others none.
 
 ## Personal details
 
