@@ -11,7 +11,7 @@
   const AI = '<span class="sd-ai" title="Written by AI from the articles’ own text; may contain errors.">AI</span>';
   const artHref = id => '#/article/' + encodeURIComponent(id);
   const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  const last = n => n.replace(/,? (Jr\.?|Sr\.?|II|III|IV)$/, '').split(' ').pop();
+  const last = n => n.replace(/,? (Jr\.?|Sr\.?|II|III|IV)$/, '').match(/(?:(?:van|von|de|der|la) )*\S+$/i)[0];   // Van Alstyne, not Alstyne
   const short = a => list(a[1].map(last));
   const cite = a => `${a[4] ? a[4] + ' ' : ''}${C.journalAbbr(a[3]) || C.journalName(a[3]) || ''}${a[5] ? ' ' + a[5] : ''} (${a[2]})`;
   const same = (S, id, inside) => inside.filter(x => x !== id && short(S.a[x]) === short(S.a[id]));
@@ -40,7 +40,7 @@
       </section></div>`;
   }
 
-  const about = S => `<p class="attrib">The questions, positions and summaries are written by AI from the articles’ own text and may contain errors; read the article before relying on one. Every quotation is checked word for word against the site’s copy of the article. That copy is a scan, so a dash may print as a hyphen. The articles are from Constitutional Commentary, which licenses them <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. This is a small first set, chosen where authors answer the same question, and not a survey of the field. Updated ${esc(C.fmtDate(S.updated))}.</p>`;
+  const about = S => `<p class="attrib">The questions, positions and summaries are written by AI from the articles’ own text and may contain errors; read the article before relying on one. Every quotation is checked word for word against the site’s copy of the article. That copy is a scan, so a dash may print as a hyphen. The articles are from Constitutional Commentary, which licenses them <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. This is a small set, chosen where authors answer the same question, and not a survey of the field. Updated ${esc(C.fmtDate(S.updated))}.</p>`;
 
   function work(S, d, w, inside) {
     const [id, sum, qs, grants, note, read, ans] = w, a = S.a[id];

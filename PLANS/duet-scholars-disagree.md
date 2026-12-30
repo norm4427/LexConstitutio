@@ -1,6 +1,8 @@
 # Where scholars disagree (#/debates)
 
-Storyboard: NEW FEATURE IDEAS 4. Branch duet/scholars-disagree. First set: 10 questions, 37 articles, 70 quotations.
+Storyboard: NEW FEATURE IDEAS 4. First set (branch duet/scholars-disagree, Dec 28): 10 questions, 37 articles, 70 quotations.
+Second set (branch duet/scholars-disagree-2, Dec 30): 5 more questions, 17 more articles, 35 quotations, and four first-set answers
+corrected after a second look. Now 15 questions, 54 articles, 106 quotations.
 
 ## What a reader gets
 - #/debates lists the questions, the short answers and who gives each. #/debates/<id> puts the answers side by side: each
@@ -34,9 +36,14 @@ Storyboard: NEW FEATURE IDEAS 4. Branch duet/scholars-disagree. First set: 10 qu
 | bush-v-gore-equal-protection | 10928, 10555, 10359, 10715 | 7 |
 | race-conscious-admissions | 11124, 10867, 10720, 11016 | 8 |
 | second-amendment-before-heller | 10592, 10808, 11160, 10763 | 8 |
-| hate-speech-and-legitimacy | 10506, 11105, 11281, 10993, 11490 | 9 |
+| hate-speech-and-legitimacy | 10506, 11105, 11281, 10993, 11490 | 10 |
 | corporate-personhood | 11000, 11235, 11361 | 6 |
 | rehnquist-court-federalism | 10369, 11313 | 4 |
+| twenty-seventh-amendment | 11390, 10723, 11040 | 6 |
+| free-speech-thinkers-or-democracy | 10972, 10630, 10389, 10877 | 8 |
+| what-makes-the-constitution-republican | 11249, 10489, 11136 | 6 |
+| courts-and-economic-laws | 11249, 10731, 11020, 11282 | 8 |
+| federal-courts-principle-or-politics | 10597, 10634, 10654, 10855 | 7 |
 
 ## Checked
 - Four readers read the articles in full and proposed positions and quotations. Every quotation kept was read again in its
@@ -47,16 +54,43 @@ Storyboard: NEW FEATURE IDEAS 4. Branch duet/scholars-disagree. First set: 10 qu
   in 2002. Read at UPI (December 17, 2002), linked on the page.
 - Seen in WebKit at 1280 and 390 px, light and dark: no script errors, no sideways scroll.
 
+### Second set, Dec 30
+- One reader read all the articles in full, and read each quotation again in its paragraph before writing the summary.
+- Only one reader, so a second pair of eyes on the short answers is worth more here than on the first set.
+- The four exchanges listed under Next all hold up. The one on Republican constitutionalism is two disputes, so it is two
+  questions: what the word means (Barnett, Balkin, Solum), and how hard courts should look at economic laws (Barnett, Barrett,
+  Mazzone, Campbell). Barnett's one reply (11249) is used in both.
+- Left out: Friedman's 1995 review (10347), which says the federal courts debate is dated but does not take a side in it.
+- Seen in WebKit at 1280 and 390 px, light and dark: the list, the five new questions and the three corrected ones. No script
+  errors, no sideways scroll. Chromium could not be run here; CI runs the tests that need it.
+- Page code: two-word surnames now show whole (Van Alstyne), and "small first set" became "small set".
+
+### Second look at four answers, Dec 30
+- Kramer (11245): "History doesn't settle it for the Court" was too soft. The article says Marbury gave the idea up (par. 148)
+  and that popular constitutionalism won in 1832, 1857 and 1937 (par. 151). Now "The history runs against it, and the question is
+  still open".
+- Shalhope (10808): "under broad state control" overstated it. Shalhope denies that arms were held "in trust for the state"
+  (par. 50). Now "open to state regulation", with that denial under what the article grants.
+- Brown (10993) and Post (11490) shared "It depends on the kind of legitimacy, and on the country", which fits only Post. They
+  are now two answers. Brown says narrow bans can be what political legitimacy requires (par. 11, 23, 25). Post says that a ban
+  always does some damage and that allowing hate speech may do some too (par. 12, 13, 15); the old summary said only "can".
+
 ## Unsure
 - The text is a scan. A quotation matches the scan, and page images were not compared. Some dashes print as hyphens.
-- Short answers ("Yes", "No, but ...") compress long arguments. Those most worth a second look: Kramer on judicial supremacy,
-  Shalhope on the Second Amendment, Brown and Post on hate speech.
+- Short answers ("Yes", "No, but ...") compress long arguments. Those most worth a second look now: Denning and Vile on the
+  Twenty-Seventh Amendment (their article is about the Equal Rights Amendment), Solum on republicanism (a sketch, by its own
+  account), Mazzone on economic laws, and "Mostly politics" for all three articles by Wells.
+- Nobody in the Twenty-Seventh Amendment set argues in full that the amendment is valid. The page says so.
+- Shiffrin's main article is not held as text, so that answer rests on the reply. The site's index also seems to have mixed up
+  three authors in that 2011 issue: 10841 (A Thinker-Based Approach) is listed under Baker, 11061 (Autonomy and Free Speech)
+  under Carpenter and 11340 under Shiffrin. The articles here cite the first as Shiffrin's and the second as Baker's. Not
+  changed; none of the three is used or linked.
 - Most questions come from one symposium or exchange, so a set shows a real dispute but not the whole field. The page says so.
 - Years follow the site's index, which can differ from the issue's cover date.
 
 ## Next
-- From the same journal: Shiffrin and Weinstein on free speech theory, Barnett and Balkin on Republican constitutionalism,
-  Fallon and Wells on federal courts, Van Alstyne and Levinson on the 27th Amendment.
+- Correct the three index entries above, wherever the index is built.
+- From the same journal: the other half of the 2011 free speech symposium, on Baker's theory (11264, 10687, 11284, 11457).
 - Other journals need their full text and a clear license first.
 
 ## Rebuild
