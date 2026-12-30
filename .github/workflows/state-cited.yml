@@ -118,6 +118,13 @@ jobs:
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
           python -u scripts/r2_opinions_sync.py state-cited || python -u scripts/r2_opinions_sync.py state-cited
+          # lists whose every decision has left the site are not built any more: take them off R2 too (never many at once)
+          (cd data/raw/state_cited && find . -name '*.js' | sed 's|^\./||' | sort) > /tmp/built.txt
+          rclone lsf r2:opinions/state/cited -R --files-only | sort > /tmp/there.txt
+          comm -13 /tmp/built.txt /tmp/there.txt > /tmp/old.txt
+          n=$(wc -l < /tmp/old.txt); echo "lists no longer built: $n"
+          if [ "$n" -gt 200 ]; then echo "too many to delete: check the build"; exit 1; fi
+          if [ "$n" -gt 0 ]; then cat /tmp/old.txt; rclone delete r2:opinions/state/cited --files-from /tmp/old.txt --s3-no-check-bucket; fi
           rclone size r2:opinions/state/cited
       - name: Commit
         if: inputs.upload

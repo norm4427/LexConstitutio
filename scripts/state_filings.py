@@ -62,6 +62,34 @@ def save(path, head, d):
         f.write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
 
 
+def below_least():
+    """Older appeals decisions that fewer courts describe than build_older_appeals.py asks for: off, with their names. -> their page addresses"""
+    from build_older_appeals import LEAST
+    thin = set()
+    for p in sorted(glob.glob('site-data/older/r/*.js')):
+        head, d = table(p)
+        old = {(k, at) for k, L in d.items() for at, r in enumerate(L) if r[4] < LEAST}
+        for k in {k for k, _ in old}:
+            if len(d[k]) > 1:                 # the others at this cite would change their address: build the set again instead
+                sys.exit(f'{k}: two decisions at one cite, run build_older_appeals.py')
+            del d[k]
+        if old:
+            thin |= old
+            save(p, head, d)
+    if thin:
+        for p in glob.glob('site-data/older/n/*.js'):
+            head, d = table(p)
+            new = [r for r in d if (r[0], r[5]) not in thin]
+            if new != d:
+                save(p, head, new)
+        meta = 'docs/data/older-meta.js'
+        s = open(meta, encoding='utf-8').read()
+        with open(meta, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(re.sub(r'"n":(\d+)', lambda m: f'"n":{int(m[1]) - len(thin)}', s, count=1))
+    print('older appeals decisions with too few descriptions left:', len(thin))
+    return {f'o/{k}' for k, _ in thin}
+
+
 def clean():
     os.chdir(os.path.dirname(HERE))
     left = {}                                 # older appeals decision (cite, place) -> decisions still describing it
@@ -100,10 +128,14 @@ def clean():
         if new != d:
             save(p, head, new)
     import build_points_index as P
+    thin = below_least()
     for name in ('points', 'points-cir'):
         rows, n = [], [0, 0]
         for i in range(len(glob.glob(f'site-data/{name}/r-*.js'))):
             for r in table(f'site-data/{name}/r-{i}.js')[1]:
+                if r[3] in thin:
+                    n[1] += 1
+                    continue
                 folder = 'older/r' if r[3].startswith('o/') else 'described' if name == 'points' else 'described-cir'
                 key = (folder, r[3], r[0])
                 if key in changed or (r[5] and r[5][-1] in IDS):
