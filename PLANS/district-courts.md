@@ -1,9 +1,9 @@
 # Federal district courts (#/district-courts)
 
-Nine courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Ten courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
-the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026)
-and the District of Delaware (`ded`, Dec 30, 2026).
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026),
+the District of Delaware (`ded`, Dec 30, 2026) and the Eastern District of New York (`nyed`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -87,6 +87,7 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
 Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
 challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases. New Jersey came
 eighth and Delaware ninth: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
+Eastern New York came tenth: of the courts left it was the one the decisions here cite most.
 
 ## Eastern Virginia
 
@@ -148,6 +149,27 @@ eighth and Delaware ninth: both need only the Third Circuit records already prep
   Playboy, Evans v. Buchanan). The district decision behind Carney v. Adams is not in the source.
 - Not private, and kept: Delaware's criminal case numbers ("State v. Roe, ID No. 9999999999"), the clerk's telephones, grievance numbers.
 - `PHONES` lists decisions where every seven-digit number is a person's telephone (old bookmaking cases, two of them New Jersey's).
+
+## Eastern New York
+
+- Extract: "State courts build" run 52793844953 (courts `nyed,nywd,nynd,ca2`), artifacts kept until about Jan 13, 2027. Every step takes `--court nyed`. The same
+  run holds the Western and Northern Districts of New York, not built yet.
+- 4,698 of 31,829 decisions, about 110 of them put in by hand (`REVIEWED`).
+- Appeals: 518 decisions with one, about 115 outcomes read in the Second Circuit's own last lines and set by hand. One docket number stood for many prisoners' cases heard
+  together (Walker v. James, Galdamez v. Keane), so those links are left out (`NOT_APPEAL`).
+- Supreme Court: 58 decisions tied to the case or ruling that reviewed them, half found by hand. Lists of summary affirmances name this court ("D. C. E. D. N. Y.") without a citation, so the names were matched and read.
+- Forms this court has: Queens house numbers ("99-99 199th Street"), "St. Name's Place", "9999 Brighton 1st Place", streets called Court (mostly shops, courts and
+  cases, so only after "at", "to", "of" or "in"), police arrest forms that print name, birth date, address and telephone in a row, state prisoner numbers under a
+  pro se party's name ("99A9999"), alien file numbers.
+- Not private, and kept: Buildings Department records ("the DOB issued"), shield, tax and licence numbers, the legal help clinic's telephones, older case numbers
+  ("99-C-9999"), property that names a case.
+
+## Parties' papers among the opinions
+
+The source lists some letters, motions and briefs as a court's opinions, often with the judge's one-line ruling written on them ("memo endorsed"). They carry
+more private details than opinions do. Fifty-eight were taken out of Southern New York on Dec 30, 2026; `data/district_filings.txt` keeps them out of later builds.
+For a new court, look for entries from 2019 on with "Dear Judge", "respectfully submitted" or "certificate of service" and no court heading, or run
+`scripts/filings_scan.py` on the built files, and read them before the upload. Eastern New York had none.
 
 ## Personal details
 
