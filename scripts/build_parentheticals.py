@@ -25,6 +25,7 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import circuit_bulk as cb  # noqa: E402
+from state_filings import IDS  # noqa: E402  (parties' papers the source calls opinions)
 
 RAW = 'data/raw/paren'
 
@@ -333,7 +334,7 @@ def described(circuits):
     rows = collections.defaultdict(list)
     for to, by, score, text in table('paren'):
         a, b = cl.get(to), cl.get(by)
-        if a in _G['link'] and (a in circ) == circuits and b and a != b and OPENS.match(text):
+        if a in _G['link'] and (a in circ) == circuits and b and a != b and b not in IDS and OPENS.match(text):
             rows[_G['link'][a]].append((text, b, float(score or 0)))
     return rows
 

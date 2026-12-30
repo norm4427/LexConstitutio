@@ -1,1 +1,1 @@
-window.POINTS_CIR_META={"v":"f04e460fa8","N":195693,"cases":79237,"avgdl":13.1,"cap":195693,"shards":256,"block":32,"rows":"r","levels":31,"k1":1.2,"b":0.75,"generated":"2026-12-23"};
+window.POINTS_CIR_META={"v":"db93f8203c","N":195564,"cases":79223,"avgdl":13.1,"cap":195564,"shards":256,"block":32,"rows":"r","levels":31,"k1":1.2,"b":0.75,"generated":"2026-12-30"};

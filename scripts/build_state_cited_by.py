@@ -17,6 +17,7 @@ import argparse, collections, glob, gzip, json, multiprocessing, os, re, shutil,
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
 from case_names import Names  # noqa: E402
+from state_filings import is_filing  # noqa: E402
 from build_state_cite_index import OUT as CITES, bucket, table  # noqa: E402
 
 XC = os.path.join(S.ROOT, 'xc')
@@ -158,6 +159,8 @@ def do_build():
         for line in gzip.open(p, 'rt', encoding='utf-8'):
             ct, i, d, name, cite, c = json.loads(line)
             here, y = 1, d[:4]
+            if is_filing(ct, i):
+                continue
             if ct != 'us' and ct not in circ:
                 i = moved.get((ct, i), i)
                 e = at.get((ct, i))

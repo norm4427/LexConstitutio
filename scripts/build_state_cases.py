@@ -28,6 +28,7 @@ import argparse, array, collections, functools, glob, gzip, html, json, os, rand
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import state_court_settings  # noqa: E402  (every state after the first nine)
+from state_filings import is_filing  # noqa: E402
 
 ROOT = 'data/raw/statecourts'
 DOCS = 'docs/data'
@@ -319,10 +320,13 @@ def case_files(st):
 
 
 def read_cases(path):
-    cfg = STATES[os.path.basename(os.path.dirname(path))]
+    st = os.path.basename(os.path.dirname(path))
+    cfg = STATES[st]
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
+            if is_filing(st, r['id']):         # a party's brief or motion the source calls an opinion
+                continue
             if not cfg.get('since', '') <= (r.get('date') or '9') < cfg.get('until', '9999'):
                 continue
             if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only

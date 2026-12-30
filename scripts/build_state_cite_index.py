@@ -15,6 +15,7 @@ import collections, glob, gzip, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
+from state_filings import is_filing  # noqa: E402
 
 OUT = 'site-data/state-cites'
 # databases and newspapers, not reporters a reader cites by; and the federal reporters, which name federal decisions
@@ -46,6 +47,8 @@ def main():
         st = os.path.basename(p)[:-9]
         for line in gzip.open(p, 'rt', encoding='utf-8'):
             r = json.loads(line)
+            if is_filing(st, r[0]):
+                continue
             k = st, str(r[0])
             to = at.get(k) or moved.get(k) or (r[1], r[3])       # not on the site: its name and date, so that second copies count once
             for c in r[4]:

@@ -24,6 +24,7 @@ import argparse, collections, glob, gzip, json, os, random, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
 import build_citator as bc  # noqa: E402  (sentence_at, clean)
+from state_filings import is_filing  # noqa: E402
 from find_circuit_doubles import PLAIN, words  # noqa: E402
 
 OUT = 'site-data/state-treat'
@@ -213,7 +214,9 @@ def do_read(st):
 def rows_of(st):
     with gzip.open(os.path.join(CT, st + '.jsonl.gz'), 'rt', encoding='utf-8') as f:
         for line in f:
-            yield json.loads(line)
+            r = json.loads(line)
+            if not is_filing(st, r[0]):
+                yield r
 
 
 WORD = re.compile(r"overruled|abrogated|disapproved|superseded|supplanted|vac(?:ated|'d)|withdrawn|rev(?:ersed|'d)|modified|receded|doubt|question|limited")
