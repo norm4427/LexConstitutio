@@ -11,7 +11,7 @@
   const AI = '<span class="sd-ai" title="Written by AI from the articles’ own text; may contain errors.">AI</span>';
   const artHref = id => '#/article/' + encodeURIComponent(id);
   const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  const last = n => n.replace(/,? (Jr\.?|Sr\.?|II|III|IV)$/, '').match(/(?:(?:van|von|de|der|la) )*\S+$/i)[0];   // Van Alstyne, not Alstyne
+  const last = n => n.replace(/,? (Jr\.?|Sr\.?|II|III|IV)$/, '').match(/(?:\b(?:van|von|de|der|la) )*\S+$/i)[0];   // Van Alstyne, not Alstyne; Alexander Brown is Brown
   const short = a => list(a[1].map(last));
   const cite = a => `${a[4] ? a[4] + ' ' : ''}${C.journalAbbr(a[3]) || C.journalName(a[3]) || ''}${a[5] ? ' ' + a[5] : ''} (${a[2]})`;
   const same = (S, id, inside) => inside.filter(x => x !== id && short(S.a[x]) === short(S.a[id]));
