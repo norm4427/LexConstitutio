@@ -115,7 +115,7 @@ Rules for Antigravity:
    Files: scripts/library_additions.py, site-data/lib/, docs/data/lib-index.js, docs/data/fws-meta.js (run build_word_search.py),
    PLANS/library-additions.md. Don't add passages to the Originalist's Corner.
    Check: python scripts/text_check.py on each work; the contents list, first and last chapter and three footnotes of each in the reader.
-   Status: not started
+   Status: PR #563 open (13 works, 32 eBooks, 5.65M words; text_check clean; reader check pending post-R2 sync)
 New items start at 38.
 
 
