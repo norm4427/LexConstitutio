@@ -1,8 +1,9 @@
 # Federal district courts (#/district-courts)
 
-Eight courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Nine courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
-the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026) and the District of New Jersey (`njd`, Dec 30, 2026).
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026)
+and the District of Delaware (`ded`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -85,7 +86,7 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
 
 Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
 challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases. New Jersey came
-eighth, to be followed by Delaware: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
+eighth and Delaware ninth: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
 
 ## Eastern Virginia
 
@@ -137,6 +138,16 @@ eighth, to be followed by Delaware: both need only the Third Circuit records alr
   out wherever the decision repeats it (`same`, New Jersey and Delaware only).
 - Cut by mistake before the rules were changed: state court transaction numbers, "Comp. St.", the clerk's and judges' telephones, prosecutors' offices, and
   property that names a case ("8 Erie Street").
+
+## Delaware
+
+- Same extract as New Jersey (run 52754140642). Every step takes `--court ded`.
+- 1,567 of 11,722 decisions, about sixty of them put back in by hand (`REVIEWED`), among them most rounds of the Wilmington school desegregation case (Evans v. Buchanan).
+  Patent and bankruptcy decisions, most of this court's work, stay out.
+- Appeals: 158 linked, 25 outcomes set by hand. Eight decisions are tied to the Supreme Court case or ruling that reviewed them (Roman v. Sincock, United States v.
+  Playboy, Evans v. Buchanan). The district decision behind Carney v. Adams is not in the source.
+- Not private, and kept: Delaware's criminal case numbers ("State v. Roe, ID No. 9999999999"), the clerk's telephones, grievance numbers.
+- `PHONES` lists decisions where every seven-digit number is a person's telephone (old bookmaking cases, two of them New Jersey's).
 
 ## Personal details
 
