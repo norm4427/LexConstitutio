@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["ded-1910"]={"_g":{"8816599":["1916","Chew v. First Presbyterian Church of Wilmington, Del., Inc.","237 F. 219",0],"1415477":["1970","NW Controls, Inc. v. Outboard Marine Corporation","317 F. Supp. 698",0]},"8800222":{"n":2,"l":[["8816599",1],["1415477",1]],"o":[],"on":0}};
