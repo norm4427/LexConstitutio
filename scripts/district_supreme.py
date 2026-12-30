@@ -17,8 +17,8 @@ import district_courts as D  # noqa: E402
 
 COURT = D.KEY
 OUT, CACHE = 'data/district-supreme.json' if COURT == 'dcd' else f'data/district-supreme-{COURT}.json', 'data/raw/district/sc'
-BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.', 'cand': r'D\. ?C\. N\. ?D\. ?Cal\.', 'mad': r'D\. ?C\. (?:D\. ?)?Mass\.', 'vaed': r'D\. ?C\. E\. ?D\. ?Va\.'}[COURT]          # as the Court's order lists name it
-IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?', 'cand': r'(?:N\. ?D\. ?Cal\.|ND ?Cal\.?|D\. ?C\. N\. ?D\. ?Cal\.) ?', 'mad': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Mass\.) ?', 'vaed': r'(?:(?:D\. ?C\. |DC ?)?E\. ?D\. ?Va\.) ?'}[COURT]
+BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.', 'cand': r'D\. ?C\. N\. ?D\. ?Cal\.', 'mad': r'D\. ?C\. (?:D\. ?)?Mass\.', 'vaed': r'D\. ?C\. E\. ?D\. ?Va\.', 'paed': r'D\. ?C\. E\. ?D\. ?Pa\.'}[COURT]          # as the Court's order lists name it
+IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?', 'cand': r'(?:N\. ?D\. ?Cal\.|ND ?Cal\.?|D\. ?C\. N\. ?D\. ?Cal\.) ?', 'mad': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Mass\.) ?', 'vaed': r'(?:(?:D\. ?C\. |DC ?)?E\. ?D\. ?Va\.) ?', 'paed': r'(?:(?:D\. ?C\. |DC ?)?E\. ?D\. ?Pa\.) ?'}[COURT]
 SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
 # Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
 NOT = {('1409398', 'ruling/o110635'), ('1429657', 'ruling/v553-1051-07A304'), ('1453290', '1997/97-8214'), ('1950256', 'ruling/o110988'), ('2262792', 'scdb/1963-042'), ('2182321', '1973/72-1322'),   # Eastern Virginia
