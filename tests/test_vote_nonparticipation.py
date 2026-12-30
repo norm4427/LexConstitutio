@@ -69,6 +69,31 @@ class Nonparticipation(unittest.TestCase):
                          [BASE + '1991_1.js', BASE + '1991_2.js'])
         self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
 
+    def test_joint_absence_and_unnamed_chief(self):
+        votes = {'j': [['Earl Warren'], ['John Marshall Harlan II'], ['Hugo Black']],
+                 'c': {'1955/156': [2, 1, [[0, 1], [2, 0]], [[1, 3]]]}}
+        text = ('Mr. Justice Black dissents. Mr. Chief Justice Warren and Mr. Justice Harlan '
+                'took no-part in the consideration or decision of this case.')
+        hit, = vf.participation_hits('1955/156', text, votes)
+        self.assertEqual(hit['listed_names'], ['Earl Warren', 'John Marshall Harlan II'])
+        self.assertTrue(hit['passage'].startswith('Mr. Chief Justice Warren'))
+        self.assertTrue(hit['chief_mentioned'])
+        upper, = vf.participation_hits('1955/156', text.upper(), votes)
+        self.assertEqual(upper['listed_names'], hit['listed_names'])
+        self.assertTrue(upper['passage'].startswith('MR. CHIEF JUSTICE WARREN'))
+        hit, = vf.participation_hits('1955/156', 'The Chief Justice took no part.', votes)
+        self.assertEqual(hit['listed_names'], [])
+        self.assertTrue(hit['chief_mentioned'])
+
+    def test_one_downloader_allows_offline_review_and_restart(self):
+        with vf.downloader_lock(self.cache):
+            with self.assertRaisesRegex(SystemExit, 'Cannot lock'):
+                self.run_scan(1)
+            self.assertIn('0/2 scanned', self.run_scan(0)[1])
+            self.fetch.assert_not_called()
+        self.fetch.return_value = io.BytesIO(opinion(IDS[0]))
+        self.assertIn('1/2 scanned', self.run_scan(1)[1])
+
     def test_retry_timeout_with_rate_limit(self):
         self.fetch.side_effect = [TimeoutError(), io.BytesIO(opinion(IDS[0]))]
         self.assertIn('1/2 scanned', self.run_scan(1)[1])

@@ -11,6 +11,8 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
         Check each lead against the U.S. Reports before editing. Without --fetch this makes no requests.
 """
 import glob, json, os, re, sys, unicodedata
+from contextlib import contextmanager
+from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PATH = 'docs/data/votes.js'
@@ -135,23 +137,54 @@ def participation_text(raw, cid):
 def participation_hits(cid, text, votes):
     """Report every occurrence, including unnamed Chief Justices and cases with no vote.
     The names are review leads only: a passage may refer to an earlier case."""
+    from case_lookup import sentences
     r = votes['c'].get(cid)
     sides = [[votes['j'][i][0] for i, k in side] for side in r[2:4]] if r else [[], []]
-    for m in re.finditer(r'\btook no part\b', text, re.I):
-        before = re.split(r'[.!?] +', text[max(0, m.start() - 160):m.start()])[-1]
+    for m in re.finditer(r'\btook(?:\s+|-\s*)no(?:\s+|-\s*)part\b', text, re.I):
+        # Remmer, 350 U.S. 382: "Mr. Chief Justice Warren and Mr. Justice Harlan".
+        # Keep titles and initials together, but exclude names from the preceding sentence.
+        context = text[max(0, m.start() - 200):m.start()]
+        boundary = (sentences(re.sub(r'\bMR\.', 'Mr.', context)) or [''])[-1]
+        before = context.rstrip()[-len(boundary):] if boundary else ''
         letters = re.sub('[^a-z ]', '', fold(before).lower().replace('-', ''))
         names = [n for side in sides for n in side if re.search(rf'\b{surname(n)}\b', letters)]
         yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1],
-                   listed_names=names, passage=before + text[m.start():m.end() + 110])
+                   listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
+                   passage=(before + ' ' + text[m.start():m.end() + 110]).strip())
+
+
+@contextmanager
+def downloader_lock(cache):
+    """Keep one fetcher per shared cache. The OS releases the lock even after interruption."""
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.with_suffix('.nonparticipation.lock').open('a+b') as lock:
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise SystemExit(f'Cannot lock {cache} for fetching. Check for another downloader: {exc}') from exc
+        yield
 
 
 def scan_r2(limit, start=None):
+    import case_lookup
+    if limit:
+        with downloader_lock(Path(case_lookup.KEEP)):
+            return scan_batch(limit, start)
+    return scan_batch(0, start)
+
+
+def scan_batch(limit, start):
     """Read the R2 portion of the site index. Only fetch missing texts when explicitly requested."""
     import case_lookup
     import time
     import urllib.request
     import urllib.error
-    from pathlib import Path
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args):

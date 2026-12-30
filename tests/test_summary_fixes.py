@@ -129,6 +129,19 @@ class SummaryFixes(unittest.TestCase):
             self.assertEqual(sf.load(f'casex/{bucket(i)}.js')[1][i]['v'], row, i)
             self.assertTrue(f['says'] and '#page=' in f['source'])
 
+    def test_collector_and_chase_absence(self):
+        # 78 U.S. vii excludes Chase from every judgment reported in this volume.
+        v = vf.read(vf.PATH)[1]
+        collector = '1850-1900/78us113'
+        row = v['c'][collector]
+        self.assertEqual(row[:2], [7, 1])
+        self.assertEqual([v['j'][j][0] for j, k in row[2] if k == 1], ['Samuel Nelson'])
+        self.assertEqual([v['j'][j][0] for j, k in row[3]], ['Joseph P. Bradley'])
+        volume = [i for i in v['c'] if C.get(i, {}).get('cit', '').startswith('78 U.S. ')]
+        self.assertIn(collector, volume)
+        for i in volume:
+            self.assertNotIn('Salmon P. Chase', [v['j'][j][0] for side in v['c'][i][2:4] for j, k in side], i)
+
     def test_votes(self):
         V, X = vf.read(vf.PATH)[1], json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
         for i, f in X.items():

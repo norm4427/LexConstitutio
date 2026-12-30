@@ -37,16 +37,19 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 - **NLRB v. Seven-Up Bottling Co.** (`scdb/1952-034`), 8–1 to **6–3**. [344 U.S. 344, 352–53](https://tile.loc.gov/storage-services/service/ll/usrep/usrep344/usrep344344/usrep344344.pdf#page=9) reads “Mr. Justice Douglas, dissenting.” and “Mr. Justice Minton, with whom The Chief Justice joins, dissenting.” The [Court's Journal, No. 217](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1952_journal.pdf#page=123) confirms both dissents. The Chief Justice on January 12, 1953 was Vinson. Move Minton (writer) and Vinson to dissent.
 - **Halbert v. Michigan** (`2004/03-10198`), 7–2 to **6–3**. [545 U.S. 605, 608](https://www.govinfo.gov/content/pkg/USREPORTS-545/pdf/USREPORTS-545-605.pdf#page=4) reads “Thomas, J., filed a dissenting opinion, in which Scalia, J., joined, and in which Rehnquist, C. J., joined as to all but Part III–B–3”. Ginsburg and five joiners delivered the Court’s opinion. Rehnquist excluded one part of the reasoning, without joining the judgment. Move him to dissent. See also the [Court's Journal, No. 03-10198](https://www.supremecourt.gov/orders/journal/jnl04.pdf#page=1001).
 
-### Four records to leave unchanged
+### One verified lineup, unchanged
+
+- **The Collector v. Day** (`1850-1900/78us113`), **7–1**. The [reporter's memorandum, 78 U.S. vii](https://www.govinfo.gov/content/pkg/USREPORTS-78/pdf/USREPORTS-78-FrontMatter-5.pdf#page=1), explains that Chief Justice Chase sometimes presided at argument but “was not sufficiently well to participate in the judgment of any here reported.” It also explains Nelson's limited participation. [78 U.S. 122 and 128](https://tile.loc.gov/storage-services/service/ll/usrep/usrep078/usrep078113/usrep078113.pdf#page=10) identify Nelson as the author and Bradley as the dissenter. The vote data omit Chase in all 61 decisions in this volume.
+
+### Three numerical questions left open
 
 - **Mitchell v. Forsyth** (`1984/84-335`). [472 U.S. 511, 512](https://tile.loc.gov/storage-services/service/ll/usrep/usrep472/usrep472511/usrep472511.pdf#page=2) records Stevens concurring in the judgment and Brennan “concurring in part and dissenting in part” with Marshall. Powell and Rehnquist did not participate. Leave the seven participants' split unresolved under the partial-dissent instruction.
 - **Humphrey v. Moore** (`1963/17`). [375 U.S. 335, 351, 359–60](https://tile.loc.gov/storage-services/service/ll/usrep/usrep375/usrep375335/usrep375335.pdf#page=17) shows Goldberg joined by Brennan “concurring in the result” and Harlan “concurring in part and dissenting in part.” Hold under the same rule.
-- **The Collector v. Day** (`1850-1900/78us113`). [78 U.S. 113, 128](https://tile.loc.gov/storage-services/service/ll/usrep/usrep078/usrep078113/usrep078113.pdf#page=16) reads “Mr. Justice Bradley, dissenting.” The file already has Bradley as sole dissenter and omits Chase. The [term roster](https://www.govinfo.gov/content/pkg/USREPORTS-78/pdf/USREPORTS-78-FrontMatter-4.pdf) lists Chase, which does not prove participation here. Do not add a ninth vote.
 - **Lone Wolf v. Hitchcock** (`1900-1940/187us553`). [187 U.S. 553, 568](https://tile.loc.gov/storage-services/service/ll/usrep/usrep187/usrep187553/usrep187553.pdf#page=16) reads “Mr. Justice Harlan concurs in the result.” The site's lone dissent is wrong. The [Court's Journal, pp. 18 and 76](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1902_journal.pdf#page=18) lists eight justices at argument October 23, 1902 and confirms Harlan’s concurrence at judgment. [187 U.S. iii](https://www.govinfo.gov/content/pkg/USREPORTS-187/pdf/USREPORTS-187-FrontMatter-5.pdf) says Holmes “took his seat December 8, 1902.” He is listed in the site's majority. Neither the report nor the January 5, 1903 Journal entry proves his vote. Withhold the numerical correction pending evidence distinguishing 8–0 from 9–0.
 
 ## Nonparticipation review in progress
 
-The first 140 of 27,971 R2 entries in the op-index.js order at d7aa3626 were read and checked through `1940-1955/347us475`. Six passages named a justice who took no part. In each instance that justice was already absent from both sides in votes.js. These checks concern the named absence only. They do not establish the full lineup.
+The first 244 of 27,971 R2 entries in the op-index.js order at d7aa3626 were read and checked through `1955/94`. Twenty passages identified 22 absences. None of the absent justices appeared on either side in votes.js. These checks concern the named absence only. They do not establish the full lineup.
 
 | U.S. Reports | Justice omitted |
 |---|---|
@@ -56,8 +59,12 @@ The first 140 of 27,971 R2 entries in the op-index.js order at d7aa3626 were rea
 | 258 U.S. 495 | Day |
 | 328 U.S. 256 | Jackson |
 | 328 U.S. 549 | Jackson |
+| [350 U.S. 3, 4](https://tile.loc.gov/storage-services/service/ll/usrep/usrep350/usrep350003/usrep350003.pdf#page=2) | Warren (identified by title) |
+| 350 U.S. 46, 264, 299, 308, 318, 366, 399, 462, 537, 955, 1003 | Harlan |
+| [350 U.S. 359, 364](https://tile.loc.gov/storage-services/service/ll/usrep/usrep350/usrep350359/usrep350359.pdf#page=6) | Clark and Harlan |
+| [350 U.S. 377, 382](https://tile.loc.gov/storage-services/service/ll/usrep/usrep350/usrep350377/usrep350377.pdf#page=6) | Warren and Harlan |
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1940-1955/347us590` after confirming the same index prefix. Use one downloader at a time. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1956/1` after confirming the same index prefix. The first 244 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `f94d3283c7d8763daf5e16267f213cd93e0b66d97e90f994b414ac662d9b9b18`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
