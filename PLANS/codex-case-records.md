@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-The first 300 of 27,971 R2 entries in the op-index.js order at d7aa3626 were read and checked through `1956/36`. Thirty passages identified 35 absences. None of the absent justices appeared on either side in votes.js. These checks concern the named absence only. They do not establish the full lineup.
+The first 363 of 27,971 R2 entries in the op-index.js order at d7aa3626 were read and checked through `1957/1`. Thirty-three passages identified 38 absences. None of the absent justices appeared on either side in votes.js. These checks concern the named absence only. They do not establish the full lineup.
 
 | U.S. Reports | Justice omitted |
 |---|---|
@@ -63,16 +63,16 @@ The first 300 of 27,971 R2 entries in the op-index.js order at d7aa3626 were rea
 | 350 U.S. 46, 264, 299, 308, 318, 366, 399, 462, 537, 955, 1003 | Harlan |
 | [350 U.S. 359, 364](https://tile.loc.gov/storage-services/service/ll/usrep/usrep350/usrep350359/usrep350359.pdf#page=6) | Clark and Harlan |
 | [350 U.S. 377, 382](https://tile.loc.gov/storage-services/service/ll/usrep/usrep350/usrep350377/usrep350377.pdf#page=6) | Warren and Harlan |
-| 352 U.S. 1, 40, 112, 158 | Brennan |
+| 352 U.S. 1, 40, 112, 158, 282 | Brennan |
 | 352 U.S. 36 | Clark and Harlan |
 | [352 U.S. 59, 76](https://tile.loc.gov/storage-services/service/ll/usrep/usrep352/usrep352059/usrep352059.pdf#page=18) and 352 U.S. 77 | Reed and Brennan |
-| 352 U.S. 322 | Black |
+| 352 U.S. 322, 480, 521 | Black |
 | 352 U.S. 457 | Clark |
 | 353 U.S. 346 | Whittaker |
 
 In Western Pacific, 352 U.S. 59, the scan names both Reed and Brennan. The extracted text reads “Me. Justice Brennan” after Reed's name. The scanner treats that abbreviation as a title when locating the sentence boundary and preserves the original text for review.
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1956/37` after confirming the same index prefix. The first 300 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `4b1deb312eb52f9cdb778f39434b759b9f7ee67b4e074de806e683c4138d4cf3`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1957/100` after confirming the same index prefix. The first 363 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `fc315787d908be9ded5bde3dd25c7ded798da3a996fd17374b349505bd153222`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
