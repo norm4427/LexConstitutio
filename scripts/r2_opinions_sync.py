@@ -18,6 +18,8 @@ Parts:
 """
 import gzip, os, subprocess, sys, shutil
 
+from private_numbers import mask
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARENT = os.path.dirname(ROOT)
 STAGE = os.path.join(ROOT, 'data', 'raw', 'gzop')
@@ -52,7 +54,10 @@ def stage(src, dst):
                 continue
             os.makedirs(os.path.dirname(b), exist_ok=True)
             with open(a, 'rb') as f:
-                data = gzip.compress(f.read(), 9, mtime=0)
+                data = f.read()
+            if b'window.OPINIONS' in data[:40]:       # an opinion's text
+                data = mask(data.decode('utf-8')).encode()
+            data = gzip.compress(data, 9, mtime=0)
             with open(b + '.part', 'wb') as f:
                 f.write(data)
             os.replace(b + '.part', b)
