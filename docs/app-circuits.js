@@ -29,7 +29,7 @@
   const courtName = k => k === 'dcd' ? DDC : (COURTS[k] || [k])[0];
   // Bluebook court abbreviation for citations: 1st Cir., 2d Cir., D.C. Cir., Fed. Cir.
   const BB = { ca1: '1st', ca2: '2d', ca3: '3d', ca4: '4th', ca5: '5th', ca6: '6th', ca7: '7th', ca8: '8th', ca9: '9th', ca10: '10th', ca11: '11th', cadc: 'D.C.', cafc: 'Fed.' };
-  const DIST = { dcd: 'D.D.C.', nysd: 'S.D.N.Y.', cand: 'N.D. Cal.', mad: 'D. Mass.', vaed: 'E.D. Va.', paed: 'E.D. Pa.' };      // the courts of app-district.js
+  const DIST = { dcd: 'D.D.C.', nysd: 'S.D.N.Y.', cand: 'N.D. Cal.', mad: 'D. Mass.', vaed: 'E.D. Va.', paed: 'E.D. Pa.', mdd: 'D. Md.' };      // the courts of app-district.js
   const bbCourt = k => k === 'dcd' ? 'D.D.C.' : BB[k] ? BB[k] + ' Cir.' : courtName(k);
   // "No. 14-2126"; about a quarter of the docket numbers come with their own "No.", "Docket" or "Case"
   const noOf = no => (/^[A-Za-z]/.test(no) ? '' : 'No. ') + no;
