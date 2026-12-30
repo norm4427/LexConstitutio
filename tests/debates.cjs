@@ -25,6 +25,8 @@ for (const d of S.d) {
   for (const p of d.pos) assert(app.innerHTML.includes(esc(p.t)), `${d.id}: ${p.t}`);
 }
 
+assert(app.innerHTML.includes('<dd>Van Alstyne</dd>'), 'a two-word surname is shown whole');
+
 // each question: every article linked, every quotation shown whole, every summary labeled as AI's, nothing undefined
 let quotes = 0;
 for (const d of S.d) {

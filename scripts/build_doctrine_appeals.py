@@ -96,7 +96,7 @@ def main():
                 continue
             eid = e.get('i') or ''
             matched_decisions.add((court, year, eid))
-            cites = ccit_n.get(eid, 0)
+            cites = ccit_n.get(str(eid), 0)   # the index holds numbers, ccit text
             date = e.get('d') or str(year)
             name = e.get('n') or ''
             cit = e.get('c') or (f"No. {e['no']}" if e.get('no') else '')

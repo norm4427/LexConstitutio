@@ -301,8 +301,91 @@
           C.clauseSection(panel, 'state-cases', 'State cases', box);
         });
       }
+      // federal courts of appeals decisions that cite this clause (docs/data/clause-appeals/, solo keys only)
+      mountClauseAppeals(panel, id, X);
     }).catch(() => { /* the panel works without this section */ });
   }
 
-  window.LexClauseHub = { mount, body, timelineBody, artBarsHtml, statesTodayBody };
+  const CT_LABEL = { ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.', ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
+  const SHARED_APPEAL_KEYS = new Set(['am1', 'am5', 'am6', 'am14s1', 'a2s2c1', 'a2s2c2']);
+
+  function appealsRowsHtml(rows, sort, ct) {
+    const filtered = rows.filter(r => !ct || r[0] === ct);
+    const sorted = filtered.slice().sort((a, b) => sort === 'cited'
+      ? (b[6] - a[6] || String(b[4]).localeCompare(String(a[4])))
+      : (String(b[4]).localeCompare(String(a[4])) || b[6] - a[6]));
+    if (!sorted.length) return '<li class="muted-line">No decisions from this circuit.</li>';
+    return sorted.slice(0, 12).map(([c, y, eid, name, date, cit, cites]) =>
+      `<li><a class="t" href="#/circuit/${esc(c)}/${y}/${esc(eid)}">${esc(name)}</a><div class="m">${esc(CT_LABEL[c] || c)} · ${esc(C.fmtDate(date))}${cit ? ' · ' + esc(cit) : ''}${cites ? ` · ${fmt(cites)} later citation${cites === 1 ? '' : 's'}` : ''}</div></li>`
+    ).join('');
+  }
+
+  function appealsHtml(id, idx, shard) {
+    const meta = idx && idx.c && idx.c[id];
+    if (!meta || !meta.n || !shard || !shard.rows || !shard.rows.length) return '';
+    const opts = '<option value="">All circuits</option>' + (meta.ct || []).map(([c, n]) =>
+      `<option value="${esc(c)}">${esc(CT_LABEL[c] || c)} (${fmt(n)})</option>`
+    ).join('');
+    const note = meta.n > 12
+      ? ' The list shows the 12 newest or most cited, from all circuits or the one chosen.'
+      : '';
+    return `<div class="ach-ap" id="ach-appeals">
+      <h5>Appeals decisions <small>${fmt(meta.n)} cite this clause</small></h5>
+      <p class="ac-intro">Federal courts of appeals decisions that cite this clause.</p>
+      <div class="ach-ap-bar">
+        <div class="seg" role="group" aria-label="Sort appeals decisions">
+          <button type="button" class="on" data-ap-sort="new" aria-pressed="true">Newest</button>
+          <button type="button" data-ap-sort="cited" aria-pressed="false">Most cited</button>
+        </div>
+        <select class="ach-ap-ct" aria-label="Filter by circuit">${opts}</select>
+      </div>
+      <ul class="mini-list ach-ap-list">${appealsRowsHtml(shard.rows, 'new', '')}</ul>
+      <p class="attrib">Court of appeals index (CourtListener, public domain).${note}${idx.built ? ` Updated ${esc(C.fmtDate(idx.built))}.` : ''}</p>
+    </div>`;
+  }
+
+  function wireClauseAppeals(wrap, rows) {
+    if (!wrap || !rows) return;
+    let sort = 'new', ct = '';
+    const list = wrap.querySelector('.ach-ap-list');
+    const btns = wrap.querySelectorAll('[data-ap-sort]');
+    const sel = wrap.querySelector('.ach-ap-ct');
+    const draw = () => {
+      if (list) list.innerHTML = appealsRowsHtml(rows, sort, ct);
+      btns.forEach(b => {
+        const on = b.dataset.apSort === sort;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    btns.forEach(b => b.addEventListener('click', () => { sort = b.dataset.apSort; draw(); }));
+    if (sel) sel.addEventListener('change', () => { ct = sel.value; draw(); });
+  }
+
+  function mountClauseAppeals(panel, id, X) {
+    const key = ((X && X.c && X.c[id]) || [])[0];
+    if (!key || SHARED_APPEAL_KEYS.has(key) || (X.u[key] || []).length !== 1) return;
+    if (panel.querySelector('#ach-appeals')) return;
+    C.loadScriptOnce('data/clause-appeals/index.js').then(() => {
+      const idx = window.CLAUSE_APPEALS;
+      if (!idx || !idx.c || !idx.c[id] || !idx.c[id].n || open() !== id || !panel.isConnected) return;
+      return C.loadScriptOnce(`data/clause-appeals/${encodeURIComponent(id)}.js`).then(() => {
+        const sh = window.CLAUSE_APPEALS_D && window.CLAUSE_APPEALS_D[id];
+        if (!sh || !sh.rows || !sh.rows.length || open() !== id || !panel.isConnected || panel.querySelector('#ach-appeals')) return;
+        const html = appealsHtml(id, idx, sh);
+        if (!html) return;
+        const sec = panel.querySelector('#acs-connected');
+        if (sec) {
+          const attrib = sec.querySelector(':scope > .attrib');
+          if (attrib) attrib.insertAdjacentHTML('beforebegin', html);
+          else sec.insertAdjacentHTML('beforeend', html);
+        } else {
+          C.clauseSection(panel, 'connected', 'Connected', `<section class="ac-sec ach" id="acs-connected"><h4>Connected</h4>${html}</section>`);
+        }
+        wireClauseAppeals(panel.querySelector('#ach-appeals'), sh.rows);
+      });
+    }).catch(() => {});
+  }
+
+  window.LexClauseHub = { mount, body, timelineBody, artBarsHtml, statesTodayBody, appealsHtml };
 })();
