@@ -1,7 +1,8 @@
 # Federal district courts (#/district-courts)
 
-Five courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
-California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026) and the Eastern District of Virginia (`vaed`, Dec 30, 2026).
+Six courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026) and
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -67,6 +68,8 @@ Circuit's records it needs would serve Maryland too.
 - Three-judge appeals affirmed in one line without a citation were matched by names and read by hand. Six appeal outcomes were set by hand (`OUTCOME`),
   among them Holmes, where one opinion affirmed one case and reversed the other.
 
+Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third Circuit records would serve New Jersey and Delaware too.
+
 ## Massachusetts
 
 - Extract: "State courts build" run 52641038307 (courts `mad,ca1,dcd`), artifacts kept until about Jan 13, 2027. Every step takes `--court mad`, and
@@ -92,6 +95,18 @@ Circuit's records it needs would serve Maryland too.
 - Details the shared rules missed: Virginia prisoners' seven-digit numbers ("#7654321", "7654321 VDOC"), alien numbers after "A#", streets called Run,
   Court or Chase, misspelled streets marked "[sic]", a second account number after "and". Left on purpose: the clerk's office and prison addresses
   printed in orders, clinics, shops, and addresses inside a case's name.
+
+## Eastern Pennsylvania
+
+- Extract: "State courts build" run 52693703200 (courts `paed,ca3`), artifacts kept until about Jan 13, 2027. Every step takes `--court paed`.
+- The source has mostly printed decisions until mid-2019 (`gap`). Of the decisions the word filter dropped, all before 2019 and the most cited after it were
+  looked over; about 50 went back in by hand, among them Planned Parenthood v. Casey, Schempp and Braunfeld v. Gibbons (`REVIEWED`). Later ones left out are
+  mostly short screenings of prisoners' complaints.
+- Appeals: the Third Circuit often gives its ruling only in its last line ("will be affirmed"), which `will_be()` reads. Eleven outcomes were set by hand.
+- Fifty-two decisions are tied to the Supreme Court cases that reviewed them.
+- Details the shared rules missed: driver's licence numbers after "OLN", a car's number with spaces in it, rural routes, streets broken by a line's end ("Exam-ple
+  Street"), and the short name an address is given later ("2100 Example", `short_forms()`). Cut by mistake before the rules were changed: "2020 BY THE COURT",
+  misread cites ("155 Gd Cir."), the traffic, housing and records offices orders name, court telephones, prison policy numbers.
 
 ## Personal details
 

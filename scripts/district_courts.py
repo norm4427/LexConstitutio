@@ -31,11 +31,13 @@ COURTS = {
     # 580 of its decisions (2017-2019, Shurtleff v. Boston among them) are filed under the District of Columbia ('also')
     'mad': {'up': 'ca1', 'name': 'U.S. District Court for the District of Massachusetts', 'short': 'District of Massachusetts', 'bb': 'D. Mass.', 'upn': 'First Circuit', 'upbb': '1st Cir.', 'also': 'dcd'},
     'vaed': {'up': 'ca4', 'name': 'U.S. District Court for the Eastern District of Virginia', 'short': 'Eastern District of Virginia', 'bb': 'E.D. Va.', 'upn': 'Fourth Circuit', 'upbb': '4th Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
+    'paed': {'up': 'ca3', 'name': 'U.S. District Court for the Eastern District of Pennsylvania', 'short': 'Eastern District of Pennsylvania', 'bb': 'E.D. Pa.', 'upn': 'Third Circuit', 'upbb': '3d Cir.', 'gap': 'Before mid-2019, most of the decisions here are those printed in law reports.'},
 }
 KEY = sys.argv[sys.argv.index('--court') + 1] if '--court' in sys.argv[:-1] else 'dcd'          # read here, so that every worker knows it
 CFG = COURTS[KEY]
-NEW = KEY in ('mad', 'vaed')            # the rules written since Massachusetts
-PRISON = KEY in ('cand', 'mad', 'vaed')          # courts whose papers print prisoners' numbers after a name: "John Roe (K-12345)"
+LATER = KEY in ('vaed', 'paed')         # the rules written since Virginia
+NEW = KEY == 'mad' or LATER             # the rules written since Massachusetts
+PRISON = KEY == 'cand' or NEW          # courts whose papers print prisoners' numbers after a name: "John Roe (K-12345)"
 UP = CFG['up']
 ROOT = 'data/raw/district'
 SHARDS = os.path.join(ROOT, 'shards')
@@ -202,6 +204,11 @@ REVIEWED = {'1883805': ['am14s1'], '1735707': ['a1s1c1'], '1986566': ['am5'], '8
             # Eastern Virginia: the school cases (Davis v. Prince Edward, 103 F. Supp. 337, went up with Brown v. Board), Virginian Railway, American Booksellers
             **dict.fromkeys(('1469032', '1875235', '1893911', '1466686', '2343995', '1395760', '1417870', '1457128', '8781105', '1527218', '8758599', '8761027', '1412990', '1410391', '1410489', '1410499', '1800904', '8789801',
                             '1568863', '8785099', '2096057', '1415526', '2595243', '8802822', '2594161', '8799056', '1973888', '1745759', '1449605', '2254383', '1981337', '2344176', '1889380', '2260758', '1630538', '2175223'), ['am14s1']),
+            # Eastern Pennsylvania: Planned Parenthood v. Casey and the abortion suits before it, Rizzo v. Goode, Schempp, Braunfeld, Noerr, Kahriger, Ginzburg, the Penn Central reorganization
+            **dict.fromkeys(('1362393', '1797783', '2002337', '2156013', '1393939', '1457214', '2005333', '2155097', '1395580', '2386050', '1433220', '2375453', '1420684', '2288426', '2488681', '2002748', '1692443', '1629680', '1815701', '1394561', '8718153', '7320143'), ['am14s1']),
+            **dict.fromkeys(('2386529', '2124676', '1796066', '8812800', '1869874', '2127874', '1876814', '7321429', '2290285', '2597056', '2597034', '2266071', '8809281', '1804300', '1581773', '2377866', '6787998', '2569063', '8741724', '2354474'), ['am5']),
+            **dict.fromkeys(('8813639', '1419240', '2300862', '8747785', '8750416', '1558456'), ['am1']),
+            '2312503': ['am5', 'am14s1'], '1975734': ['a1s8c1', 'am10'], '2359227': ['a3s1', 'am5'], '1403529': ['am4'],
             '1975936': ['a1s8c3', 'am5'], '2246546': ['am1'], '2143796': ['am1'], '1743842': ['am15s1']}          # Massachusetts: Bose, Bellotti v. Baird, Mackey v. Montrym, Elgin, United States v. Butler, Hood, Costarelli
 
 
@@ -289,8 +296,8 @@ def offices(s):
 
 def other_district(head):
     """The appeals opinion names the trial court it reviews, and it is not this one"""
-    m = re.findall(r'District Courts? for the ((?:Eastern|Western|Northern|Southern|Middle)? ?District of (?:West Virginia|\w+(?: Carolina)?))', re.sub(r'\s+', ' ', head), re.I)
-    return bool(m) and not any(x.strip().lower() == 'eastern district of virginia' for x in m)
+    m = re.findall(r'District Courts? for the ((?:Eastern|Western|Northern|Southern|Middle)? ?District of (?:West Virginia|(?:New|Virgin) \w+|\w+(?: Carolina)?))', re.sub(r'\s+', ' ', head), re.I)
+    return bool(m) and not any(x.strip().lower() == CFG['short'].lower() for x in m)
 
 
 def year_ok(no, date):
@@ -321,11 +328,33 @@ OUTCOME = {'7052933': 'reversed', '3053141': 'affirmed in part, reversed in part
            # First Circuit: equally divided in United States v. Klubock, 832 F.2d 664, so the rule stood; Conley's 2002 panel opinion was withdrawn
            '496775': 'affirmed', '1490664': 'affirmed', '444353': 'affirmed in part, reversed in part', '450560': 'vacated', '200028': '',
            # Fourth Circuit: the last one is an appeal the court dismissed
+           # Third Circuit: a dissent's words, or a mixed outcome; Finberg's is an order refusing to take the judgment back
+           '292123': 'affirmed', '300435': 'affirmed', '393823': '', '8925346': 'affirmed in part, reversed in part', '312715': 'affirmed in part, reversed in part', '460325': 'affirmed in part, vacated in part', '10857025': 'affirmed in part, reversed in part', '742051': 'affirmed',
+           '334469': 'reversed', '8915464': 'affirmed', '380767': 'affirmed in part, vacated in part',
            '698336': 'affirmed in part, reversed in part', '489050': 'affirmed in part, vacated in part', '626097': 'affirmed in part, vacated in part', '431738': '', '774147': ''}
 WRONG_CITE = {'200028', '200371'}                    # CourtListener gives Conley's later appeals the citation of the first, 249 F.3d 38
 
 
 def outcome(r):
+    if KEY != 'paed' or str(r['id']) in OUTCOME:
+        return outcome_plain(r)
+    return outcome_plain(r) or will_be(r)
+
+
+RX_WILL = re.compile(r"\b(?:judgments?|orders?|decisions?)(?: of (?:conviction|sentence|the [Dd]istrict [Cc]ourt|the court below))?(?: (?:dismissing|granting|denying) the [a-z ]{4,30})? will (?:therefore |accordingly |thus )?be (affirmed|reversed|vacated)\b(?! (?:in |as |insofar|except|with respect|without prejudice))")
+
+
+def will_be(r):
+    """The Third Circuit's own last line, "The judgment of the district court will be affirmed.", with footnotes after it; '' if any other word of the kind stands in the opinion"""
+    t = ' '.join(re.sub(r'\s+', ' ', S.bc().clean_text(o.get('text') or '')) for o in r['ops'] if o.get('type') in S.bc().LEAD)
+    done = {m[1] for m in RX_WILL.finditer(t)}
+    we = {m[1].lower() for m in re.finditer(r"\b[Ww]e (?:will |shall |therefore |thus |must |accordingly |also |would )*(affirm|reverse|vacate)\b", t)}
+    if len(done) != 1 or any(not next(iter(done)).startswith(w) for w in we) or re.search(r'\b(?:judgments?|orders?)\b[^.;]{0,120}\b(?:in part|insofar as|in all other respects)\b', t) or re.search(r'(?i)\bdissent(?:ing)?\b', t[-len(t) // 2:]) and len(t) > 0 and not any(o.get('type') == '020lead' for o in r['ops']):
+        return ''
+    return done.pop()
+
+
+def outcome_plain(r):
     """What the appeals court did, only where its own disposing words are plain: 'affirmed', 'reversed', 'vacated', 'affirmed in part,
     reversed in part'. '' for anything else. Read from the closing lines ("For the foregoing reasons ...", "So ordered") and the court's "we affirm"."""
     if str(r['id']) in OUTCOME:
@@ -338,6 +367,8 @@ def outcome(r):
         w = {x.lower() for x in re.findall(r'\b(AFFIRMED|REVERSED|VACATED)\b', t)}
         if len(w) == 1 and not re.search(r'(?i)in part|DISMISSED', t):
             return w.pop()
+        if KEY == 'paed' and re.search(r'\d Affirmed\.$', t.strip()):
+            return 'affirmed'
     near = [t[-500:]]
     for m in RX_END.finditer(t, len(t) // 4):
         near.append(t[max(0, m.start() - 450):m.start()] if 'rdered' in m[0] else t[m.start():m.end() + 350])
@@ -381,17 +412,18 @@ def slim_up(path):
     for a in read(path, UP):
         head = ' '.join([a['dk'].get('below') or '', a.get('hm') or ''] + [(o.get('text') or '')[:9000] for o in a['ops'][:1]])
         plain = re.sub(r'<[^>]+>', ' ', head)[:16000]
-        nos = set() if KEY == 'vaed' and other_district(plain) else numbers(plain)
+        nos = set() if LATER and other_district(plain) else numbers(plain)
         fed = [c for c in a['cites'] if re.search(r"\d F\.(?:2d|3d|4th)? \d|F\. App'x", c)]
         out.append((str(a['id']), a['date'], a['name'], a.get('full') or '', nos, list(a.get('to') or {}),
-                    fed[0] if fed else '', outcome(a) if nos or a.get('to') else '', a.get('st') or '', offices(plain) if KEY == 'vaed' else {}))
+                    fed[0] if fed else '', outcome(a) if nos or a.get('to') else '', a.get('st') or '', offices(plain) if LATER else {}))
     return out
 
 
 # read by hand: the two air disasters of 1983 and 1988; the same plaintiff's other suits; other plaintiffs against the same official
 NOT_APPEAL = {('9734979', '10654927'), ('9733742', '10654927'), ('2510809', '200598'), ('1967512', '679962'), ('1738050', '310763'), ('2523027', '7110805'), ('1749052', '271897'), ('8806714', '8908758'), ('7306970', '855520'), ('1813239', '7080751'),
               ('2541952', '149265'), ('1593688', '762025'), ('1455658', '762025'), ('8720806', '8442065'),
-              ('1949656', '8622535'), ('1949656', '1024059'), ('1949656', '8495432'), ('2453678', '1021535'), ('1429657', '8475049'), ('2415532', '8475049'), ('2492531', '8467646'), ('2115437', '8480231'), ('2474339', '2797011'), ('7319704', '8696848')}
+              ('1949656', '8622535'), ('1949656', '1024059'), ('1949656', '8495432'), ('2453678', '1021535'), ('1429657', '8475049'), ('2415532', '8475049'), ('2492531', '8467646'), ('2115437', '8480231'), ('2474339', '2797011'), ('7319704', '8696848'),
+              ('8795327', '301090'), ('2133557', '329490'), ('9046625', '695772'), ('9046043', '695772')}
 
 
 def one_each(L):
@@ -423,7 +455,7 @@ def do_appeals():
     for i, date, name, full, docket in down:
         meta[i] = (date, words(name), words(name) | words(full))
         own[i] = numbers(docket)
-        city[i] = offices(docket) if KEY == 'vaed' else {}
+        city[i] = offices(docket) if LATER else {}
         suing[i] = words(re.split(r' v\. ', name)[0]) - OFFICES if ' v. ' in name else set()
         for n in own[i]:
             if year_ok(n, date):
@@ -479,13 +511,13 @@ LETTERS = {'LMB': 'Leonie M. Brinkema', 'TSE': 'T. S. Ellis III', 'CMH': 'Claude
 
 
 def signed(top, end):
-    """Eastern Virginia: the last judge of this court named in the closing lines, else the letters after the case number. '' where a scrawl is all there is."""
+    """Eastern Virginia and Pennsylvania: the last judge of this court named in the closing lines, else the letters after the case number. '' where a scrawl is all there is."""
     k, best = squash(end).replace('robertkrask', 'robertjkrask'), (-1, '')
     for y in ROSTER[KEY]:
         best = max(best, (k.rfind(squash(re.sub(r', Jr\.$| III$', '', y))), y))
     if best[0] >= 0:
         return best[1]
-    m = re.search(r"\d ?(?:cv|cr)?[- ]?\d{1,5} ?(?:\(|[-—–]+ ?)([A-Z]{2,3})\b", re.sub(r'\s+', ' ', top[:1500]))
+    m = KEY == 'vaed' and re.search(r"\d ?(?:cv|cr)?[- ]?\d{1,5} ?(?:\(|[-—–]+ ?)([A-Z]{2,3})\b", re.sub(r'\s+', ' ', top[:1500]))
     return LETTERS.get(m[1], '') if m else ''
 
 
@@ -497,7 +529,7 @@ def judge_of(r):
         a = re.sub(r'\s+', ' ', a or '').strip(' ,.')
         if a and len(a) < 80 and not re.search(r'per curiam|\d', a, re.I):
             return a.title() if a.isupper() or a.islower() else a
-    if KEY == 'vaed':                              # the city is printed beside the judge's title, "Richmond, Virginia United States District Judge"
+    if LATER:                                      # the city is printed beside the judge's title, "Richmond, Virginia United States District Judge"
         got = signed(t, end)
         if got or 'Magistrate Judge' in end:
             return got
@@ -507,7 +539,7 @@ def judge_of(r):
     n = re.sub(r'^(?:.*(?:SO ORDERED|/s/|Signed|Date[d:]*|Judge|The Honorable|Honorable)\W+)', '', n.strip(), flags=re.I).strip(' _.,/')
     if not re.match(r"^[A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*){0,4}$", n) or re.search(r'\d', n):
         n = (r.get('dk') or {}).get('assigned_to_str', '')
-    if KEY == 'vaed':
+    if LATER:
         n = known(n)
         return n if n in ROSTER[KEY] else ''
     return n.title() if n.isupper() else n
@@ -518,6 +550,10 @@ MISREAD = {'Sure': 'St. Sure', 'Jr. Is': '', 'Jr. I': '', 'Court’s Finance Off
 if KEY == 'vaed':
     MISREAD.update({'Martinbostetter': 'Bostetter', 'Liamgrady': "O'Grady", 'Grady': "O'Grady", 'Hut-Cheson': 'Hutcheson', 'Hutcfieson': 'Hutcheson', 'Hayns-Worth': 'Haynsworth', 'Wat': 'Way', 'Wtdener': 'Widener', "Kellam'": 'Kellam',
                     'Sóper': 'Soper', 'Grower': 'Groner', 'T. S. Ellis, III': 'T. S. Ellis III', 'Virginia': '', 'VA': '', 'Jn': '', 'Ris': 'Cacheris', 'Ryder': '', 'Richmond': ''})
+if KEY == 'paed':
+    MISREAD.update({'Genepratter': 'Gene E. K. Pratter', 'Dusen': 'Van Dusen', 'Antwerpen': 'Franklin S. Van Antwerpen', 'Rqsenn': 'Rosenn', 'Vanartsdalen': 'VanArtsdalen', 'Pogel': 'Fogel', "Newcomer'": 'Newcomer', 'Gor-Bey': 'Gorbey', 'Master-Son': 'Masterson',
+                    'Ful-Lam': 'Fullam', 'Ful': 'Fullam', 'Lam': '', 'Lordiiiudge': 'Joseph S. Lord III', 'Baylsontablecontents': 'Michael M. Baylson', 'Introduction': '', 'Reno': '', 'Mehugh': 'Gerald Austin McHugh', 'Mc-Granery': 'McGranery',
+                    'Alejandro': 'Nitza I. Quiñones Alejandro'})
 GLUED = {'Goldsbor, Ough': 'Goldsborough', 'Leven, Thal': 'Leventhal', 'Kollar, Kotelly': 'Kollar-Kotelly', 'Holt-Zoff': 'Holtzoff'}
 
 
@@ -570,7 +606,16 @@ M. Hannah Lauck|David J. Novak|Roderick C. Young|Robert E. Payne|Richard L. Will
 Elizabeth W. Hanes|Jamar K. Walker|Albert V. Bryan, Jr.|Walter E. Hoffman|J. Calvitt Clarke, Jr.|John A. MacKenzie|Richard B. Kellam|D. Dortch Warriner|Oren R. Lewis|John D. Butzner, Jr.|Theresa C. Buchanan|John F. Anderson|Ivan D. Davis
 Thomas Rawles Jones, Jr.|Douglas E. Miller|Lawrence R. Leonard|Robert J. Krask|Tommy E. Miller|F. Bradford Stillman|William T. Prince|James E. Bradberry|Dennis W. Dohnal|David G. Lowe|William E. Fitzpatrick|Lindsey R. Vaala|William B. Porter
 Mark R. Colombell|Summer L. Speight'''.replace('\n', '|').split('|')
-squash = lambda x: re.sub(r'[^a-z]', '', x.lower().replace('á', 'a').replace('í', 'i').replace('ë', 'e'))  # noqa: E731
+# and of the Eastern District of Pennsylvania
+ROSTER['paed'] = '''Mitchell S. Goldberg|Juan R. Sánchez|Petrese B. Tucker|Paul S. Diamond|Gene E. K. Pratter|C. Darnell Jones II|Wendy Beetlestone|Mark A. Kearney|Gerald J. Pappert|Gerald Austin McHugh|Nitza I. Quiñones Alejandro|Joseph F. Leeson, Jr.
+Jeffrey L. Schmehl|Edward G. Smith|Chad F. Kenney|Joshua D. Wolson|Karen Spencer Marston|John M. Gallagher|John Milton Younge|Kai N. Scott|Kelley Brisbon Hodge|John F. Murphy|Mia R. Perez|Catherine Henry|Gail A. Weilheimer|Mary Kay Costello
+R. Barclay Surrick|Michael M. Baylson|Timothy J. Savage|Cynthia M. Rufe|Eduardo C. Robreno|Harvey Bartle III|Anita B. Brody|Berle M. Schiller|Legrome D. Davis|J. Curtis Joyner|Lawrence F. Stengel|Stewart Dalzell|Jan E. DuBois|Ronald L. Buckwalter
+John R. Padova|Robert F. Kelly|William H. Yohn, Jr.|Mary A. McLaughlin|Thomas N. O'Neill, Jr.|Norma L. Shapiro|James Knoll Gardner|L. Felipe Restrepo|Louis H. Pollak|Clarence C. Newcomer|Jay C. Waldman|Bruce W. Kauffman|Marvin Katz
+Franklin S. Van Antwerpen|Edmund V. Ludwig|John P. Fullam|Charles R. Weiner|Raymond J. Broderick|James T. Giles|James McGirr Kelly|Herbert J. Hutton|Donald W. VanArtsdalen|Joseph S. Lord III|Edward R. Becker|Daniel H. Huyett III|Edward N. Cahn
+Louis C. Bechtle|J. William Ditter, Jr.|Clifford Scott Green|Alfred L. Luongo|A. Leon Higginbotham, Jr.|John B. Hannum|John Morgan Davis|E. Mac Troutman|Ralph C. Body|Thomas J. Clary|Allan K. Grim|C. William Kraft, Jr.|Harold K. Wood|J. Cullen Ganey
+George A. Welsh|William H. Kirkpatrick|Guy K. Bard|Joseph L. McGlynn, Jr.|Robert S. Gawthrop III|Jacob P. Hart|M. Faith Angell|Linda K. Caracappa|Lynne A. Sitarski|Timothy R. Rice|Elizabeth T. Hey|David R. Strawbridge|Henry S. Perkin|Richard A. Lloret
+Marilyn Heffley|Carol Sandra Moore Wells|Thomas J. Rueter|Diane M. Welsh|Charles B. Smith|Arnold C. Rapoport|Pamela A. Carlos|Scott W. Reid|Craig M. Straw|José R. Arteaga|James R. Melinson'''.replace('\n', '|').split('|')
+squash = lambda x: re.sub(r'[^a-z]', '', x.lower().replace('á', 'a').replace('í', 'i').replace('ë', 'e').replace('ñ', 'n').replace('é', 'e'))  # noqa: E731
 
 
 def known(n):
@@ -638,7 +683,9 @@ MA = (r"(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )\d{1,5}(?:[-–]\d+)?[A-C]?,? (?:(?:
 # of Virginia: Massachusetts's, and the many courts, runs and pikes of its suburbs: "4100 Example Court", "77 Example Run"
 VA = MA + (r"|(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )(?!(?:19|20)\d\d )\d{3,5},? (?:(?:North|South|East|West|Old|Upper|Lower|[NSEW]\.) )?(?:" + NOT_NAME + r"[A-Z][a-z'’]+(?:[A-Z][a-z]+)? ){1,2}(?:Court|Ct|Run|Pike|Square|Trace|Mews|Arch|Quay|Reach|Bend|Cove|Point|Knoll|Dr|Ter|Pl)\b\.?(?! (?:v\.|Inc|LLC|Corp|of Appeals))"
            r"(?:,? (?:Apt|Apartment|Unit|APT|#)\.? ?(?:No\. |# ?)?\w{1,5})?")
-LOCAL = {'nysd': NY, 'cand': CA, 'mad': MA, 'vaed': VA}
+# of Philadelphia: the streets after a direction are often left without "Street": "5200 N. Example"
+PA = VA + (r"|(?<![\w§$.:-])(?<!Nos\. )(?<!No\. )(?!(?:19|20)\d\d )\d{2,5}(?:[-–]\d+)?,? (?:[NSEW]\.|North|South|East|West) (?:" + NOT_NAME + r"(?!Carolina|Dakota|Virginia|Jersey|Korea|America|Africa|Side)[A-Z][a-z'’]+|\d{1,3}(?:st|nd|rd|th))\b(?! (?:v\.|Inc|LLC|Corp|Cir|F\.|S\.))")
+LOCAL = {'nysd': NY, 'cand': CA, 'mad': MA, 'vaed': VA, 'paed': PA}
 RX_STREET = re.compile((STREET + '|' + LOCAL[KEY] if KEY in LOCAL else STREET).replace("[a-z'’]", "[a-zà-ÿ'’]"))
 # an address broken over two paragraphs: "she resided at 180" / "Hawthorne Avenue, Apartment 2A"
 RX_BROKEN = [re.compile(r"\b(?:resid(?:es?|ed|ing)|lives?|lived|living|home|residence|apartment) (?:is |was |located )?at (\d{1,5})$"), re.compile(r"^((?:[A-Z][a-z'’]+ ){1,2}" + WAY + r",? (?:Apt|Apartment|Unit)\.? ?#? ?\w{1,4})\b"),
@@ -650,7 +697,7 @@ RX_HOME = re.compile(r"\b(?:resid(?:e[ds]?|ing|ent|ence|ences)|liv(?:es|ed|ing)|
 RX_OFFICE = re.compile(r"\b(?:Suite|Ste|Floor|offices?|Inc|LLC|L\.L\.C|LLP|P\.C|Corp|Corporation|Company|Co\.|Bank|restaurant|stores?|supermarket|market|Pharmacy|station(?! ?wagon)|terminal|hotel|inn|nightclub|night ?club|clinic|hospital|school|university|church|"
                        r"embassy|chancery|headquarters|Department|Dep['’]t|Bureau|Commission|Agency|Administration|Attorney General|Counsel|Attorneys? for|shelter|office building|museum|jail|prison|courthouse|court|library|theater|theatre|mailroom|garage|center|liquor|Mayor|White House|Clerk)\b", re.I)
 # addresses of courts and agencies, whatever stands next to them
-RX_PUBLIC = re.compile(r"401 Courthouse Sq|2100 Jamieson|600 Granby|701 (?:East|E\.) Broad St|(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen|4[55]0 Golden Gate|28[04] (?:South|S\.) (?:1st|First)|1301 Clay|1515 Clay|3140 Boeing|1390 Market|850 Bryant|(?:1|One) Dr\. Carlton|95 (?:7th|Seventh) St|70 (?:West|W\.) Hedding|5325 Broder|1455 Market St")
+RX_PUBLIC = re.compile(r"6221 Osage|913 Filbert|3535 Market|1[05]15 Market|1500 Market|5500 Pine|401 N(?:orth|\.) 21st|600 University Ave|1800 Elmerton|1920 Technology Park|(?:400|440) N(?:orth|\.) Broad|700 Robbins|601 Market|615 Chestnut|504 (?:W\.|West) Hamilton|(?:1515|1650|1600|1500) Arch|1301 Filbert|1401 (?:JFK|J\.?F\.?K|John F)|(?:750|100) (?:Race|South Broad|S\. Broad)|(?:7901|8001|8151|8201|8215|8301) State R|(?:Three|3) S(?:outh|\.) Penn Sq|900 (?:E\.|East) (?:Market|Eagle)|401 Courthouse Sq|2100 Jamieson|600 Granby|701 (?:East|E\.) Broad St|(?:1600|950|1300|1350|601|600) Penn(?:sylvania|\.) |333 Const|500 Indiana|441 (?:4th|Fourth)|(?:320|501|999|451|1800) (?:First|3rd|Third|E|F|G) S|645 H S|425 (?:2nd|Second) S|1200 New Jersey|400 Maryland|2200 M S|500 Pearl|(?:40|60|80|100|111) Cent(?:re|er) St|40 Foley|100 Church St|300 Quarropas|86 Chambers|120 Broadway\b(?!,? A)|28 Liberty|100 Gold St|350 Jay|\d\d?-\d\d Hazen|4[55]0 Golden Gate|28[04] (?:South|S\.) (?:1st|First)|1301 Clay|1515 Clay|3140 Boeing|1390 Market|850 Bryant|(?:1|One) Dr\. Carlton|95 (?:7th|Seventh) St|70 (?:West|W\.) Hedding|5325 Broder|1455 Market St")
 RX_PERSON = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr)\. (?:[A-Z][\w.'’-]* ?){1,4}|[Pp]ro [Ss]e|[Pp]laintiffs?|[Dd]efendants?|[Pp]etitioners?),? ?(?:(?:of|at),? )?$")
 MONTH = r"(?:Jan(?:uary|\.)?|Feb(?:ruary|\.)?|Mar(?:ch|\.)?|Apr(?:il|\.)?|May|June?|July?|Aug(?:ust|\.)?|Sept?(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?)"
 DATE = r"(?:[\dO]{1,2}[/-][\dO]{1,2}[/-](?:19|20)?\d\d|" + MONTH + r" \d{1,2}(?:st|nd|rd|th)?, ?\d{4}|\d{1,2} " + MONTH + r",? \d{4})(?!\d|[/-]\d)"
@@ -697,7 +744,17 @@ RX_PRIVATE = [
     ('account', re.compile(r"\bA ?# ?(\d{8,9})\b")),
     ('account', re.compile(r"\b[Aa]ccounts?(?: [Nn]umbers?| [Nn]os\.)? [A-Z\d]+ (?:&|and) (\d{2}[A-Z]\d{6})\b|\blicense # \S+ [—–-]+ (\d{6})\b|[Hh]andwritten\] ?# ?(\d{5})\b")),
     ('account', re.compile(r"\b(\d{7})(?=, [A-Z]{3,5}-\d{4}-\d{4})|^\(?#? ?(\d{5}-\d{3})\)?$")), ('home', re.compile(r"\b(\d{1,5} [A-Z][a-z]+ \[sic\] (?:Drive|Street|Avenue|Road|Lane|Court))\b")),
-] if KEY == 'vaed' else [])
+] if LATER else []) + ([
+    # Pennsylvania's licence numbers, a car's number read with spaces in it, "born on July-30, 1949"
+    ('account', re.compile(r"\bOLN #? ?((?=[A-Z\d-]*\d{4}|\d-\d{3})[A-Z\d][A-Z\d -]{5,20}\d)\b")), ('account', re.compile(r"\bVIN:? ?#?:? ?((?=[A-Z\d ]*\d{5})[A-Z\d]{1,8} [A-Z\d]{2,12}(?: [A-Z\d]{3,17})?)\b")),
+    ('account', re.compile(r"\bVIN ?#([A-Z\d]{17})\b(?!, \d+ F)")), ('dob', re.compile(r"\bborn on (" + MONTH + r"-\d{1,2}, \d{4})")),
+    # a street's name broken by a line's end, a rural route, a house given without the word "Street"
+    ('home', re.compile(r"\b(\d{2,5} (?:[NSEW]\. )?[A-Z][a-z]+- ?[a-z]+ (?:Street|Avenue|Road|Drive|Lane|Terrace|Place))\b")), ('home', re.compile(r"\b(\d{2,5} [—–-] ?[A-Z] [A-Z][a-z]+ (?:Street|Avenue|Drive|Road))\b")),
+    ('home', re.compile(r"\b(R\. ?[DR]\. ?(?:# ?|No\. ?)?\d+, Box \d+)\b")), ('home', re.compile(r"\b(?:lives?|lived|living|resid(?:es|ed|ing)) at (\d{2,5} (?:[NSEW]\. )?[A-Z][a-z]{3,})(?=[.,;:)”\"?]|$| [a-z(])")),
+    ('home', re.compile(r"\b(\d{2,5} [A-Z][a-z]+ (?:street|avenue|road|drive|lane))(?= \[sic\])")), ('home', re.compile(r"\b(\d{2,5} [NSEW]\.? \d\d?(?:st|nd|rd|th)) in Philadelphia\b")),
+    ('phone', re.compile(r"(?<![\d-])(\d{3}-\d{4})(?=,? (?:ext[’']?s?\b|\(lives|\d{3}-\d{4}|\[number))")), ('dob', re.compile(r"\b[Dd]ate of birth is [^.]{5,40}?\(not (" + MONTH + r" \d{1,2}, \d{4})\)")),
+    ('account', re.compile(r"\bV\. ?A\. File No\. ?(\d[\d ]{6,12}\d)\b")), ('ssn', re.compile(r"\bsocial security[^.]{0,60}? ending in (\d{4})\b", re.I)),
+] if KEY == 'paed' else [])
 LEFT = {'ssn': '[number left out]', 'dob': '[date left out]', 'phone': '[number left out]', 'mail': '[e-mail address left out]', 'account': '[number left out]', 'home': '[address left out]'}
 
 
@@ -706,9 +763,9 @@ RX_LINE = re.compile(r"\d{1,2} (?:THE|STATE|DISTRICT|COMMUNICATION WITH|(?:[A-Z]
 # the courts' free legal help, printed in orders to people without a lawyer; courthouses, jails and government buildings
 RX_HELP = re.compile(r"sfbar\.? ?org|asianlawalliance|sccgov|acgov|sfgov|santacruz\.org|youtube|782-?8982|297-?1480|637-?3540")
 # Massachusetts: years, reviews and car models that read as house numbers, and public buildings
-RX_BAY = re.compile(r"(?:19|20)\d\d (?:Officer|Hickory Hill)|19 Officer|784 Colonial H|38, Taylor|18, Pelican|22 Okla|236 Gd|92 Buena V|(?:1|One) First Street,? N|35\d\d Woods Way|3908 Richmond R|1100 River R|2111 Hamilton S|410[35] Duke S|5915 Greenbelt|312 South Washington S|(?:1[6-9]|20)\d\d,? (?:Congressional|Order|Thomas|Fenway|Buick|Hyde Park|Tobin|Agassiz|Hennigan|Boston Common|Bunker Hill)|\d+ (?:Seton Hall|Ohio St|Am\. ?St|Ga\. ?St|Penn\. ?St|Ariz\. ?St|Mich\. ?St|Fla\. ?St)|1-90 |10 Winthrop S|(?:1|One) Courthouse W|24 Beacon S|(?:1|One) Ashburton|595 Main S|300 State S|1550 Main S")
+RX_BAY = re.compile(r"\d+,? (?:[Gg]d|[BSAD]d) Cir|(?:19|20)\d\d Wall St|2014 Jamir|\d+ Day Ext|.*BY THE COURT|\d+ [NSEW]\. (?:Appropriate|Verbal|Count|Mr|Mrs|Ms)\b|8 U\. St|20 The St|1 Fairmount Park|12 East Brandywine|641-70, Camden|3[69] 15th St|(?:19|20)\d\d (?:Officer|Hickory Hill)|19 Officer|784 Colonial H|38, Taylor|18, Pelican|22 Okla|236 Gd|92 Buena V|(?:1|One) First Street,? N|35\d\d Woods Way|3908 Richmond R|1100 River R|2111 Hamilton S|410[35] Duke S|5915 Greenbelt|312 South Washington S|(?:1[6-9]|20)\d\d,? (?:Congressional|Order|Thomas|Fenway|Buick|Hyde Park|Tobin|Agassiz|Hennigan|Boston Common|Bunker Hill)|\d+ (?:Seton Hall|Ohio St|Am\. ?St|Ga\. ?St|Penn\. ?St|Ariz\. ?St|Mich\. ?St|Fla\. ?St)|1-90 |10 Winthrop S|(?:1|One) Courthouse W|24 Beacon S|(?:1|One) Ashburton|595 Main S|300 State S|1550 Main S")
 # prisoners' legal help and the bar's referral service, printed in orders to people without a lawyer
-RX_AID = re.compile(r"222-72\d\d|456-1414|696-6775|504-7887|777-0113|353-1200|(?:names?|and) @|482-?4123|654-?0400|627-?7577|338-?0610|742-?0625|951-?8000|settlementsupportcenter|@eff|@citizen|588-?7721|973-?4145|242-?0905|436-?9595|587-?4357|561-?160[79]")
+RX_AID = re.compile(r"299[-.]?\s?7\d\d\d|597-?\s?\d{4}|580-?2156|482-23?8[38]|222-72\d\d|456-1414|696-6775|504-7887|777-0113|353-1200|(?:names?|and) @|482-?4123|654-?0400|627-?7577|338-?0610|742-?0625|951-?8000|settlementsupportcenter|@eff|@citizen|588-?7721|973-?4145|242-?0905|436-?9595|587-?4357|561-?160[79]")
 RX_HALL = re.compile(r"630 Sansome|75 Hawthorne|826 (?:Fourth|4th)|5555 Giant|901 Court|5701 8th|3501 Civic|750 7th|1221 Oak|1850 Muir|200 Franklin P|\d{1,2} Goodlett|101 Civic|10 Bryant")
 
 
@@ -763,6 +820,8 @@ def private(t, also=(), named=()):
                 continue
             if NEW and (k in ('mail', 'phone') and RX_AID.search(m[0]) or k == 'account' and re.search(r'Policy (?:Number )?$', t[max(0, m.start(g) - 14):m.start(g)])):
                 continue
+            if KEY == 'paed' and k == 'account' and re.search(r'(?:Policy,? (?:No\. )?<?|Case ID No\. |Document ID No\. |Claim ID# ?|(?:Report|Misconduct|Summons|Grievance) (?:No\. |# ?)|Co\., No\. )$', t[max(0, m.start(g) - 24):m.start(g)]):
+                continue                                      # a policy, a case, a report: "ADM-201", "Report # 757280"
             if KEY == 'cand' and (k in ('mail', 'phone') and RX_HELP.search(m[0]) or k == 'phone' and re.search(r'OAR|§', t[max(0, m.start() - 60):m.start()] + m[0]) and re.match(r'\d{3}-\d{3}-00', m[g])
                                   or k == 'account' and re.search(r'(?:Board Polic(?:y|ies)|District Polic\w+|Audit|Policy) \(?$', t[max(0, m.start(g) - 24):m.start(g)] or '')
                                   or k == 'dob' and (re.match(r'\)|.{0,3} order\b', t[m.end(g):m.end(g) + 12]) and re.search(r"Cal\. $|['’]s $", t[:m.start(g)]) or re.search(r'(?:years after|expired in|\bage \d\d on) $', t[:m.start(g)]))):
@@ -822,7 +881,7 @@ def birthdays(paras):
 
 # read by hand: the words beside an address look like a business or a building, but it is somebody's home. By decision, so the address isn't written here
 HOMES = {'10223270', '2344557', '9604409', '9594928', '10660657', '1873433', '7315889', '9881598', '2371012',
-         '2578748', '2468255', '2292833', '2308153'}
+         '2578748', '2468255', '2292833', '2308153', '1479976', '1422677', '1650796', '2542016', '2354259', '7335407', '2095229', '8793427'}
 
 
 def in_name(name):
@@ -830,12 +889,24 @@ def in_name(name):
     return {core(m[0]) for m in RX_STREET.finditer(name)} | {core(x) for x in re.findall(r"\b\d{1,5} [A-Z][\w'’]+ [A-Z][\w'’]+", name)}
 
 
-def cut(p, tally, also=(), named=(), days=None):
+def short_forms(homes):
+    """A home's address is often given a short name after its first mention: "2100 Example" for "2100 North Example Street"."""
+    out = set()
+    for h in homes if KEY == 'paed' else ():
+        m = re.match(r"(\d{2,5}),? (?:(?:[NSEW]|North|South|East|West)\.? )?([A-Z][a-z'’]{3,})", h)
+        if m and not re.match(MONTH, m[2]):
+            out.add((m[1], m[2]))
+    return re.compile('|'.join(rf"(?<![\d.,§$-]){n} (?:(?:[NSEW]|North|South|East|West)\.? )?{re.escape(w)}\b" for n, w in sorted(out))) if out else None
+
+
+def cut(p, tally, also=(), named=(), days=None, bare=None):
     """Takes private details out of one reader paragraph [text, stars, notes, italics, links, flag], keeping every offset right"""
     for _ in range(4):                  # what stands beside a cut can show the next address to be a home
         found = private(p[0], also, named)
         if days:
             found = sorted(found + [(m.start(), m.end(), 'dob') for m in days.finditer(p[0]) if not any(a < m.end() and m.start() < b for a, b, _ in found)])
+        if bare:
+            found = sorted(found + [(m.start(), m.end(), 'home') for m in bare.finditer(p[0]) if not any(a < m.end() and m.start() < b for a, b, _ in found)])
         if not found:
             return
         for s, e, k in reversed(found):
@@ -890,15 +961,18 @@ def write_file(job):
         __import__('opinion_cleanup').clean_doc(d, 'circuit')
         before = sum(tally.values())
         named = in_name(r['name'])
-        also = {core(p[0][s:e]) for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k == 'home'}
+        homes = {p[0][s:e] for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k == 'home'}
+        also = {core(h) for h in homes}
         days = birthdays([p for x in d['ops'] for p in x['p'] + [q for f in x.get('fn') or [] for q in f[1]]])
         if cid in HOMES:
-            also |= {core(m[0]) for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0])}
+            homes |= {m[0] for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0])}
+            also |= {core(h) for h in homes}
+        bare = short_forms(homes)
         for x in d['ops']:
             for ps in [x['p']] + [f[1] for f in x.get('fn') or []]:
                 fifth(ps)
                 for q in ps:
-                    cut(q, tally, also, named, days)
+                    cut(q, tally, also, named, days, bare)
         hits += sum(tally.values()) > before
         atomic_write(os.path.join(SHARDS, KEY, year, cid + '.js'),
                      'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(f'd/{KEY}/{cid}') + ']=' + dumps(d) + ';')
