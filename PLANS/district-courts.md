@@ -1,8 +1,8 @@
 # Federal district courts (#/district-courts)
 
-Six courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
-California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026) and
-the Eastern District of Pennsylvania (`paed`, Dec 30, 2026).
+Seven courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026) and the District of Maryland (`mdd`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -83,6 +83,9 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
 - Appeals: five outcomes set by hand and two wrong links left out. A slip opinion and its corrected copy are now one entry (`one_each()`); the other
   courts get that when their files are next built.
 
+Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
+challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases.
+
 ## Eastern Virginia
 
 - Extract: "State courts build" run 52671802023 (courts `vaed,ca4`), artifacts kept until about Jan 13, 2027. Every step takes `--court vaed`.
@@ -107,6 +110,19 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
 - Details the shared rules missed: driver's licence numbers after "OLN", a car's number with spaces in it, rural routes, streets broken by a line's end ("Exam-ple
   Street"), and the short name an address is given later ("2100 Example", `short_forms()`). Cut by mistake before the rules were changed: "2020 BY THE COURT",
   misread cites ("155 Gd Cir."), the traffic, housing and records offices orders name, court telephones, prison policy numbers.
+
+## Maryland
+
+- Extract: "State courts build" run 52722008533 (courts `mdd,ca4`), artifacts kept until about Jan 13, 2027. Every step takes `--court mdd`.
+- 4,269 of 20,557 decisions. About 100 went back in by hand (`REVIEWED`), most of them school desegregation, sit-in, voting and prison cases, found among the
+  decisions Supreme Court opinions cite and the most cited ones the word filter dropped.
+- Appeals: the Fourth Circuit often gives its ruling as a last line of capitals ("AFFIRMED IN PART, VACATED IN PART"), which `last_line()` reads. A line that
+  also says DISMISSED or MODIFIED gives no outcome. The outcomes set by hand are in `OUTCOME`.
+- Forty-two decisions are tied to the Supreme Court cases that reviewed them, all read by hand.
+- Details the shared rules missed: Maryland prisoners' two numbers side by side ("#123-456, #1234567"), state identification numbers with a space in them,
+  telephone numbers in wiretap orders, number plates, streets of one word before a Maryland town ("21 Examplewood").
+- Cut by mistake before the rules were changed: prison directives ("DCD #185-003", "OPS.140.0002"), bulletin numbers, "Eastern Shore" and highway exits, a
+  company named after its own address, and the sites named in the Baltimore public housing case.
 
 ## Personal details
 
