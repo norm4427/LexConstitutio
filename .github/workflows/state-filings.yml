@@ -1,0 +1,41 @@
+# Takes the parties' papers listed in scripts/state_filings.txt off R2 (opinions/state/op/). By hand, after a new entry is listed.
+# To put one back: take it off the list and run "State courts build" for its court with upload = true.
+name: State filings off R2
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Delete them (otherwise only count those still there)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: state-filings
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          filter: blob:none
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python3 scripts/state_filings.py --files > list.txt
+          n=$(wc -l < list.txt); echo "$n listed"
+          grep -vqE '^[a-z]+/[0-9]{4}/[0-9]+\.js$' list.txt && { echo "a line is not an opinion file"; exit 1; }
+          [ "$n" -gt 0 ] && [ "$n" -lt 5000 ]
+          left() { rclone lsf r2:opinions/state/op --files-from list.txt -R --files-only --s3-no-check-bucket | wc -l; }
+          echo "on R2: $(left)"
+          if [ "${{ inputs.delete }}" = true ]; then
+            rclone delete r2:opinions/state/op --files-from list.txt --s3-no-check-bucket --transfers 16 --checkers 16
+            echo "left: $(left)"
+          fi

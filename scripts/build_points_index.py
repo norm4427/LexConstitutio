@@ -96,23 +96,12 @@ def main():
     a = ap.parse_args()
     cir = a.circuits or a.older
     name, v = ('points-cir', 'PC') if cir else ('points', 'PT')
-    OUT, META = f'site-data/{name}', f'docs/data/{name}-meta.js'
-    points, ready = {}, older() if a.older else []
+    points, D = {}, older() if a.older else []
     if not a.older:
         with open(f'data/raw/paren/points{"-circuits" if cir else ""}.json', encoding='utf-8') as f:
             points = json.load(f)
     case = appeals(points) if cir else supreme()
     fate = fates(points) if cir else {}
-    P, D, sizes = collections.defaultdict(list), [], []
-
-    def add(row):
-        ws = [stem(w) for w in words(row[0])]
-        for w, c in collections.Counter(ws).items():
-            P[w].append((len(D), c, [0]))
-        sizes.append(len(ws))
-        D.append(row)
-    for row in ready:
-        add(row)
     for cid, (_, rows) in sorted(points.items()):
         if cid not in case:
             continue
@@ -120,7 +109,19 @@ def main():
         for text, count, src in rows:
             # how often courts cite the case, and how often for this
             prior = round(min(1, math.log10(1 + total) / 5 + math.log10(1 + count) / 4), 2)
-            add([text, case[cid], count, cid, prior, src[0] if src else None] + ([fate[cid]] if cid in fate else []))
+            D.append([text, case[cid], count, cid, prior, src[0] if src else None] + ([fate[cid]] if cid in fate else []))
+    write(name, v, D)
+
+
+def write(name, v, D):
+    """The rows and their word index"""
+    OUT, META = f'site-data/{name}', f'docs/data/{name}-meta.js'
+    P, sizes = collections.defaultdict(list), []
+    for at, row in enumerate(D):
+        ws = [stem(w) for w in words(row[0])]
+        for w, c in collections.Counter(ws).items():
+            P[w].append((at, c, [0]))
+        sizes.append(len(ws))
     avg = sum(sizes) / len(sizes)
     norm = [K1 * (1 - B + B * x / avg) for x in sizes]
     files, shards = {}, collections.defaultdict(dict)
@@ -143,7 +144,7 @@ def main():
     meta = {'v': seen.hexdigest()[:10], 'N': len(D), 'cases': len({d[3] for d in D}), 'avgdl': round(avg, 1), 'cap': len(D), 'shards': SHARDS, 'block': ROWS, 'rows': 'r',
             'levels': LEVELS, 'k1': K1, 'b': B, 'generated': time.strftime('%Y-%m-%d')}
     with open(META, 'w', encoding='utf-8', newline='\n') as h:
-        h.write(f'window.POINTS{"_CIR" if cir else ""}_META={say(meta)};')
+        h.write(f'window.POINTS{"_CIR" if v == "PC" else ""}_META={say(meta)};')
     big = [len(s.encode()) for f, s in files.items() if f[0] == 'p']
     print(f"{len(D):,} descriptions of {meta['cases']:,} cases, {len(P):,} words; {sum(len(s.encode()) for s in files.values()) / 1e6:.0f} MB, largest word file {max(big) // 1000} KB")
 
