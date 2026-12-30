@@ -154,7 +154,7 @@ Eastern New York came tenth: of the courts left it was the one the decisions her
 
 - Extract: "State courts build" run 52793844953 (courts `nyed,nywd,nynd,ca2`), artifacts kept until about Jan 13, 2027. Every step takes `--court nyed`. The same
   run holds the Western and Northern Districts of New York, not built yet.
-- 4,699 of 31,831 decisions, about 110 of them put in by hand (`REVIEWED`).
+- 4,698 of 31,829 decisions, about 110 of them put in by hand (`REVIEWED`).
 - Appeals: 518 decisions with one, about 115 outcomes read in the Second Circuit's own last lines and set by hand. One docket number stood for many prisoners' cases heard
   together (Walker v. James, Galdamez v. Keane), so those links are left out (`NOT_APPEAL`).
 - Supreme Court: 58 decisions tied to the case or ruling that reviewed them, half found by hand. Lists of summary affirmances name this court ("D. C. E. D. N. Y.") without a citation, so the names were matched and read.

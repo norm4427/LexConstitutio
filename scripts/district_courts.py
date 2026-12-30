@@ -1225,6 +1225,8 @@ def do_build(only=()):
     ap = json.load(open(raw('appeals.json'), encoding='utf-8'))
     su = supreme()
     S.ROOT = 'data/raw/statecourts'
+    if os.path.exists(os.path.join(S.ROOT, KEY, 'twins.json')):        # which records are compared depends on the flags
+        os.remove(os.path.join(S.ROOT, KEY, 'twins.json'))
     recs = [dict(r, ops=[{k: v for k, v in o.items() if k != 'text'} for o in r['ops']]) for r in cases()]
     n0 = len(recs)
     os.makedirs(os.path.join(S.ROOT, KEY), exist_ok=True)
