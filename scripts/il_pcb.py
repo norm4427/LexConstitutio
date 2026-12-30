@@ -244,8 +244,15 @@ def one(r):
 
 
 ZIP = re.compile(r'(?<=IL )6\d{4}(?:-\d{4})?|(?<=Illinois )6[0-2]\d{3}(?:-\d{4})?|(?<=Illinois, )6[0-2]\d{3}(?:-\d{4})?|(?<=Ill\. )6[0-2]\d{3}(?:-\d{4})?')
-PHONE = re.compile(r'\(\d{3}\) ?\d{3}[-– ]\d{4}\b|(?<![\w-])(?<!No\. )\d{3}[-.]\d{3}[-.]\d{4}\b')
-RURAL = re.compile(r'\b(?:Rural (?:Route|Delivery)|R\. ?R\.|RR|R\. ?F\. ?D\.|RFD) ?(?:No\. ?|#)?\d+(?:,? (?:Box|P\.O\. Box) \d+\w?)?')
+PHONE = re.compile(r'(?<![\w-])(?:1-)?[({]\d{3}\)? ?\d{3}[-– ]\d{4}\b|(?<![\w-])(?<!No\. )(?:1-)?\d{3}[-.]\d{3}[-.]\d{4}\b')
+STREET = r"(?:Street|St\.|Road|Rd\b\.?|Avenue|Ave\b\.?|Drive|Dr\.|Lane|Ln\b\.?|Circle|Place|Terrace|Boulevard|Blvd\b\.?|Highway|Hwy\b\.?|Turnpike|Parkway|Trail)"
+WAY = r"(?: (?:[NSEW]\.|[A-Z0-9][\w'’.]*)){1,3}? " + STREET
+RURAL = re.compile(r"\b(?:Rural (?:Route|Delivery)|R\. ?R\.|RR|R\. ?F\. ?D\.|RFD) ?(?:No\. ?|#)?\d+(?:,? (?:Box|P\.O\. Box) \d+\w?)?"
+                   r"|(?<![\w-])\d{3}[-–] ?\d\d[-–] ?\d{4}(?![\w-])|(?<=[Ss]ecurity [Nn]umber )[\dXx][\dXx –-]{7,12}\d"      # some old orders print a person's Social Security number
+                   r"|\b\d{2,5}(?= \d{3,5}[NSEW]?(?: (?:North|South|East|West|N\.|S\.|E\.|W\.))? (?:Road|Street|Avenue|Lane)\b)"      # 587 1600 North Road
+                   r"|(?<=\bat )\d{2,6}(?:[-–]\d+)?(?=" + WAY + r")|(?<=\bof )(?:19|20)\d\d(?=" + WAY + r",? [(A-Z])|(?<=\band )(?:19|20)\d\d(?=" + WAY + r")"
+                   r"|(?<=\d, )(?:\d{5}|[3-9]\d{3})(?=" + WAY + r")|(?<=\d )\d{3,5}(?= [A-Z][a-z]+ (?:Dr|Rd|St|Ave|Ln)\. \d)|\b\d+-1/2(?= [A-Z])"
+                   r"|\b(?:Apt|Apartment)\.? (?:No\. ?|#)?\d+\w?\b|(?<=Unit \d{3}, )\d+(?= [A-Z])")
 SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:Illinois|IL)\b(?!\.? ?(?:Code|App|Rev|Reg|Adm|St|Pollution|Environmental|Dec|Supreme|2d|Compiled|Commerce|Department|Register))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+")
 LOCAL = (ZIP, PHONE, RURAL, SUSPECT)
 quiet = lambda runs, after='': luba.quiet(runs, after, *LOCAL)
