@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["mad-1910"]={"_g":{"8827516":["1918","Shapley v. Cohoon","258 F. 752",0],"8789228":["1909","Cornue v. Ingersoll","174 F. 666",0]},"8827517":{"n":0,"l":[],"o":["8827516"],"on":1},"8829127":{"n":0,"l":[],"o":["8789228"],"on":1}};

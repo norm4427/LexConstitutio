@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       extract_run:
-        description: 'The "State courts build" run that extracted the court and its appeals court (dcd,cadc or nysd,ca2 or cand,ca9)'
+        description: 'The "State courts build" run that extracted the court and its appeals court (dcd,cadc or nysd,ca2 or cand,ca9 or mad,ca1,dcd)'
         required: false
         default: ''
       court:
         description: The district court (scripts/district_courts.py COURTS)
         type: choice
-        options: [dcd, nysd, cand]
+        options: [dcd, nysd, cand, mad]
         default: dcd
       withdraw:
         description: 'Instead of building: opinions to take off R2 (1984/1760187,1994/2008421), until a corrected copy is uploaded'
@@ -72,8 +72,15 @@ jobs:
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
-          name: cl-${{ inputs.court == 'nysd' && 'ca2' || inputs.court == 'cand' && 'ca9' || 'cadc' }}
-          path: data/raw/statecourts/cl/${{ inputs.court == 'nysd' && 'ca2' || inputs.court == 'cand' && 'ca9' || 'cadc' }}
+          name: cl-${{ inputs.court == 'nysd' && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'mad' && 'ca1' || 'cadc' }}
+          path: data/raw/statecourts/cl/${{ inputs.court == 'nysd' && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'mad' && 'ca1' || 'cadc' }}
+          run-id: ${{ inputs.extract_run }}
+          github-token: ${{ github.token }}
+      - if: inputs.court == 'mad'                # 580 of its decisions are filed under the District of Columbia
+        uses: actions/download-artifact@v4
+        with:
+          name: cl-dcd
+          path: data/raw/statecourts/cl/dcd
           run-id: ${{ inputs.extract_run }}
           github-token: ${{ github.token }}
       - run: python -u scripts/district_courts.py --flag --court ${{ inputs.court }}
