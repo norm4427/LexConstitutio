@@ -1,0 +1,47 @@
+# By hand: looks for Social Security numbers printed in the texts on R2 (scripts/private_scan.py). Nothing is changed. Log and
+# files of a run are public, so only counts are printed and the report is encrypted for the session that asked.
+name: Private number scan
+on:
+  workflow_dispatch:
+    inputs:
+      sets: {description: 'Folders of the bucket "opinions", as a JSON list', default: '["scotus/op","circuit/op","state/op","district/op","claims","military","trade","regs","agency","rest"]'}
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        set: ${{ fromJSON(inputs.sets) }}
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      SET: ${{ matrix.set }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts, filter: 'blob:none'}
+      - name: Copy
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; mkdir -p /tmp/set
+          if [ "$SET" = rest ]; then
+            rclone lsf r2:opinions --dirs-only; rclone lsf r2:opinions/search --dirs-only; rclone lsf r2:opinions/backup --dirs-only || true
+            rclone copy r2:opinions /tmp/set --s3-no-head-object --transfers 64 --checkers 64 --fast-list -q --exclude '/{search,backup,adminlaw,regs,agency,claims,military,trade}/**' --exclude '/{scotus,circuit,state,district}/op/**' --exclude '*.{pdf,mp3}'
+          else
+            rclone copy "r2:opinions/$SET" /tmp/set --s3-no-head-object --transfers 64 --checkers 64 --fast-list -q --exclude '*.{pdf,mp3}'
+          fi
+          df -h / | tail -1
+      - name: Scan
+        run: |
+          python -u scripts/private_scan.py /tmp/set /tmp/report.json
+          gzip -9 /tmp/report.json
+          openssl cms -encrypt -binary -aes256 -outform DER -in /tmp/report.json.gz -out report.cms scripts/private_scan.pem
+          echo "NAME=scan-$(echo "$SET" | tr / -)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ env.NAME }}', path: report.cms, retention-days: 3}
