@@ -38,4 +38,10 @@ jobs:
           if [ "${{ inputs.delete }}" = true ]; then
             rclone delete r2:opinions/state/op --files-from list.txt --s3-no-check-bucket --transfers 16 --checkers 16
             echo "left: $(left)"
+            # a court's own citing lists, for entries listed after the court was built
+            for st in $(cut -d/ -f1 list.txt | sort -u); do rclone copy r2:opinions/state/cite cite --include "$st-*.js" --s3-no-check-bucket; done
+            mkdir -p was new; cd cite; for f in *.js; do gzip -dc "$f" > ../was/"$f" 2>/dev/null || cp "$f" ../was/"$f"; done; cd ..
+            cp was/* new/; python3 scripts/state_filings.py --cites new
+            for f in new/*.js; do if cmp -s "$f" "was/${f#new/}"; then rm "$f"; else gzip -9n "$f"; mv "$f.gz" "$f"; echo "changed ${f#new/}"; fi; done
+            rclone copy new r2:opinions/state/cite --include '*.js' --s3-no-check-bucket --ignore-times --header-upload 'Content-Encoding: gzip' --header-upload 'Content-Type: application/javascript; charset=utf-8'
           fi

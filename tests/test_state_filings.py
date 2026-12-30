@@ -11,6 +11,7 @@ assert S.keep(['a', 3, [['Tex.', 2015, 'x', '', S.SHOWN[0].split('/')[2]], ['Tex
 bad = []
 for f, rx in (('state-court-index', r'"i":"(\d+)"'), ('state-court-moved', r'"\d{4}/(\d+)"'), ('state-cites', r'/\d{4}/(\d+)"'),
               ('described', r'"(\d+)"\]'), ('described-cir', r'"(\d+)"\]'), ('older/r', r'"(\d+)"\]'), ('points', r'"(\d+)"\]'), ('points-cir', r'"(\d+)"\]'),
+              ('state-const/tx', r'\["(\d{5,9})","\d{4}-'), ('state-const/nd', r'\["(\d{5,9})","\d{4}-'),
               ('sts', r'\["[a-z]+",\d{4},"(\d+)"'), ('state-treat', r'"(\d{6,})"')):
     for p in glob.glob(os.path.join(ROOT, 'site-data', f, '*.js')):
         st = os.path.basename(p).split('-')[0].split('.')[0]

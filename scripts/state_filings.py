@@ -9,6 +9,8 @@ build_state_cases.py, build_state_citator.py, build_state_cited_by.py and build_
 
     python scripts/state_filings.py --clean    # takes them out of the descriptions by later courts already built: site-data/described, described-cir,
                                                # older/r, points and points-cir (whose word index is made again from the rows left)
+    python scripts/state_filings.py --cites DIR [--index]   # a court's own citing lists (R2 state/cite/, plain copies in DIR) for an entry listed after
+                                               # its court was built; --index: the decision index too, from those lists
     python scripts/state_filings.py --files    # the opinion files to take off R2, one a line (.github/workflows/state-filings.yml)
 """
 import difflib, glob, json, os, re, sys
@@ -120,7 +122,52 @@ def clean():
             P.write(name, 'PC' if name == 'points-cir' else 'PT', rows)
 
 
+def cites(folder, index):
+    lists = {p: table(p) for p in sorted(glob.glob(os.path.join(folder, '*.js')))}
+    for st in sorted({os.path.basename(p).split('-')[0] for p in lists}):
+        mine = {p: t for p, t in lists.items() if os.path.basename(p).split('-')[0] == st}
+        less = {}                                 # decision -> how many filings cite it
+        for _, d in mine.values():
+            for i in [i for i in d if is_filing(st, i)]:
+                for to in d.pop(i).get('o', []):
+                    less[to] = less.get(to, 0) + 1
+        n = 0
+        for p, (head, d) in mine.items():
+            hit = False
+            for i, r in list(d.items()):
+                if i == '_g':
+                    continue
+                if i in less:
+                    r['n'] = max(r.get('n', 0) - less[i], 0)
+                left = [x for x in r.get('l', []) if not is_filing(st, x[0])]
+                out = [x for x in r.get('o', []) if not is_filing(st, x)]
+                if i in less or left != r.get('l', []) or out != r.get('o', []):
+                    hit, n = True, n + 1
+                    d[i] = {k: v for k, v in (('n', r.get('n')), ('l', left), ('o', out), ('on', r.get('on'))) if v}
+                    if not d[i]:
+                        del d[i]
+            for i in [i for i in d.get('_g', {}) if is_filing(st, i)]:
+                hit = True
+                del d['_g'][i]
+            if hit or len(d) != len(table(p)[1]):
+                save(p, head, d)
+        print(st, 'lists changed:', n)
+        if index:
+            for p in glob.glob(os.path.join(os.path.dirname(HERE), 'site-data', 'state-court-index', f'{st}-*.js')):
+                head, L = table(p)
+                new = [e for e in L if not is_filing(st, e['i'])]
+                for e in new:
+                    if e['i'] in less and e.get('cb'):
+                        e['cb'] -= less[e['i']]
+                        if e['cb'] <= 0:
+                            del e['cb']
+                save(p, head, new)
+
+
 if __name__ == '__main__':
+    if '--cites' in sys.argv:
+        cites(sys.argv[sys.argv.index('--cites') + 1], '--index' in sys.argv)
+        sys.exit()
     if '--clean' in sys.argv:
         clean()
     elif '--files' in sys.argv:
