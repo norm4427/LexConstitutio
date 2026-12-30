@@ -771,6 +771,9 @@ RX_PRIVATE = [
     ('account', re.compile(r'(?<!Case )(?<!Case No\. )(?<!Bankr\. )(?<![\d-])((?!(?<=No\. )\d\d-[CFH]-|(?<=C\.A\. )|(?<=Nos\. ))\d\d-[A-HRT]-\d{4})(?![\d-])')),      # a New York prison's number for a person; 'No. 94-C-5458' is a case in Chicago
     ('account', re.compile(r'\bVIN\b[ :#]{0,3}(?:[Nn]umbers? |[Nn]o\. )?([A-HJ-NPR-Z\d]{11,17})\b')),
     ('account', re.compile(r"(?<![\w$§.])#? ?(\d{3,4} \d{3,4} \d{4}(?: \d{4})?)(?= ?\((?:CD|checking|savings)|,? (?:held|in the name))")),
+    # New York City's inmate numbers ("B&C No. 1234567890") and state ones ("DIN #12A345"); Queens addresses printed without "th" ("123-45 1678 Street")
+    ('account', re.compile(r'\bB ?& ?C(?: ?No\.?|:| ?#)? ?#?(\d{7,12})\b|\bDIN ?#? ?(\d\d[A-Z]\d{3,4})\b')),
+    ('home', re.compile(r'(?<![\d-])(\d{2,3}-\d{2} \d{2,4} (?:Street|Avenue|Road|Drive|Place)\b)')),
     ('account', re.compile(r'\b(\d{7,8}[A-Z])(?= NYSID)|\baccount (?:\[number\] |n\* ?)(\d{5,12})\b|\bPlates (?:license |a )((?:[A-Z]{2,3})?\d{4,6})\b')),
     # a California prison's or jail's number for a person: "CDCR No. AB1234", "John Doe (K-12345)", "PFN: ABC123"
     ('account', re.compile(r"\b(?:CDCR?|CDC-?R|PFN|[Pp]risoner|[Ii]nmate|[Bb]ooking)\b\.? ?(?:[Ii]dentification )?(?:[Nn]umbers?|[Nn]os?\.?|ID|#)?[ :#(]{0,3}([A-Z]{1,3}-?\d{3,6}|\d{8,10})\b")),
