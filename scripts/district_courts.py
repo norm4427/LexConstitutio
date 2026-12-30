@@ -236,6 +236,17 @@ REVIEWED = {'1883805': ['am14s1'], '1735707': ['a1s1c1'], '1986566': ['am5'], '8
             **dict.fromkeys(('1525692',), ['am6']),
             **dict.fromkeys(('2371530', '9806700'), ['a2s1c1']),
             **dict.fromkeys(('1742186',), ['am11']),
+            # Delaware: Evans v. Buchanan (Wilmington's schools), the legislative veto, quick takings of property, prisons
+            **dict.fromkeys(('1893949', '1515427', '2091970', '1377712', '1444497', '1424669', '1620310', '1416055', '1416033', '1415726', '1420154', '2299292', '1797616', '8800222', '2339675', '8801207', '2347395', '1892543', '2368208', '1769475', '1811837', '1514960', '9031963', '2370777', '1665850', '1440275', '2137961', '1654111', '2412760', '2453917', '2563290', '8720117', '8723578', '8723775', '2319711', '2596806', '2427985', '8704330', '1523686',), ['am14s1']),
+            **dict.fromkeys(('8766456', '8785474', '1665045', '2474499', '1687979',), ['am5']),
+            **dict.fromkeys(('1683165', '8897671',), ['a1s7c3']),
+            **dict.fromkeys(('1900417', '2268131',), ['a1s8c3']),
+            **dict.fromkeys(('2127636',), ['a3s2c1']),
+            **dict.fromkeys(('1572809', '2468210',), ['am1']),
+            **dict.fromkeys(('2484004', '8714600', '8725412', '8721928', '1555434', '2346897',), ['am8']),
+            **dict.fromkeys(('2114618',), ['am6']),
+            **dict.fromkeys(('2143330',), ['am4']),
+            **dict.fromkeys(('1871895', '2252014', '2081462',), ['am5']),
             **dict.fromkeys(('7332317',), ['am8']),
             **dict.fromkeys(('2138601', '1632322'), ['a6c2']),
             **dict.fromkeys(('2568471', '2449501'), ['a3s1c1']),
@@ -366,6 +377,8 @@ OUTCOME = {'7052933': 'reversed', '3053141': 'affirmed in part, reversed in part
            '334469': 'reversed', '8915464': 'affirmed', '380767': 'affirmed in part, vacated in part',
            # Fourth Circuit
            '698336': 'affirmed in part, reversed in part', '489050': 'affirmed in part, vacated in part', '626097': 'affirmed in part, vacated in part', '431738': '', '774147': '',
+           # Delaware
+           '328503': 'affirmed', '301039': 'affirmed', '8972338': 'affirmed', '3009775': 'affirmed', '777548': 'affirmed', '1442483': 'affirmed', '1439143': 'affirmed', '3035115': 'affirmed', '4845709': 'affirmed', '7855996': 'affirmed', '9482441': 'affirmed', '361890': 'affirmed in part, reversed in part', '664896': 'affirmed in part, reversed in part', '775563': 'affirmed in part, reversed in part', '4248660': 'affirmed in part, reversed in part', '7015903': 'affirmed in part, vacated in part', '333193': 'affirmed in part, vacated in part', '494620': 'affirmed in part, vacated in part', '3010828': 'affirmed in part, vacated in part', '8504254': 'affirmed in part, vacated in part', '219043': 'reversed', '701317': 'vacated', '375914': 'reversed in part, vacated in part', '242933': '', '659331': '',
            # New Jersey
            '6997992': 'affirmed', '228257': 'affirmed', '284878': 'affirmed', '290844': 'affirmed', '292264': 'affirmed', '8116791': 'affirmed', '145483': 'affirmed', '624899': 'affirmed', '1040978': 'affirmed',
            '4584830': 'affirmed', '4906491': 'affirmed', '9236602': 'affirmed', '3014918': 'affirmed', '7038165': 'affirmed', '743677': 'affirmed', '2823502': 'affirmed', '10670037': 'affirmed', '10691426': 'affirmed',
@@ -488,7 +501,7 @@ def slim_up(path):
 
 
 # read by hand: the two air disasters of 1983 and 1988; the same plaintiff's other suits; other plaintiffs against the same official
-NOT_APPEAL = {('9734979', '10654927'), ('9733742', '10654927'), ('2510809', '200598'), ('1967512', '679962'), ('1738050', '310763'), ('2523027', '7110805'), ('1749052', '271897'), ('8806714', '8908758'), ('7306970', '855520'), ('1813239', '7080751'),
+NOT_APPEAL = {('1362128', '687748'), ('9734979', '10654927'), ('9733742', '10654927'), ('2510809', '200598'), ('1967512', '679962'), ('1738050', '310763'), ('2523027', '7110805'), ('1749052', '271897'), ('8806714', '8908758'), ('7306970', '855520'), ('1813239', '7080751'),
               ('2541952', '149265'), ('1593688', '762025'), ('1455658', '762025'), ('8720806', '8442065'),
               ('1949656', '8622535'), ('1949656', '1024059'), ('1949656', '8495432'), ('2453678', '1021535'), ('1429657', '8475049'), ('2415532', '8475049'), ('2492531', '8467646'), ('2115437', '8480231'), ('2474339', '2797011'), ('7319704', '8696848'),
               ('8795327', '301090'), ('2133557', '329490'), ('9046625', '695772'), ('9046043', '695772')}
@@ -624,6 +637,8 @@ if KEY == 'paed':
                     'Alejandro': 'Nitza I. Quiñones Alejandro'})
 if KEY == 'mdd':
     MISREAD.update({'Blaketablecontents': 'Catherine C. Blake', 'Jamesbredar': 'James K. Bredar', 'Frankkaufman': 'Frank A. Kaufman', 'Opinions': '', 'Wrote': '', 'Maryland': '', 'Baltimore': '', 'Greenbelt': '', 'Md': ''})
+if KEY == 'ded':
+    MISREAD.update({'Chum': 'Latchum', 'Lat': '', 'Tudge': '', 'Dusen': 'Van Dusen'})
 if KEY == 'njd':
     MISREAD.update({'Reeestab': 'Rellstab', 'Rerrstab': 'Rellstab', 'Redlstab': 'Rellstab', 'Woorrey': 'Woolley', 'Woqrrey': '', 'Woodley': 'Woolley', 'Lyncpi': 'Lynch', 'Dusen': 'Van Dusen', 'Man': 'Maris', 'Sa-Rokin': 'Sarokin', 'Angelli': 'Augelli', 'Coola-Han': 'Coolahan', 'Honmcnulty': 'Kevin McNulty', 'Simandlechiéf': 'Simandle'})
 GLUED = {'Goldsbor, Ough': 'Goldsborough', 'Leven, Thal': 'Leventhal', 'Kollar, Kotelly': 'Kollar-Kotelly', 'Holt-Zoff': 'Holtzoff'}
@@ -842,7 +857,7 @@ RX_PRIVATE = [
 ] if LATER else []) + ([
     # Pennsylvania's licence numbers, a car's number read with spaces in it, "born on July-30, 1949"
     ('account', re.compile(r"\bOLN #? ?((?=[A-Z\d-]*\d{4}|\d-\d{3})[A-Z\d][A-Z\d -]{5,20}\d)\b")), ('account', re.compile(r"\bVIN:? ?#?:? ?((?=[A-Z\d ]*\d{5})[A-Z\d]{1,8} [A-Z\d]{2,12}(?: [A-Z\d]{3,17})?)\b")),
-    ('account', re.compile(r"\bVIN ?#([A-Z\d]{17})\b(?!, \d+ F)")), ('dob', re.compile(r"\bborn on (" + MONTH + r"-\d{1,2}, \d{4})")),
+    ('account', re.compile(r"\bVIN ?#([A-Z\d]{17})\b(?!, \d+ F)")), ('dob', re.compile(r"\bborn on (" + MONTH + r"- ?\d{1,2}, \d{4})")),
     # a street's name broken by a line's end, a rural route, a house given without the word "Street"
     ('home', re.compile(r"\b(\d{2,5} (?:[NSEW]\. )?[A-Z][a-z]+- ?[a-z]+ (?:Street|Avenue|Road|Drive|Lane|Terrace|Place))\b")), ('home', re.compile(r"\b(\d{2,5} [—–-] ?[A-Z] [A-Z][a-z]+ (?:Street|Avenue|Drive|Road))\b")),
     ('home', re.compile(r"\b(R\. ?[DR]\. ?(?:# ?|No\. ?)?\d+, Box \d+)\b")), ('home', re.compile(r"\b(?:lives?|lived|living|resid(?:es|ed|ing)) at (\d{2,5} (?:[NSEW]\. )?[A-Z][a-z]{3,})(?=[.,;:)”\"?]|$| [a-z(])")),
@@ -885,7 +900,7 @@ RX_BAY = re.compile(r"\d+,? (?:[Gg]d|[BSAD]d) Cir|(?:19|20)\d\d Wall St|2014 Jam
 RX_SHORE = re.compile(r"\d+, (?:Mr|Mrs|Ms|Dr)\. |2-A, Fremont|2-24, Harlem|95 South Bound|349, Hollander|379, Cherry|468, Broadway|1950 Broadway|455 Near|8 The St|\d+ W\. Va\b|\d FOR THE|20\d\d CIRCUIT|11 Although|210, Indian|272, North East|1, Deck|9 Adventure|2 Warden|1 Nichoel|12 E\. Local"
                       r"|840, W\.|\d Like Dr|\d Gastro|60 North Viet|26 E\. Ground|1942 Senior|40 West (?:Gang|Boys)|32, West Fr|74 Route|18 Rodney|1201 W\. Girard|(?:19|20)\d\d, [A-Z]")
 # New Jersey and Delaware: old statutes, misread cites, towns, companies named after an address, jails and city halls
-RX_JERSEY = re.compile(r"\d+(?:[-–]\d+)? Gr?d Cir|\d+ THE COURT|\d+,? (?:Comp|Rev|Okl|Emergent Issues)\.? St|\d+ E\. (?:Ed|Claim)|2018 Asbury|24,? West Orange|24716 West|7450 West|2457, South|1-3 Industrial|319 East State|(?:30-)?35 Hackensack Ave|1100 Woodbridge|5060 Atlantic|354 Doremus|330 Federal"
+RX_JERSEY = re.compile(r"\d+(?:[-–]\d+)? Gr?d Cir|\d+ THE COURT|\d+,? (?:Comp|Rev|Okl|Emergent Issues)\.? St|\d+ E\. (?:Ed|Claim)|2018 Asbury|24,? West Orange|24716 West|7450 West|2457, South|1-3 Industrial|319 East State|(?:30-)?35 Hackensack Ave|1100 Woodbridge|5060 Atlantic|10 De\. St|12 Mile Circle|650 Fifth|13 Sussex|603, Elsmere|509, Anglers|35, Delaware|700 Universe|354 Doremus|330 Federal"
                        r"|431 E(?:ast|\.)? Palisade|8 Erie|34 Label|49 Prospect Street|(?:9|11|5-7) South Street|41 Still|13 South Shore|615 River Road|491 Broad\b(?! St)", re.I)
 # prisoners' legal help and the bar's referral service, printed in orders to people without a lawyer
 RX_AID = re.compile(r"299[-.]?\s?7\d\d\d|597-?\s?\d{4}|580-?2156|482-23?8[38]|222-72\d\d|456-1414|696-6775|504-7887|777-0113|353-1200|(?:names?|and) @|482-?4123|654-?0400|627-?7577|338-?0610|742-?0625|951-?8000|settlementsupportcenter|@eff|@citizen|588-?7721|973-?4145|242-?0905|436-?9595|587-?4357|561-?160[79]")
@@ -912,6 +927,9 @@ def private(t, also=(), named=()):
     for k, rx in RX_PRIVATE:
         for m in (rx.finditer(t) if k != 'dob' else again(rx, t)):
             g = m.lastindex or 0
+            # Delaware numbers its criminal cases "State v. Roe, ID No. 9999999999"; the federal courthouse's telephones
+            if KEY == 'ded' and (k == 'account' and re.match(r'I\.? ?D\b', m[0]) and len(re.sub(r'\D', '', m[g])) > 7 or k == 'phone' and re.search(r'302[-.) ]+573[-. ]', m[g]) or k == 'dob' and re.search(r'worked at', m[0])):
+                continue
             if k == 'home' and KEY in ('njd', 'ded') and (RX_PUBLIC.match(m[g]) or RX_JERSEY.match(m[g])):
                 continue
             if k == 'mail' and re.search(r'\. ?(?:gov|mil)$|uscourts?\.', m[0]):
@@ -1011,7 +1029,9 @@ def birthdays(paras):
 
 
 # read by hand: the words beside an address look like a business or a building, but it is somebody's home. By decision, so the address isn't written here
-HOMES = {'9806937', '9807248', '9807257', '9800319', '9802872', '9803215', '9804741', '8725417', '9737027', '9742178', '10223270', '2344557', '9604409', '9594928', '10660657', '1873433', '7315889', '9881598', '2371012',
+# every telephone number in these is a person's: two bookmaking cases and a list of callers
+PHONES = {'1367376', '2124454', '1420524'}
+HOMES = {'1606438', '9806937', '9807248', '9807257', '9800319', '9802872', '9803215', '9804741', '8725417', '9737027', '9742178', '10223270', '2344557', '9604409', '9594928', '10660657', '1873433', '7315889', '9881598', '2371012',
          '2578748', '2468255', '2292833', '2308153', '1479976', '1422677', '1650796', '2542016', '2354259', '7335407', '2095229', '8793427'}
 
 
@@ -1108,6 +1128,8 @@ def write_file(job):
             also |= {core(h) for h in homes}
         # a telephone or prisoner's number taken out once is taken out wherever the decision repeats it
         same = {p[0][s:e]: k for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for s, e, k in private(p[0], (), named) if k in ('phone', 'account', 'mail') and e - s > 6} if KEY in ('njd', 'ded') else {}
+        if cid in PHONES:
+            same = dict(same, **{m[0]: 'phone' for x in d['ops'] for ps in [x['p']] + [f[1] for f in x.get('fn') or []] for p in ps for m in re.finditer(r'(?<![\d-])\d{3}-?\d{4}(?![\d-])', p[0])})
         if cid in HOMES and KEY in ('njd', 'ded'):
             same = dict(same, **{h: 'home' for h in homes})
         bare = None if cid in NO_SHORT else short_forms(homes)

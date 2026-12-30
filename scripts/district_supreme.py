@@ -36,7 +36,10 @@ NOT = {('1453575', 'scdb/1949-093'), ('1733703', 'scdb/1965-114'), ('2004541', '
        ('1884504', '1962/142'), ('8750416', '1962/142'), ('1943607', '1940-1955/310us586'), ('2011444', 'scdb/1952-044'), ('2005093', '1974/73-1908'), ('1899071', '1985/83-2004'), ('2149781', '1985/83-2004'), ('9046625', '1996/96-270'),
        ('1812782', '2001/00-1293'), ('1362393', 'ruling/o117828'), ('2002337', 'ruling/o117828'), ('1889025', 'ruling/o111707'), ('2303420', 'ruling/o109036'),
        # New Jersey: a stay refused before the Court affirmed (Karcher v. Daggett)
-       ('1450161', 'ruling/o111176'), ('1737537', 'ruling/o111176')}
+       ('1450161', 'ruling/o111176'), ('1737537', 'ruling/o111176'),
+       # Delaware: earlier rounds (Playboy, Roman v. Sincock), a stay and petitions refused in Evans v. Buchanan, a petition denied
+       ('1457821', '1999/98-1682'), ('2262849', '1963/307'), ('1963388', '1963/307'), ('8754061', '1963/307'), ('7307749', 'ruling/v579-953-151234'),
+       ('1378055', 'ruling/o110007'), ('1452656', 'ruling/o110007'), ('1500647', 'ruling/o110007'), ('1620310', 'ruling/o110007'), ('1452656', 'ruling/o110277'), ('1620310', 'ruling/o110277')}
 # Found by reading what the rules leave out: cited under its own name ("see Parker v. District of Columbia, 311 F. Supp. 2d 103"), consolidated
 # under another name, or affirmed in one line that prints no citation ("Affirmed on appeal from D. C. D. C."). What the Court did to this judgment.
 READ = {('8859205', '1976/75-1255'): 'affirmed', ('1479720', '1991/91-542'): 'reversed', ('2154732', '1974/74-751'): 'reversed', ('1363046', '1979/79-198'): 'vacated and remanded', ('2098134', '1975/74-895'): 'affirmed',
@@ -81,6 +84,8 @@ READ = {('8859205', '1976/75-1255'): 'affirmed', ('1479720', '1991/91-542'): 're
         ('1682877', '1986/85-1722'): 'reversed and remanded', ('1737537', '1982/81-2057'): 'affirmed', ('1450161', 'ruling/o9048280'): 'affirmed', ('7310019', '2017/16-476'): 'reversed',
         ('8760003', 'scdb/1938-096'): 'dismissed', ('2293797', '1967/284'): 'reversed', ('1502049', '1972/72-6258'): 'reversed', ('2004647', 'ruling/o8993528'): 'affirmed',
         ('2567884', 'ruling/o9271794'): 'affirmed', ('1412533', 'ruling/o8998658'): 'affirmed', ('1460324', 'ruling/o108449'): 'affirmed', ('2149436', 'ruling/o9022518'): 'affirmed',
+        # Delaware
+        ('2005405', 'ruling/o8993085'): 'affirmed', ('1452656', 'ruling/o109365'): 'affirmed', ('1621413', '1963/307'): 'affirmed and remanded', ('2417282', '1999/98-1682'): 'affirmed',
 }
 # the outcome where the closing words don't give it plainly
 DID = {'1986/86-108': 'vacated and remanded', '2015/14-1280': 'reversed and remanded', '1970/89': 'reversed and remanded', '1962/142': 'affirmed', 'ruling/o9003911': 'vacated and remanded', 'scdb/1935-159': 'affirmed', '1968/3': 'vacated and remanded', '1963/69': 'affirmed', '2016/15-680': 'affirmed in part, vacated in part, and remanded', '1961/648': 'vacated and remanded', '1975/75-436': 'affirmed in part, reversed in part', '1972/72-634': 'reversed', '2003/02-1674': 'affirmed in part, reversed in part', '2007/07-320': 'reversed and remanded',
