@@ -26,6 +26,7 @@ for (const d of S.d) {
 }
 
 assert(app.innerHTML.includes('<dd>Van Alstyne</dd>'), 'a two-word surname is shown whole');
+assert(app.innerHTML.includes('<dd>Brown</dd>') && !app.innerHTML.includes('<dd>der '), 'the end of a first name (Alexander Brown) is not taken for part of the surname');
 
 // each question: every article linked, every quotation shown whole, every summary labeled as AI's, nothing undefined
 let quotes = 0;
