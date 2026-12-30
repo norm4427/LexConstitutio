@@ -13,4 +13,7 @@ for t in OUT:
     assert D.private(t), t
 for t in KEEP:
     assert not D.private(t), (t, D.private(t))
+assert D.signed('', 'Date: 5/1/24 Richmond, Virginia United States District Judge') == ''
+assert D.signed('v. ) 1:18cv958 (CMH/JFA)', 'Alexandria, Virginia United States District Judge') == 'Claude M. Hilton'
+assert D.signed('', 'It is SO ORDERED. Alexandria, Virginia Rossie D. Alston, Jy United States District Judge') == 'Rossie D. Alston, Jr.'
 print('ok')

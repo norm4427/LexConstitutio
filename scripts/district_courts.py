@@ -471,6 +471,24 @@ RX_SIGN = re.compile(r"([A-Z][A-Za-z.'’\- ]{4,45}?),?\s+(?:Chief |Senior )?(?:
 RX_LEAD = re.compile(r"^\W*([A-Z][A-Za-z.'’\- ]{2,40}?), (?:Chief |Senior )?(?:United States )?(?:District|(Magistrate)|Circuit) Judges?\b", re.M)
 
 
+# the judge's letters after the case number: "1:18cv958 (CMH/JFA)", "3:21CV133-HEH"
+LETTERS = {'LMB': 'Leonie M. Brinkema', 'TSE': 'T. S. Ellis III', 'CMH': 'Claude M. Hilton', 'JCC': 'James C. Cacheris', 'GBL': 'Gerald Bruce Lee', 'LO': "Liam O'Grady", 'AJT': 'Anthony J. Trenga', 'RDA': 'Rossie D. Alston, Jr.',
+           'PTG': 'Patricia Tolliver Giles', 'MSN': 'Michael S. Nachmanoff', 'HEH': 'Henry E. Hudson', 'JAG': 'John A. Gibney, Jr.', 'JRS': 'James R. Spencer', 'MHL': 'M. Hannah Lauck', 'DJN': 'David J. Novak', 'RCY': 'Roderick C. Young',
+           'REP': 'Robert E. Payne', 'RBS': 'Rebecca Beach Smith', 'RAJ': 'Raymond A. Jackson', 'MSD': 'Mark S. Davis', 'AWA': 'Arenda L. Wright Allen', 'HCM': 'Henry Coke Morgan, Jr.', 'RGD': 'Robert G. Doumar', 'JBF': 'Jerome B. Friedman',
+           'EWH': 'Elizabeth W. Hanes', 'JKW': 'Jamar K. Walker'}
+
+
+def signed(top, end):
+    """Eastern Virginia: the last judge of this court named in the closing lines, else the letters after the case number. '' where a scrawl is all there is."""
+    k, best = squash(end).replace('robertkrask', 'robertjkrask'), (-1, '')
+    for y in ROSTER[KEY]:
+        best = max(best, (k.rfind(squash(re.sub(r', Jr\.$| III$', '', y))), y))
+    if best[0] >= 0:
+        return best[1]
+    m = re.search(r"\d ?(?:cv|cr)?[- ]?\d{1,5} ?(?:\(|[-—–]+ ?)([A-Z]{2,3})\b", re.sub(r'\s+', ' ', top[:1500]))
+    return LETTERS.get(m[1], '') if m else ''
+
+
 def judge_of(r):
     """The judge's name as printed: CourtListener's fields, the author line, the signature, else the judge the docket names."""
     t = re.sub(r'<[^>]+>', ' ', ' '.join((o.get('text') or '')[:4000] for o in r['ops'][:1]))
@@ -479,17 +497,27 @@ def judge_of(r):
         a = re.sub(r'\s+', ' ', a or '').strip(' ,.')
         if a and len(a) < 80 and not re.search(r'per curiam|\d', a, re.I):
             return a.title() if a.isupper() or a.islower() else a
+    if KEY == 'vaed':                              # the city is printed beside the judge's title, "Richmond, Virginia United States District Judge"
+        got = signed(t, end)
+        if got or 'Magistrate Judge' in end:
+            return got
     m = RX_LEAD.search(t)
     s = RX_SIGN.findall(end)
     n = m[1] if m else s[-1][0] if s else (r.get('dk') or {}).get('assigned_to_str', '')
     n = re.sub(r'^(?:.*(?:SO ORDERED|/s/|Signed|Date[d:]*|Judge|The Honorable|Honorable)\W+)', '', n.strip(), flags=re.I).strip(' _.,/')
     if not re.match(r"^[A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*){0,4}$", n) or re.search(r'\d', n):
         n = (r.get('dk') or {}).get('assigned_to_str', '')
+    if KEY == 'vaed':
+        n = known(n)
+        return n if n in ROSTER[KEY] else ''
     return n.title() if n.isupper() else n
 
 
 MISREAD = {'Sure': 'St. Sure', 'Jr. Is': '', 'Jr. I': '', 'Court’s Finance Office': '', 'Pson Is': 'Trina L. Thompson', 'Trina On I': 'Trina L. Thompson', 'T Li P N': '', 'M H. Or': 'William H. Orrick', 'Koh Is': 'Koh', 'Hennedy': 'Kennedy', 'Oasberg': 'Boasberg', 'Rollar-Rotelly': 'Kollar-Kotelly', 'Sporrin': 'Sporkin', 'Lamberto': 'Lamberth', 'Ge-Sell': 'Gesell', 'Mc-Laughlin': 'McLaughlin',
            'Chutean': 'Chutkan', 'Leoni': 'Leon', 'León': 'Leon', 'Earris': 'Harris', "Hogan'": 'Hogan', 'Lamberte': 'Lamberth', 'Howelltablecontents': 'Howell', 'Rosemary': 'Rosemary M. Collyer', 'Richard': '', 'Tanya': '', 'James': '', 'Contents': '', 'Table': ''}
+if KEY == 'vaed':
+    MISREAD.update({'Martinbostetter': 'Bostetter', 'Liamgrady': "O'Grady", 'Grady': "O'Grady", 'Hut-Cheson': 'Hutcheson', 'Hutcfieson': 'Hutcheson', 'Hayns-Worth': 'Haynsworth', 'Wat': 'Way', 'Wtdener': 'Widener', "Kellam'": 'Kellam',
+                    'Sóper': 'Soper', 'Grower': 'Groner', 'T. S. Ellis, III': 'T. S. Ellis III', 'Virginia': '', 'VA': '', 'Jn': '', 'Ris': 'Cacheris', 'Ryder': '', 'Richmond': ''})
 GLUED = {'Goldsbor, Ough': 'Goldsborough', 'Leven, Thal': 'Leventhal', 'Kollar, Kotelly': 'Kollar-Kotelly', 'Holt-Zoff': 'Holtzoff'}
 
 
