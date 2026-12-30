@@ -921,16 +921,17 @@ def _name_key(n):
     return re.sub(r'[^a-z0-9]', '', (n or '').lower())
 
 
-def same_texts(st, cases, flags):
+def same_texts(st, cases, flags, paths=None, num=None):
     """{id: kept id} for records the names and numbers alone don't settle: a slip copy and the reporter's under other names ("Orian Lee
     Scott v. State", "Scott v. State"), and appeals decided together, each filed under its own number. They share the day and also the
-    docket number, a citation or the name, one of them is on the site, and their texts match (find_circuit_doubles.one_decision)."""
+    docket number, a citation or the name, one of them is on the site, and their texts match (find_circuit_doubles.one_decision). paths, num: other files to read the texts from,
+    another way to read a record's docket numbers (district_courts.py)."""
     from find_circuit_doubles import one_decision, same_name, words
     p = os.path.join(ROOT, st, 'twins.json')
     if os.path.exists(p):
         return json.load(open(p, encoding='utf-8'))
     by, meta = collections.defaultdict(list), {str(r['id']): r for r in cases}
-    num = lambda r: {x for x in (re.sub(r'\D', '', d) for d in re.split(r'[,|;&]| and ', r.get('docket') or '')) if len(x) >= 5}  # noqa: E731
+    num = num or (lambda r: {x for x in (re.sub(r'\D', '', d) for d in re.split(r'[,|;&]| and ', r.get('docket') or '')) if len(x) >= 5})
     for i, r in meta.items():
         d = r.get('date') or ''
         if len(d) == 10:
@@ -943,7 +944,7 @@ def same_texts(st, cases, flags):
         if len(L) < 40:
             pairs |= {tuple(sorted((a, b))) for n, a in enumerate(L) for b in L[n + 1:] if a != b and (on(a) or on(b))}
     need, text = {i for q in pairs for i in q}, {}
-    for path in case_files(st) if need else ():
+    for path in (paths or case_files(st)) if need else ():
         for r in read_cases(path):
             if str(r['id']) in need:
                 w = words(op_text(r))
@@ -983,7 +984,7 @@ def same_texts(st, cases, flags):
     return twin
 
 
-def merge_twins(cases, flags, st=''):
+def merge_twins(cases, flags, st='', **how):
     """CourtListener sometimes holds one decision twice: a Harvard (CAP) record and one from the court's own site
     ("90263" and "90263 Rel"), or the same reporter page in two scans. Two records are one decision when they share the
     date and the full case name and also a reporter citation or a docket number, or when one has no citation and no
@@ -1013,7 +1014,7 @@ def merge_twins(cases, flags, st=''):
             else:
                 kept.append(r)
     if st:
-        for i, k in same_texts(st, cases, flags).items():
+        for i, k in same_texts(st, cases, flags, **how).items():
             if twin.setdefault(i, k) != k:        # i already joined to another record: k is that decision too
                 twin.setdefault(k, twin[i])
         for i in list(twin):                  # chains and loops of the two passes: everything points to one kept record

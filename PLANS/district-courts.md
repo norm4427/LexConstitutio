@@ -1,6 +1,7 @@
 # Federal district courts (#/district-courts)
 
-Two courts: the District of Columbia (the pilot, Dec 24, 2026) and the Southern District of New York (`nysd`).
+Four courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+California (`cand`) and the District of Massachusetts (`mad`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -8,8 +9,11 @@ New York came second because the opinions already here cite it most (1,133 times
 The District of Columbia hears most constitutional challenges to the federal government, and about 1,450 of its decisions were already on the site, filed by
 CourtListener under the D.C. Circuit. Those keep working: an old `#/circuit/cadc/...` address of a constitutional decision opens its page here.
 
-CourtListener also files some 130 decisions of the District of Massachusetts (2017-2019) under this court. `massachusetts()` tells them by their
-case numbers and leaves them out.
+CourtListener also files 580 decisions of the District of Massachusetts (2017-2019) under this court. `massachusetts()` tells them by their
+case numbers, leaves them out here and gives them to `mad`.
+
+Massachusetts came fourth because, with the Eastern Districts of Virginia and Pennsylvania, it is cited most of the courts left, hears many
+current challenges to the federal government, and has the most complete source.
 
 ## What a reader gets
 
@@ -58,6 +62,19 @@ case numbers and leaves them out.
 - Orders print the court's free legal help desk's telephone and e-mail for people without a lawyer; those stay (`RX_HELP`), as do jails and government buildings (`RX_HALL`).
 - Three-judge appeals affirmed in one line without a citation were matched by names and read by hand. Six appeal outcomes were set by hand (`OUTCOME`),
   among them Holmes, where one opinion affirmed one case and reversed the other.
+
+## Massachusetts
+
+- Extract: "State courts build" run 52641038307 (courts `mad,ca1,dcd`), artifacts kept until about Jan 13, 2027. Every step takes `--court mad`, and
+  reads the `dcd` file too, for the 580 decisions filed there (Shurtleff v. Boston is one). The same decision is often filed under both courts, once
+  with a shortened name and once with another form of the case number; `case_nos()` and the longer name join them.
+- The source is nearly complete, so the page has no `gap` note. Missing: the trial decision in Students for Fair Admissions v. Harvard (397 F. Supp. 3d 126).
+- What the shared rules had wrong here: "9 Example, Dorchester" (streets named without "Street", `LOCAL`), the floor of a three-family house, state prisoner numbers
+  ("W54321") and federal ones in captions, birth dates given beside another date; and, cut by mistake, legal aid offices' addresses and telephones, police
+  policy numbers and a company named for its address.
+- Seven decisions behind Supreme Court cases, among them Bose, Bellotti v. Baird and United States v. Butler, passed the word filter only by hand (`REVIEWED`).
+- Appeals: five outcomes set by hand and two wrong links left out. A slip opinion and its corrected copy are now one entry (`one_each()`); the other
+  courts get that when their files are next built.
 
 ## Personal details
 
