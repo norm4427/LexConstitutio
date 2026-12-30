@@ -889,12 +889,17 @@ def in_name(name):
     return {core(m[0]) for m in RX_STREET.finditer(name)} | {core(x) for x in re.findall(r"\b\d{1,5} [A-Z][\w'’]+ [A-Z][\w'’]+", name)}
 
 
+# read by hand: an office, a shop or a company called by its short address ("650 Fifth Avenue Company"), so the short form stays
+NO_SHORT = {'2474078', '4348759', '9858721', '9863762', '9883159', '10322006', '10385902', '10370376', '2184317', '8728182', '7325941', '2007487', '1361522', '1551499',
+            '2401318', '1394599', '1801718', '9868829', '2475467', '9735384', '9733820', '2414151', '2450488', '2568750'}
+
+
 def short_forms(homes):
     """A home's address is often given a short name after its first mention: "2100 Example" for "2100 North Example Street"."""
     out = set()
-    for h in homes if KEY == 'paed' else ():
+    for h in homes:
         m = re.match(r"(\d{2,5}),? (?:(?:[NSEW]|North|South|East|West)\.? )?([A-Z][a-z'’]{3,})", h)
-        if m and not re.match(MONTH, m[2]):
+        if m and not re.match(MONTH + r'|(?:North|South|East|West|Contract|Census|Meeting)$', m[2]):
             out.add((m[1], m[2]))
     return re.compile('|'.join(rf"(?<![\d.,§$-]){n} (?:(?:[NSEW]|North|South|East|West)\.? )?{re.escape(w)}\b" for n, w in sorted(out))) if out else None
 
@@ -967,7 +972,7 @@ def write_file(job):
         if cid in HOMES:
             homes |= {m[0] for x in d['ops'] for p in x['p'] for m in RX_STREET.finditer(p[0])}
             also |= {core(h) for h in homes}
-        bare = short_forms(homes)
+        bare = None if cid in NO_SHORT else short_forms(homes)
         for x in d['ops']:
             for ps in [x['p']] + [f[1] for f in x.get('fn') or []]:
                 fifth(ps)
@@ -1000,7 +1005,8 @@ def case_nos(r):
     return {f'{m[1]}-{int(m[2])}' for m in re.finditer(r'(?<!\d)(\d\d) ?[-–‑] ?(?:(?:civ|cv|cr|crim|mc|md|mj|misc)\.? ?[-–‑]? ?)?(\d{3,6})(?!\d)', r.get('docket') or '', re.I)}
 
 
-def do_build():
+def do_build(only=()):
+    """only: write these decisions' reader files again and nothing else, for a privacy rule made after the court went up"""
     import shutil
     shutil.rmtree(os.path.join(SHARDS, KEY), ignore_errors=True)
     if os.path.exists(raw('cuts.tsv')):
@@ -1024,7 +1030,7 @@ def do_build():
             have = {x[0] for x in ap.get(k, [])}
             ap[k] = sorted(ap.get(k, []) + [x for x in ap[t] if x[0] not in have], key=lambda x: x[1])
     meta = {str(r['id']): r for r in recs}
-    want = {str(r.get('text_from') or i): i for i, r in meta.items() if flags[i][0]}
+    want = {str(r.get('text_from') or i): i for i, r in meta.items() if flags[i][0] and (not only or i in only)}
     # a decade with a great many decisions is shared out among the workers
     jobs = [(p, {k: i for k, i in want.items() if int(i) % n == x}, {i: (meta[i]['date'], meta[i].get('cite') or '') for i in want.values()})
             for p in sorted(files(), key=os.path.getsize, reverse=True) for n in [1 + os.path.getsize(p) // 100_000_000] for x in range(n)]
@@ -1037,6 +1043,8 @@ def do_build():
             short += c
             hits += h
     log(f'build: {len(info)} reader files, {short} too short to show; private details taken out: {dict(tally)} in {hits} decisions')
+    if only:
+        return
     by = collections.defaultdict(collections.Counter)
     for i, r in meta.items():
         for k, c in (r.get('to') or {}).items():
@@ -1151,6 +1159,7 @@ def main():
     for x in ('flag', 'appeals', 'build', 'scan', 'show', 'upload'):
         ap.add_argument('--' + x, action='store_true')
     ap.add_argument('--sample', type=int)
+    ap.add_argument('--only', default='', help='with --build: just these decisions (ids with commas), for a new privacy rule; the index stays as it is')
     ap.add_argument('--court', choices=list(COURTS), default='dcd')
     a = ap.parse_args()
     if a.flag:
@@ -1160,7 +1169,7 @@ def main():
     if a.appeals:
         do_appeals()
     if a.build:
-        do_build()
+        do_build(set(filter(None, a.only.split(','))))
     if a.scan:
         do_scan(a.show)
     if a.upload:
