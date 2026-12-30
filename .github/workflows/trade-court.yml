@@ -1,7 +1,7 @@
 # Opinions of the Court of International Trade (#/trade-court) from GovInfo, with the Federal Circuit's decisions on them, then the
 # reader files to R2 (bucket "opinions", trade/). Weekly, or by hand. The first run reads about 4,000 PDFs; later ones only what
-# GovInfo changed. The opinions before 2007 are not on the page yet: PLANS/duet-specialty-courts.md says what is left to do. Only the text is kept in the cache, never the
-# PDFs. This log is public: the script prints counts only, never a passage. scripts/trade_court.py explains the steps.
+# GovInfo changed. The years before 2007 (CourtListener) don't change: they were read once from a "State courts build" extract (older_run)
+# and are kept on R2 under trade-src/. Only the text is kept in the cache, never the PDFs. This log is public: the script prints counts only, never a passage. scripts/trade_court.py explains the steps.
 name: Trade court opinions
 on:
   schedule:
@@ -12,6 +12,9 @@ on:
         description: 'Send the opinions to R2'
         type: boolean
         default: true
+      older_run:
+        description: 'Number of the "State courts build" run whose cit,cusc extract to read again for the years before 2007; empty: use what is on R2'
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -41,6 +44,21 @@ jobs:
           path: data/raw/trade
           key: trade-${{ github.run_id }}
       - run: pip install -q boto3
+      - name: Read the years before 2007 again
+        if: inputs.older_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.older_run }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          for c in cit cusc; do gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "cl-$c" -D "extract/cl-$c"; done
+          python -u scripts/trade_court.py --make extract
+          python -u scripts/trade_court.py --send
+      - name: Fetch the years before 2007
+        if: inputs.older_run == ''
+        run: python -u scripts/trade_court.py --get
       - name: Build
         run: python -u scripts/trade_court.py
       - name: Look for private details that are left
