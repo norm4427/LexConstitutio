@@ -29,6 +29,7 @@
   const courtName = k => k === 'dcd' ? DDC : (COURTS[k] || [k])[0];
   // Bluebook court abbreviation for citations: 1st Cir., 2d Cir., D.C. Cir., Fed. Cir.
   const BB = { ca1: '1st', ca2: '2d', ca3: '3d', ca4: '4th', ca5: '5th', ca6: '6th', ca7: '7th', ca8: '8th', ca9: '9th', ca10: '10th', ca11: '11th', cadc: 'D.C.', cafc: 'Fed.' };
+  const DIST = { dcd: 'D.D.C.', nysd: 'S.D.N.Y.', cand: 'N.D. Cal.', mad: 'D. Mass.' };      // the courts of app-district.js
   const bbCourt = k => k === 'dcd' ? 'D.D.C.' : BB[k] ? BB[k] + ' Cir.' : courtName(k);
   // "No. 14-2126"; about a quarter of the docket numbers come with their own "No.", "Docket" or "Case"
   const noOf = no => (/^[A-Za-z]/.test(no) ? '' : 'No. ') + no;
@@ -796,7 +797,7 @@
       if (!L.length || !el.isConnected) return;
       const direct = el.hidden && L.every(x => x[6] !== 'u');
       if (el.hidden) el.innerHTML = '<dl class="kv"></dl>';
-      el.querySelector('dl').insertAdjacentHTML('beforeend', `<dt>${direct ? 'Decision below' : 'Trial court'}</dt>${L.map(([k, y, id, name, cite, did]) => `<dd><a href="#/district-court/${esc(k)}/${esc(y)}/${esc(id)}"><i>${esc(name)}</i></a>, ${esc(cite)} (D.D.C. ${esc(y)})${direct && did ? `<span class="muted-line" style="font-size:12.5px;display:block">${esc(did.charAt(0).toUpperCase() + did.slice(1))}</span>` : ''}</dd>`).join('')}`);
+      el.querySelector('dl').insertAdjacentHTML('beforeend', `<dt>${direct ? 'Decision below' : 'Trial court'}</dt>${L.map(([k, y, id, name, cite, did]) => `<dd><a href="#/district-court/${esc(k)}/${esc(y)}/${esc(id)}"><i>${esc(name)}</i></a>, ${esc(cite)} (${DIST[k] || ''} ${esc(y)})${direct && did ? `<span class="muted-line" style="font-size:12.5px;display:block">${esc(did.charAt(0).toUpperCase() + did.slice(1))}</span>` : ''}</dd>`).join('')}`);
       el.hidden = false;
     });
     LexCore.casePart('sc-lower', scId).then(M => {
