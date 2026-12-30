@@ -143,7 +143,7 @@
       hint: 'A name, Decision 1485, WR 95-10, or words such as Mono Lake', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Cal. State Water Res. Control Bd.',
       no: r => r[4], site: 'waterboards.ca.gov', file: "Board's PDF", scan: "This text was read from a picture of typed pages and has some misread letters, so check a quotation against the Board's PDF.",
       later: "The Board treats the decisions it adopted itself as precedent, but not orders signed by its staff. This page doesn't show what a court or the Board did next. Private addresses and telephone numbers are left out." },
-    ilpcb: { tab: 'Illinois environment', state: true, wait: true, title: 'Illinois pollution control decisions', years: true, home: 'https://pcb.illinois.gov/ClerksOffice/SearchCases', by: 'Illinois Pollution Control Board', sum: 'What the Board did',
+    ilpcb: { tab: 'Illinois environment', state: true, title: 'Illinois pollution control decisions', years: true, home: 'https://pcb.illinois.gov/ClerksOffice/SearchCases', by: 'Illinois Pollution Control Board', sum: 'What the Board did',
       intro: n => `Find and read ${n} opinions of the Illinois Pollution Control Board since 1970 on pollution cases, permits, variances, landfills and environmental rules.`,
       hint: 'A name, PCB 73-313, or words such as landfill siting', rx: /(?!)/, name: n => n, who: b => b, paren: () => 'Ill. Pollution Control Bd.',
       no: r => r[4], site: 'pcb.illinois.gov', file: "Board's PDF", scan: "This text was read by software from a picture of typed pages and has some misread letters, so check a quotation against the Board's PDF.",

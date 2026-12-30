@@ -661,7 +661,7 @@ def text_blocks(h):
 def smart_title(s):
     small = {'a', 'an', 'the', 'of', 'and', 'or', 'in', 'on', 'to', 'for', 'by', 'at', 'as', 'with', 'from'}
     w = s.lower().rstrip('.').split()
-    roman = re.compile(r'^(?=[ivxlc]+\W*$)(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})\W*$')
+    roman = re.compile(r'^(?=[ivxlc]+\W*$)c{0,3}(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})\W*$')
 
     def cap(x):      # first letter, letters after a hyphen and initials: "Hayes-Tilden", "B.K. Bruce", '"Negro'
         return x if re.match(r'^\d', x) or x in ('v.', 'vs.', 'et', 'al', 'al.') else re.sub(r'^([^a-z]*)([a-z])|(?<=[-.—])([a-z])', lambda m: (m.group(1) or '') + (m.group(2) or m.group(3)).upper(), x)
@@ -777,6 +777,11 @@ MIRRORS = ['https://www.gutenberg.org/cache/epub/{n}/pg{n}-images.html',
 
 
 def gutenberg_html(n):
+    """The eBook's page. Letters an old file encoded twice ("Ã©" for "é", "Â£" for "£") are put right."""
+    return re.sub(r'[\xc2\xc3][\x80-\xbf]', lambda m: m.group(0).encode('latin-1').decode('utf-8'), gutenberg_page(n))
+
+
+def gutenberg_page(n):
     os.makedirs(f'{RAW}/gutenberg', exist_ok=True)
     path = f'{RAW}/gutenberg/{n}.html'
     if not os.path.exists(path):
@@ -975,12 +980,19 @@ MONTH = 'January|February|March|April|May|June|July|August|September|October|Nov
 
 def group_label(names, parts):
     """'March to May 1771: To Arthur Lee, Article Signed "Candidus," and 4 more', from the dates printed under the headings."""
-    dates = []
-    for b in parts:
-        head = ' '.join(x[1][:160] for x in b[1:7])
-        m = re.search(r'\b(%s|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)[a-z.]*,?(?: \d{1,2}(?:st|nd|rd|th|d)?)?[.,]* +(1[78]\d\d)\b' % MONTH, head, re.I)
+    dates, own, names = [], [], list(names)
+    pat = r'\b(%s|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)[a-z.]*,?(?: \d{1,2}(?:st|nd|rd|th|d)?)?[.,]* +(1[78]\d\d)\b' % MONTH
+    for i, b in enumerate(parts):
+        m = re.search(pat, names[i], re.I)      # "To John Page, January 22, 1779": the title's own date, said once in the label
+        if m:
+            names[i] = re.sub(r'[\s,.*—-]+$', '', names[i][:m.start()] + names[i][m.end():]) or names[i]
+            own.append((next(x for x in MONTH.split('|') if x.lower().startswith(m.group(1)[:3].lower())), m.group(2)))
+        else:
+            m = re.search(pat, ' '.join(x[1][:160] for x in b[1:7]), re.I)
         if m:
             dates.append((next(x for x in MONTH.split('|') if x.lower().startswith(m.group(1)[:3].lower())), m.group(2)))
+    if own:      # the dates in the titles are the letters' own; one found in a text may be of something it cites
+        dates = sorted(own, key=lambda d: (d[1], MONTH.split('|').index(d[0])))
     seen = list(dict.fromkeys(re.sub(r'\.(?=["”]$)', '', re.sub(r'\[(.*)\]$', r'\1', n)) for n in names))
     what = seen[0] if len(seen) == 1 else f'{seen[0]} and {seen[1]}' if len(seen) == 2 else f'{seen[0]}, {seen[1]}, and {len(seen) - 2} more'
     if not dates:
@@ -993,9 +1005,11 @@ def group_label(names, parts):
 def group_small(vparts, size, skip):
     """Runs of short letters and articles joined into parts of about `size` words, named from their dates and first titles."""
     out, cur, names, own, w = [], [], [], [], 0
+    titled = []      # whether the part's date stands in its letters' own titles
     def flush():
         if cur:
             out.append((group_label(names, own), list(cur)))
+            titled.append(any(re.search(r'\b1[78]\d\d\b', n) for n in names))
     for n, b in vparts:
         if SKIP_PART.match(n) or (skip and skip.match(n)):
             continue
@@ -1015,7 +1029,7 @@ def group_small(vparts, size, skip):
     when = lambda n: (lambda m: m and (int(m.group(2)), MONTH.split('|').index(m.group(1))))(re.match(r'(%s)(?: \d{4})?(?: to \w+)? (\d{4})' % MONTH, n))
     for i in range(len(out) - 1):
         a, b = when(out[i][0]), when(out[i + 1][0])
-        if a and b and a > b:
+        if a and b and a > b and not titled[i]:
             out[i] = (out[i][0].split(': ', 1)[1], out[i][1])
     return out
 
@@ -1072,6 +1086,12 @@ def name_dates(name, b, y1, y2):
         found += [(m, int(y)) for m, y in re.findall(r'^(?:Done|Given|In (?:testimony|witness)|By the President|\[SEAL).*\bday of (%s),?[^.]{0,40}?(?:A\. ?D\. ?)?(1[78]\d\d)\b' % MONTH, t, re.I) if y1 <= int(y) <= y2]
     if not found or re.search('Impeachment', name):
         return name
+    if re.search(r'^(?!.*Special).*(?:Annual|Inaugural)', name):      # one document: its own date, not those of the events it tells of
+        if re.search(r'\(\d+ of \d+\)$', name):
+            return name
+        ends = [x for x in b[:4] + b[-4:] if len(x[1]) < 120]
+        own = [(m, y) for _, t in ends for m, y in re.findall(r'\b(%s) \d{1,2}, (1[789]\d\d)\b' % MONTH, t, re.I) if y1 <= int(y) <= y2]
+        return f'{name} ({own[0][0].title()} {own[0][1]})' if own else name
     key = lambda d: (d[1], MONTH.lower().split('|').index(d[0].lower()))
     (m1, a), (m2, z) = min(found, key=key), max(found, key=key)
     m1, m2 = m1.title(), m2.title()
@@ -1112,7 +1132,7 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
     title: an editor's label such as "State of the Union Address George Washington ..."), marks (the parts given one by one, see cut_at), note_digits (strip
     note numbers left bare in the text), text_sub ([(regex, replacement)] for a transcription's own slips), tables (rows of a table
     become lines of text), even (see split_long), congress and name_by_days (Benton's debates), name_dates ((first, last year):
-    see name_dates), min_part (a part shorter than this
+    see name_dates; or {volume label: (first, last year)}), min_part (a part shorter than this
     many words joins the next; 120), vol_opt ({volume number: options for that eBook only})."""
     parts = []
     for v, num in enumerate(nums, 1):
@@ -1231,7 +1251,9 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
     if opt.get('name_by_days'):
         parts = [(name_by_days(n, b), b) for n, b in parts]
     if opt.get('name_dates'):
-        parts = [(name_dates(n, b, *opt['name_dates']), b) for n, b in parts]
+        nd = opt['name_dates']      # (first, last year), or those years for each volume label
+        span = lambda n: nd if isinstance(nd, tuple) else nd[n.split(' · ')[0]]
+        parts = [(name_dates(n, b, *span(n)), b) for n, b in parts]
     if opt.get('number_repeats'):      # "Special Messages" once for every session of Congress: "Special Messages (3)"
         seen, total = {}, {}
         for n, _ in parts:
@@ -1241,7 +1263,7 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
                 seen[n] = seen.get(n, 0) + 1
                 parts[i] = (f'{n} ({seen[n]})', b)
     src = f'https://www.gutenberg.org/ebooks/{nums[0]}'
-    lic = 'Public-domain text from Project Gutenberg (eBook' + ('s ' if len(nums) > 1 else ' ') + ', '.join(f'#{n}' for n in nums) + ')'
+    lic = 'Public-domain text from Project Gutenberg (eBook' + ('s ' if len(set(nums)) > 1 else ' ') + ', '.join(f'#{n}' for n in dict.fromkeys(nums)) + ')'
     return write_book({'id': bid, 'title': title, 'author': author, 'year': year, 'src': src, 'srcName': 'Project Gutenberg',
                        'license': lic, 'corner': corner}, parts)
 

@@ -25,6 +25,8 @@ import subprocess
 import sys
 import time
 
+from private_numbers import mask
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OPS, CHANGED, STAGE = 'data/raw/op_r2', 'data/raw/changed', 'data/raw/changed_gz'
 REMOTE = 'r2:opinions/scotus/op/'
@@ -76,6 +78,8 @@ def stage(d, names, samples=0):
     n = 0
     for i, k in enumerate(names):
         b = open(f'{d}/{k}', 'rb').read()
+        if b'window.OPINIONS' in b[:40]:
+            b = mask(b.decode('utf-8')).encode()
         n += len(b)
         if i < samples:
             shutil.copy(f'{d}/{k}', f"{CHANGED}/{k.replace('/', '_')}")

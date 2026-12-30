@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["treason-punishment"]={"id":"treason-punishment","key":"a3s3c2","n":1,"rows":[["ca5",1982,405917,"United States v. Sam C. Martino, Joseph C. Russello and Rolando Gonzalez…","1982-08-02","681 F.2d 952",0]]};

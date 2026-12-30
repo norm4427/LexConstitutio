@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["port-preference"]={"id":"port-preference","key":"a1s9c6","n":2,"rows":[["cadc",2024,9491853,"State of Ohio v. EPA","2024-04-09","98 F.4th 288",1],["ca1",2017,4383290,"Goethel v. U.S. Department of Commerce","2017-04-14","854 F.3d 106",4]]};

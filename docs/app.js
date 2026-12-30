@@ -4539,7 +4539,7 @@
     ['framing', 'Framing and ratification', 'The Convention’s debates and the public argument over ratification, for and against.',
       ['madison', 'federalist', 'antifederalist', 'lib:brutus', 'lib:antifederalist-letters', 'lib:convention-plans', 'lib:farrand-1-2', 'lib:farrand-3', 'lib:elliot-debates', 'lib:federalist-pamphlets', 'lib:ford-pamphlets', 'lib:ford-essays', 'lib:founding-letters', 'lib:curtis-history']],
     ['practice', 'Early practice and commentary', 'How the first Congresses, the Virginia and Kentucky Resolutions and the early commentators applied and explained the Constitution.',
-      ['statutes', 'lib:state-papers', 'lib:early-republic', 'lib:pacificus-helvidius', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery', 'lib:early-cases', 'lib:republic-pamphlets', 'lib:founding-antislavery', 'lib:debates-congress', 'lib:presidents-early', 'lib:chipman-sketches', 'lib:pennsylvania-impeachments', 'lib:sedition-act', 'lib:fries-trials']],
+      ['statutes', 'lib:state-papers', 'lib:early-republic', 'lib:pacificus-helvidius', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery', 'lib:early-cases', 'lib:republic-pamphlets', 'lib:founding-antislavery', 'lib:debates-congress', 'lib:presidents-early', 'lib:chipman-sketches', 'lib:pennsylvania-impeachments', 'lib:sedition-act', 'lib:fries-trials', 'lib:jefferson-memoir']],
   ];
   const LIB_DESC = {
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
@@ -4654,6 +4654,19 @@
     'thayer-marshall': 'A short life of the Chief Justice by the scholar who argued that courts should strike down only clear mistakes.',
     'corwin-marshall': 'The Marshall Court’s great cases and its conflicts with Jefferson, told by a leading constitutional scholar.',
     'beard-economic': 'The 1913 thesis that the framers’ property interests shaped the Constitution. Influential, and much disputed by later historians.',
+    'jefferson-memoir': 'Jefferson’s own memoir, his letters from 1775 to 1826, and the Anas, his private notes on Washington’s cabinet, as first published by his grandson.',
+    'beveridge-marshall': 'The classic four-volume life: Marshall at Valley Forge, the ratification fight in Virginia, Marbury, the Burr trial and the great opinions.',
+    'van-buren-parties': 'The former president traces American parties to the quarrel between Hamilton and Jefferson over the Constitution.',
+    'pound-philosophy-law': 'Lectures on what law is for and how it is applied, with liability, property and contract as the examples.',
+    'woman-suffrage-1': 'The movement’s own record from 1848 to 1861: Seneca Falls, its Declaration of Sentiments and the first campaigns in the states.',
+    'woman-suffrage-3': 'The movement’s own record from 1876 to 1885: the centennial protest, hearings in Congress and the work in each state.',
+    'woman-suffrage-4': 'The record from 1883 to 1900: the national conventions, the Senate’s vote of 1887 and women’s legal rights state by state.',
+    'woman-suffrage-5': 'The record from 1900 to 1920: the national conventions, year by year, and the passage of the Nineteenth Amendment.',
+    'woman-suffrage-6': 'The record from 1900 to 1920 in each state, with the votes on ratification, and the movement in other countries.',
+    'presidents-van-buren-buchanan': 'Messages of eight presidents, among them Tyler’s bank vetoes, Polk on the war with Mexico and Buchanan on secession.',
+    'presidents-grant-arthur': 'Grant on Reconstruction and the Ku Klux Klan, Hayes’s vetoes, and Garfield and Arthur, down to 1885.',
+    'presidents-cleveland-mckinley': 'Cleveland’s pension vetoes and tariff message, Benjamin Harrison, and McKinley on the war with Spain and the new territories.',
+    'presidents-roosevelt': 'Roosevelt’s first annual message, on McKinley’s assassination, the trusts and immigration, with his first proclamations and orders.',
     'chafee-speech': 'The 1920 book on the wartime Espionage Act cases that shaped modern First Amendment law.',
   };
   function libraryLink(sid) {
@@ -4843,13 +4856,13 @@
       ['webster-speeches', 'crandall-trial', 'spooner-slavery', 'union-slavery-war', 'hanway-trial', 'douglass-writings', 'parker-defence', 'dred-scott', 'lincoln-douglas', 'lincoln-speeches', 'lincoln-constitution', 'peace-conference-1861', 'lieber-code', 'mcdougall-fugitive-slaves']],
     ['reconstruction', 'Reconstruction and civil rights', 'The Thirteenth, Fourteenth and Fifteenth Amendments, how Congress wrote them and what became of them.',
       ['slavery-reconstruction', 'thirty-ninth-congress', 'reconstruction-congress', 'cooley-limitations-1868', 'pomeroy-constitutional-1868', 'ross-impeachment', 'blaine-congress-2', 'lynch-reconstruction', 'wells-lynching', 'smalls-speeches', 'race-distinctions']],
-    ['suffrage', 'Woman suffrage and elections', 'From Susan B. Anthony’s trial to the federal amendment, and the disputed count of 1876.',
-      ['anthony-trial', 'woman-suffrage-2', 'senate-suffrage-debate', 'catt-suffrage', 'field-electoral-votes']],
+    ['suffrage', 'Woman suffrage and elections', 'From the first conventions and Susan B. Anthony’s trial to the federal amendment, and the disputed count of 1876.',
+      ['woman-suffrage-1', 'woman-suffrage-2', 'anthony-trial', 'woman-suffrage-3', 'senate-suffrage-debate', 'woman-suffrage-4', 'woman-suffrage-5', 'woman-suffrage-6', 'catt-suffrage', 'field-electoral-votes']],
     ['nations', 'Indian nations', 'Treaties, self-government and broken promises.', ['indian-nullification', 'century-dishonor']],
-    ['presidents', 'Presidents and Congress', 'Messages, vetoes and addresses, and two presidents’ books on the office and the legislature.',
-      ['presidents-monroe-jackson', 'jubilee-constitution', 'presidents-lincoln-johnson', 'inaugural-addresses', 'wilson-congressional', 'cleveland-problems', 'twentieth-century']],
+    ['presidents', 'Presidents and Congress', 'Messages, vetoes and addresses, and three presidents’ books on parties, the office and the legislature.',
+      ['presidents-monroe-jackson', 'presidents-van-buren-buchanan', 'presidents-lincoln-johnson', 'presidents-grant-arthur', 'presidents-cleveland-mckinley', 'presidents-roosevelt', 'inaugural-addresses', 'jubilee-constitution', 'van-buren-parties', 'wilson-congressional', 'cleveland-problems', 'twentieth-century']],
     ['theory', 'Courts, lawyers and constitutional theory', 'Books and essays on judging, juries, liberty and the Constitution, from Tocqueville to the First Amendment cases of 1919.',
-      ['tocqueville', 'spooner-jury', 'sharswood-ethics', 'mill-liberty', 'mill-representative', 'bagehot', 'holmes-common-law', 'right-to-privacy', 'holmes-path', 'later-essays', 'thayer-marshall', 'baldwin-judiciary', 'beard-economic', 'corwin-marshall', 'chafee-speech', 'foreign-constitutions']],
+      ['tocqueville', 'spooner-jury', 'sharswood-ethics', 'mill-liberty', 'mill-representative', 'bagehot', 'holmes-common-law', 'right-to-privacy', 'holmes-path', 'later-essays', 'thayer-marshall', 'baldwin-judiciary', 'beard-economic', 'beveridge-marshall', 'corwin-marshall', 'chafee-speech', 'pound-philosophy-law', 'foreign-constitutions']],
   ];
   const LATER_IDS = LATER_SECTIONS.flatMap(g => g[3]);
   // the find box on the library page: matching works in place of the shelves while it holds two letters or more

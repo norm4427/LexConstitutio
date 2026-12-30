@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["twentieth-president-elect"]={"id":"twentieth-president-elect","key":"am20s3","n":1,"rows":[["ca9",2014,8441729,"Lindsay v. Bowen","2014-05-06","750 F.3d 1061",3]]};
