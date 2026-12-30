@@ -1,8 +1,8 @@
 # Federal district courts (#/district-courts)
 
-Seven courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Eight courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
-the Eastern District of Pennsylvania (`paed`, Dec 30, 2026) and the District of Maryland (`mdd`, Dec 30, 2026).
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026) and the District of New Jersey (`njd`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -84,7 +84,8 @@ Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third
   courts get that when their files are next built.
 
 Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
-challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases.
+challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases. New Jersey came
+eighth, to be followed by Delaware: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
 
 ## Eastern Virginia
 
@@ -123,6 +124,19 @@ challenges to federal agencies based in the state (Social Security, health, immi
   telephone numbers in wiretap orders, number plates, streets of one word before a Maryland town ("21 Examplewood").
 - Cut by mistake before the rules were changed: prison directives ("DCD #185-003", "OPS.140.0002"), bulletin numbers, "Eastern Shore" and highway exits, a
   company named after its own address, and the sites named in the Baltimore public housing case.
+
+## New Jersey
+
+- Extract: "State courts build" run 52754140642 (courts `njd,ded,ca3`), artifacts kept until about Jan 13, 2027. Every step takes `--court njd`. A first run
+  failed on a damaged download; `circuit_bulk.py` now says so in words.
+- 4,269 of 27,955 decisions (the same number as Maryland, by chance). Seventy-five went back in by hand (`REVIEWED`).
+- Appeals: about 70 outcomes were set by hand (`OUTCOME`), because the Third Circuit's older opinions give the ruling in the middle of the text.
+- Forty-three decisions are tied to the Supreme Court cases that reviewed them, twelve added by hand (Karcher v. Daggett, O'Lone v. Shabazz, Murphy v. NCAA).
+- Details the shared rules missed: the list of parties at the top gives the address of anyone without a lawyer ("JANE ROE, 12 EXAMPLE PLACE, TRENTON, NJ, appearing
+  pro se") and a prisoner's number between the name and the prison ("999999/999998-B South Woods State Prison"). A number or telephone taken out once is taken
+  out wherever the decision repeats it (`same`, New Jersey and Delaware only).
+- Cut by mistake before the rules were changed: state court transaction numbers, "Comp. St.", the clerk's and judges' telephones, prosecutors' offices, and
+  property that names a case ("8 Erie Street").
 
 ## Personal details
 
