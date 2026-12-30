@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["nynd-1900"]={"_g":{"8814030":["1916","United States v. Jones","230 F. 262",1],"8803592":["1913","In re Automatic Musical Co.","204 F. 334",0],"1502660":["1928","United States v. Napela","28 F.2d 898",0]},"8783107":{"n":3,"l":[["8814030",1],["8803592",1],["1502660",1]],"o":[],"on":0}};

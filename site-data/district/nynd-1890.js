@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["nynd-1890"]=[{"i":"6277271","n":"Kresser v. Lyman","c":"1 Liquor Tax Rep. 66","d":"1896-06-15","no":"","j":"Wallace","k":["am14s1"],"sc":["scdb/1877-246","1850-1900/101us814"],"dk":"62908365"}];

@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["nynd-1860"]=[{"i":"8648674","n":"Ex parte Benedict","c":"3 F. Cas. 159","d":"1862-09-30","no":"","j":"Hall","k":["a1s9c2"],"sc":[],"dk":"65914118"}];
