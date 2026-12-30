@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["vaed-1930"]={"_g":{"1410302":["1947","Powell v. Knight","74 F. Supp. 191",0]},"2096791":{"n":1,"l":[["1410302",4]],"o":[],"on":0}};

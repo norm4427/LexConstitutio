@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["vaed-1940"]={"_g":{"1463523":["1976","King v. Gemini Food Services, Inc.","438 F. Supp. 964",1],"1394809":["1949","Air Terminal Services, Inc. v. Rentzel","81 F. Supp. 611",0]},"1605962":{"n":1,"l":[["1463523",1]],"o":["1394809"],"on":1}};

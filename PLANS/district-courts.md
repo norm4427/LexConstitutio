@@ -1,7 +1,7 @@
 # Federal district courts (#/district-courts)
 
-Four courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
-California (`cand`) and the District of Massachusetts (`mad`, Dec 30, 2026).
+Five courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026) and the Eastern District of Virginia (`vaed`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -14,6 +14,9 @@ case numbers, leaves them out here and gives them to `mad`.
 
 Massachusetts came fourth because, with the Eastern Districts of Virginia and Pennsylvania, it is cited most of the courts left, hears many
 current challenges to the federal government, and has the most complete source.
+
+Eastern Virginia came fifth: it is cited more than Eastern Pennsylvania, hears many national security, immigration and prison cases, and the Fourth
+Circuit's records it needs would serve Maryland too.
 
 ## What a reader gets
 
@@ -75,6 +78,19 @@ current challenges to the federal government, and has the most complete source.
 - Seven decisions behind Supreme Court cases, among them Bose, Bellotti v. Baird and United States v. Butler, passed the word filter only by hand (`REVIEWED`).
 - Appeals: five outcomes set by hand and two wrong links left out. A slip opinion and its corrected copy are now one entry (`one_each()`); the other
   courts get that when their files are next built.
+
+## Eastern Virginia
+
+- Extract: "State courts build" run 52671802023 (courts `vaed,ca4`), artifacts kept until about Jan 13, 2027. Every step takes `--court vaed`.
+- A hole in the source: until mid-2019 almost only decisions printed in reporters. The page says so (`gap`).
+- Appeals: case numbers repeat in the four divisions ("3:19-cv-657" is Richmond's) and in the circuit's other districts, so a number links only when
+  the division and the district the appeal names agree (`offices()`, `other_district()`). The other courts don't have this rule yet. Three outcomes
+  and ten wrong links were set by hand.
+- About 40 decisions, most of them school desegregation cases (Davis v. Prince Edward County went up with Brown v. Board of Education), passed the word
+  filter only by hand (`REVIEWED`). Forty-four decisions are tied to the Supreme Court cases that reviewed them.
+- Details the shared rules missed: Virginia prisoners' seven-digit numbers ("#7654321", "7654321 VDOC"), alien numbers after "A#", streets called Run,
+  Court or Chase, misspelled streets marked "[sic]", a second account number after "and". Left on purpose: the clerk's office and prison addresses
+  printed in orders, clinics, shops, and addresses inside a case's name.
 
 ## Personal details
 
