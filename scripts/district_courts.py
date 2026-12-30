@@ -123,8 +123,15 @@ def tidy_name(n):
 
 
 def cases(court=KEY):
+    out = filings(court)
     for path in files(court):
-        yield from read(path, court)
+        yield from (r for r in read(path, court) if str(r['id']) not in out)
+
+
+def filings(court):
+    """entries that are a party's own letter, motion or brief, not the court's words (data/district_filings.txt)"""
+    with open('data/district_filings.txt', encoding='utf-8') as f:
+        return {i for x in f if x.startswith(court + ':') for i in x.split()[1:]}
 
 
 # ---------------------------------------------------------------- the constitutional filter

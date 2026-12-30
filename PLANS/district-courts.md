@@ -164,6 +164,13 @@ Eastern New York came tenth: of the courts left it was the one the decisions her
 - Not private, and kept: Buildings Department records ("the DOB issued"), shield, tax and licence numbers, the legal help clinic's telephones, older case numbers
   ("99-C-9999"), property that names a case.
 
+## Parties' papers among the opinions
+
+The source lists some letters, motions and briefs as a court's opinions, often with the judge's one-line ruling written on them ("memo endorsed"). They carry
+more private details than opinions do. Fifty-eight were taken out of Southern New York on Dec 30, 2026; `data/district_filings.txt` keeps them out of later builds.
+For a new court, look for entries from 2019 on with "Dear Judge", "respectfully submitted" or "certificate of service" and no court heading, or run
+`scripts/filings_scan.py` on the built files, and read them before the upload. Eastern New York had none.
+
 ## Personal details
 
 Taken out of the text and marked "[address left out]" and so on: home addresses, Social Security, account and telephone numbers, birth dates, private
