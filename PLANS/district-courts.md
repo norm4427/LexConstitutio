@@ -1,7 +1,9 @@
 # Federal district courts (#/district-courts)
 
-Four courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
-California (`cand`) and the District of Massachusetts (`mad`, Dec 30, 2026).
+Nine courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
+the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026)
+and the District of Delaware (`ded`, Dec 30, 2026).
 
 ## Why these courts
 
@@ -14,6 +16,9 @@ case numbers, leaves them out here and gives them to `mad`.
 
 Massachusetts came fourth because, with the Eastern Districts of Virginia and Pennsylvania, it is cited most of the courts left, hears many
 current challenges to the federal government, and has the most complete source.
+
+Eastern Virginia came fifth: it is cited more than Eastern Pennsylvania, hears many national security, immigration and prison cases, and the Fourth
+Circuit's records it needs would serve Maryland too.
 
 ## What a reader gets
 
@@ -35,6 +40,7 @@ current challenges to the federal government, and has the most complete source.
    `NOT`, `READ` and `DID` tables hold what the reading settled) -> `data/district-supreme.json`. After the build, `--publish` writes
    `docs/data/sc-district.js` for the Supreme Court pages.
 5. `--build`: joins second copies, takes out personal details, writes the index and the reader files.
+   Then run `python scripts/decision_below.py --routes`, which points the Supreme Court pages' "Decision below" at the new court's decisions.
 6. `--scan`: stops the run if a personal detail is left; `--scan --show` writes what a person should read to `data/raw/district/dcd-scan.tsv`.
 
 `.github/workflows/district-courts.yml` runs steps 2, 3, 5 and 6 from an extract's run id and, with `upload` on, sends the opinions to R2
@@ -63,6 +69,8 @@ current challenges to the federal government, and has the most complete source.
 - Three-judge appeals affirmed in one line without a citation were matched by names and read by hand. Six appeal outcomes were set by hand (`OUTCOME`),
   among them Holmes, where one opinion affirmed one case and reversed the other.
 
+Eastern Pennsylvania came sixth: it was cited most of the courts left. Its Third Circuit records would serve New Jersey and Delaware too.
+
 ## Massachusetts
 
 - Extract: "State courts build" run 52641038307 (courts `mad,ca1,dcd`), artifacts kept until about Jan 13, 2027. Every step takes `--court mad`, and
@@ -76,6 +84,71 @@ current challenges to the federal government, and has the most complete source.
 - Appeals: five outcomes set by hand and two wrong links left out. A slip opinion and its corrected copy are now one entry (`one_each()`); the other
   courts get that when their files are next built.
 
+Pennsylvania came sixth. Maryland came seventh because it needs only the Fourth Circuit records already prepared for Eastern Virginia, hears many
+challenges to federal agencies based in the state (Social Security, health, immigration) and sent the Supreme Court many leading cases. New Jersey came
+eighth and Delaware ninth: both need only the Third Circuit records already prepared for Eastern Pennsylvania.
+
+## Eastern Virginia
+
+- Extract: "State courts build" run 52671802023 (courts `vaed,ca4`), artifacts kept until about Jan 13, 2027. Every step takes `--court vaed`.
+- A hole in the source: until mid-2019 almost only decisions printed in reporters. The page says so (`gap`).
+- Appeals: case numbers repeat in the four divisions ("3:19-cv-657" is Richmond's) and in the circuit's other districts, so a number links only when
+  the division and the district the appeal names agree (`offices()`, `other_district()`). The other courts don't have this rule yet. Three outcomes
+  and ten wrong links were set by hand.
+- About 40 decisions, most of them school desegregation cases (Davis v. Prince Edward County went up with Brown v. Board of Education), passed the word
+  filter only by hand (`REVIEWED`). Forty-four decisions are tied to the Supreme Court cases that reviewed them.
+- Details the shared rules missed: Virginia prisoners' seven-digit numbers ("#7654321", "7654321 VDOC"), alien numbers after "A#", streets called Run,
+  Court or Chase, misspelled streets marked "[sic]", a second account number after "and". Left on purpose: the clerk's office and prison addresses
+  printed in orders, clinics, shops, and addresses inside a case's name.
+
+## Eastern Pennsylvania
+
+- Extract: "State courts build" run 52693703200 (courts `paed,ca3`), artifacts kept until about Jan 13, 2027. Every step takes `--court paed`.
+- The source has mostly printed decisions until mid-2019 (`gap`). Of the decisions the word filter dropped, all before 2019 and the most cited after it were
+  looked over; about 50 went back in by hand, among them Planned Parenthood v. Casey, Schempp and Braunfeld v. Gibbons (`REVIEWED`). Later ones left out are
+  mostly short screenings of prisoners' complaints.
+- Appeals: the Third Circuit often gives its ruling only in its last line ("will be affirmed"), which `will_be()` reads. Eleven outcomes were set by hand.
+- Fifty-two decisions are tied to the Supreme Court cases that reviewed them.
+- Details the shared rules missed: driver's licence numbers after "OLN", a car's number with spaces in it, rural routes, streets broken by a line's end ("Exam-ple
+  Street"), and the short name an address is given later ("2100 Example", `short_forms()`). Cut by mistake before the rules were changed: "2020 BY THE COURT",
+  misread cites ("155 Gd Cir."), the traffic, housing and records offices orders name, court telephones, prison policy numbers.
+
+## Maryland
+
+- Extract: "State courts build" run 52722008533 (courts `mdd,ca4`), artifacts kept until about Jan 13, 2027. Every step takes `--court mdd`.
+- 4,269 of 20,557 decisions. About 100 went back in by hand (`REVIEWED`), most of them school desegregation, sit-in, voting and prison cases, found among the
+  decisions Supreme Court opinions cite and the most cited ones the word filter dropped.
+- Appeals: the Fourth Circuit often gives its ruling as a last line of capitals ("AFFIRMED IN PART, VACATED IN PART"), which `last_line()` reads. A line that
+  also says DISMISSED or MODIFIED gives no outcome. The outcomes set by hand are in `OUTCOME`.
+- Forty-two decisions are tied to the Supreme Court cases that reviewed them, all read by hand.
+- Details the shared rules missed: Maryland prisoners' two numbers side by side ("#123-456, #1234567"), state identification numbers with a space in them,
+  telephone numbers in wiretap orders, number plates, streets of one word before a Maryland town ("21 Examplewood").
+- Cut by mistake before the rules were changed: prison directives ("DCD #185-003", "OPS.140.0002"), bulletin numbers, "Eastern Shore" and highway exits, a
+  company named after its own address, and the sites named in the Baltimore public housing case.
+
+## New Jersey
+
+- Extract: "State courts build" run 52754140642 (courts `njd,ded,ca3`), artifacts kept until about Jan 13, 2027. Every step takes `--court njd`. A first run
+  failed on a damaged download; `circuit_bulk.py` now says so in words.
+- 4,269 of 27,955 decisions (the same number as Maryland, by chance). Seventy-five went back in by hand (`REVIEWED`).
+- Appeals: about 70 outcomes were set by hand (`OUTCOME`), because the Third Circuit's older opinions give the ruling in the middle of the text.
+- Forty-three decisions are tied to the Supreme Court cases that reviewed them, twelve added by hand (Karcher v. Daggett, O'Lone v. Shabazz, Murphy v. NCAA).
+- Details the shared rules missed: the list of parties at the top gives the address of anyone without a lawyer ("JANE ROE, 12 EXAMPLE PLACE, TRENTON, NJ, appearing
+  pro se") and a prisoner's number between the name and the prison ("999999/999998-B South Woods State Prison"). A number or telephone taken out once is taken
+  out wherever the decision repeats it (`same`, New Jersey and Delaware only).
+- Cut by mistake before the rules were changed: state court transaction numbers, "Comp. St.", the clerk's and judges' telephones, prosecutors' offices, and
+  property that names a case ("8 Erie Street").
+
+## Delaware
+
+- Same extract as New Jersey (run 52754140642). Every step takes `--court ded`.
+- 1,567 of 11,722 decisions, about sixty of them put back in by hand (`REVIEWED`), among them most rounds of the Wilmington school desegregation case (Evans v. Buchanan).
+  Patent and bankruptcy decisions, most of this court's work, stay out.
+- Appeals: 158 linked, 25 outcomes set by hand. Eight decisions are tied to the Supreme Court case or ruling that reviewed them (Roman v. Sincock, United States v.
+  Playboy, Evans v. Buchanan). The district decision behind Carney v. Adams is not in the source.
+- Not private, and kept: Delaware's criminal case numbers ("State v. Roe, ID No. 9999999999"), the clerk's telephones, grievance numbers.
+- `PHONES` lists decisions where every seven-digit number is a person's telephone (old bookmaking cases, two of them New Jersey's).
+
 ## Personal details
 
 Taken out of the text and marked "[address left out]" and so on: home addresses, Social Security, account and telephone numbers, birth dates, private
@@ -88,6 +161,10 @@ To take opinions down fast, run `district-courts.yml` with `withdraw` set to the
 Cloudflare may go on serving a copy it already holds for up to two hours after that.
 For any new court, read `--scan --show` and a random sample of whole opinions BEFORE the first upload.
 
+The short name an address gets later in a decision ("2100 Example") was found with Eastern Pennsylvania, the sixth court, and taken out of 61 decisions of the
+other five on Dec 30, 2026. `--build --only id,id` (the workflow's `only`) writes and uploads just the decisions named. `NO_SHORT` lists those where the short
+form is an office's or a company's.
+
 A shared rule change reaches a court only when its files are built and uploaded again: Washington's were on Dec 24, for three birth dates ("turned sixty on ...").
 New York's still have a few case numbers cut by mistake, fixed at its next upload.
 
@@ -98,6 +175,6 @@ check the upload count before adding one, and add one court at a time.
 
 ## Left
 
-- Other districts, not chosen yet. `COURTS`, `CFG` and the page's court list are the places to change; the appeals step reads the circuit's own records.
+- Other districts, not chosen yet. `COURTS`, `CFG`, `DIST` in `docs/app-circuits.js` and the page's court list are the places to change; the appeals step reads the circuit's own records.
 - `docs/data/sc-lower.js` gives Halperin v. Kissinger as the decision below Nixon v. Fitzgerald: an error carried over from the Supreme Court Database.
 - Later history is found only in the D.C. Circuit, and many unpublished judgments give no reasons and no case number.

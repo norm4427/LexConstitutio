@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["migration-importation"]={"id":"migration-importation","key":"a1s9c1","n":1,"rows":[["ca5",2014,2731115,"United States v. Francisco Torres","2014-09-08","767 F.3d 426",2]]};

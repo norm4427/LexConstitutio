@@ -205,6 +205,10 @@ def parse(t):
     return items, notes, own
 
 
+# Some early decisions print an employee's Social Security number; an appropriation's number has the same form and stays
+SSN = re.compile(r'(?<![\w-])(?<!Account No\. )(?<!account number )\d{3}\s?[-–]\s*\d\d\s?[-–]\s*\d{4}(?![\w-])|(?:(?<=SSN )|(?<=SSN: )|(?<=SSAN )|(?<=Security Number )|(?<=security number ))\d{3}[ -]?\d\d[ -]?\d{4}\b')
+
+
 def main():
     check = '--check' in sys.argv
     public = {x['FILE_NAME']: x for x in load('list')}
@@ -247,7 +251,7 @@ def main():
     for r in rows:
         if len(r['text']) < 300:
             continue
-        items, notes, own = parse(r['text'])
+        items, notes, own = parse(SSN.sub('[number left out]', r['text']))
         cited, out = [], []
         for how, t in items:
             here = []

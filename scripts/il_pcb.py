@@ -244,16 +244,28 @@ def one(r):
 
 
 ZIP = re.compile(r'(?<=IL )6\d{4}(?:-\d{4})?|(?<=Illinois )6[0-2]\d{3}(?:-\d{4})?|(?<=Illinois, )6[0-2]\d{3}(?:-\d{4})?|(?<=Ill\. )6[0-2]\d{3}(?:-\d{4})?')
-PHONE = re.compile(r'\(\d{3}\) ?\d{3}[-– ]\d{4}\b|(?<![\w-])(?<!No\. )\d{3}[-.]\d{3}[-.]\d{4}\b')
-RURAL = re.compile(r'\b(?:Rural (?:Route|Delivery)|R\. ?R\.|RR|R\. ?F\. ?D\.|RFD) ?(?:No\. ?|#)?\d+(?:,? (?:Box|P\.O\. Box) \d+\w?)?')
+PHONE = re.compile(r'(?<![\w-])(?:1-)?[({]\d{3}\)? ?\d{3}[-– ]\d{4}\b|(?<![\w-])(?<!No\. )(?:1-)?\d{3}[-.]\d{3}[-.]\d{4}\b')
+STREET = r"(?:Street|St\.|Road|Rd\b\.?|Avenue|Ave\b\.?|Drive|Dr\.|Lane|Ln\b\.?|Circle|Place|Terrace|Boulevard|Blvd\b\.?|Highway|Hwy\b\.?|Turnpike|Parkway|Trail)"
+WAY = r"(?: (?:[NSEW]\.|[A-Z0-9][\w'’.]*)){1,3}? " + STREET
+RURAL = re.compile(r"\b(?:Rural (?:Route|Delivery)|R\. ?R\.|RR|R\. ?F\. ?D\.|RFD) ?(?:No\. ?|#)?\d+(?:,? (?:Box|P\.O\. Box) \d+\w?)?"
+                   r"|(?<![\w-])\d{3}[-–] ?\d\d[-–] ?\d{4}(?![\w-])|(?<=[Ss]ecurity [Nn]umber )[\dXx][\dXx –-]{7,12}\d"      # some old orders print a person's Social Security number
+                   r"|\b\d{2,5}(?= \d{3,5}[NSEW]?(?: (?:North|South|East|West|N\.|S\.|E\.|W\.))? (?:Road|Street|Avenue|Lane)\b)"      # 587 1600 North Road
+                   r"|(?<=\bat )\d{2,6}(?:[-–]\d+)?(?=" + WAY + r")|(?<=\bof )(?:19|20)\d\d(?=" + WAY + r",? [(A-Z])|(?<=\band )(?:19|20)\d\d(?=" + WAY + r")"
+                   r"|(?<=\d, )(?:\d{5}|[3-9]\d{3})(?=" + WAY + r")|(?<=\d )\d{3,5}(?= [A-Z][a-z]+ (?:Dr|Rd|St|Ave|Ln)\. \d)|\b\d+-1/2(?= [A-Z])"
+                   r"|\b(?:Apt|Apartment)\.? (?:No\. ?|#)?\d+\w?\b|(?<=Unit \d{3}, )\d+(?= [A-Z])")
 SUSPECT = re.compile(luba.AT + r"(?<!Suite )\d{2,6}[A-Z]?,? (?:[NSEW]\.? )?[A-Z][a-z]\w*(?: [A-Z][a-z]\w*){0,3}(?:,? (?:in )?[A-Z][a-z]+)?,? (?:Illinois|IL)\b(?!\.? ?(?:Code|App|Rev|Reg|Adm|St|Pollution|Environmental|Dec|Supreme|2d|Compiled|Commerce|Department|Register))|\b(?:resid(?:es?|ed|ing)|lives?|lived) (?:at|on) \d+")
 LOCAL = (ZIP, PHONE, RURAL, SUSPECT)
 quiet = lambda runs, after='': luba.quiet(runs, after, *LOCAL)
 
 
+# the Agency's own offices, survey lines, numbers of public comments and stages of a cleanup
+FINE = re.compile(r"Churchill R|\bN(?:orth|\.)? Grand Ave|1701 S(?:outh|\.)? First Ave|Principal Meridian|\bRange \d|\bPC \d+|\bStage \d|Network Pl")
+
+
 def left(t):
     """What still looks like an address after quiet(): stops the job until a person has read it."""
-    return [t[max(0, a - 30):b + 40] for a, b, _ in luba.private(t, *LOCAL)] + [m.group() for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group()) and not luba.YEARS.match(m.group())]
+    got = [(m.start(), m.end()) for m in SUSPECT.finditer(t) if not luba.FALSE.match(m.group()) and not luba.YEARS.match(m.group())]
+    return [t[max(0, a - 30):b + 40] for a, b in [(a, b) for a, b, _ in luba.private(t, *LOCAL)] + got if not FINE.search(t[max(0, a - 12):b + 40])]
 
 
 # ---------------------------------------------------------------- build
@@ -322,12 +334,23 @@ def named(s):
     return s.strip(' ,-')
 
 
+# numbers in a case name that are no address of a person: a rule, a permit, a company called after its building
+NOTHOME = re.compile(r"(?<=Code )\d{3}|(?<=\bLM )\d+|(?<=District )\d+|(?<=Trust #)\d+|\b\d+(?:-\d+)?(?= (?:[A-Z][\w.]* ){1,4}?(?:\w+, )?(?:LLC|L\.L\.C|L\.P\.|Venture|Building Partnership|Homeowners|Condominium|Quick Stop))|\b\d+(?= (?:\w+\.? ){1,3}\w+, (?:LLC|L\.L\.C|L\.P\.))")
+
+
+def name(s):
+    kept = []
+    s = NOTHOME.sub(lambda m: kept.append(m.group()) or '\ue000', named(s))
+    s = squash(text(quiet([[s, False]])))
+    return re.sub('\ue000', lambda m: kept.pop(0), s)
+
+
 def build(rows):
     with multiprocessing.Pool() as pool:
         got = dict(pool.imap_unordered(one, rows, 20))
     L, texts, by = Board(rows), {}, collections.defaultdict(list)
     for r in rows:
-        r['name'] = squash(text(quiet([[named(r['name']), False]])))
+        r['name'] = name(r['name'])
         m = re.match(r'(?:.{0,40}?Opinion(?: and Order)?|(?:Interim )?Order) of the Board(?: by ([^:]{3,60}))?\s*(?::\s*(.*))?$', r['note'], re.I)
         r['by'], r['about'] = (m[1] or '', m[2] or '') if m else ('', '')
         r['about'] = squash(text(quiet([[r['about'], False]])))

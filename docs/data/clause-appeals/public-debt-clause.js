@@ -1,0 +1,1 @@
+window.CLAUSE_APPEALS_D=window.CLAUSE_APPEALS_D||{};window.CLAUSE_APPEALS_D["public-debt-clause"]={"id":"public-debt-clause","key":"am14s4","n":1,"rows":[["cadc",2016,3196956,"Victor K. Williams v. Jacob Lew","2016-04-22","819 F.3d 466",17]]};

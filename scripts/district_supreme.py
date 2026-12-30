@@ -17,11 +17,13 @@ import district_courts as D  # noqa: E402
 
 COURT = D.KEY
 OUT, CACHE = 'data/district-supreme.json' if COURT == 'dcd' else f'data/district-supreme-{COURT}.json', 'data/raw/district/sc'
-BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.', 'cand': r'D\. ?C\. N\. ?D\. ?Cal\.', 'mad': r'D\. ?C\. (?:D\. ?)?Mass\.'}[COURT]          # as the Court's order lists name it
-IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?', 'cand': r'(?:N\. ?D\. ?Cal\.|ND ?Cal\.?|D\. ?C\. N\. ?D\. ?Cal\.) ?', 'mad': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Mass\.) ?'}[COURT]
+BELOW = {'dcd': r'D\. ?C\. D\. ?C\.', 'nysd': r'D\. ?C\. S\. ?D\. ?N\. ?Y\.', 'cand': r'D\. ?C\. N\. ?D\. ?Cal\.', 'mad': r'D\. ?C\. (?:D\. ?)?Mass\.', 'vaed': r'D\. ?C\. E\. ?D\. ?Va\.', 'paed': r'D\. ?C\. E\. ?D\. ?Pa\.', 'mdd': r'D\. ?C\. (?:D\. ?)?Md\.', 'njd': r'D\. ?C\. (?:D\. ?)?N\. ?J\.', 'ded': r'D\. ?C\. (?:D\. ?)?Del\.'}[COURT]          # as the Court's order lists name it
+IN_CITE = {'dcd': r'(?:D\. ?C\.|D\. ?D\. ?C\.|DC|DDC) ?(?:D\. ?C\. )?', 'nysd': r'(?:S\. ?D\. ?N\. ?Y\.|SDNY|DC ?SDNY|D\. ?C\. S\. ?D\. ?N\. ?Y\.) ?', 'cand': r'(?:N\. ?D\. ?Cal\.|ND ?Cal\.?|D\. ?C\. N\. ?D\. ?Cal\.) ?', 'mad': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Mass\.) ?', 'vaed': r'(?:(?:D\. ?C\. |DC ?)?E\. ?D\. ?Va\.) ?', 'paed': r'(?:(?:D\. ?C\. |DC ?)?E\. ?D\. ?Pa\.) ?', 'mdd': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Md\.) ?', 'njd': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?N\. ?J\.) ?', 'ded': r'(?:(?:D\. ?C\. |DC ?)?(?:D\. ?)?Del\.) ?'}[COURT]
 SUPP = re.compile(r"(\d{1,4}) F\. ?Supp\.? ?(2d|3d)? ?(\d{1,4})\b")
 # Read by hand Dec 24, 2026. The citation is there, but it is another case, an earlier round, or review was denied.
-NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458'),
+NOT = {('1453575', 'scdb/1949-093'), ('1733703', 'scdb/1965-114'), ('2004541', 'ruling/o109159'),   # Maryland: earlier rounds, another man's case
+       ('1409398', 'ruling/o110635'), ('1429657', 'ruling/v553-1051-07A304'), ('1453290', '1997/97-8214'), ('1950256', 'ruling/o110988'), ('2262792', 'scdb/1963-042'), ('2182321', '1973/72-1322'),   # Eastern Virginia
+       ('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79-1738'), ('1416762', '1981/79-1738'), ('2263771', 'ruling/o111458'),
        # New York: an earlier round of the case, a later grand jury, another court's order, or a petition denied
        ('1968195', '1957/9'), ('1895773', '1967/416'), ('2248600', '1968/238'), ('2095986', '1971/71-32'), ('8806617', '1972/71-1222'), ('1425632', '1977/76-635'), ('1503096', '1976/75-812'),
        ('8803229', '1977/77-25'), ('2155515', '1977/75-1914'), ('2185002', '1982/81-431'), ('1571975', '1981/81-770'), ('2351844', '1980/80-608'), ('1888869', '1987/87-416'), ('1758624', '1988/88-226'),
@@ -29,10 +31,21 @@ NOT = {('2595807', '1956/422'), ('1965060', '1996/95-992'), ('1444560', '1981/79
        # Northern California: an earlier round of the case
        ('7301430', 'scdb/1937-086'),
        # Massachusetts: an earlier round of the case, or a stay refused by one justice
-       ('1891636', '1975/74-1044'), ('1792333', '1978/78-329'), ('7326245', '2022/20-1199'), ('7332379', '2021/20-1800'), ('9730401', '2021/20-1800'), ('2309545', '2013/12-1168'), ('2375357', 'ruling/o111035')}
+       ('1891636', '1975/74-1044'), ('1792333', '1978/78-329'), ('7326245', '2022/20-1199'), ('7332379', '2021/20-1800'), ('9730401', '2021/20-1800'), ('2309545', '2013/12-1168'), ('2375357', 'ruling/o111035'),
+       # Eastern Pennsylvania: earlier rounds (Schempp, Gobitis, Smith v. Baldi, Cort v. Ash, Zenith, Georgine), the first internet law and not the second, a stay, petitions denied
+       ('1884504', '1962/142'), ('8750416', '1962/142'), ('1943607', '1940-1955/310us586'), ('2011444', 'scdb/1952-044'), ('2005093', '1974/73-1908'), ('1899071', '1985/83-2004'), ('2149781', '1985/83-2004'), ('9046625', '1996/96-270'),
+       ('1812782', '2001/00-1293'), ('1362393', 'ruling/o117828'), ('2002337', 'ruling/o117828'), ('1889025', 'ruling/o111707'), ('2303420', 'ruling/o109036'),
+       # New Jersey: a stay refused before the Court affirmed (Karcher v. Daggett)
+       ('1450161', 'ruling/o111176'), ('1737537', 'ruling/o111176'),
+       # Delaware: earlier rounds (Playboy, Roman v. Sincock), a stay and petitions refused in Evans v. Buchanan, a petition denied
+       ('1457821', '1999/98-1682'), ('2262849', '1963/307'), ('1963388', '1963/307'), ('8754061', '1963/307'), ('7307749', 'ruling/v579-953-151234'),
+       ('1378055', 'ruling/o110007'), ('1452656', 'ruling/o110007'), ('1500647', 'ruling/o110007'), ('1620310', 'ruling/o110007'), ('1452656', 'ruling/o110277'), ('1620310', 'ruling/o110277')}
 # Found by reading what the rules leave out: cited under its own name ("see Parker v. District of Columbia, 311 F. Supp. 2d 103"), consolidated
 # under another name, or affirmed in one line that prints no citation ("Affirmed on appeal from D. C. D. C."). What the Court did to this judgment.
-READ = {
+READ = {('8859205', '1976/75-1255'): 'affirmed', ('1479720', '1991/91-542'): 'reversed', ('2154732', '1974/74-751'): 'reversed', ('1363046', '1979/79-198'): 'vacated and remanded', ('2098134', '1975/74-895'): 'affirmed',
+        ('1568467', 'ruling/o9007319'): 'affirmed', ('1412975', 'ruling/o106926'): 'affirmed', ('1449605', 'ruling/o8985551'): 'affirmed', ('2262792', '1963/592'): 'reversed and remanded', ('8799056', '1973/72-1322'): 'vacated and remanded',
+        ('2182321', '1972/72-549'): 'affirmed', ('2096057', '1971/70-188'): 'reversed', ('1469032', '1940-1955/347us483'): 'reversed', ('2246546', '1987/86-1034'): '', ('1975936', 'scdb/1936-092'): 'affirmed', ('7331620', '2018/18-281'): 'dismissed',
+        
     ('2314354', '2007/07-290'): 'affirmed', ('2453223', '2007/06-1195'): 'reversed and remanded', ('2453368', '2007/06-1195'): 'reversed and remanded', ('1668378', '1987/87-1279'): 'reversed',
     ('1531559', '1983/81-757'): 'reversed', ('7329146', '2019/18-587'): 'affirmed', ('1797191', '1992/91-740'): 'affirmed', ('1873745', '1976/75-1605'): 'affirmed',
     ('2346552', '1967/9'): 'affirmed', ('1438290', '1963/461'): 'reversed and remanded', ('1441655', '1940-1955/348us26'): 'affirmed, as modified', ('1756035', 'scdb/1953-080'): 'reversed',
@@ -58,14 +71,30 @@ READ = {
     ('2377911', '1981/81-213'): 'reversed and remanded', ('1461728', '1991/90-954'): 'vacated and remanded', ('1400702', '1981/80-2102'): 'affirmed', ('9731758', '2021/20-1800'): 'reversed and remanded', ('9733963', '2024/23-1141'): 'reversed and remanded',
     ('1425365', 'ruling/o8997789'): 'affirmed', ('1470941', 'ruling/o8992824'): 'affirmed', ('1428369', 'ruling/o8982959'): 'affirmed', ('2368103', 'ruling/o9010015'): 'affirmed', ('1643394', 'ruling/o9009187'): 'affirmed', ('8796684', 'ruling/o8981704'): 'affirmed',
     ('1878636', 'ruling/o8990854'): 'affirmed', ('1421410', 'ruling/o8999339'): 'affirmed', ('2362694', 'ruling/o8987505'): 'affirmed', ('1532118', 'ruling/o9014209'): 'affirmed', ('8854591', 'ruling/o9013182'): 'affirmed', ('1687991', 'ruling/o9025441'): 'affirmed',
+    # Eastern Pennsylvania
+    ('1868773', '1967/9'): 'affirmed', ('1367317', '1976/76-37'): 'affirmed', ('2245133', '1974/74-165'): 'reversed', ('8721932', '2013/13-354'): 'reversed and remanded', ('7333488', '2019/19-431'): 'reversed and remanded', ('2155097', '1975/74-942'): 'reversed',
+    ('2154820', '1974/73-1395'): 'reversed and remanded', ('2281978', '1955/35'): 'affirmed', ('1427579', '1980/78-1841'): 'affirmed', ('1975734', '1940-1955/345us22'): 'reversed',
+    ('1604484', 'ruling/o9008678'): 'affirmed', ('9342924', 'ruling/o9008443'): 'affirmed', ('1624614', 'ruling/o8987182'): 'affirmed', ('1404765', 'ruling/o8991895'): 'affirmed', ('2005366', 'ruling/o8992984'): 'affirmed', ('1953657', 'ruling/o9017271'): 'affirmed',
+    ('2009624', 'ruling/o9040869'): 'affirmed', ('1489348', 'ruling/o9007024'): 'affirmed',
+    # Maryland
+    ('1411531', 'ruling/o9121524'): 'affirmed', ('1951608', 'ruling/o8980972'): 'affirmed', ('1878537', 'ruling/o8991215'): 'affirmed', ('1445651', 'ruling/o8990308'): 'affirmed', ('8711426', 'ruling/o9063408'): 'affirmed', ('1801253', 'ruling/o9008252'): 'affirmed', ('8849658', 'ruling/o9009196'): 'affirmed',
+    ('9048874', 'ruling/o8937894'): 'affirmed', ('1893901', 'ruling/o8941815'): 'affirmed', ('1671308', 'ruling/o8960538'): 'affirmed', ('1962227', 'ruling/o9035397'): 'affirmed', ('8843668', 'scdb/1923-130'): 'affirmed', ('8728604', '2015/14-614'): 'affirmed', ('7305698', '2015/14-990'): 'reversed and remanded',
+    ('10373345', 'ruling/v604-1248-24A949'): '', ('7324706', '2017/16-1436'): '', ('1739308', '1977/77-154'): '', ('1739308', '1978/77-154'): 'vacated and remanded', ('1966014', '1975/74-6212'): 'affirmed', ('7326710', '2017/17-333'): 'affirmed', ('2080834', '1971/70-5276'): 'dismissed',
+        # New Jersey
+        ('1682877', '1986/85-1722'): 'reversed and remanded', ('1737537', '1982/81-2057'): 'affirmed', ('1450161', 'ruling/o9048280'): 'affirmed', ('7310019', '2017/16-476'): 'reversed',
+        ('8760003', 'scdb/1938-096'): 'dismissed', ('2293797', '1967/284'): 'reversed', ('1502049', '1972/72-6258'): 'reversed', ('2004647', 'ruling/o8993528'): 'affirmed',
+        ('2567884', 'ruling/o9271794'): 'affirmed', ('1412533', 'ruling/o8998658'): 'affirmed', ('1460324', 'ruling/o108449'): 'affirmed', ('2149436', 'ruling/o9022518'): 'affirmed',
+        # Delaware
+        ('2005405', 'ruling/o8993085'): 'affirmed', ('1452656', 'ruling/o109365'): 'affirmed', ('1621413', '1963/307'): 'affirmed and remanded', ('2417282', '1999/98-1682'): 'affirmed',
 }
 # the outcome where the closing words don't give it plainly
-DID = {'1961/648': 'vacated and remanded', '1975/75-436': 'affirmed in part, reversed in part', '1972/72-634': 'reversed', '2003/02-1674': 'affirmed in part, reversed in part', '2007/07-320': 'reversed and remanded',
+DID = {'1986/86-108': 'vacated and remanded', '2015/14-1280': 'reversed and remanded', '1970/89': 'reversed and remanded', '1962/142': 'affirmed', 'ruling/o9003911': 'vacated and remanded', 'scdb/1935-159': 'affirmed', '1968/3': 'vacated and remanded', '1963/69': 'affirmed', '2016/15-680': 'affirmed in part, vacated in part, and remanded', '1961/648': 'vacated and remanded', '1975/75-436': 'affirmed in part, reversed in part', '1972/72-634': 'reversed', '2003/02-1674': 'affirmed in part, reversed in part', '2007/07-320': 'reversed and remanded',
        '1981/81-395': 'reversed and remanded', 'ruling/o110906': 'affirmed',
        '1961/836': 'vacated and remanded', '1940-1955/347us439': 'affirmed', '1973/72-5704': 'vacated and remanded', '1972/72-694': 'affirmed in part, reversed in part', '1970/49': 'affirmed', '1964/491': 'reversed',
        '1983/82-729': 'affirmed in part, reversed in part', '1900-1940/299us304': 'reversed and remanded', '1969/66': 'dismissed',
        '1973/73-640': 'reversed', '1971/70-57': 'reversed', '1983/82-2083': 'vacated and remanded',
-       '1960/11': 'reversed', '1969/83': 'vacated and remanded', 'scdb/1937-034': 'affirmed'}
+       '1960/11': 'reversed', '1969/83': 'vacated and remanded', 'scdb/1937-034': 'affirmed',
+       '1977/77-653': 'reversed', '1975/74-1607': 'reversed', '1969/131': 'reversed', '2018/17-1717': 'reversed and remanded', '2018/18-726': 'vacated and remanded', 'ruling/o109159': 'affirmed'}
 
 
 def js(path, mark='='):
@@ -211,7 +240,13 @@ def find():
                      ('1428158', '1970/1873'), ('2339320', '1964/50'), ('1414646', '1974/74-453'), ('2427150', '2008/08-453'), ('2567151', '2008/08-453'), ('1468212', '1991/90-1059'), ('8768753', '1966/456'),
                      ('2347562', '1979/78-1654'), ('1416904', '1978/77-961'),
                      ('2127361', '1971/70-57'), ('1460765', '1983/82-2083'), ('7329213', '2019/18-587'), ('1505838', 'ruling/v519-918-951830'), ('2284803', 'ruling/o9034251'), ('8753012', '1963/62'),
-                     ('1400702', '1981/80-2102'), ('1461728', '1991/90-954'), ('1904970', '1900-1940/297us1'), ('1735853', 'scdb/1937-034'), ('9731758', '2021/20-1800'), ('9733963', '2024/23-1141')):
+                     ('1400702', '1981/80-2102'), ('1461728', '1991/90-954'), ('1904970', '1900-1940/297us1'), ('1735853', 'scdb/1937-034'), ('9731758', '2021/20-1800'), ('9733963', '2024/23-1141'),
+                     ('1981212', '1982/82-411'), ('1479720', '1991/91-542'), ('2154732', '1974/74-751'), ('2262792', '1963/592'), ('8799056', '1973/72-1322'), ('2182321', '1972/72-549'), ('2096057', '1971/70-188'), ('2246546', '1987/86-1034'),
+                     ('1975936', 'scdb/1936-092'), ('1367317', '1976/76-37'), ('8721932', '2013/13-354'), ('7333488', '2019/19-431'), ('2155097', '1975/74-942'), ('2154820', '1974/73-1395'), ('2281978', '1955/35'),
+                     ('1427579', '1980/78-1841'), ('7331061', '2020/19-123'),
+                     ('7317047', '2018/17-1717'), ('8728604', '2015/14-614'), ('7305698', '2015/14-990'), ('7324706', '2017/16-1436'), ('10373345', 'ruling/v604-1248-24A949'), ('1739308', '1977/77-154'), ('1739308', '1978/77-154'),
+                     ('2080834', '1971/70-5276'), ('1962227', 'ruling/o9035397'),
+                     ('1682877', '1986/85-1722'), ('7310019', '2017/16-476'), ('2293797', '1967/284'), ('2149436', 'ruling/o9022518')):
         if sid in out.get(i, {}):
             out[i][sid][5] = 'u'
     res = {i: sorted(m.values(), key=lambda x: x[3]) for i, m in sorted(out.items()) if m}

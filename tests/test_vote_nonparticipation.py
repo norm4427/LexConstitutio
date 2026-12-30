@@ -1,0 +1,98 @@
+"""Offline tests for the R2 opinion review. No published data changes."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import case_lookup
+import vote_fixes as vf
+
+BASE = 'https://opinions.lexconstitutio.com/scotus/op/'
+IDS = ['1991/1', '1991/2']
+VOTES = {'j': [['Clarence Thomas'], ['Sandra Day O\'Connor']],
+         'c': {IDS[0]: [1, 1, [[0, 1]], [[1, 3]]]}}
+
+
+def opinion(cid):
+    ops = [{'k': 'majority', 'p': [['Justice THOMAS and Justice O’Connor', [], [], [], [], 0],
+                                   'took NO part in this decision.']},
+           {'k': 'dissent', 'p': ['The Chief Justice took no part.']}]
+    return ('window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(cid) + ']='
+            + json.dumps({'ops': ops}) + ';').encode()
+
+
+class Nonparticipation(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cache = Path(tmp.name) / 'data/raw/op_lookup'
+        files = {'op-index.js': {'r2': IDS, 'ids': ['1991/3'], 'base': BASE}, 'votes.js': VOTES}
+
+        def patched(p):
+            self.addCleanup(p.stop)
+            return p.start()
+
+        patched(patch.object(vf, 'ROOT', tmp.name))
+        patched(patch.object(case_lookup, 'KEEP', str(self.cache)))
+        patched(patch.object(case_lookup, 'load', side_effect=files.__getitem__))
+        self.fetch = patched(patch('urllib.request.build_opener')).return_value.open
+        self.sleep = patched(patch('time.sleep'))
+
+    def run_scan(self, limit):
+        report, status = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(report), contextlib.redirect_stderr(status):
+            vf.scan_r2(limit)
+        return [json.loads(line) for line in report.getvalue().splitlines()], status.getvalue()
+
+    def test_cache_only_then_resume(self):
+        self.fetch.side_effect = [io.BytesIO(opinion(cid)) for cid in IDS]
+        self.assertIn('0/2 scanned', self.run_scan(0)[1])
+        self.fetch.assert_not_called()
+        rows, status = self.run_scan(1)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]['listed_names'], ['Clarence Thomas', "Sandra Day O'Connor"])
+        self.assertEqual(rows[0]['vote'], [1, 1])
+        self.assertEqual(rows[1]['listed_names'], [])
+        self.assertIn('1/2 scanned', status)
+        rows, status = self.run_scan(1)
+        self.assertEqual(len(rows), 4)
+        self.assertIsNone(rows[2]['vote'])
+        self.assertIn('2/2 scanned, 1 fetched', status)
+        self.assertEqual(self.run_scan(0)[0], rows)
+        self.assertEqual([x.args[0].full_url for x in self.fetch.call_args_list],
+                         [BASE + '1991_1.js', BASE + '1991_2.js'])
+        self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
+
+    def test_retry_timeout_with_rate_limit(self):
+        self.fetch.side_effect = [TimeoutError(), io.BytesIO(opinion(IDS[0]))]
+        self.assertIn('1/2 scanned', self.run_scan(1)[1])
+        self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
+
+    def test_stop_at_denial(self):
+        self.fetch.side_effect = HTTPError(BASE, 403, 'Forbidden', {}, None)
+        with self.assertRaisesRegex(SystemExit, '1991/1.*403'):
+            self.run_scan(2)
+        self.fetch.assert_called_once()
+        self.assertFalse(self.cache.exists())
+
+    def test_wrong_id_or_challenge_never_cached(self):
+        for body in [opinion(IDS[1]), b'<html>Captcha</html>']:
+            self.fetch.return_value = io.BytesIO(body)
+            with self.assertRaisesRegex(SystemExit, 'unexpected opinion'):
+                self.run_scan(2)
+            self.assertFalse(self.cache.exists())
+
+    def test_existing_mirror(self):
+        mirror = self.cache.parent / 'op_r2'
+        mirror.mkdir(parents=True)
+        (mirror / '1991_2.js').write_bytes(opinion(IDS[1]))
+        rows, status = self.run_scan(0)
+        self.assertIn('1/2 scanned', status)
+        self.assertEqual(rows[0]['id'], IDS[1])
+        self.fetch.assert_not_called()

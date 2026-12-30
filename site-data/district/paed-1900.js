@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["paed-1900"]=[{"i":"8767654","n":"Adler-Weinberger S. S. Co. v. Rothschild & Co.","c":"123 F. 145","d":"1903-06-08","no":"92","j":"McPherson","k":[],"sc":["scdb/1894-069","1850-1900/165us578"],"dk":"66033769","cb":1}];

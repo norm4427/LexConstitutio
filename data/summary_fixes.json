@@ -2435,6 +2435,135 @@
    "case": "Salazar v. Paramount Global",
    "was": "A case in which the Court will decide whether the phrase “goods or services from a video tape service provider,” as used in the Video Privacy Protection Act’s definition of “consumer,” refers to all of a video tape service provider’s goods or services or only to its audiovisual goods or services.",
    "use": "official holding"
+  },
+  "2016/16-273": {
+   "case": "Gloucester County School Board v. G.G.",
+   "was": "A case in which the Court will decide whether an unpublished agency letter which interprets the agency’s own regulation be accorded deference and whether the Department of Education’s interpretation of Title IX and its regulation permitting separation of restrooms on the basis of sex be accorded deference.",
+   "text": "The Court set aside the Fourth Circuit’s judgment and sent the case back for reconsideration in light of federal guidance issued on February 22, 2017.",
+   "docket": "16-273",
+   "source": "https://www.supremecourt.gov/docketfiles/16-273.htm",
+   "order_date": "2017-03-06"
+  },
+  "2023/22-425": {
+   "case": "Carnahan v. Maloney",
+   "was": "A case in which the Court will decide whether individual members of Congress have Article III standing to sue an executive agency to compel it to disclose information that the members have requested under 5 U.S.C. § 2954.",
+   "text": "The Court set aside the appeals court’s judgment and sent the case back with instructions to dismiss it.",
+   "docket": "22-425",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/22-425.html",
+   "order_date": "2023-06-26"
+  },
+  "2015/14-1458": {
+   "case": "MHN Government Services, Inc., and Managed Health Network, Inc. v. Zaborowski, et al.",
+   "was": "A case in which the Court will determine whether an unconscionable arbitration clause in a contract is enforceable.",
+   "text": "The petition was dismissed under Rule 46 after the respondents consented to dismissal.",
+   "docket": "14-1458",
+   "was_date": "2016-01-07",
+   "source": "https://www.supremecourt.gov/docketfiles/14-1458.htm",
+   "order_date": "2016-04-12"
+  },
+  "2015/14-1516": {
+   "case": "Duncan v. Owens",
+   "was": "A case in which the Court will determine whether habeas relief can be awarded in the absence of clearly established precedent that the inference of motive at trial violates the defendant’s right to due process.",
+   "text": "The Court dismissed the case because it concluded that it should not have agreed to hear it.",
+   "docket": "14-1516",
+   "source": "https://www.supremecourt.gov/docketfiles/14-1516.htm",
+   "order_date": "2016-01-20"
+  },
+  "2021/20-1541": {
+   "case": "Pivotal Software, Inc. v. Tran",
+   "was": "A case in which the Court will decide whether the Private Securities Litigation Reform Act’s discovery-stay provision applies to a private action under the Securities Act of 1933 in state or federal court, or solely to a private action in federal court.",
+   "text": "The case was dismissed under Rule 46 after the parties agreed to end it.",
+   "docket": "20-1541",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-1541.html",
+   "order_date": "2023-02-21"
+  },
+  "2021/20-449": {
+   "case": "Department of Homeland Security v. New York",
+   "was": "A case in which the Court will consider a challenge to the “public charge” rule of the Immigration and Nationality Act, which prohibits noncitizens from receiving a green card if the government believes they are likely to become reliant on government assistance.",
+   "text": "The petition was dismissed under Rule 46 at the parties’ joint request.",
+   "docket": "20-449",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-449.html",
+   "order_date": "2021-03-09"
+  },
+  "2024/24-413": {
+   "case": "Department of Education v. Career Colleges and Schools of Texas",
+   "was": "A case in which the Court will decide whether the Higher Education Act of 1965 permits the assessment of borrower defenses to repayment before default, in administrative proceedings, or on a group basis.",
+   "text": "The case was dismissed under Rule 46 after the parties agreed to dismissal.",
+   "docket": "24-413",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/24-413.html",
+   "order_date": "2025-08-11"
+  },
+  "2021/20-429": {
+   "case": "American Medical Association v. Cochran",
+   "was": "A case in which the Court will decide whether the Department of Health and Human Services’ rule for the Title X family planning program—which prohibits and compels certain pregnancy-related speech between a Title X provider and her patient, proscribing abortion-related information but requiring information about non-abortion options—violates the Administrative Procedure Act, the Title X appropriations act, or Section 1554 of the Affordable Care Act.",
+   "text": "The Court denied the requests to intervene and dismissed all three consolidated petitions under Rule 46.1.",
+   "docket": "20-429",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-429.html",
+   "order_date": "2021-05-17"
+  },
+  "2016/15-486": {
+   "case": "Ivy v. Morath",
+   "was": "A case in which the Court will determine whether a relationship between private and public actors that does not rise to the level of an express contractual relationship can still qualify as a “service, program, or activity” of the state such that it creates obligations to comply with the Americans with Disabilities Act.",
+   "text": "The Court set aside the judgment and sent the case back with instructions to dismiss it as moot.",
+   "docket": "15-486",
+   "source": "https://www.supremecourt.gov/docketfiles/15-486.htm",
+   "order_date": "2016-10-31"
+  },
+  "2020/19-1212": {
+   "case": "Mayorkas v. Innovation Law Lab",
+   "was": "A case in which the Court will rule on the legality of the Trump administration’s “remain in Mexico” policy.",
+   "text": "The Court set aside the Ninth Circuit’s judgment and directed that the district court’s preliminary injunction be vacated as moot.",
+   "docket": "19-1212",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/19-1212.html",
+   "order_date": "2021-06-21"
+  },
+  "2021/20-794": {
+   "case": "Servotronics, Inc. v. Rolls-Royce PLC",
+   "was": "A case in which the Court will decide whether a district court’s discretion to render assistance in gathering evidence for use in “a foreign or international tribunal” encompasses private commercial arbitral tribunals.",
+   "text": "The case was dismissed under Rule 46 at the parties’ joint request.",
+   "docket": "20-794",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-794.html",
+   "order_date": "2021-09-29"
+  },
+  "2020/20-37": {
+   "case": "Cochran v. Gresham",
+   "was": "A case in which the Court will decide whether the Secretary of Health and Human Services violated federal law in authorizing an Arkansas Works (Medicaid) program.",
+   "text": "The Court vacated the appeals court’s judgments and directed dismissal of the Arkansas case as moot and referral of the New Hampshire case to the Secretary of Health and Human Services.",
+   "docket": "20-37",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-37.html",
+   "order_date": "2022-04-18"
+  },
+  "2020/20-138": {
+   "case": "Trump v. Sierra Club",
+   "was": "A case in which the Court will decide whether Section 8005 of the Department of Defense Appropriations Act authorizes President Trump to divert $2.5 billion in military funds to pay for the border wall.",
+   "text": "The Court vacated the Ninth Circuit’s judgment and directed the district court to vacate its judgments and consider how to proceed in light of changed circumstances.",
+   "docket": "20-138",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-138.html",
+   "order_date": "2021-07-02"
+  },
+  "2020/19-1328": {
+   "case": "Department of Justice v. House Committee on the Judiciary",
+   "was": "A case in which the Court will decide whether an impeachment trial before a legislative body is a “judicial proceeding” under Rule 6(e)(3)(E)(i) of the Federal Rules of Criminal Procedure.",
+   "text": "The Court set aside the appeals court’s judgment and directed that the district court vacate its order granting the House Judiciary Committee’s application.",
+   "docket": "19-1328",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/19-1328.html",
+   "order_date": "2021-07-02"
+  },
+  "2022/22-592": {
+   "case": "Arizona v. Mayorkas",
+   "was": "A case in which the Court was asked to decide whether the State applicants may intervene to challenge the district court’s summary judgment order directing the Biden administration to end a Trump-era border policy that allows immigration officials to quickly turn away migrants seeking asylum.",
+   "text": "The Court set aside the order denying the states’ request to intervene and directed the appeals court to dismiss that request as moot.",
+   "docket": "22-592",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/22-592.html",
+   "order_date": "2023-05-18"
+  },
+  "2017/16-1017": {
+   "case": "Cox v. United States",
+   "was": "A case in which the Court was asked to determine (1) whether it has jurisdiction to review two of the consolidated cases under 28 U.S.C. § 1259(3); (2) whether Judge Martin T. Mitchell’s simultaneous service on the US Court of Military Commission Review (CMCR) and the US Air Force Court of Criminal Appeals (AFCCA) violated the Appointments Clause; (3) whether Judge Mitchell’s service on the CMCR disqualified him from continuing to serve on the AFCCA; and (4) whether the US Court of Appeals for the Armed Forces erred in holding Petitioner’s claims moot.",
+   "text": "The Court dismissed Cox’s case because it concluded that it should not have agreed to hear it.",
+   "docket": "16-1017",
+   "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/16-1017.html",
+   "order_date": "2018-06-22"
   }
  },
  "questions": {

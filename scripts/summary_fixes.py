@@ -1,7 +1,8 @@
 """Puts right the one-line case summaries that misstate the ruling, are garbled or stop short of saying what was decided, and the slips in the questions presented.
 
 The line at the top of a Supreme Court case page (scotus.js "ds") comes from Oyez. data/summary_fixes.json lists the lines that
-were read against the opinion and found wrong, each in one of four forms:
+were read against the opinion and found wrong, each in one of these forms:
+  "text" + "docket"          an AI disposition from the linked Supreme Court docket, with the order date
   "use": "official holding"  the case has a holding on supremecourt.gov ("h"), so Oyez's line is dropped and the page shows that
   "lead" + "quote"           a short lead-in written by AI, then the Court's own words; the line says so at its end
   "text"                     Oyez's own line put right by AI; the line says so at its end
@@ -59,6 +60,8 @@ def new_line(f):
         return None
     if f.get('misprint'):
         return f['misprint']
+    if f.get('docket'):
+        return f"{f['text']} (Corrected by AI from Supreme Court docket {f['docket']}, {f['order_date']}.)"
     if f.get('text'):
         return f['text'] + NOTE_TEXT
     q = nest(f['quote'])
@@ -138,6 +141,10 @@ def flashcards(fixes, C, asked):
                     b = b.replace(f'<span class="fc-sub">Official holding: {new}</span>', '')
                     b = re.sub(r'Summary from <a href="https://www\.oyez\.org.*?CC BY-NC 4\.0</a>\)\.', 'Holding from <a href="https://www.supremecourt.gov/opinions/slipopinion.aspx" target="_blank" rel="noopener">supremecourt.gov</a>.', b)
                 card['b'] = b
+            if f.get('docket') and new in card['b'] and f['source'] not in card['b']:
+                source = html.escape(f['source'], quote=True)
+                link = f'<a href="{source}" target="_blank" rel="noopener">Supreme Court docket</a>.'
+                card['b'] = card['b'].replace('<p class="fc-src">', f'<p class="fc-src">Disposition from the {link} ', 1)
             if card['k'] == 'which' and card['f'].startswith('Which case? '):
                 name = F['cases'][card['c']]['n']
                 if card['f'] != 'Which case? ' + mask(new, name):
@@ -192,11 +199,19 @@ def main(check=False, quotes=False):
         print('  question left alone (no longer the one that was checked):', i)
     asked = {i: f for i, f in asked.items() if i not in late}
     old_q = [i for i, f in asked.items() if C[i]['q'] == f['was']]
+    # Replace a conflicting date only when it is still the specific value that was reviewed.
+    dates = {i: f for i, f in fixes.items() if 'was_date' in f and C[i].get('d') == f['docket']}
+    stale_dates = [i for i, f in dates.items() if C[i].get('dec') != f['order_date']]
+    for i in stale_dates:
+        if C[i].get('dec') != dates[i]['was_date']:
+            print('  date left alone (no longer the reviewed date):', i)
+        elif not check:
+            C[i]['dec'] = dates[i]['order_date']
     if quotes:
         check_quotes(fixes)
     if check:
         print(f'summary fixes: {len(fixes)} lines and {len(asked)} questions checked, {len(old)} and {len(old_q)} old ones still in scotus.js')
-        return 1 if old or old_q else 0
+        return 1 if old or old_q or stale_dates else 0
     for i in old:
         new = new_line(fixes[i])
         if new is None:
