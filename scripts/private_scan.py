@@ -11,7 +11,7 @@ from private_numbers import OUT, mask
 
 D = '[-\u2010-\u2015\u2212]'
 FORM = re.compile(rf'(?<![\w.$§/-])\d{{3}} ?{D} ?\d\d ?{D} ?\d{{4}}(?![\w/]|{D}\d)')
-NAMED = re.compile(r'(?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY|\bSSA?N\b|\bS\.S\.(?:N\.| ?(?:No|#))|\bSS ?(?:No|#))[^"{}\[\]]{0,60}?(?<![\w.$-])(\d{3}[ .-]{0,2}\d\d[ .-]{0,2}\d{4})(?![\w-])')
+NAMED = re.compile(r'(?:[Ss]ocial [Ss]ecurity|SOCIAL SECURITY|\bSSA?N\b|\bS\.S\. ?(?:N\.|No|#)|\bSS ?(?:No|#))[^"{}\[\]]{0,60}?(?<![\w.$-])(\d{3}[ .–—-]{0,3}[\dA-Z]\d[ .–—-]{0,3}\d{4})(?![\w-])')
 
 
 def one(p):
