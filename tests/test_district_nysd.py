@@ -26,6 +26,8 @@ for t, want in (
         ('search of my premises located at 9150 Crestón Ave. # 4H Bronx', f'search of my premises located at {A} Bronx'), ('she resided at 980', f'she resided at {A}'),
         ('Example Avenue, Apartment 2A, Yonkers', f'{A}, Yonkers'), ('her home located at 94 Sample Bend, Poughkeepsie', f'her home located at {A}, Poughkeepsie'),
         ('first floor apartment at 9351 Sample Avenue, Bronx', f'first floor apartment at {A}, Bronx'),
+        ('John Roe B&C No. 1234567890 North Infirmary Command', f'John Roe B&C No. {N} North Infirmary Command'), ('Richard Roe, B&C: 1234567, Coxsackie', f'Richard Roe, B&C: {N}, Coxsackie'),
+        ('123-45 1678 Street', A),
         # someone's home stays out though the landlord company carries its address
         ('She lives at 9035 Sample Avenue, Apt. 4S. Her landlord is 9035 Sample Avenue Associates', f'She lives at {A}. Her landlord is 9035 Sample Avenue Associates'),
         ('DIN 12-A-3456', f'DIN {N}'), ('NYSID No. 01234567L', f'NYSID No. {N}'), ('bank account number 0140000000-65 (the', f'bank account number {N} (the'),

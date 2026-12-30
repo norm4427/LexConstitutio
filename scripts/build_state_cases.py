@@ -89,6 +89,8 @@ FEDERAL = {
     'ca4': {'court': 'United States Court of Appeals for the Fourth Circuit', 'cl_court': 'ca4', 'anycourt': True, 'unpub': True, 'rep': []},
     'paed': {'court': 'United States District Court for the Eastern District of Pennsylvania', 'cl_court': 'paed', 'anycourt': True, 'unpub': True, 'rep': []},
     'mdd': {'court': 'United States District Court for the District of Maryland', 'cl_court': 'mdd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'njd': {'court': 'United States District Court for the District of New Jersey', 'cl_court': 'njd', 'anycourt': True, 'unpub': True, 'rep': []},
+    'ded': {'court': 'United States District Court for the District of Delaware', 'cl_court': 'ded', 'anycourt': True, 'unpub': True, 'rep': []},
     'ca3': {'court': 'United States Court of Appeals for the Third Circuit', 'cl_court': 'ca3', 'anycourt': True, 'unpub': True, 'rep': []},
     'ca2': {'court': 'United States Court of Appeals for the Second Circuit', 'cl_court': 'ca2', 'anycourt': True, 'unpub': True, 'rep': []},
     'ca9': {'court': 'United States Court of Appeals for the Ninth Circuit', 'cl_court': 'ca9', 'anycourt': True, 'unpub': True, 'rep': []},

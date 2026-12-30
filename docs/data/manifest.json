@@ -127,9 +127,9 @@
    "name": "site-search",
    "what": "Site search",
    "files": 8397,
-   "records": 275239,
+   "records": 275252,
    "address": "data/sx/",
-   "bytes": 67906547
+   "bytes": 67908909
   },
   {
    "name": "article-words",
@@ -239,13 +239,13 @@
   {
    "name": "site/district",
    "what": "Files served from storage: district",
-   "files": 95,
+   "files": 109,
    "address": "https://opinions.lexconstitutio.com/site/district/"
   },
   {
    "name": "site/district-cite",
    "what": "Files served from storage: district-cite",
-   "files": 83,
+   "files": 95,
    "address": "https://opinions.lexconstitutio.com/site/district-cite/"
   },
   {
@@ -263,7 +263,7 @@
   {
    "name": "site/lib",
    "what": "Files served from storage: lib",
-   "files": 6286,
+   "files": 7270,
    "address": "https://opinions.lexconstitutio.com/site/lib/"
   },
   {
