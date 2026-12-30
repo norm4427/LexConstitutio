@@ -96,3 +96,9 @@ corrected after a second look. Now 15 questions, 54 articles, 106 quotations.
 ## Rebuild
 After editing the source: `python scripts/build_scholar_debates.py`, `sh scripts/stamp.sh code`, `python scripts/fix_text.py`.
 Nothing is needed on the PC for this set, and nothing goes to R2.
+
+## Review, Dec 30 (Claude Code)
+- Every new summary, short answer and "grants" line was read beside the paragraphs it rests on, and so were the four corrected answers. All hold.
+- Changed: "Mostly politics" is now "More politics than the Court admits", which fits all three articles by Wells; the free speech
+  intro says that three of several commentators are read; Denning and Vile's word "irregular" is in their summary.
+- The 2011 index mix-up is one of titles, not authors: other articles in that issue cite Baker at 27:251 and Shiffrin at 27:283. On the Storyboard.

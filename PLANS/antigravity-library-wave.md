@@ -35,3 +35,13 @@ Note:
 - Verified TOC, first chapter, last chapter, and Beveridge 4-volume balance (`103,763`, `121,299`, `137,245`, `130,555` words) in generated `site-data/lib/<id>.js` and `<id>-<n>.js` files.
 - Verified footnote handling: `library_books.py` strips PG HTML footnote blocks cleanly; 12 of 13 works have 0 inline bracket/footnote leaks in sampled chapters, and `jefferson-memoir` preserves Randolph's inline `[* ...]` notes cleanly.
 - Verified **not yet visually inspected inside the browser reader**: local `http://localhost:8090` hit the sandbox's `::1` loopback block during Item 35, and new `site-data/lib/` files aren't on R2 until merged. Claude Code / owner should spot-check TOC, first/last chapter, and footnotes in the reader after merge & R2 sync.
+
+## Review, Dec 30 (Claude Code)
+Each part was compared with its eBook: nothing but notes, tables of contents, indexes, editor's lives of the presidents and some verse is missing. Fixed:
+- None of the works had a place on the library page, so all would have stood under "More founding-era texts". Each now has a shelf and a description.
+- Jefferson, vol. I: accents and pound signs were encoded twice in the eBook ("Â£8"); put right for any eBook with that fault. Nine letters carried
+  impossible years (1735, 1888, 1818 for 1813 ...), corrected from their place in the series and the city they were sent from. Part names
+  are now "July 1785: To John Jay ..." from the letters' own dates, not dates found in their text.
+- McKinley's supplement printed the messages of four years under "First Annual Message"; the messages of 1899 and 1900 now have their own parts.
+- Taylor and Fillmore are separate; an annual message or inaugural address is dated by its own date line, and no part by a date outside the term.
+- Roosevelt's "Message" is his first annual message; the last part of Woman Suffrage V is the whole appendix, not that of chapter III.

@@ -96,26 +96,7 @@ Rules for Antigravity:
   not, say so in the PR and Claude Code runs them.
 - Note what you checked, what you're unsure of and any rebuild steps left in PLANS/antigravity-<item>.md.
 
-36. Appeals decisions on clause pages (antigravity/clause-appeals). Doctrine pages list the courts of appeals decisions that apply them;
-   clause pages have none (left over from PLANS/duet-clause-hubs.md).
-   Do: a new scripts/build_clause_appeals.py, modelled on build_doctrine_appeals.py, that reads the provisions each decision cites ("k" in
-   docs/data/circuit-index/) and writes small files to docs/data/clause-appeals/. Show Newest, Most cited and a circuit filter
-   in the clause page's Connected section. Use only clauses that have a key to themselves in docs/data/clause-xwalk.js: "am1", "am5",
-   "am6", "am14s1", "a2s2c1" and "a2s2c2" each cover several clauses, so those pages get no list. Say "cite this clause", never "turn on"
-   or "apply" it.
-   Files: the new script and data folder, docs/app-clause-hub.js, docs/styles-constitution.css, a new tests/clause-appeals.cjs, README.md.
-   Check: open 30 random rows across ten clauses and confirm that the opinion cites the clause; report how many did. Under 1 MB in all.
-   Status: PR #564 open (107 clauses, 17,875 decisions, 169,769 B total; 30/30 spot check confirmed)
-37. Next library works from Project Gutenberg (antigravity/library-wave). PLANS/library-additions.md, "Possible next wave": Jefferson's Memoir,
-   Correspondence and Miscellanies, Beveridge's Life of John Marshall, Van Buren on political parties, Pound, and the missing volumes of
-   the History of Woman Suffrage and of Richardson's Messages.
-   Do: check in docs/data/lib-index.js that a work isn't there already, and confirm each eBook number and its public-domain notice. Add
-   it in scripts/library_additions.py and build it with scripts/library_books.py. Gutenberg text only: no raw archive.org scans, which were too
-   garbled last time. Leave Cardozo out (Wikisource).
-   Files: scripts/library_additions.py, site-data/lib/, docs/data/lib-index.js, docs/data/fws-meta.js (run build_word_search.py),
-   PLANS/library-additions.md. Don't add passages to the Originalist's Corner.
-   Check: python scripts/text_check.py on each work; the contents list, first and last chapter and three footnotes of each in the reader.
-   Status: PR #563 open (13 works, 32 eBooks, 5.65M words; text_check clean; reader check pending post-R2 sync)
+No items queued: 36 (appeals decisions on clause pages) and 37 (library works) are live.
 New items start at 38.
 
 
@@ -147,8 +128,7 @@ Items 1-3 are finished; what they found is in PLANS/rules-a.md, rules-z.md, kiro
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- where scholars disagree, second set (duet/scholars-disagree-2): 5 more questions and four corrected answers. Ready for
-  review; notes in PLANS/duet-scholars-disagree.md.
+No stream open.
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
@@ -219,9 +199,14 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions), Tenth
    and Sixth Circuits (rules) are live. Left: more circuits, then the busiest districts, one at a time (PLANS/federal-local-rules.md).
    The Sixth Circuit's changes proposed Nov 23, 2026 are marked, not applied; look again after comments close Feb 22, 2027.
-4. where scholars disagree (M-L, Duet): the first 10 questions are live at #/debates; what is next is in
+4. where scholars disagree (M-L, Duet): 15 questions are live at #/debates; what is next is in
    PLANS/duet-scholars-disagree.md. Open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. The owner approved the drafted camps Dec 21; sorting more works into camps is paused for low precision.
+5. wrong titles in the 2011 Constitutional Commentary symposium (S): the titles slid by one place, authors and pages are right. concomm-10841
+   (Baker, 27:251) is "Autonomy and Free Speech"; concomm-11340 (Shiffrin, 27:283) is "A Thinker-Based Approach to Freedom of Speech";
+   concomm-11061 (Carpenter, 27:249) is the introduction, whose own title has to be looked up. Check the rest of that issue, then the article index.
+6. contracts numbered like amendments (S): opinion pages link "Third Amendment" to the Constitution when a lease or contract is meant.
+   The clause pages leave these out (scripts/build_clause_appeals.py --check); the links come from _NOT_CONTRACT in scripts/build_circuits.py.
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
 OLC, follow/alerts/RSS, scholar maps, research projects, SEO pages, the Connected panel, rulemaking chain, agency
 guidance, precedent survival, failed bills and their hearings, research guides. Every addition needs a source and reuse check, coverage labels, small sharded data, tests and phone checks.

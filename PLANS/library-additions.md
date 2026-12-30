@@ -45,7 +45,7 @@ Other reasons:
 Sources not used: founders.archives.gov (bot check), the Liberty Fund and HathiTrust (refused with 403), Wikisource (rate limited
 during the review, not refused).
 
-## Possible next wave (added December 28, 2026 — item 37)
+## Third wave (December 30, 2026)
 
 13 public-domain Project Gutenberg works (32 eBooks, ~5.65 million words) added in `scripts/library_additions.py` and built with `scripts/library_books.py` (no passages added to the Originalist's Corner; see `PLANS/antigravity-library-wave.md` for `text_check.py` results and footnote checks):
 
