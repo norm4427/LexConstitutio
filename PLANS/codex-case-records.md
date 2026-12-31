@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,085 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1962/96`. Of 42 phrase matches, 35 identify 40 judicial absences. Seven refer to another person or proceeding. Of 250 shorter lineups without a body match, 213 have 277 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 319 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,227 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1963/96`. Of 43 phrase matches, 36 identify 41 judicial absences. Seven refer to another person or proceeding. Of 264 shorter lineups without a body match, 227 have 291 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 334 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -71,6 +71,7 @@ Reviewed the first 1,085 of 27,971 R2 entries in op-index.js order at d7aa3626 t
 | 352 U.S. 322, 480, 521 | Black |
 | 352 U.S. 457 | Clark |
 | 353 U.S. 346 | Whittaker |
+| [376 U.S. 339](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-339.pdf#page=1) | White |
 
 In Western Pacific, 352 U.S. 59, the scan names both Reed and Brennan. The extracted text reads “Me. Justice Brennan” after Reed's name. The scanner treats that abbreviation as a title when locating the sentence boundary and preserves the original text for review.
 
@@ -286,6 +287,36 @@ These checks are outside the contiguous scan totals.
 - **Hartranft** and **Walker** (`scdb/1887-192` and `scdb/1887-193`). [125 U.S. 337](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-337.pdf#page=1) and [125 U.S. 339](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-339.pdf#page=1) credit Waite with preparing both opinions. The Court received the cases in February and delivered both opinions April 2, 1888, after [Waite died on March 23](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-FrontMatter.pdf#page=1). Keep his authorship.
 - **McCormick** (`scdb/1888-078`). [129 U.S. 1–2](https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-1.pdf#page=1) dates argument to December 5–6, 1888 and credits Blatchford. The [service dates](https://www.supremecourt.gov/about/members_text.aspx) rule out Waite and Woods, both recorded as voters. The volume note excludes Matthews. The report does not name Fuller and Lamar as joining, so leave their votes unresolved.
 
+### Print review of 1963 records
+
+The 142 records from `1963/10` through `1963/96` have 127 nine-vote lineups and 15 eight-vote lineups. All 142 citations match uniquely. The 1,263 individual votes and writer flags agree with SCDB after the Penn-Olin correction above. Shuttlesworth (`1963/168`) includes White’s absence in the cached opinion. The other 14 notices required a print check.
+
+| Record | Printed notice | Justice omitted |
+|---|---|---|
+| `1963/44` | [375 U.S. 59, 70](https://www.govinfo.gov/content/pkg/USREPORTS-375/pdf/USREPORTS-375-59.pdf#page=12) | Douglas |
+| `1963/13` | [375 U.S. 96, 105](https://www.govinfo.gov/content/pkg/USREPORTS-375/pdf/USREPORTS-375-96.pdf#page=10) | Goldberg |
+| `1963/42` | [375 U.S. 180, 201](https://tile.loc.gov/storage-services/service/ll/usrep/usrep375/usrep375180/usrep375180.pdf#page=22) | Douglas |
+| `1963/21` | [375 U.S. 261, 272](https://www.govinfo.gov/content/pkg/USREPORTS-375/pdf/USREPORTS-375-261.pdf#page=12) | Goldberg |
+| `1963/83` | [376 U.S. 120, 132](https://tile.loc.gov/storage-services/service/ll/usrep/usrep376/usrep376120/usrep376120.pdf#page=13) | Harlan |
+| `1963/168` | [376 U.S. 339](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-339.pdf#page=1) | White |
+| `1963/89` | [376 U.S. 492, 502](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-492.pdf#page=11) | Goldberg |
+| `1963/91` | [376 U.S. 543, 559](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-543.pdf#page=17) | Goldberg |
+| `1963/94` | [376 U.S. 651, 662](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-651.pdf#page=12) | White |
+| `1963/34` | [377 U.S. 1, 8](https://www.govinfo.gov/content/pkg/USREPORTS-377/pdf/USREPORTS-377-1.pdf#page=8) | Stewart |
+| `1963/87` | [377 U.S. 13, 25](https://tile.loc.gov/storage-services/service/ll/usrep/usrep377/usrep377013/usrep377013.pdf#page=13) | Harlan |
+| `1963/88` | [377 U.S. 58, 73](https://tile.loc.gov/storage-services/service/ll/usrep/usrep377/usrep377058/usrep377058.pdf#page=16) | Douglas |
+| `1963/368` | [377 U.S. 163, 169](https://tile.loc.gov/storage-services/service/ll/usrep/usrep377/usrep377163/usrep377163.pdf#page=7) | Brennan |
+| `1963/116` | [377 U.S. 324, 334](https://tile.loc.gov/storage-services/service/ll/usrep/usrep377/usrep377324/usrep377324.pdf#page=11) | Brennan |
+| `1963/389` | [377 U.S. 341, 346](https://www.govinfo.gov/content/pkg/USREPORTS-377/pdf/USREPORTS-377-341.pdf#page=6) | Brennan |
+
+**Date for separate review.** The site dates Zacks (`1963/44`) to November 21, 1963. [375 U.S. 59](https://www.govinfo.gov/content/pkg/USREPORTS-375/pdf/USREPORTS-375-59.pdf#page=1), [the Court’s Journal, p. 83](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1963_journal.pdf#page=93) and SCDB 1963-016 agree on November 12. The Journal also confirms Douglas’s absence. No date changed.
+
+### Separate check of volume 77
+
+**Barnard v. Kellogg** (`scdb/1870-040`), **6–2 to 5–2**. The [reporter’s memorandum, 77 U.S. v](https://www.govinfo.gov/content/pkg/USREPORTS-77/pdf/USREPORTS-77.pdf#page=11) excludes Chief Justice Chase after page 141 and Justice Nelson between pages 141 and 410. Of 69 records, all 53 after page 141 already omit Chase. Of 24 strictly between the two pages, only Barnard included Nelson. Remove Nelson’s majority vote. [Davis wrote the opinion](https://tile.loc.gov/storage-services/service/ll/usrep/usrep077/usrep077383/usrep077383.pdf#page=6) and [Bradley and Strong dissented](https://tile.loc.gov/storage-services/service/ll/usrep/usrep077/usrep077383/usrep077383.pdf#page=13). This check is outside the contiguous R2 totals.
+
+**Still unresolved.** [Flanders, 154 U.S. 569](https://www.govinfo.gov/content/pkg/USREPORTS-154/pdf/USREPORTS-154.pdf#page=591) dates argument to March 8–9, 1870 and decision to March 21. [Bradley took his oath March 23 and Strong March 14](https://www.supremecourt.gov/about/members_text.aspx). Bradley could not have voted. Strong’s participation is uncertain. The companion at 76 U.S. 425 lists neither in SCDB. Do not infer the exact split from the companion.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -413,8 +444,8 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1963/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,085 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `03f2009910604aa700682a67404dccc515540c79640b6e4e94fa61eadfee2a61`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1964/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,227 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `1797fcdce0fff0173b2a57afce0461807b219845c867f1542d639654a303d13c`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
-The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Five full-opinion decisions changed in those tables. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.
+The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Six full-opinion decisions changed in those tables. The search result labels for all 102 corrections match the case index after refreshing eight stale counts. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.
