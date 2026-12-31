@@ -193,7 +193,7 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 1. federal specialty courts: the Court of Federal Claims, the Court of Appeals for the Armed Forces, the Foreign Intelligence Surveillance Court and the Court of International Trade with the Customs Court (1938 on) are live. Next: another court on the list
    (PLANS/duet-specialty-courts.md).
 2. more federal district courts (M per court): the District of Columbia, the Southern District of New York, the Northern District of
-   California, the District of Massachusetts, the Eastern, Western and Northern Districts of New York, the Eastern Districts of Virginia and Pennsylvania and the Districts of Maryland, New Jersey and Delaware are live
+   California, the District of Massachusetts, the Eastern, Western and Northern Districts of New York, the Eastern Districts of Virginia and Pennsylvania, the Northern District of Illinois and the Districts of Maryland, New Jersey and Delaware are live
    (PLANS/district-courts.md). Next: another court, not chosen yet. One at a time;
    check the upload count first.
 3. federal local rules and model jury instructions (M per court): the Eleventh Circuit (rules and instructions), Tenth
