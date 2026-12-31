@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       extract_run:
-        description: 'The "State courts build" run that extracted the court and its appeals court (dcd,cadc or nysd,ca2 or cand,ca9 or mad,ca1,dcd or vaed,ca4 or paed,ca3 or mdd,ca4 or njd,ded,ca3 or nyed,nywd,nynd,ca2 or ilnd,ca7)'
+        description: 'The "State courts build" run that extracted the court and its appeals court (dcd,cadc or nysd,ca2 or cand,ca9 or mad,ca1,dcd or vaed,ca4 or paed,ca3 or mdd,ca4 or njd,ded,ca3 or nyed,nywd,nynd,ca2 or ilnd,ca7 or pamd,pawd,ca3)'
         required: false
         default: ''
       court:
         description: The district court (scripts/district_courts.py COURTS)
         type: choice
-        options: [dcd, nysd, cand, mad, vaed, paed, mdd, njd, ded, nyed, nywd, nynd, ilnd]
+        options: [dcd, nysd, cand, mad, vaed, paed, mdd, njd, ded, nyed, nywd, nynd, ilnd, pamd, pawd]
         default: dcd
       withdraw:
         description: 'Instead of building: opinions to take off R2 (1984/1760187,1994/2008421), until a corrected copy is uploaded'
@@ -78,8 +78,8 @@ jobs:
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
-          name: cl-${{ contains('nysd nyed nywd nynd', inputs.court) && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'ilnd' && 'ca7' || inputs.court == 'mad' && 'ca1' || inputs.court == 'vaed' && 'ca4' || contains('paed njd ded', inputs.court) && 'ca3' || inputs.court == 'mdd' && 'ca4' || 'cadc' }}
-          path: data/raw/statecourts/cl/${{ contains('nysd nyed nywd nynd', inputs.court) && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'ilnd' && 'ca7' || inputs.court == 'mad' && 'ca1' || inputs.court == 'vaed' && 'ca4' || contains('paed njd ded', inputs.court) && 'ca3' || inputs.court == 'mdd' && 'ca4' || 'cadc' }}
+          name: cl-${{ contains('nysd nyed nywd nynd', inputs.court) && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'ilnd' && 'ca7' || inputs.court == 'mad' && 'ca1' || inputs.court == 'vaed' && 'ca4' || contains('paed njd ded pamd pawd', inputs.court) && 'ca3' || inputs.court == 'mdd' && 'ca4' || 'cadc' }}
+          path: data/raw/statecourts/cl/${{ contains('nysd nyed nywd nynd', inputs.court) && 'ca2' || inputs.court == 'cand' && 'ca9' || inputs.court == 'ilnd' && 'ca7' || inputs.court == 'mad' && 'ca1' || inputs.court == 'vaed' && 'ca4' || contains('paed njd ded pamd pawd', inputs.court) && 'ca3' || inputs.court == 'mdd' && 'ca4' || 'cadc' }}
           run-id: ${{ inputs.extract_run }}
           github-token: ${{ github.token }}
       - if: inputs.court == 'mad'                # 580 of its decisions are filed under the District of Columbia

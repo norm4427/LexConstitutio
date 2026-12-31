@@ -1,6 +1,6 @@
 # Federal district courts (#/district-courts)
 
-Thirteen courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Fifteen courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
 the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026),
 the District of Delaware (`ded`, Dec 30, 2026) and the Eastern, Western and Northern Districts of New York (`nyed`, `nywd`, `nynd`, Dec 30, 2026).
@@ -187,6 +187,17 @@ serve them, and with them every federal trial court in New York is here.
 - Cut by mistake before the rules were changed: West Virginia's reports ("191 W. Va."), 14 Penn Plaza v. Pyett, school grades and years beside a suburb's name, the court's conference line and its access code, exhibit numbers.
 - Parties' papers: 41, most of them motions for judgment as a matter of law, left out (`data/district_filings.txt`). Leaving one out can bring its second copy back, so look again after the build.
   Look at the last lines too: a paper ends with a lawyer's address and no judge. That test, run on all thirteen courts, found one more in Southern New York (Leroy v. Livingston Manor).
+
+## Middle and Western Pennsylvania (`pamd`, `pawd`, Dec 31, 2026)
+- Appeals from the Third Circuit: Middle 4,908 of 15,552 decisions, 227 with an appeal; Western 2,756 of 15,560, 231 with an appeal.
+- Supreme Court: every match read by hand; 13 and 8 added by hand (Vieth, Jackson v. Metropolitan Edison, Bowen v. Roy, Grove City, Beal v. Doe). Earlier rounds of B.L. v. Mahanoy and Darcy v. Handy left out.
+  Not in the source: Lozano v. Hazleton's judgment (496 F. Supp. 2d 477), Knick v. Scott Township.
+- `REVIEWED` adds 31 that the word filter dropped: Douglas v. Jeannette, the Woodland Hills schools, the Allegheny County Jail, Grisham v. Taylor, the abortion consent law, Geraghty.
+- Prisoners have two letters and four figures (AB-9999), before the 1980s one letter. Western Pennsylvania prints the number in the list of people the order is mailed to, often just before "SCI Greene",
+  with the home address of anyone at liberty, so an address followed by a town and zip code is cut there. The prisons', jails' and courthouses' own addresses are in `RX_KEYSTONE`.
+  Cell numbers (FA1012), printer's numbers of bills (PN-2561) and docket numbers (CV-2002) look the same and stay. Rural addresses ("RD #9, Box 999") are cut.
+- Middle Pennsylvania's petitions by immigrants print the alien number in the caption (A# 999 999 999).
+- Parties' papers: none found.
 
 ## Parties' papers among the opinions
 
