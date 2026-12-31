@@ -44,10 +44,10 @@ class Nonparticipation(unittest.TestCase):
         self.fetch = patched(patch('urllib.request.build_opener')).return_value.open
         self.sleep = patched(patch('time.sleep'))
 
-    def run_scan(self, limit):
+    def run_scan(self, limit, **kwargs):
         report, status = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(report), contextlib.redirect_stderr(status):
-            vf.scan_r2(limit)
+            vf.scan_r2(limit, **kwargs)
         return [json.loads(line) for line in report.getvalue().splitlines()], status.getvalue()
 
     def test_cache_only_then_resume(self):
@@ -68,6 +68,41 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual([x.args[0].full_url for x in self.fetch.call_args_list],
                          [BASE + '1991_1.js', BASE + '1991_2.js'])
         self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
+
+    def test_footnote_context_does_not_leak_across_opinions_or_notes(self):
+        # A footnote may describe participation in a different case (298 U.S. 617).
+        ops = [{'p': ['Justice Thomas took'], 'fn': [['1', [['no part.']]], ['2', ['Justice Thomas']]]},
+               {'p': ['no part.'], 'fn': [['3', [['Justice O’Connor took'], ['no part in the earlier case.']]]]}]
+        raw = ('window.OPINIONS["1991/1"]=' + json.dumps({'ops': ops}) + ';').encode()
+        self.fetch.return_value = io.BytesIO(raw)
+        rows, _ = self.run_scan(1)
+        hit, = rows
+        self.assertEqual((hit['part'], hit['footnote']), (1, '3'))
+        self.assertEqual(hit['listed_names'], ["Sandra Day O'Connor"])
+        self.assertEqual(hit['passage'], 'Justice O’Connor took no part in the earlier case.')
+        self.assertEqual(rows, self.run_scan(0)[0])
+        # A footnote about another judgment cannot explain a short lineup.
+        rows, status = self.run_scan(0, short_lineups=True)
+        self.assertEqual(rows, [hit, {'id': IDS[0], 'vote': [1, 1], 'review': 'short lineup without body match'}])
+        self.assertIn('for print review: 1', status)
+
+    def test_short_lineups_are_opt_in_and_require_recorded_votes(self):
+        self.fetch.side_effect = [io.BytesIO(('window.OPINIONS["' + cid + '"]={"ops":[{"p":["Reversed."]}]}').encode())
+                                  for cid in IDS]
+        self.assertEqual(self.run_scan(2)[0], [])
+        rows, _ = self.run_scan(0, short_lineups=True)
+        self.assertEqual([row['id'] for row in rows], [IDS[0]])
+        for split in ([0, 0], [6, 3]):
+            with patch.dict(VOTES['c'], {IDS[0]: split + [[], []]}):
+                self.assertEqual(self.run_scan(0, short_lineups=True)[0], [])
+        self.assertEqual(self.fetch.call_count, 2)
+
+    def test_body_match_suppresses_extra_short_lineup_row(self):
+        self.fetch.return_value = io.BytesIO(opinion(IDS[0]))
+        rows, status = self.run_scan(1, short_lineups=True)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all('passage' in row for row in rows))
+        self.assertIn('for print review: 0', status)
 
     def test_joint_absence_and_unnamed_chief(self):
         votes = {'j': [['Earl Warren'], ['John Marshall Harlan II'], ['Hugo Black']],

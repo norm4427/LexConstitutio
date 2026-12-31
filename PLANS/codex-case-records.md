@@ -49,7 +49,9 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-The first 363 of 27,971 R2 entries in the op-index.js order at d7aa3626 were read and checked through `1957/1`. Thirty-three passages identified 38 absences. None of the absent justices appeared on either side in votes.js. These checks concern the named absence only. They do not establish the full lineup.
+Reviewed the first 491 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1957/99`. Of 36 phrase matches, 33 identify 38 judicial absences in the cases under review. Three refer to another person or proceeding. Checking the printed reports for 13 eight-vote cases without a matching passage confirmed another 13 absences. All 51 are reflected in votes.js. These checks concern the named absence only.
+
+### Absences identified in the cached text
 
 | U.S. Reports | Justice omitted |
 |---|---|
@@ -72,7 +74,33 @@ The first 363 of 27,971 R2 entries in the op-index.js order at d7aa3626 were rea
 
 In Western Pacific, 352 U.S. 59, the scan names both Reed and Brennan. The extracted text reads “Me. Justice Brennan” after Reed's name. The scanner treats that abbreviation as a title when locating the sentence boundary and preserves the original text for review.
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1957/100` after confirming the same index prefix. The first 363 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `fc315787d908be9ded5bde3dd25c7ded798da3a996fd17374b349505bd153222`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+### Print review of 1957 records
+
+All 13 eight-vote lineups among the 129 records with IDs beginning `1957/` omit the justice identified in the printed report. The [Court's roster](https://www.supremecourt.gov/about/members_text.aspx) identifies Earl Warren as Chief Justice throughout the term. The other 116 lineups each contain nine distinct justices. Ten additional records with `scdb/1957-` IDs occur later in the R2 index and remain outside this text checkpoint.
+
+| Case and page of the printed notice | Justice omitted |
+|---|---|
+| [355 U.S. 220, 224](https://tile.loc.gov/storage-services/service/ll/usrep/usrep355/usrep355220/usrep355220.pdf#page=5) | Warren |
+| [355 U.S. 411, 414](https://tile.loc.gov/storage-services/service/ll/usrep/usrep355/usrep355411/usrep355411.pdf#page=4) | Whittaker |
+| [356 U.S. 1, 12](https://tile.loc.gov/storage-services/service/ll/usrep/usrep356/usrep356001/usrep356001.pdf#page=12) | Clark |
+| [356 U.S. 464, 473](https://tile.loc.gov/storage-services/service/ll/usrep/usrep356/usrep356464/usrep356464.pdf#page=10) | Brennan |
+| [356 U.S. 576, 578](https://www.govinfo.gov/content/pkg/USREPORTS-356/pdf/USREPORTS-356-576.pdf#page=3) | Burton |
+| [356 U.S. 617, 623](https://tile.loc.gov/storage-services/service/ll/usrep/usrep356/usrep356617/usrep356617.pdf#page=7) | Black |
+| [356 U.S. 634, 646](https://www.govinfo.gov/content/pkg/USREPORTS-356/pdf/USREPORTS-356-634.pdf#page=13) | Black |
+| [357 U.S. 197, 213](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357197/usrep357197.pdf#page=17) | Clark |
+| [357 U.S. 214, 216](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357214/usrep357214.pdf#page=3) | Frankfurter |
+| [357 U.S. 275, 300](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357275/usrep357275.pdf#page=26) | Frankfurter |
+| [357 U.S. 504, 511](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357504/usrep357504.pdf#page=8) | Brennan |
+| [357 U.S. 545, 547](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357545/usrep357545.pdf#page=3) | Warren |
+| [357 U.S. 568](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-568.pdf#page=1) | Warren |
+
+None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. The first 363 entries include 104 such leads that have not been individually checked under this additional test.
+
+Three phrase matches do not describe the justices deciding the case. [298 U.S. 587, 617](https://tile.loc.gov/storage-services/service/ll/usrep/usrep298/usrep298587/usrep298587.pdf#page=31) refers to Brandeis in Adkins. [357 U.S. 93, 101](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-93.pdf#page=9) refers to NLRB Chairman Herzog, and [355 U.S. 155, 158](https://www.govinfo.gov/content/pkg/USREPORTS-355/pdf/USREPORTS-355-155.pdf#page=4) refers to the petitioner.
+
+### Resume the review
+
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1958/1` after confirming the same index prefix. The first 491 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `54160915ab91eeebfd03a0380a87cbb4dab2d87127db696d2a0be8cebcf4af17`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
