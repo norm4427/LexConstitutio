@@ -1,0 +1,1 @@
+window.DISTRICT_IX=window.DISTRICT_IX||{};window.DISTRICT_IX["ilnd-1910"]=[{"i":"8830317","n":"Hannah & Hogg v. Clyne","c":"263 F. 599","d":"1919-11-17","no":"1338","j":"Carpenter","k":["am18s1","am10","am5"],"sc":["1850-1900/123us623","scdb/1898-024","scdb/1907-162","scdb/1918-125","scdb/1904-039","scdb/1905-091","scdb/1878-017"],"dk":"66096443"}];

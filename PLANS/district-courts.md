@@ -1,6 +1,6 @@
 # Federal district courts (#/district-courts)
 
-Twelve courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
+Thirteen courts: the District of Columbia (`dcd`, the pilot, Dec 24, 2026), the Southern District of New York (`nysd`), the Northern District of
 California (`cand`), the District of Massachusetts (`mad`, Dec 30, 2026), the Eastern District of Virginia (`vaed`, Dec 30, 2026),
 the Eastern District of Pennsylvania (`paed`, Dec 30, 2026), the District of Maryland (`mdd`, Dec 30, 2026), the District of New Jersey (`njd`, Dec 30, 2026),
 the District of Delaware (`ded`, Dec 30, 2026) and the Eastern, Western and Northern Districts of New York (`nyed`, `nywd`, `nynd`, Dec 30, 2026).
@@ -178,12 +178,22 @@ serve them, and with them every federal trial court in New York is here.
 - Cut by mistake before the rules were changed: "1789 Treaty", "8 Realtime Court Reporter", "Section 1983 claims against", state form numbers (RP-9999), courthouses, jails, chambers' telephones.
 - Parties' papers: none found.
 
+## Northern Illinois (`ilnd`, Dec 31, 2026)
+- Appeals from the Seventh Circuit: 7,035 of 36,131 decisions; 804 with one. The source prints only the last line of many of its opinions, so `seventh()` reads the outcome there; about 85 are left without one.
+- Supreme Court: every match read by hand; 25 added by hand, half of them cases the Court affirmed in one line (Jackson v. Ogilvie, King v. Board of Elections). Earlier rounds of Gautreaux, Doud and Bost left out.
+  Not in the source or not constitutional: Buckley v. Fitzsimmons, Manuel v. Joliet, Harris v. Quinn, Janus, Trump v. Illinois.
+- Chicago streets are often named without "Street" ("9999 S. Example"), so the general address pattern misses them; the rules want a word such as "lives at" before them, and repeat the cut through the decision.
+  Prison numbers are a letter and five figures (M99999); jail numbers are the booking date and three figures (20209999999). Two school cases cite exhibits as "B99999": those stay.
+- Cut by mistake before the rules were changed: West Virginia's reports ("191 W. Va."), 14 Penn Plaza v. Pyett, school grades and years beside a suburb's name, the court's conference line and its access code, exhibit numbers.
+- Parties' papers: 41, most of them motions for judgment as a matter of law, left out (`data/district_filings.txt`). Leaving one out can bring its second copy back, so look again after the build.
+  Look at the last lines too: a paper ends with a lawyer's address and no judge. That test, run on all thirteen courts, found one more in Southern New York (Leroy v. Livingston Manor).
+
 ## Parties' papers among the opinions
 
 The source lists some letters, motions and briefs as a court's opinions, often with the judge's one-line ruling written on them ("memo endorsed"). They carry
 more private details than opinions do. Fifty-eight were taken out of Southern New York on Dec 30, 2026; `data/district_filings.txt` keeps them out of later builds.
 For a new court, look for entries from 2019 on with "Dear Judge", "respectfully submitted" or "certificate of service" and no court heading, or run
-`scripts/filings_scan.py` on the built files, and read them before the upload. On Dec 30, 2026 all twelve courts were checked: Northern California had two, the others none.
+`scripts/filings_scan.py` on the built files, and read them before the upload. On Dec 30, 2026 all twelve courts built by then were checked: Northern California had two, the others none.
 
 ## Personal details
 
