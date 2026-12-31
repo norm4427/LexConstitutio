@@ -3,6 +3,7 @@ counted in the majority, one who concurred counted as dissenting, or the wrong a
 
 data/vote_fixes.json: {cases: {id: {case, was, author?, dissent?: {justice: 1 when that justice wrote, else 0}, majority?: {justice: 1 when that justice
 wrote separately, else 0}, judgment?: [those of them who agreed with the result only], absent?: [justices who took no part], now: the corrected vote, says: the headings in the opinions that show it}}}. Names are spelled as in votes.js. Safe to run again.
+For orders outside the Statistics cohort only, order_author replaces one wrongly listed voter with the omitted author at the same split.
 build_votes.py runs this at its end. After it: build_stats.py, build_analytics.py, build_page_picks.py (justice pages), build_justice_profiles.py, flashcard_fixes.py.
     python scripts/vote_fixes.py            apply
     python scripts/vote_fixes.py --scan DIR list contradictions between votes.js and the opinion files in DIR (docs/data/op, data/raw/op_lookup)
@@ -36,6 +37,21 @@ def corrected(r, fix, idx):
     """the record with each named justice on the right side and the right author marked."""
     maj, mino = [list(x) for x in r[2]], [list(x) for x in r[3]]
     n = [r[0], r[1]]
+    if 'order_author' in fix:
+        # Currie: the author has no SCDB row at all. Only replace an ordinary vote
+        # in an otherwise unsigned unanimous order, or accept the corrected lineup.
+        change = fix['order_author']
+        old, new = idx[change['absent']], idx[change['author']]
+        voters = {j for j, _ in maj}
+        if (n != [len(maj), 0] or mino or (len(r) > 5 and r[5]) or len(voters) != len(maj)
+                or fix['was'] != fix['now'] or fix['now'] != f'{len(maj)}-0'
+                or any(k in fix for k in ('absent', 'majority', 'dissent', 'author'))):
+            raise ValueError('Unexpected order lineup')
+        if old in voters and new not in voters and not any(flag for _, flag in maj):
+            maj[maj.index([old, 0])] = [new, 1]
+        elif old in voters or [j for j, flag in maj if flag] != [new] or [new, 1] not in maj:
+            raise ValueError('Unexpected order author')
+        return n + [maj, mino, 1] + r[5:]
     for side, to, other, k in (('dissent', mino, maj, 3), ('majority', maj, mino, 2)):
         for name, wrote in fix.get(side, {}).items():
             j = idx[name]

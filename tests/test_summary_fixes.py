@@ -166,6 +166,34 @@ class SummaryFixes(unittest.TestCase):
         with self.assertRaises(ValueError):
             vf.corrected([1, 1, [], [], 0, [57, idx['William Howard Taft']]], dict(fix, now='2-1'), idx)
 
+    def test_currie_order_author_and_matthews_absence(self):
+        from build_case_shards import bucket
+        cid = 'scdb/1888-001'
+        self.assertEqual(C[cid]['cit'], '129 U.S. 44')
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            fix = json.load(src)['cases'][cid]
+        v = vf.read(vf.PATH)[1]
+        idx = {name: j for j, (name, _) in enumerate(v['j'])}
+        # Legacy 07 lists Matthews, with no row for Fuller. No. 107 follows No. 106 on p. 44.
+        original = [8, 0, [[j, 0] for j in (35, 37, 40, 43, 45, 46, 47, 48)], []]
+        row = vf.corrected(original, fix, idx)
+        self.assertEqual(row, v['c'][cid])
+        self.assertEqual(row, sf.load(f'casex/{bucket(cid)}.js')[1][cid]['v'])
+        self.assertEqual(vf.corrected(row, fix, idx), row)
+        self.assertEqual(row[:2], [8, 0])
+        self.assertEqual([j for j, flag in row[2] if flag == 1], [idx['Melville Fuller']])
+        self.assertEqual(set(map(tuple, row[2])) - {(idx['Melville Fuller'], 1)},
+                         set(map(tuple, original[2])) - {(idx['Stanley Matthews'], 0)})
+        with self.assertRaises(ValueError):
+            vf.corrected([8, 0, [[idx['Melville Fuller'], 0]] + original[2][1:], []], fix, idx)
+        with self.assertRaises(ValueError):
+            vf.corrected(original, dict(fix, now='9-0'), idx)
+        # 129 U.S. [iii] n. 1 names three exceptions to Matthews's absence.
+        self.assertEqual({C[k]['cit'] for k, r in v['c'].items()
+                          if C.get(k, {}).get('cit', '').startswith('129 U.S. ')
+                          and any(j == idx['Stanley Matthews'] for side in r[2:4] for j, _ in side)},
+                         {'129 U.S. 397', '129 U.S. 464', '129 U.S. 465'})
+
     def test_collector_and_chase_absence(self):
         # 78 U.S. vii excludes Chase from every judgment reported in this volume.
         v = vf.read(vf.PATH)[1]
@@ -190,8 +218,12 @@ class SummaryFixes(unittest.TestCase):
 
     def test_statistics_tab_counts_the_same_votes(self):
         V, seen = vf.read(vf.PATH)[1]['c'], 0
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            orders = {k for k, f in json.load(src)['cases'].items() if 'order_author' in f}
         for p in glob.glob('docs/data/stcases-*.js'):
             rows = vf.read(p)[1]
+            # Full opinions require a corresponding correction in scdb_lib.with_vote_fixes.
+            self.assertTrue(orders.isdisjoint(r[1] for r in rows))
             seen += len(rows)
             self.assertEqual([(r[1], r[5:7]) for r in rows if r[1] in V and [r[5] or 0, r[6]] != V[r[1]][:2]], [])
         self.assertGreater(seen, 27000)

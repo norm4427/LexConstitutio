@@ -63,6 +63,7 @@
     "John Marshall Harlan II": 1
    },
    "says": "Mr. Justice Harlan, dissenting. | These appeals should be dismissed.",
+   "source": "https://www.govinfo.gov/content/pkg/USREPORTS-371/pdf/USREPORTS-371-555.pdf#page=18",
    "now": "5-3"
   },
   "1964/300": {
@@ -914,6 +915,18 @@
    "says": "Justice Thomas took no part in the consideration or decision of these motions. | Justice Stevens, with whom Justice Blackmun joins, dissenting.",
    "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep502/usrep502016/usrep502016.pdf#page=3",
    "now": "6-2"
+  },
+  "scdb/1888-001": {
+   "case": "Currie, Mayor, v. United States ex rel. Jacobs",
+   "was": "8-0",
+   "order_author": {
+    "absent": "Stanley Matthews",
+    "author": "Melville Fuller"
+   },
+   "says": "No. 107. Mr. Chief Justice Fuller. | Mr. Justice Matthews, by reason of illness, took no part in the decision of any of the cases reported in this volume, except Liverpool and Great Western Steam Co. v. Phenix Insurance Co., Same v. Insurance Co. of North America, and Allen v. Smith, all argued or submitted at the last term.",
+   "source": "https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-36.pdf#page=9",
+   "roster": "https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-FrontMatter-2.pdf#page=1",
+   "now": "8-0"
   },
   "scdb/1952-034": {
    "case": "National Labor Relations Board v. Seven-Up Bottling Company of Miami, Inc.",

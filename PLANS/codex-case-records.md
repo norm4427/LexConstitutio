@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 967 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1961/8_orig`. Of 42 phrase matches, 35 identify 40 judicial absences. Seven refer to another person or proceeding. Of 232 shorter lineups without a body match, 195 have 258 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 300 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,085 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1962/96`. Of 42 phrase matches, 35 identify 40 judicial absences. Seven refer to another person or proceeding. Of 250 shorter lineups without a body match, 213 have 277 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 319 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -253,6 +253,39 @@ All 108 records beginning `1961/` match SCDB Release 01 by citation, date and sp
 | `1961/454` | [370 U.S. 717, 718](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-717.pdf#page=2) | Frankfurter, White |
 | `1961/8_orig` | [373 U.S. 546, 602](https://tile.loc.gov/storage-services/service/ll/usrep/usrep373/usrep373546/usrep373546.pdf#page=57) | Warren |
 
+### Print review of 1962 records
+
+The 118 records from `1962/104` through `1962/96` have 100 nine-vote, 17 eight-vote and one seven-vote lineup. None had a matching passage in the cached text. The reports account for all 19 omissions below. All 118 citations and dates matched the Supreme Court Database. The 1,043 individual votes and writer flags agree after the existing correction in [Mercantile, 371 U.S. 555, 572–75](https://www.govinfo.gov/content/pkg/USREPORTS-371/pdf/USREPORTS-371-555.pdf#page=18). Harlan dissented, making the split 5–3. Griffin (`1962/6`) was decided June 22, 1964 and matches database record 1963-152.
+
+| Record | Printed notice | Justice omitted |
+|---|---|---|
+| `1962/148` | [371 U.S. 18, 20](https://www.govinfo.gov/content/pkg/USREPORTS-371/pdf/USREPORTS-371-18.pdf#page=3) | Goldberg |
+| `1962/23` | [371 U.S. 296, 313](https://tile.loc.gov/storage-services/service/ll/usrep/usrep371/usrep371296/usrep371296.pdf#page=18) | Clark, Harlan |
+| `1962/528` | [371 U.S. 537, 539](https://www.govinfo.gov/content/pkg/USREPORTS-371/pdf/USREPORTS-371-537.pdf#page=3) | White |
+| `1962/14_0` | [371 U.S. 555, 567](https://www.govinfo.gov/content/pkg/USREPORTS-371/pdf/USREPORTS-371-555.pdf#page=13) | Clark |
+| `1962/107` | [372 U.S. 10, 22](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-10.pdf#page=13) | Goldberg |
+| `1962/33` | [372 U.S. 24, 28](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-24.pdf#page=5) | Goldberg |
+| `1962/62` | [372 U.S. 84, 98](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-84.pdf#page=15) | White |
+| `1962/54` | [372 U.S. 253, 264](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-253.pdf#page=12) | White |
+| `1962/730` | [372 U.S. 284, 291](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-284.pdf#page=8) | Goldberg |
+| `1962/31` | [372 U.S. 609, 626](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-609.pdf#page=18) | Warren |
+| `1962/51` | [372 U.S. 627, 632](https://www.govinfo.gov/content/pkg/USREPORTS-372/pdf/USREPORTS-372-627.pdf#page=6) | Warren |
+| `1962/12_orig` | [373 U.S. 57, 58](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-57.pdf#page=2) | White |
+| `1962/316` | [373 U.S. 113, 124](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-113.pdf#page=12) | Goldberg |
+| `1962/541` | [373 U.S. 690, 698](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-690.pdf#page=9) | Goldberg |
+| `1962/482` | [373 U.S. 701, 708](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-701.pdf#page=8) | Goldberg |
+| `1962/404` | [373 U.S. 734, 745](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-734.pdf#page=12) | Goldberg |
+| `1962/368` | [373 U.S. 746, 757](https://www.govinfo.gov/content/pkg/USREPORTS-373/pdf/USREPORTS-373-746.pdf#page=12) | Goldberg |
+| `1962/464` | [374 U.S. 150, 166](https://www.govinfo.gov/content/pkg/USREPORTS-374/pdf/USREPORTS-374-150.pdf#page=17) | White |
+
+### Separate check of the 1888 transition
+
+These checks are outside the contiguous scan totals.
+
+- **Currie** (`scdb/1888-001`). [129 U.S. 44](https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-36.pdf#page=9) identifies “No. 107. Mr. Chief Justice Fuller.” after the judgment in Shreveport (No. 106). The [roster, note 1](https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-FrontMatter-2.pdf#page=1) excludes Matthews from every decision in this volume except the three at pages 397, 464 and 465. Of 67 vote records in the volume, only Currie listed him outside those exceptions. Replace Matthews with Fuller as writer, keeping the other seven votes and the 8–0 result. Legacy 07 has no Fuller row for No. 107. This order is decision type 2, outside the full-opinion statistics.
+- **Hartranft** and **Walker** (`scdb/1887-192` and `scdb/1887-193`). [125 U.S. 337](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-337.pdf#page=1) and [125 U.S. 339](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-339.pdf#page=1) credit Waite with preparing both opinions. The Court received the cases in February and delivered both opinions April 2, 1888, after [Waite died on March 23](https://www.govinfo.gov/content/pkg/USREPORTS-125/pdf/USREPORTS-125-FrontMatter.pdf#page=1). Keep his authorship.
+- **McCormick** (`scdb/1888-078`). [129 U.S. 1–2](https://www.govinfo.gov/content/pkg/USREPORTS-129/pdf/USREPORTS-129-1.pdf#page=1) dates argument to December 5–6, 1888 and credits Blatchford. The [service dates](https://www.supremecourt.gov/about/members_text.aspx) rule out Waite and Woods, both recorded as voters. The volume note excludes Matthews. The report does not name Fuller and Lamar as joining, so leave their votes unresolved.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -378,9 +411,9 @@ The other nine records break down as follows.
 
 Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` for cached evidence. The roster check compares justice IDs with service dates on the recorded decision day. It includes voters whose sides were undisclosed, handles separate periods of service and counts a justice only once on a change of role. A null roster means the comparison lacks a decision date or vote record.
 
-A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. These are leads for later print review as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
+A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1962/104` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 967 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `501ec617c19a6529ebc54c951a1bb0831d1e48d3e7ac91ff606e5d43a145096f`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1963/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,085 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `03f2009910604aa700682a67404dccc515540c79640b6e4e94fa61eadfee2a61`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
