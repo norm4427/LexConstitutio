@@ -916,6 +916,17 @@
    "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep502/usrep502016/usrep502016.pdf#page=3",
    "now": "6-2"
   },
+  "scdb/1870-040": {
+   "case": "Barnard v. Kellogg",
+   "was": "6-2",
+   "absent": [
+    "Samuel Nelson"
+   ],
+   "says": "The Chief Justice did not participate in any of the judgments reported in this volume after page 141. Nor did Mr. Justice Nelson participate in those reported between pages 141 and 410. | Bradley and Strong, JJ., dissented.",
+   "source": "https://www.govinfo.gov/content/pkg/USREPORTS-77/pdf/USREPORTS-77.pdf#page=11",
+   "dissent_source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep077/usrep077383/usrep077383.pdf#page=13",
+   "now": "5-2"
+  },
   "scdb/1888-001": {
    "case": "Currie, Mayor, v. United States ex rel. Jacobs",
    "was": "8-0",

@@ -194,6 +194,36 @@ class SummaryFixes(unittest.TestCase):
                           and any(j == idx['Stanley Matthews'] for side in r[2:4] for j, _ in side)},
                          {'129 U.S. 397', '129 U.S. 464', '129 U.S. 465'})
 
+    def test_barnard_and_reporter_exclusions(self):
+        from build_case_shards import bucket
+        cid = 'scdb/1870-040'
+        self.assertEqual(C[cid]['cit'], '77 U.S. 383')
+        v = vf.read(vf.PATH)[1]
+        idx = {name: j for j, (name, _) in enumerate(v['j'])}
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            fix = json.load(src)['cases'][cid]
+        row = v['c'][cid]
+        self.assertEqual(row[:2], [5, 2])
+        self.assertEqual([v['j'][j][0] for j, flag in row[2] if flag == 1], ['David Davis'])
+        self.assertEqual({v['j'][j][0] for j, _ in row[3]}, {'Joseph P. Bradley', 'William Strong'})
+        self.assertEqual(len({j for j, _ in row[2] + row[3]}), 7)
+        original = [6, 2, [[idx['Samuel Nelson'], 0]] + row[2], row[3]]
+        self.assertEqual(vf.corrected(original, fix, idx), row)
+        self.assertEqual(vf.corrected(row, fix, idx), row)
+        self.assertEqual(sf.load(f'casex/{bucket(cid)}.js')[1][cid]['v'], row)
+        self.assertEqual([r[4] for r in sf.load('caseindex.js')[1]['n'] if r[0] == cid], ['5–2'])
+        # The memorandum at 77 U.S. v distinguishes "after" from "between".
+        for k, r in v['c'].items():
+            cite = C.get(k, {}).get('cit', '')
+            if not cite.startswith('77 U.S. '):
+                continue
+            page = int(cite.split()[-1])
+            voters = {j for side in r[2:4] for j, _ in side}
+            if page > 141:
+                self.assertNotIn(idx['Salmon P. Chase'], voters, k)
+            if 141 < page < 410:
+                self.assertNotIn(idx['Samuel Nelson'], voters, k)
+
     def test_collector_and_chase_absence(self):
         # 78 U.S. vii excludes Chase from every judgment reported in this volume.
         v = vf.read(vf.PATH)[1]
@@ -215,6 +245,27 @@ class SummaryFixes(unittest.TestCase):
             self.assertEqual([len(r[2]), len(r[3])], r[:2], i)
             if f.get('author'):
                 self.assertEqual([V['j'][j][0] for j, k in r[2] if k == 1], [f['author']], i)
+
+    def test_search_result_votes(self):
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            fixes = json.load(src)['cases']
+        index = {r[0]: r[4] for r in sf.load('caseindex.js')[1]['n'] if r[0] in fixes}
+        seen = set()
+        for path in glob.glob('docs/data/sx/d-*.js'):
+            with open(path, encoding='utf-8') as src:
+                text = src.read()
+            self.assertEqual(vf.search_votes(text, fixes), text, path)
+            for vote, cid in re.findall(r'vote (\d+–\d+)","([^"]+)"', text):
+                if cid in fixes:
+                    self.assertEqual(vote, fixes[cid]['now'].replace('-', '–'), cid)
+                    self.assertEqual(vote, index[cid], cid)
+                    seen.add(cid)
+        self.assertEqual(seen, set(fixes))
+
+    def test_search_vote_only_changes_reviewed_pair(self):
+        text = '[["A","vote 6–2","a",1],["B","vote 6–2","b",1],["C","vote 7–1","c",1]]'
+        fix = {'was': '6-2', 'now': '5-2'}
+        self.assertEqual(vf.search_votes(text, {'a': fix, 'c': fix}), text.replace('6–2', '5–2', 1))
 
     def test_statistics_tab_counts_the_same_votes(self):
         V, seen = vf.read(vf.PATH)[1]['c'], 0

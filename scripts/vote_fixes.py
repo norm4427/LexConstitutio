@@ -78,6 +78,17 @@ def corrected(r, fix, idx):
     return n + [maj, mino, 1] + r[5:]   # 1: the case page credits the Court's opinion, not the database
 
 
+def search_votes(text, fixes):
+    """Refresh build_search_v2's display labels without changing postings or document IDs."""
+    def replace(match):
+        fix = fixes.get(match[2])
+        if fix and match[1] == fix['was'].replace('-', '–'):
+            return fix['now'].replace('-', '–')
+        return match[0]
+
+    return re.sub(r'(?<=vote )(\d+–\d+)(?=","([^"]+)")', replace, text)
+
+
 def main():
     os.chdir(ROOT)
     F = json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
@@ -99,6 +110,11 @@ def main():
                          lambda m: m[1] + fix['now'].replace('-', '–'), new)
         if new != s:
             open(path, 'w', encoding='utf-8', newline='').write(new)
+    for path in Path('docs/data/sx').glob('d-*.js'):
+        old = path.read_bytes()
+        new = search_votes(old.decode('utf-8'), F).encode('utf-8')
+        if new != old:
+            path.write_bytes(new)
     print(f'vote fixes: {done} lineups changed, {len(F)} on file')
 
 
