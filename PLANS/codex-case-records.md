@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 616 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1958/94`. Of 36 phrase matches, 33 identify 38 judicial absences in the cases under review. Three refer to another person or proceeding. Of 141 shorter lineups without a body match, 81 have 95 absences confirmed in print, five reflect a vacancy, one (Gayle) remains unresolved and 54 await review. All 133 confirmed absences are reflected in votes.js. These checks concern the named absence only.
+Reviewed the first 734 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1959/98`. Of 38 phrase matches, 34 identify 39 judicial absences in the cases under review. Four refer to another person or proceeding. Of 153 shorter lineups without a body match, 107 have 125 absences confirmed in print, nine reflect a vacancy, one is corrected below (Grossman), five remain unresolved and 31 await review. All 164 confirmed absences are reflected in votes.js. These checks concern the named absence only.
 
 ### Absences identified in the cached text
 
@@ -94,9 +94,9 @@ All 13 eight-vote lineups among the 129 records with IDs beginning `1957/` omit 
 | [357 U.S. 545, 547](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357545/usrep357545.pdf#page=3) | Warren |
 | [357 U.S. 568](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-568.pdf#page=1) | Warren |
 
-None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. Of the 104 earlier leads, 50 have now been reviewed below.
+None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. Of the 104 earlier leads, 73 have now been reviewed below.
 
-Three phrase matches do not describe the justices deciding the case. [298 U.S. 587, 617](https://tile.loc.gov/storage-services/service/ll/usrep/usrep298/usrep298587/usrep298587.pdf#page=31) refers to Brandeis in Adkins. [357 U.S. 93, 101](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-93.pdf#page=9) refers to NLRB Chairman Herzog, and [355 U.S. 155, 158](https://www.govinfo.gov/content/pkg/USREPORTS-355/pdf/USREPORTS-355-155.pdf#page=4) refers to the petitioner.
+Three phrase matches before the 1959 batch do not describe the justices deciding the case. [298 U.S. 587, 617](https://tile.loc.gov/storage-services/service/ll/usrep/usrep298/usrep298587/usrep298587.pdf#page=31) refers to Brandeis in Adkins. [357 U.S. 93, 101](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-93.pdf#page=9) refers to NLRB Chairman Herzog, and [355 U.S. 155, 158](https://www.govinfo.gov/content/pkg/USREPORTS-355/pdf/USREPORTS-355-155.pdf#page=4) refers to the petitioner.
 
 ### Print review of 1958 records
 
@@ -133,9 +133,61 @@ The 125 records with the `1958/` prefix have 101 lineups of nine, 18 of eight, f
 - **Scope of the vote.** The tie in `1958/699` concerns probable jurisdiction. Keep it distinct from the merits in `1959/30`. In Raley the separate disposition as to Stern was equally divided. Stewart was absent throughout. No vote changes based on mixed results.
 - **Author metadata.** The lead-author field in `docs/data/op-who/1950.js` for `1958/397` is blank. [360 U.S. 548](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-548.pdf#page=1) names Frankfurter and the vote row already credits him. The separate opinion-author index was not edited.
 
-### Earlier lineups without a matching passage
+### Print review of 1959 records
 
-Reviewed 50 of the 104 earlier leads, covering all eight from the `1955/` group and 42 from `1956/`. The 54 earlier records outside those groups still await print checks. These 41 reports account for 48 named absences.
+The 118 records with the `1959/` prefix have 105 lineups of nine, 11 of eight and two of seven. All 15 named absences match the omitted justices. The dates and splits agree with SCDB Release 01 by citation, including Street (`1959/4`, decided in the 1960 term). The merits tie in Eaton (`1959/30`) names eight participants in the vote data without assigning sides.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1959/81` | [361 U.S. 15, 16](https://www.govinfo.gov/content/pkg/USREPORTS-361/pdf/USREPORTS-361-15.pdf#page=2) | Stewart |
+| `1959/33` | [361 U.S. 231](https://www.govinfo.gov/content/pkg/USREPORTS-361/pdf/USREPORTS-361-231.pdf#page=1) | Black |
+| `1959/46` | [361 U.S. 398, 404](https://www.govinfo.gov/content/pkg/USREPORTS-361/pdf/USREPORTS-361-398.pdf#page=7) | Stewart |
+| `1959/18` | [361 U.S. 459, 471](https://www.govinfo.gov/content/pkg/USREPORTS-361/pdf/USREPORTS-361-459.pdf#page=13) | Stewart |
+| `1959/152` | [362 U.S. 1, 9](https://www.govinfo.gov/content/pkg/USREPORTS-362/pdf/USREPORTS-362-1.pdf#page=9) | Warren |
+| `1959/406_0` | [362 U.S. 143](https://www.govinfo.gov/content/pkg/USREPORTS-362/pdf/USREPORTS-362-143.pdf#page=1) | Warren |
+| `1959/813` | [362 U.S. 605, 606](https://www.govinfo.gov/content/pkg/USREPORTS-362/pdf/USREPORTS-362-605.pdf#page=2) | Frankfurter, Stewart |
+| `1959/10_orig` | [363 U.S. 1, 85](https://tile.loc.gov/storage-services/service/ll/usrep/usrep363/usrep363001/usrep363001.pdf#page=85) | Clark, Warren |
+| `1959/71` | [363 U.S. 144, 160](https://www.govinfo.gov/content/pkg/USREPORTS-363/pdf/USREPORTS-363-144.pdf#page=17) | Harlan |
+| `1959/350` | [363 U.S. 194, 201](https://www.govinfo.gov/content/pkg/USREPORTS-363/pdf/USREPORTS-363-194.pdf#page=8) | Douglas |
+| `1959/360` | [363 U.S. 564, 569](https://www.govinfo.gov/content/pkg/USREPORTS-363/pdf/USREPORTS-363-564.pdf#page=6) | Black |
+| `1959/538` | [363 U.S. 593, 599](https://www.govinfo.gov/content/pkg/USREPORTS-363/pdf/USREPORTS-363-593.pdf#page=7) | Black |
+| `1959/30` | [364 U.S. 263](https://www.govinfo.gov/content/pkg/USREPORTS-364/pdf/USREPORTS-364-263.pdf#page=1) | Stewart |
+
+The text of `1959/406_0` contains the notice for the Chief Justice. In [Abel, 362 U.S. 217, 223](https://www.govinfo.gov/content/pkg/USREPORTS-362/pdf/USREPORTS-362-217.pdf#page=7), the phrase describes FBI agents observing a search.
+
+### Historical lineups
+
+These 13 reports name 15 justices already omitted. The memorandum for Collector, discussed above, accounts for one more case and one more absence.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1789-1850/40us449` | [40 U.S. 449, 517](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040449/usrep040449.pdf#page=69) | Catron |
+| `1850-1900/110us516` | [110 U.S. 516, 558](https://tile.loc.gov/storage-services/service/ll/usrep/usrep110/usrep110516/usrep110516.pdf#page=43) | Field |
+| `1850-1900/169us649` | [169 U.S. 649, 732](https://tile.loc.gov/storage-services/service/ll/usrep/usrep169/usrep169649/usrep169649.pdf#page=84) | McKenna |
+| `1900-1940/243us426` | [243 U.S. 426, 439](https://www.govinfo.gov/content/pkg/USREPORTS-243/pdf/USREPORTS-243-426.pdf#page=14) | Brandeis |
+| `1900-1940/273us135` | [273 U.S. 135, 182](https://www.govinfo.gov/content/pkg/USREPORTS-273/pdf/USREPORTS-273-135.pdf#page=48) | Stone |
+| `1900-1940/307us174` | [307 U.S. 174, 183](https://www.govinfo.gov/content/pkg/USREPORTS-307/pdf/USREPORTS-307-174.pdf#page=10) | Douglas |
+| `1940-1955/315us203` | [315 U.S. 203, 234](https://www.govinfo.gov/content/pkg/USREPORTS-315/pdf/USREPORTS-315-203.pdf#page=32) | Reed, Jackson |
+| `1940-1955/317us1` | [317 U.S. 1, 19](https://www.govinfo.gov/content/pkg/USREPORTS-317/pdf/USREPORTS-317-1.pdf#page=19) | Murphy |
+| `1940-1955/326us501` | [326 U.S. 501, 510](https://www.govinfo.gov/content/pkg/USREPORTS-326/pdf/USREPORTS-326-501.pdf#page=10) | Jackson |
+| `1940-1955/340us162` | [340 U.S. 162, 176](https://www.govinfo.gov/content/pkg/USREPORTS-340/pdf/USREPORTS-340-162.pdf#page=15) | Clark |
+| `1940-1955/346us537` | [346 U.S. 537, 544](https://www.govinfo.gov/content/pkg/USREPORTS-346/pdf/USREPORTS-346-537.pdf#page=8) | Douglas |
+| `1940-1955/347us298` | [347 U.S. 298, 315](https://www.govinfo.gov/content/pkg/USREPORTS-347/pdf/USREPORTS-347-298.pdf#page=18) | Black, Clark |
+| `1940-1955/347us388` | [347 U.S. 388, 389](https://www.govinfo.gov/content/pkg/USREPORTS-347/pdf/USREPORTS-347-388.pdf#page=2) | Clark |
+
+**One additional correction.** In Ex parte Grossman (`1900-1940/267us87`), [267 U.S. 87, 107](https://www.govinfo.gov/content/pkg/USREPORTS-267/pdf/USREPORTS-267-87.pdf#page=21) states “Mr. Chief Justice Taft delivered the opinion of the Court.” SCDB Legacy 07 case 1924-086 identifies Taft as the writer but leaves his vote blank. Add him to the seven recorded majority voters for **8–0**. Keep Stone’s blank vote. He argued as Attorney General on December 1 and took his seat on the day of decision. See [the argument](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1924_journal.pdf#page=94), [the oath](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1924_journal.pdf#page=186) and [the decision](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1924_journal.pdf#page=190) in the 1924 Journal. No express notice of Stone’s absence was found.
+
+**Four vacancies.** All eight seated justices appear in each lineup. [305 U.S. 337](https://www.govinfo.gov/content/pkg/USREPORTS-305/pdf/USREPORTS-305-337.pdf) falls between Cardozo and Frankfurter, [306 U.S. 466](https://www.govinfo.gov/content/pkg/USREPORTS-306/pdf/USREPORTS-306-466.pdf) between Brandeis and Douglas, and 348 U.S. 26 and 61 between Jackson and Harlan. See the Court’s roster above.
+
+**Four unresolved counts.** Keep these separate from confirmed absences.
+
+- [Bailey, 219 U.S. 219](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1910_journal.pdf#page=80) and [Mulford, 307 U.S. 38](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1938_journal.pdf#page=199) were decided on the day Van Devanter and Lamar, and later Douglas, took their seats. The oaths alone do not establish participation.
+- In the [Los Angeles Switching Case, 234 U.S. 294](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1913_journal.pdf#page=113), Lurton is missing from both argument rolls. That does not settle his vote at judgment.
+- [Linehan, 347 U.S. 439](https://www.govinfo.gov/content/pkg/USREPORTS-347/pdf/USREPORTS-347-439.pdf#page=1) identifies Douglas dissenting with Black from summary affirmance without argument. SCDB 1953-066 gives both vote code 6 with blank majority fields. Neither was absent. Leave the 7–0 merits count unchanged pending a decision on how to count procedural dissents.
+
+### 1955 and 1956 lineups without a matching passage
+
+Reviewed all eight leads from the `1955/` group and 42 from `1956/`. The following 41 reports account for 48 named absences.
 
 | Record | Printed opinion and notice page | Justice omitted |
 |---|---|---|
@@ -193,8 +245,8 @@ The other nine records break down as follows.
 
 ### Resume the review
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1959/1` after confirming the same index prefix. The first 616 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `752c40364267f18eee0673262f7c7aaad2382c55a185d6154f1990e69a21fbb2`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1960/1` after confirming the same index prefix. The first 734 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `f560e16564f5657357cbcb6974797c3edab5997a777d4cacf3351c7fd29e7769`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
-The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Three full-opinion decisions changed in those tables. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.
+The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Four full-opinion decisions changed in those tables. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.

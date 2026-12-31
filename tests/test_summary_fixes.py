@@ -129,6 +129,25 @@ class SummaryFixes(unittest.TestCase):
             self.assertEqual(sf.load(f'casex/{bucket(i)}.js')[1][i]['v'], row, i)
             self.assertTrue(f['says'] and '#page=' in f['source'])
 
+    def test_grossman_missing_author_vote(self):
+        from build_case_shards import bucket
+        cid = '1900-1940/267us87'
+        v = vf.read(vf.PATH)[1]
+        idx = {j[0]: k for k, j in enumerate(v['j'])}
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            fix = json.load(src)['cases'][cid]
+        original = [7, 0, [[j, 0] for j in (57, 62, 65, 66, 69, 70, 71)], []]
+        self.assertEqual(fix['source'], 'https://www.govinfo.gov/content/pkg/USREPORTS-267/pdf/USREPORTS-267-87.pdf#page=21')
+        row = vf.corrected(original, fix, idx)
+        self.assertEqual(row, [8, 0, original[2] + [[idx['William Howard Taft'], 1]], [], 1])
+        self.assertEqual(vf.corrected(row, fix, idx), row)
+        self.assertEqual(v['c'][cid], row)
+        self.assertEqual(sf.load(f'casex/{bucket(cid)}.js')[1][cid]['v'], row)
+        with self.assertRaises(ValueError):
+            vf.corrected(original, dict(fix, now='9-0'), idx)
+        with self.assertRaises(ValueError):
+            vf.corrected([1, 1, [], [], 0, [57, idx['William Howard Taft']]], dict(fix, now='2-1'), idx)
+
     def test_collector_and_chase_absence(self):
         # 78 U.S. vii excludes Chase from every judgment reported in this volume.
         v = vf.read(vf.PATH)[1]

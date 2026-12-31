@@ -40,6 +40,13 @@ def corrected(r, fix, idx):
                 to.append([j, k if wrote else 0])
                 n[0 if side == 'majority' else 1] += 1
                 n[1 if side == 'majority' else 0] -= 1
+            elif side == 'majority' and name == fix.get('author') and not any(x[0] == j for x in maj):
+                # Grossman: the database names the writer but leaves his vote blank.
+                # Require an explicit majority entry too, and never infer a side in a tie.
+                if n[0] <= n[1] or (len(r) > 5 and r[5]) or f'{n[0] + 1}-{n[1]}' != fix['now']:
+                    raise ValueError(f'Cannot add {name} to this lineup')
+                maj.append([j, 1])
+                n[0] += 1
     for name in fix.get('absent', []):
         if any(x[0] == idx[name] for x in maj):
             maj = [x for x in maj if x[0] != idx[name]]
