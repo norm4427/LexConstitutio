@@ -151,6 +151,10 @@ def participation_hits(cid, text, votes):
     from case_lookup import sentences
     r = votes['c'].get(cid)
     sides = [[votes['j'][i][0] for i, k in side] for side in r[2:4]] if r else [[], []]
+    # For an equally divided Court, build_votes.py may record participants
+    # without revealing who voted on which side. Keep that distinction.
+    unsided = [votes['j'][i][0] for i in r[5]] if r and len(r) > 5 else []
+    participants = sides[0] + sides[1] + unsided
     for m in re.finditer(r'\btook[\s‐‑-]+no[\s‐‑-]+part\b', text, re.I):
         # Remmer, 350 U.S. 382: "Mr. Chief Justice Warren and Mr. Justice Harlan".
         # Keep titles and initials together, but exclude names from the preceding sentence.
@@ -161,8 +165,8 @@ def participation_hits(cid, text, votes):
         boundary = (sentences(normalized) or [''])[-1]
         before = context.rstrip()[-len(boundary):] if boundary else ''
         letters = re.sub('[^a-z ]', '', fold(before).lower().replace(',', ' '))
-        names = [n for side in sides for n in side if re.search(rf'\b{surname(n)}\b', letters)]
-        yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1],
+        names = [n for n in participants if re.search(rf'\b{surname(n)}\b', letters)]
+        yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1], participants=participants,
                    listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
                    passage=(before + ' ' + text[m.start():m.end() + 110]).strip())
 

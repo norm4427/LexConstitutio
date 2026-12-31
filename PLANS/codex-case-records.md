@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 491 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1957/99`. Of 36 phrase matches, 33 identify 38 judicial absences in the cases under review. Three refer to another person or proceeding. Checking the printed reports for 13 eight-vote cases without a matching passage confirmed another 13 absences. All 51 are reflected in votes.js. These checks concern the named absence only.
+Reviewed the first 616 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1958/94`. Of 36 phrase matches, 33 identify 38 judicial absences in the cases under review. Three refer to another person or proceeding. Of 141 shorter lineups without a body match, 81 have 95 absences confirmed in print, five reflect a vacancy, one (Gayle) remains unresolved and 54 await review. All 133 confirmed absences are reflected in votes.js. These checks concern the named absence only.
 
 ### Absences identified in the cached text
 
@@ -94,13 +94,106 @@ All 13 eight-vote lineups among the 129 records with IDs beginning `1957/` omit 
 | [357 U.S. 545, 547](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357545/usrep357545.pdf#page=3) | Warren |
 | [357 U.S. 568](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-568.pdf#page=1) | Warren |
 
-None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. The first 363 entries include 104 such leads that have not been individually checked under this additional test.
+None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. Of the 104 earlier leads, 50 have now been reviewed below.
 
 Three phrase matches do not describe the justices deciding the case. [298 U.S. 587, 617](https://tile.loc.gov/storage-services/service/ll/usrep/usrep298/usrep298587/usrep298587.pdf#page=31) refers to Brandeis in Adkins. [357 U.S. 93, 101](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-93.pdf#page=9) refers to NLRB Chairman Herzog, and [355 U.S. 155, 158](https://www.govinfo.gov/content/pkg/USREPORTS-355/pdf/USREPORTS-355-155.pdf#page=4) refers to the petitioner.
 
+### Print review of 1958 records
+
+The 125 records with the `1958/` prefix have 101 lineups of nine, 18 of eight, five of seven and one of six. Each date and split matches its citation in SCDB Release 01. The reports identify 31 nonparticipations in the 24 shorter lineups. All 31 justices are already excluded. The four `scdb/1958-` entries appear later in the index.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1958/13` | [358 U.S. 84, 92](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-84.pdf#page=9) | Stewart |
+| `1958/23` | [358 U.S. 103, 116](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-103.pdf#page=14) | Clark |
+| `1958/15` | [358 U.S. 133, 146](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-133.pdf#page=14) | Stewart |
+| `1958/40` | [358 U.S. 224, 227](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-224.pdf#page=4) | Frankfurter, Harlan |
+| `1958/42` | [358 U.S. 228, 236](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-228.pdf#page=9) | Frankfurter |
+| `1958/18` | [358 U.S. 242, 263](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-242.pdf#page=22) | Stewart |
+| `1958/52` | [358 U.S. 272, 273](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-272.pdf#page=2) | Frankfurter, Warren |
+| `1958/185_misc` | [358 U.S. 276, 277](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-276.pdf#page=2) | Frankfurter |
+| `1958/49` | [358 U.S. 283, 297](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-283.pdf#page=15) | Frankfurter, Stewart, Warren |
+| `1958/136` | [358 U.S. 307, 314](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-307.pdf#page=8) | Frankfurter, Warren |
+| `1958/54` | [358 U.S. 334, 353](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-334.pdf#page=20) | Douglas, Frankfurter |
+| `1958/10` | [358 U.S. 522, 530](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-522.pdf#page=9) | Stewart |
+| `1958/9` | [358 U.S. 534, 551](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-534.pdf#page=18) | Stewart |
+| `1958/161` | [359 U.S. 290, 296](https://www.govinfo.gov/content/pkg/USREPORTS-359/pdf/USREPORTS-359-290.pdf#page=7) | Stewart |
+| `1958/58` | [359 U.S. 437, 447](https://www.govinfo.gov/content/pkg/USREPORTS-359/pdf/USREPORTS-359-437.pdf#page=11) | Harlan |
+| `1958/45` | [359 U.S. 500, 511](https://www.govinfo.gov/content/pkg/USREPORTS-359/pdf/USREPORTS-359-500.pdf#page=12) | Frankfurter |
+| `1958/210` | [360 U.S. 19, 24](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-19.pdf#page=6) | Clark, Harlan |
+| `1958/753` | [360 U.S. 240, 245](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-240.pdf#page=6) | Stewart |
+| `1958/699` | [360 U.S. 246](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-246.pdf#page=1) | Stewart |
+| `1958/581` | [360 U.S. 252, 258](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-252.pdf#page=7) | Stewart |
+| `1958/252` | [360 U.S. 334, 342](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-334.pdf#page=9) | Clark |
+| `1958/175` | [360 U.S. 423, 442](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-423.pdf#page=20) | Stewart |
+| `1958/380` | [360 U.S. 446, 469](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-446.pdf#page=24) | Black |
+| `1958/457` | [360 U.S. 672, 681](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-672.pdf#page=10) | Black |
+
+- **Roster change.** The [Court's roster](https://www.supremecourt.gov/about/members_text.aspx) dates Burton's retirement to October 13, 1958 and Stewart's oath to October 14. In [Moore, 358 U.S. 31, 32](https://www.govinfo.gov/content/pkg/USREPORTS-358/pdf/USREPORTS-358-31.pdf#page=2), Burton joined Whittaker's dissent on October 13. The other 124 decisions use the later roster.
+- **Scope of the vote.** The tie in `1958/699` concerns probable jurisdiction. Keep it distinct from the merits in `1959/30`. In Raley the separate disposition as to Stern was equally divided. Stewart was absent throughout. No vote changes based on mixed results.
+- **Author metadata.** The lead-author field in `docs/data/op-who/1950.js` for `1958/397` is blank. [360 U.S. 548](https://www.govinfo.gov/content/pkg/USREPORTS-360/pdf/USREPORTS-360-548.pdf#page=1) names Frankfurter and the vote row already credits him. The separate opinion-author index was not edited.
+
+### Earlier lineups without a matching passage
+
+Reviewed 50 of the 104 earlier leads, covering all eight from the `1955/` group and 42 from `1956/`. The 54 earlier records outside those groups still await print checks. These 41 reports account for 48 named absences.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1955/10_orig` | [350 U.S. 114, 115](https://www.govinfo.gov/content/pkg/USREPORTS-350/pdf/USREPORTS-350-114.pdf#page=2) | Warren |
+| `1955/134` | [351 U.S. 1, 10](https://www.govinfo.gov/content/pkg/USREPORTS-351/pdf/USREPORTS-351-1.pdf#page=10) | Harlan |
+| `1955/227` | [351 U.S. 62, 76](https://www.govinfo.gov/content/pkg/USREPORTS-351/pdf/USREPORTS-351-62.pdf#page=15) | Harlan |
+| `1955/213` | [351 U.S. 91, 100](https://www.govinfo.gov/content/pkg/USREPORTS-351/pdf/USREPORTS-351-91.pdf#page=10) | Harlan |
+| `1955/250` | [351 U.S. 105, 114](https://www.govinfo.gov/content/pkg/USREPORTS-351/pdf/USREPORTS-351-105.pdf#page=10) | Harlan |
+| `1955/5` | [351 U.S. 377, 404](https://www.govinfo.gov/content/pkg/USREPORTS-351/pdf/USREPORTS-351-377.pdf#page=28) | Clark, Harlan |
+| `1956/280` | [353 U.S. 1, 12](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-1.pdf#page=12) | Whittaker |
+| `1956/41` | [353 U.S. 20, 25](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-20.pdf#page=6) | Whittaker |
+| `1956/50` | [353 U.S. 26, 29](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-26.pdf#page=4) | Whittaker |
+| `1956/313` | [353 U.S. 30, 42](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-30.pdf#page=13) | Whittaker |
+| `1956/491` | [353 U.S. 43, 47](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-43.pdf#page=5) | Whittaker |
+| `1956/58` | [353 U.S. 53, 66](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-53.pdf#page=14) | Black, Whittaker |
+| `1956/205` | [353 U.S. 72, 79](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-72.pdf#page=8) | Whittaker |
+| `1956/257` | [353 U.S. 81, 86](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-81.pdf#page=6) | Whittaker |
+| `1956/103` | [353 U.S. 87, 97](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-87.pdf#page=11) | Whittaker |
+| `1956/312` | [353 U.S. 98, 99](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-98.pdf#page=2) | Brennan, Whittaker |
+| `1956/97` | [353 U.S. 112, 120](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-112.pdf#page=9) | Whittaker |
+| `1956/204` | [353 U.S. 138, 147](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-138.pdf#page=10) | Whittaker |
+| `1956/36` | [353 U.S. 151, 175](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-151.pdf#page=25) | Whittaker |
+| `1956/89` | [353 U.S. 180, 190](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-180.pdf#page=11) | Whittaker |
+| `1956/295` | [353 U.S. 194, 202](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-194.pdf#page=9) | Whittaker |
+| `1956/48` | [353 U.S. 210, 221](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-210.pdf#page=12) | Whittaker |
+| `1956/5` | [353 U.S. 252, 274](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-252.pdf#page=23) | Whittaker |
+| `1956/423` | [353 U.S. 364, 367](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-364.pdf#page=4) | Black |
+| `1956/466` | [353 U.S. 368, 372](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-368.pdf#page=5) | Clark |
+| `1956/64` | [353 U.S. 382, 390](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-382.pdf#page=9) | Whittaker |
+| `1956/276` | [353 U.S. 547, 549](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-547.pdf#page=3) | Black |
+| `1956/262` | [353 U.S. 550, 552](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-550.pdf#page=3) | Black |
+| `1956/385` | [353 U.S. 553, 568](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-553.pdf#page=16) | Warren |
+| `1956/3` | [353 U.S. 586, 608](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-586.pdf#page=23) | Clark, Harlan, Whittaker |
+| `1956/23` | [353 U.S. 657, 672](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-657.pdf#page=16) | Whittaker |
+| `1956/445` | [354 U.S. 147, 154](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-147.pdf#page=8) | Whittaker |
+| `1956/893` | [354 U.S. 156, 166](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-156.pdf#page=11) | Warren |
+| `1956/261` | [354 U.S. 178, 216](https://tile.loc.gov/storage-services/service/ll/usrep/usrep354/usrep354178/usrep354178.pdf#page=39) | Burton, Whittaker |
+| `1956/68` | [354 U.S. 278, 283](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-278.pdf#page=6) | Whittaker |
+| `1956/79` | [354 U.S. 284, 295](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-284.pdf#page=12) | Whittaker |
+| `1956/304` | [354 U.S. 351, 360](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-351.pdf#page=10) | Whittaker |
+| `1956/407` | [354 U.S. 363, 389](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-363.pdf#page=27) | Clark |
+| `1956/302` | [354 U.S. 416, 419](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-416.pdf#page=4) | Warren |
+| `1956/11_orig` | [354 U.S. 515, 516](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-515.pdf#page=2) | Clark, Warren |
+| `1956/1103` | [354 U.S. 524, 530](https://www.govinfo.gov/content/pkg/USREPORTS-354/pdf/USREPORTS-354-524.pdf#page=7) | Douglas |
+
+The other nine records break down as follows.
+
+- **Two orders.** The [1955 Court Journal, October 24, Nos. 16 and 25](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1955_journal.pdf#page=60) records Warren's absence from Walton and Clark's from Liquid Carbonic. Both lineups already exclude the named justice.
+- **Two decisions on one page.** [352 U.S. 903](https://www.govinfo.gov/content/pkg/USREPORTS-352/pdf/USREPORTS-352-BackMatter.pdf#page=103) and the [1956 Court Journal, pp. 78–79](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1956_journal.pdf#page=88) distinguish Holophane (No. 2) from Gayle (Nos. 342 and 343). Harlan did not participate in Holophane, which affirmed paragraph XI by an equally divided Court and the rest unanimously. Both cached texts instead contain Gayle's bus-segregation order, including the lower citation 142 F. Supp. 707. The Holophane text needs a separate repair. Both site records carry the same 8–0 lineup. SCDB Release 01 has only Holophane at that citation. The fallback in `scripts/build_votes.py` copies a sole match to another record sharing the page. Neither primary source reports Harlan absent from Gayle. Leave the Gayle count unresolved pending independent participation evidence. Do not transfer Holophane's notice to Gayle.
+- **Five vacancy cases.** In `1956/531_misc`, `1956/71`, `1956/44`, `1956/122` and `1956/125`, the eight voters match the seated Court between Reed's February 25 retirement and Whittaker's March 25 oath. See the [March 4 and 11 orders and opinions](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1956_journal.pdf#page=196) and the Court roster. No additional absence is inferred.
+
+**Date discrepancy.** The site and SCDB date `1956/276` to June 2, 1957. The [printed heading on page 547](https://www.govinfo.gov/content/pkg/USREPORTS-353/pdf/USREPORTS-353-547.pdf#page=1) and the [Court Journal, pp. 311–312](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1956_journal.pdf#page=321) date it June 3. This review leaves that date unchanged.
+
+**Equally divided cases.** The scanner now compares the recorded participant list even when no sides are given. All 185 such rows in votes.js have the expected number of unique participants, including 46 in the R2 index. In [Flores-Villar, 564 U.S. 210](https://www.govinfo.gov/content/pkg/USREPORTS-564/pdf/USREPORTS-564-210.pdf), the scanner reports eight participants, excludes Kagan and leaves both sides undisclosed.
+
 ### Resume the review
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1958/1` after confirming the same index prefix. The first 491 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `54160915ab91eeebfd03a0380a87cbb4dab2d87127db696d2a0be8cebcf4af17`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1959/1` after confirming the same index prefix. The first 616 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `752c40364267f18eee0673262f7c7aaad2382c55a185d6154f1990e69a21fbb2`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 

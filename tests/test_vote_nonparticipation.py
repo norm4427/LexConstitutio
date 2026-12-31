@@ -69,6 +69,26 @@ class Nonparticipation(unittest.TestCase):
                          [BASE + '1991_1.js', BASE + '1991_2.js'])
         self.assertEqual([x.args for x in self.sleep.call_args_list], [(1,), (1,)])
 
+    def test_undisclosed_sides_still_check_participation(self):
+        votes = {'j': [['Clarence Thomas'], ['Sonia Sotomayor'], ['Elena Kagan']],
+                 'c': {IDS[0]: [1, 1, [], [], 0, [0, 1]]}}
+        text = 'Justice Thomas and Justice Kagan took no part in this case.'
+        hit, = vf.participation_hits(IDS[0], text, votes)
+        self.assertEqual(hit['participants'], ['Clarence Thomas', 'Sonia Sotomayor'])
+        self.assertEqual(hit['listed_names'], ['Clarence Thomas'])
+        self.assertEqual((hit['majority'], hit['dissent']), ([], []))
+        self.assertEqual(hit['vote'], [1, 1])
+
+    def test_tie_with_disclosed_sides_and_missing_vote(self):
+        text = 'Justice Thomas took no part.'
+        hit, = vf.participation_hits(IDS[0], text, VOTES)
+        self.assertEqual(hit['participants'], hit['majority'] + hit['dissent'])
+        self.assertEqual(hit['listed_names'], ['Clarence Thomas'])
+        missing, = vf.participation_hits(IDS[1], text, VOTES)
+        self.assertIsNone(missing['vote'])
+        self.assertEqual(missing['participants'], [])
+        self.assertEqual(missing['listed_names'], [])
+
     def test_footnote_context_does_not_leak_across_opinions_or_notes(self):
         # A footnote may describe participation in a different case (298 U.S. 617).
         ops = [{'p': ['Justice Thomas took'], 'fn': [['1', [['no part.']]], ['2', ['Justice Thomas']]]},
