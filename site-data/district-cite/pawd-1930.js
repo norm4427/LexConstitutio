@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["pawd-1930"]={"_g":{"7303919":["1936","In re McIntyre","17 F. Supp. 914",0]},"7303918":{"n":1,"l":[["7303919",1]],"o":[],"on":0}};

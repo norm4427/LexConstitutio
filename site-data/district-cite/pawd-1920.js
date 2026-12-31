@@ -1,0 +1,1 @@
+window.DISTRICT_CITE=window.DISTRICT_CITE||{};window.DISTRICT_CITE["pawd-1920"]={"_g":{"8837110":["1921","United States v. Beiner","275 F. 704",0],"8836265":["1921","Kelly v. Lewellyn","274 F. 112",0]},"8844810":{"n":0,"l":[],"o":["8837110"],"on":1},"8836264":{"n":1,"l":[["8836265",1]],"o":[],"on":0},"6934799":{"n":0,"l":[],"o":["8837110"],"on":1}};
