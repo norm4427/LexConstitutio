@@ -1396,7 +1396,7 @@ def write_file(job):
             same = dict(same, **{h: 'home' for h in homes if len(h) > 9})
         if PENN:                                              # each line of the mailing list may be a paragraph of its own: the town and the prison's name come after
             whole = '\n'.join(p[0] for x in d['ops'] for p in x['p'])
-            same = dict(same, **{whole[s:e]: k for s, e, k in private(whole, (), named) if k in ('home', 'account', 'dob') and e - s > 5 and '\n' not in whole[s:e]})
+            same = dict(same, **{whole[s:e]: k for s, e, k in private(whole, (), named) if (k in ('home', 'account') or k == 'dob' and re.search(r'(?i)birth\W{0,6}(?:A\W{1,3})?$', whole[:s])) and e - s > 5 and '\n' not in whole[s:e]})
         bare = None if cid in NO_SHORT else short_forms(homes)
         for x in d['ops']:
             for ps in [x['p']] + [f[1] for f in x.get('fn') or []]:
