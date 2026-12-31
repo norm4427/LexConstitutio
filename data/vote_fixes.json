@@ -926,6 +926,16 @@
    "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep344/usrep344344/usrep344344.pdf#page=9",
    "now": "6-3"
   },
+  "1789-1850/none": {
+   "case": "United States v. The Amistad",
+   "was": "8-0",
+   "dissent": {
+    "Henry Baldwin": 0
+   },
+   "says": "Mr. Justice Baldwin dissented.",
+   "source": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80",
+   "now": "7-1"
+  },
   "1900-1940/267us87": {
    "case": "Ex parte Grossman",
    "was": "7-0",

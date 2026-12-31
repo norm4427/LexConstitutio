@@ -129,6 +129,24 @@ class SummaryFixes(unittest.TestCase):
             self.assertEqual(sf.load(f'casex/{bucket(i)}.js')[1][i]['v'], row, i)
             self.assertTrue(f['says'] and '#page=' in f['source'])
 
+    def test_amistad_dissent_without_separate_opinion(self):
+        from build_case_shards import bucket
+        cid = '1789-1850/none'
+        self.assertEqual([k for k, c in C.items() if c.get('cit') == '40 U.S. 518'], [cid])
+        v = vf.read(vf.PATH)[1]
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            fix = json.load(src)['cases'][cid]
+        idx = {j[0]: i for i, j in enumerate(v['j'])}
+        row = v['c'][cid]
+        self.assertEqual(row[:2], [7, 1])
+        self.assertEqual(row[3], [[idx['Henry Baldwin'], 0]])
+        self.assertEqual([j for j, flag in row[2] if flag == 1], [idx['Joseph Story']])
+        self.assertEqual(len({j for j, _ in row[2] + row[3]}), 8)
+        self.assertEqual(vf.corrected([8, 0, row[2] + row[3], []], fix, idx), row)
+        self.assertEqual(vf.corrected(row, fix, idx), row)
+        self.assertEqual(sf.load(f'casex/{bucket(cid)}.js')[1][cid]['v'], row)
+        self.assertEqual([r[4] for r in sf.load('caseindex.js')[1]['n'] if r[0] == cid], ['7–1'])
+
     def test_grossman_missing_author_vote(self):
         from build_case_shards import bucket
         cid = '1900-1940/267us87'

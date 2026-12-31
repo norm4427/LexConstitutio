@@ -1,5 +1,6 @@
 """Offline tests for the R2 opinion review. No published data changes."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -187,6 +188,26 @@ class Nonparticipation(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'unexpected opinion'):
                 self.run_scan(2)
             self.assertFalse(self.cache.exists())
+
+    def test_checkpoint_stops_at_first_gap_and_counts_cached_tail_separately(self):
+        self.cache.mkdir(parents=True)
+        (self.cache / '1991_2.js').write_bytes(opinion(IDS[1]))
+        rows, status = self.run_scan(0)
+        self.assertEqual(len(rows), 2)
+        self.assertIn('Contiguous from beginning: 0 scanned, next: 1991/1.', status)
+        self.assertIn('First 0 index IDs SHA-256: ' + hashlib.sha256(b'').hexdigest(), status)
+        self.fetch.assert_not_called()
+        self.fetch.return_value = io.BytesIO(opinion(IDS[0]))
+        _, status = self.run_scan(1)
+        self.assertIn('Contiguous from beginning: 2 scanned, next: end of index.', status)
+        self.assertIn(hashlib.sha256(b'1991/1\n1991/2').hexdigest(), status)
+        self.fetch.assert_called_once()
+
+    def test_checkpoint_after_start_hashes_full_index_prefix(self):
+        _, status = self.run_scan(0, start=IDS[1])
+        self.assertIn('Contiguous from 1991/2: 0 scanned, next: 1991/2.', status)
+        self.assertIn('First 1 index IDs SHA-256: ' + hashlib.sha256(b'1991/1').hexdigest(), status)
+        self.fetch.assert_not_called()
 
     def test_existing_mirror(self):
         mirror = self.cache.parent / 'op_r2'

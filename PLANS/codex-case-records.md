@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 734 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1959/98`. Of 38 phrase matches, 34 identify 39 judicial absences in the cases under review. Four refer to another person or proceeding. Of 153 shorter lineups without a body match, 107 have 125 absences confirmed in print, nine reflect a vacancy, one is corrected below (Grossman), five remain unresolved and 31 await review. All 164 confirmed absences are reflected in votes.js. These checks concern the named absence only.
+Reviewed the first 859 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1960/96`. Of 41 phrase matches, 34 identify 39 judicial absences. Seven refer to another person or proceeding. Of 167 shorter lineups without a body match, 132 have 153 absences confirmed in print, 20 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 194 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -94,7 +94,7 @@ All 13 eight-vote lineups among the 129 records with IDs beginning `1957/` omit 
 | [357 U.S. 545, 547](https://tile.loc.gov/storage-services/service/ll/usrep/usrep357/usrep357545/usrep357545.pdf#page=3) | Warren |
 | [357 U.S. 568](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-568.pdf#page=1) | Warren |
 
-None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. Of the 104 earlier leads, 73 have now been reviewed below.
+None of these 13 notices matched the phrase in the cached text. In Ivanhoe (`1957/122`), for example, the cached text ends at “Reversed.” The notice for Frankfurter follows on page 300 in print. Use `--short-lineups` to flag cases with one to eight recorded votes and no body match. Review these against print before drawing conclusions. An earlier Court could have fewer seats, and a vacancy can also explain a shorter lineup. All 104 earlier leads have been checked below, including those still open.
 
 Three phrase matches before the 1959 batch do not describe the justices deciding the case. [298 U.S. 587, 617](https://tile.loc.gov/storage-services/service/ll/usrep/usrep298/usrep298587/usrep298587.pdf#page=31) refers to Brandeis in Adkins. [357 U.S. 93, 101](https://www.govinfo.gov/content/pkg/USREPORTS-357/pdf/USREPORTS-357-93.pdf#page=9) refers to NLRB Chairman Herzog, and [355 U.S. 155, 158](https://www.govinfo.gov/content/pkg/USREPORTS-355/pdf/USREPORTS-355-155.pdf#page=4) refers to the petitioner.
 
@@ -154,6 +154,62 @@ The 118 records with the `1959/` prefix have 105 lineups of nine, 11 of eight an
 | `1959/30` | [364 U.S. 263](https://www.govinfo.gov/content/pkg/USREPORTS-364/pdf/USREPORTS-364-263.pdf#page=1) | Stewart |
 
 The text of `1959/406_0` contains the notice for the Chief Justice. In [Abel, 362 U.S. 217, 223](https://www.govinfo.gov/content/pkg/USREPORTS-362/pdf/USREPORTS-362-217.pdf#page=7), the phrase describes FBI agents observing a search.
+
+### Print review of 1960 records
+
+All 125 records beginning `1960/` match SCDB Release 01 by citation, decision date and split. Of those, 111 have nine participants, 13 have eight and one has seven. All 15 omissions match the printed reports. The mixed results in Slagle (`1960/105`) include equally divided votes on some counts. The absence of Frankfurter does not settle those splits.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1960/48` | [364 U.S. 642, 653](https://www.govinfo.gov/content/pkg/USREPORTS-364/pdf/USREPORTS-364-642.pdf#page=12) | Stewart |
+| `1960/59` | [365 U.S. 265, 288](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-265.pdf#page=24) | Harlan |
+| `1960/57` | [365 U.S. 290, 291](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-290.pdf#page=2) | Harlan |
+| `1960/155` | [365 U.S. 467, 483](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-467.pdf#page=17) | Stewart |
+| `1960/68` | [365 U.S. 651, 656](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-651.pdf#page=6) | Frankfurter |
+| `1960/64` | [365 U.S. 667, 677](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-667.pdf#page=11) | Frankfurter |
+| `1960/339` | [365 U.S. 695, 703](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-695.pdf#page=9) | Frankfurter |
+| `1960/340` | [365 U.S. 705, 707](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-705.pdf#page=3) | Frankfurter |
+| `1960/105` | [366 U.S. 259, 268](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-259.pdf#page=10) | Frankfurter |
+| `1960/55` | [366 U.S. 316, 335](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-316.pdf#page=20) | Clark, Harlan |
+| `1960/561` | [366 U.S. 418](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-418.pdf#page=1) | Stewart |
+| `1960/56` | [366 U.S. 683, 695](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-683.pdf#page=13) | Clark |
+| `1960/533` | [366 U.S. 696, 711](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-696.pdf#page=16) | Stewart |
+| `1960/306` | [366 U.S. 745, 756](https://www.govinfo.gov/content/pkg/USREPORTS-366/pdf/USREPORTS-366-745.pdf#page=12) | Stewart |
+
+The three phrase matches concern [Wenzell’s role in negotiations, 364 U.S. 520, 540](https://www.govinfo.gov/content/pkg/USREPORTS-364/pdf/USREPORTS-364-520.pdf#page=21), [Mrs. Milanovich’s role in the theft, 365 U.S. 551, 563](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-551.pdf#page=13), and [Commissioners Libby and McCone, 367 U.S. 396, 401](https://www.govinfo.gov/content/pkg/USREPORTS-367/pdf/USREPORTS-367-396.pdf#page=6).
+
+### The remaining 31 early lineups
+
+**The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
+
+**Eleven lineups explained by the reporters.** All 13 named justices are already omitted.
+
+| U.S. Reports | Evidence |
+|---|---|
+| 6 U.S. 170 | [Only Marshall, Cushing, Chase and Washington attended the February 1804 term](https://www.govinfo.gov/content/pkg/USREPORTS-6/pdf/USREPORTS-6.pdf#page=11). Paterson was absent. Moore had resigned and Johnson had yet to take his seat. |
+| 10 U.S. 87 | [Cushing and Chase were ill](https://www.govinfo.gov/content/pkg/USREPORTS-10/pdf/USREPORTS-10.pdf#page=9). |
+| 17 U.S. 316 and 518 | [Todd missed the entire term](https://www.govinfo.gov/content/pkg/USREPORTS-17/pdf/USREPORTS-17-FrontMatter-4.pdf#page=1). |
+| 19 U.S. 204 and 264 | [Washington missed the entire term](https://www.govinfo.gov/content/pkg/USREPORTS-19/pdf/USREPORTS-19-FrontMatter.pdf#page=1). |
+| 21 U.S. 543 | [Todd missed the term and Livingston was absent from February 24](https://www.govinfo.gov/content/pkg/USREPORTS-21/pdf/USREPORTS-21.pdf#page=10). |
+| 27 U.S. 245 | [McLean did not sit that term](https://www.govinfo.gov/content/pkg/USREPORTS-27/pdf/USREPORTS-27.pdf#page=9), despite the March 12 oath on the Court’s roster. |
+| 31 U.S. 515 | [Johnson missed the term](https://www.govinfo.gov/content/pkg/USREPORTS-31/pdf/USREPORTS-31.pdf#page=9). |
+| 32 U.S. 243 | [Baldwin could not attend](https://www.govinfo.gov/content/pkg/USREPORTS-32/pdf/USREPORTS-32.pdf#page=9). |
+| 47 U.S. 507 | [McKinley could not attend](https://www.govinfo.gov/content/pkg/USREPORTS-47/pdf/USREPORTS-47.pdf#page=9). |
+
+The printed delivery dates in [Dartmouth, 17 U.S. 624](https://tile.loc.gov/storage-services/service/ll/usrep/usrep017/usrep017518/usrep017518.pdf#page=107) and [Johnson, 21 U.S. 571](https://tile.loc.gov/storage-services/service/ll/usrep/usrep021/usrep021543/usrep021543.pdf#page=29) are February 2, 1819 and March 10, 1823. The site dates are February 25 and February 28 respectively. Neither discrepancy changes the omissions. Leave the dates for separate review.
+
+**Eleven lineups match the smaller Court or a vacancy.** Compared the individual voters with the Court’s roster on the decision date.
+
+- In 2 U.S. 419, 3 U.S. 199 and 123 U.S. 623, the gaps were between Johnson and Paterson, Rutledge and Ellsworth, and Woods and Lamar respectively.
+- The seven members in 11 U.S. 164, 25 U.S. 213 and 36 U.S. 102, 257 and 420 match the [1807 statute, §5](https://www.govinfo.gov/content/pkg/STATUTE-2/pdf/STATUTE-2-Pg420.pdf#page=2) before the [March 1837 expansion](https://www.govinfo.gov/content/pkg/STATUTE-5/pdf/STATUTE-5-Pg176.pdf). In [Ogden, 25 U.S. 369](https://tile.loc.gov/storage-services/service/ll/usrep/usrep025/usrep025213/usrep025213.pdf#page=157), the votes on the constitutional question and the final judgment differ. Leave the split alone.
+- The eight members in 73 U.S. 50 and 74 U.S. 506 and 700 match the Court under the [1866 vacancy provision](https://www.govinfo.gov/content/pkg/STATUTE-14/pdf/STATUTE-14-Pg209.pdf). The [1869 Act, §6](https://www.govinfo.gov/content/pkg/STATUTE-16/pdf/STATUTE-16-Pg45.pdf) took effect in December. In [Texas v. White, 74 U.S. 741](https://tile.loc.gov/storage-services/service/ll/usrep/usrep074/usrep074700/usrep074700.pdf#page=42), Swayne and Miller agreed on the merits but disputed jurisdiction. No change to their votes.
+
+**Eight records remain open.** Two additional exclusions are confirmed within these records.
+
+- [Hylton, 3 U.S. 183–184](https://tile.loc.gov/storage-services/service/ll/usrep/usrep003/usrep003171/usrep003171.pdf#page=13) confirms Cushing declined to opine. Wilson supported the tax but questioned the need to join the decision. Ellsworth took his seat on the decision date. Leave the numerical question open.
+- In [Gibbons, 22 U.S. 3](https://tile.loc.gov/storage-services/service/ll/usrep/usrep022/usrep022001/usrep022001.pdf#page=3), argument preceded February 10, so the [reporter’s memorandum](https://www.govinfo.gov/content/pkg/USREPORTS-22/pdf/USREPORTS-22.pdf#page=7) excludes Thompson. [Osborn, 22 U.S. 804](https://tile.loc.gov/storage-services/service/ll/usrep/usrep022/usrep022738/usrep022738.pdf#page=67) was reargued in March. Todd’s absence still needs confirmation in both.
+- [Calder, 3 U.S. 386](https://www.govinfo.gov/content/pkg/USREPORTS-3/pdf/USREPORTS-3-386.pdf#page=1) records the Chief Justice’s absence at argument. [Luther, 48 U.S. 1](https://www.govinfo.gov/content/pkg/USREPORTS-48/pdf/USREPORTS-48-1.pdf#page=1) records Catron, Daniel and McKinley absent at argument. Neither notice establishes the full lineup at judgment.
+- Participation remains unverified for Cushing and Moore in Marbury (5 U.S. 137), Marshall in Martin (14 U.S. 304) and McKinley in Cooley (53 U.S. 299). A roster alone cannot settle those votes.
 
 ### Historical lineups
 
@@ -245,8 +301,8 @@ The other nine records break down as follows.
 
 ### Resume the review
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1960/1` after confirming the same index prefix. The first 734 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `f560e16564f5657357cbcb6974797c3edab5997a777d4cacf3351c7fd29e7769`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1961/101` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 859 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `fcc4127cab87336500346abe54648e231529f504d51b08433f2a2bdea43476e4`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
-The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Four full-opinion decisions changed in those tables. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.
+The Statistics files used the Supreme Court Database [2026 Release 01](https://scdb.la.psu.edu/data/2026-release-01/) and [Legacy 07](https://scdb.la.psu.edu/data/scdb-legacy-07/) justice-centered citation files. Five full-opinion decisions changed in those tables. The two 1991 orders are outside that cohort. Only the affected doctrine rows on the Rehnquist profile were refreshed, preserving its existing quotations. The remaining print uncertainties and the broader scan keep this a draft.

@@ -11,6 +11,8 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
         Check each lead against the U.S. Reports before editing. Without --fetch this makes no requests.
+        Standard error gives the first missing ID and a checksum of the index up to that point.
+        With --start, verify the earlier prefix separately. A cache hit after a gap does not advance the checkpoint.
 """
 import glob, json, os, re, sys, unicodedata
 from contextlib import contextmanager
@@ -207,6 +209,7 @@ def scan_r2(limit, start=None, short_lineups=False):
 def scan_batch(limit, start, short_lineups):
     """Read the R2 portion of the site index. Only fetch missing texts when explicitly requested."""
     import case_lookup
+    import hashlib
     import time
     import urllib.request
     import urllib.error
@@ -219,14 +222,14 @@ def scan_batch(limit, start, short_lineups):
     index = case_lookup.load('op-index.js')
     votes = case_lookup.load('votes.js')
     ids = index['r2']
-    if start:
-        ids = ids[ids.index(start):]
+    offset = ids.index(start) if start else 0
     base = index['base']
     if base != 'https://opinions.lexconstitutio.com/scotus/op/':
         raise ValueError('unexpected R2 origin, check op-index.js before fetching')
     opener = urllib.request.build_opener(NoRedirect)
     fetched = scanned = hits = leads = 0
-    for cid in ids:
+    next_index = offset
+    for pos, cid in enumerate(ids[offset:], offset):
         if not re.fullmatch(r'[\w-]+/[\w-]+', cid):
             raise ValueError(f'unexpected case ID: {cid}')
         name = cid.replace('/', '_') + '.js'
@@ -259,6 +262,8 @@ def scan_batch(limit, start, short_lineups):
         except (OSError, ValueError, LookupError, TypeError, IncompleteRead) as exc:
             sys.exit(f'{cid}: stopped after {scanned} opinions: {exc}')
         scanned += 1
+        if pos == next_index:
+            next_index += 1
         body_hit = False
         for part, label, text in sections:
             for hit in participation_hits(cid, text, votes):
@@ -275,7 +280,12 @@ def scan_batch(limit, start, short_lineups):
             if row and 0 < sum(row[:2]) < 9:
                 print(json.dumps(dict(id=cid, vote=row[:2], review='short lineup without body match')), flush=True)
                 leads += 1
-    print(f'R2: {scanned}/{len(ids)} scanned, {fetched} fetched, {hits} passages for review', file=sys.stderr)
+    print(f'R2: {scanned}/{len(ids) - offset} scanned, {fetched} fetched, {hits} passages for review', file=sys.stderr)
+    # Hash the ordered index, not the set of cached files. This can be checked on a fresh checkout.
+    digest = hashlib.sha256('\n'.join(ids[:next_index]).encode('utf-8')).hexdigest()
+    resume = ids[next_index] if next_index < len(ids) else 'end of index'
+    print(f'Contiguous from {start or "beginning"}: {next_index - offset} scanned, next: {resume}. '
+          f'First {next_index} index IDs SHA-256: {digest}', file=sys.stderr)
     if short_lineups:
         print(f'Short lineups without a body match for print review: {leads}', file=sys.stderr)
 
