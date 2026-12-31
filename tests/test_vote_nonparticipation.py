@@ -34,6 +34,7 @@ class Nonparticipation(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.cache = Path(tmp.name) / 'data/raw/op_lookup'
         files = {'op-index.js': {'r2': IDS, 'ids': ['1991/3'], 'base': BASE}, 'votes.js': VOTES}
+        self.files = files
 
         def patched(p):
             self.addCleanup(p.stop)
@@ -124,6 +125,54 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertTrue(all('passage' in row for row in rows))
         self.assertIn('for print review: 0', status)
+
+    def test_roster_uses_decision_date_for_vacancy_and_later_appointment(self):
+        self.files['justices.js'] = {'justices': [
+            {'id': 'old', 'roles': [{'start': 'March 25, 1957', 'end': 'March 31, 1962'}]},
+            {'id': 'continuing', 'roles': [{'start': 'October 14, 1958'}]},
+            {'id': 'new', 'roles': [{'start': 'April 16, 1962'}]}]}
+        self.files['scotus.js'] = {'cases': [{'id': IDS[0], 'dec': '1962-04-09'},
+                                            {'id': IDS[1], 'dec': '1962-04-16'}]}
+        self.files['votes.js'] = {'j': [['Example', 'continuing']],
+                                  'c': {cid: [1, 0, [[0, 1]], []] for cid in IDS}}
+        self.cache.mkdir(parents=True)
+        (self.cache / '1991_1.js').write_text('window.OPINIONS["1991/1"]={"ops":[{"p":["Affirmed."]}]}')
+        (self.cache / '1991_2.js').write_bytes(opinion(IDS[1]))
+        rows, _ = self.run_scan(0, short_lineups=True, roster=True)
+        self.assertEqual(rows[0]['roster'], {'date': '1962-04-09', 'serving': 1, 'unlisted': [], 'outside_tenure': []})
+        self.assertEqual([r['roster']['unlisted'] for r in rows[1:]], [['new'], ['new']])
+        for row in rows:
+            row.pop('roster')
+        self.assertEqual(rows, self.run_scan(0, short_lineups=True)[0])
+        self.fetch.assert_not_called()
+
+    def test_roster_flags_outside_tenure_even_in_a_full_lineup(self):
+        self.files['justices.js'] = {'justices': [
+            {'id': str(i), 'roles': [{'start': 'October 1, 1992' if i == 8 else 'October 1, 1990'}]}
+            for i in range(9)]}
+        self.files['scotus.js'] = {'cases': [{'id': IDS[0], 'dec': '1991-11-01'}]}
+        self.files['votes.js'] = {'j': [[str(i), str(i)] for i in range(9)],
+                                  'c': {IDS[0]: [9, 0, [[i, 0] for i in range(9)], []]}}
+        self.cache.mkdir(parents=True)
+        (self.cache / '1991_1.js').write_text('window.OPINIONS["1991/1"]={"ops":[{"p":["Affirmed."]}]}')
+        self.assertEqual(self.run_scan(0, short_lineups=True)[0], [])
+        rows, _ = self.run_scan(0, short_lineups=True, roster=True)
+        lead, = rows
+        self.assertEqual(lead['review'], 'voter outside recorded tenure')
+        self.assertEqual(lead['roster']['outside_tenure'], ['8'])
+
+    def test_roster_tie_uses_ids_and_respects_separate_periods_of_service(self):
+        ranges = vf.tenure_ranges([
+            {'id': 'a', 'roles': [{'start': 'May 1, 1900', 'end': 'June 1, 1901'}, {'start': 'June 1, 1905'}]},
+            {'id': 'b', 'roles': [{'start': 'June 1, 1901'}]}])
+        judges = [['A', 'a'], ['B', 'b'], ['A', 'a']]
+        tie = [1, 1, [], [], 0, [1, 2]]
+        self.assertEqual(vf.roster_context('1901-06-01', tie, judges, ranges)['outside_tenure'], [])
+        self.assertEqual(vf.roster_context('1903-06-01', tie, judges, ranges)['outside_tenure'], ['a'])
+        self.assertEqual(vf.roster_context('1905-06-01', tie, judges, ranges)['unlisted'], [])
+        self.assertIsNone(vf.roster_context(None, tie, judges, ranges))
+        self.assertIsNone(vf.roster_context('1903-06-01', None, judges, ranges))
+        self.assertIsNone(vf.roster_context('1903-06-01', [0, 0, [], []], judges, ranges))
 
     def test_joint_absence_and_unnamed_chief(self):
         votes = {'j': [['Earl Warren'], ['John Marshall Harlan II'], ['Hugo Black']],

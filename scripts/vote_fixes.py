@@ -6,10 +6,13 @@ wrote separately, else 0}, judgment?: [those of them who agreed with the result 
 build_votes.py runs this at its end. After it: build_stats.py, build_analytics.py, build_page_picks.py (justice pages), build_justice_profiles.py, flashcard_fixes.py.
     python scripts/vote_fixes.py            apply
     python scripts/vote_fixes.py --scan DIR list contradictions between votes.js and the opinion files in DIR (docs/data/op, data/raw/op_lookup)
-    python scripts/vote_fixes.py --nonparticipation [--fetch 100] [--short-lineups] > review.jsonl
+    python scripts/vote_fixes.py --nonparticipation [--fetch 100] [--short-lineups] [--roster] > review.jsonl
         Compare cached R2 opinions with votes.js. Repeat to add another batch and regenerate the full report.
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
+        --roster adds the decision date and differences from the justices serving that day to each lead.
+        Flag listed voters outside their service dates even in a full lineup. A delayed opinion or a bad
+        decision date can explain a mismatch. Never infer a vote from a tenure date.
         Check each lead against the U.S. Reports before editing. Without --fetch this makes no requests.
         Standard error gives the first missing ID and a checksum of the index up to that point.
         With --start, verify the earlier prefix separately. A cache hit after a gap does not advance the checkpoint.
@@ -198,15 +201,40 @@ def downloader_lock(cache):
         yield
 
 
-def scan_r2(limit, start=None, short_lineups=False):
+def tenure_ranges(justices):
+    """Use all roles, including a return to the Court after a gap. Dates in justices.js are in English."""
+    from datetime import date
+    months = 'January February March April May June July August September October November December'.split()
+
+    def iso(value):
+        month, day, year = value.replace(',', '').split()
+        return date(int(year), months.index(month) + 1, int(day)).isoformat()
+
+    return [(j['id'], iso(r['start']), iso(r['end']) if r.get('end') else '9999-12-31')
+            for j in justices for r in j['roles']]
+
+
+def roster_context(decision, row, justices, ranges):
+    """A list of differences for print review. A missing vote record is not an empty lineup."""
+    if not decision or not row or not sum(row[:2]):
+        return None
+    serving = {jid for jid, start, end in ranges if start <= decision <= end}
+    listed = {justices[i][1] for side in row[2:4] for i, flag in side}
+    if len(row) > 5:
+        listed.update(justices[i][1] for i in row[5])
+    return dict(date=decision, serving=len(serving), unlisted=sorted(serving - listed),
+                outside_tenure=sorted(listed - serving))
+
+
+def scan_r2(limit, start=None, short_lineups=False, roster=False):
     import case_lookup
     if limit:
         with downloader_lock(Path(case_lookup.KEEP)):
-            return scan_batch(limit, start, short_lineups)
-    return scan_batch(0, start, short_lineups)
+            return scan_batch(limit, start, short_lineups, roster)
+    return scan_batch(0, start, short_lineups, roster)
 
 
-def scan_batch(limit, start, short_lineups):
+def scan_batch(limit, start, short_lineups, roster=False):
     """Read the R2 portion of the site index. Only fetch missing texts when explicitly requested."""
     import case_lookup
     import hashlib
@@ -221,6 +249,15 @@ def scan_batch(limit, start, short_lineups):
 
     index = case_lookup.load('op-index.js')
     votes = case_lookup.load('votes.js')
+    if roster:
+        dates = {c['id']: c.get('dec') for c in case_lookup.load('scotus.js')['cases']}
+        ranges = tenure_ranges(case_lookup.load('justices.js')['justices'])
+
+    def emit(lead, context):
+        if roster:
+            lead['roster'] = context
+        print(json.dumps(lead), flush=True)
+
     ids = index['r2']
     offset = ids.index(start) if start else 0
     base = index['base']
@@ -264,6 +301,8 @@ def scan_batch(limit, start, short_lineups):
         scanned += 1
         if pos == next_index:
             next_index += 1
+        row = votes['c'].get(cid)
+        context = roster_context(dates.get(cid), row, votes['j'], ranges) if roster else None
         body_hit = False
         for part, label, text in sections:
             for hit in participation_hits(cid, text, votes):
@@ -272,14 +311,14 @@ def scan_batch(limit, start, short_lineups):
                     hit['footnote'] = label
                 else:
                     body_hit = True
-                print(json.dumps(hit), flush=True)
+                emit(hit, context)
                 hits += 1
         # Some transcripts stop at the judgment before the printed notice, e.g. 357 U.S. 300.
-        if short_lineups and not body_hit:
-            row = votes['c'].get(cid)
-            if row and 0 < sum(row[:2]) < 9:
-                print(json.dumps(dict(id=cid, vote=row[:2], review='short lineup without body match')), flush=True)
-                leads += 1
+        if short_lineups and not body_hit and row and 0 < sum(row[:2]) < 9:
+            emit(dict(id=cid, vote=row[:2], review='short lineup without body match'), context)
+            leads += 1
+        elif not body_hit and context and context['outside_tenure']:
+            emit(dict(id=cid, vote=row[:2], review='voter outside recorded tenure'), context)
     print(f'R2: {scanned}/{len(ids) - offset} scanned, {fetched} fetched, {hits} passages for review', file=sys.stderr)
     # Hash the ordered index, not the set of cached files. This can be checked on a fresh checkout.
     digest = hashlib.sha256('\n'.join(ids[:next_index]).encode('utf-8')).hexdigest()
@@ -297,10 +336,11 @@ def participation_cli():
     parser.add_argument('--fetch', type=int, default=0, help='maximum new opinions, one request per second')
     parser.add_argument('--start', help='start at this case ID, inclusive')
     parser.add_argument('--short-lineups', action='store_true', help='also report 1–8 votes without a body match')
+    parser.add_argument('--roster', action='store_true', help='compare reported lineups with service dates in justices.js')
     args = parser.parse_args()
     if args.fetch < 0:
         parser.error('--fetch must be nonnegative')
-    scan_r2(args.fetch, args.start, args.short_lineups)
+    scan_r2(args.fetch, args.start, args.short_lineups, args.roster)
 
 
 if __name__ == '__main__':

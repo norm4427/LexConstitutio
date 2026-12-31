@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 859 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1960/96`. Of 41 phrase matches, 34 identify 39 judicial absences. Seven refer to another person or proceeding. Of 167 shorter lineups without a body match, 132 have 153 absences confirmed in print, 20 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 194 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
+Reviewed the first 967 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1961/8_orig`. Of 42 phrase matches, 35 identify 40 judicial absences. Seven refer to another person or proceeding. Of 232 shorter lineups without a body match, 195 have 258 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 13 remain open. Two more absences are confirmed within the open cases. All 300 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -178,6 +178,81 @@ All 125 records beginning `1960/` match SCDB Release 01 by citation, decision da
 
 The three phrase matches concern [Wenzell’s role in negotiations, 364 U.S. 520, 540](https://www.govinfo.gov/content/pkg/USREPORTS-364/pdf/USREPORTS-364-520.pdf#page=21), [Mrs. Milanovich’s role in the theft, 365 U.S. 551, 563](https://www.govinfo.gov/content/pkg/USREPORTS-365/pdf/USREPORTS-365-551.pdf#page=13), and [Commissioners Libby and McCone, 367 U.S. 396, 401](https://www.govinfo.gov/content/pkg/USREPORTS-367/pdf/USREPORTS-367-396.pdf#page=6).
 
+### Print review of 1961 records
+
+All 108 records beginning `1961/` match SCDB Release 01 by citation, date and split. The 864 individual voters, sides and opinion flags match as well. Seven cases were decided in the following term. The decision date determines the roster. There are 42 lineups of nine, 26 of eight, 38 of seven and two of six.
+
+- The [Court’s roster](https://www.supremecourt.gov/about/members_text.aspx) dates Whittaker’s retirement to March 31, 1962 and White’s oath to April 16. The eight voters on [April 2, 369 U.S. 355](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-355.pdf#page=1) and [April 9, 369 U.S. 404](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-404.pdf#page=1) account for every seat then filled.
+- The other 64 shorter lineups account for all 106 instances of nonparticipation identified in print. In Russell, 369 U.S. 772, the notice about Brennan applies only to the companion Whitman (No. 10). Keep Brennan in Russell (No. 8). In 370 U.S. 618 the scan confirms White’s exclusion despite a transcription of “part” as “patt” in the searchable text.
+- The site and SCDB date Turner (`1961/84`) to March 16. Both [369 U.S. 350](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-350.pdf#page=1) and the [Court Journal, p. 219](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1961_journal.pdf#page=229) give March 26, 1962. Whittaker’s absence is explicit under either date. Leave the date for separate review.
+
+| Record | Printed opinion and notice page | Justice omitted |
+|---|---|---|
+| `1961/30` | [368 U.S. 25, 26](https://www.govinfo.gov/content/pkg/USREPORTS-368/pdf/USREPORTS-368-25.pdf#page=2) | Whittaker |
+| `1961/66` | [368 U.S. 403, 414](https://www.govinfo.gov/content/pkg/USREPORTS-368/pdf/USREPORTS-368-403.pdf#page=12) | Stewart |
+| `1961/21` | [369 U.S. 121, 133](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-121.pdf#page=13) | Whittaker |
+| `1961/61` | [369 U.S. 134, 136](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-134.pdf#page=3) | Whittaker |
+| `1961/64` | [369 U.S. 141, 143](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-141.pdf#page=3) | Whittaker |
+| `1961/234` | [369 U.S. 147, 148](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-147.pdf#page=2) | Whittaker |
+| `1961/14` | [369 U.S. 153, 174](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-153.pdf#page=22) | Whittaker |
+| `1961/84` | [369 U.S. 350, 354](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-350.pdf#page=5) | Whittaker |
+| `1961/157` | [369 U.S. 438, 454](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-438.pdf#page=17) | Frankfurter, White |
+| `1961/101` | [369 U.S. 463, 467](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-463.pdf#page=5) | Frankfurter, White |
+| `1961/244` | [369 U.S. 469, 480](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-469.pdf#page=12) | Frankfurter, White |
+| `1961/187` | [369 U.S. 482, 490](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-482.pdf#page=9) | Frankfurter, White |
+| `1961/384` | [369 U.S. 499, 505](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-499.pdf#page=7) | Frankfurter, White |
+| `1961/158` | [369 U.S. 506, 517](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-506.pdf#page=12) | Frankfurter, White |
+| `1961/323` | [369 U.S. 527, 534](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-527.pdf#page=8) | Frankfurter, White |
+| `1961/40` | [369 U.S. 541, 558](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-541.pdf#page=18) | Frankfurter, White |
+| `1961/78` | [369 U.S. 590, 598](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-590.pdf#page=9) | Frankfurter, White |
+| `1961/46` | [369 U.S. 599, 622](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-599.pdf#page=24) | Black, Frankfurter, White |
+| `1961/113` | [369 U.S. 643, 648](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-643.pdf#page=6) | Frankfurter, White |
+| `1961/286` | [369 U.S. 654, 655](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-654.pdf#page=2) | Frankfurter |
+| `1961/214` | [369 U.S. 659](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-659.pdf#page=1) | Frankfurter |
+| `1961/205` | [369 U.S. 663, 671](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-663.pdf#page=9) | Frankfurter, White |
+| `1961/224` | [369 U.S. 672, 688](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-672.pdf#page=17) | Frankfurter, White |
+| `1961/312` | [369 U.S. 689, 693](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-689.pdf#page=5) | Frankfurter, White |
+| `1961/358` | [369 U.S. 698, 703](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-698.pdf#page=6) | Frankfurter, White |
+| `1961/159` | [369 U.S. 705, 720](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-705.pdf#page=16) | Frankfurter, White |
+| `1961/222` | [369 U.S. 736, 748](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-736.pdf#page=13) | Frankfurter, White |
+| `1961/8` | [369 U.S. 749, 772](https://www.govinfo.gov/content/pkg/USREPORTS-369/pdf/USREPORTS-369-749.pdf#page=24) | Frankfurter, White |
+| `1961/493` | [370 U.S. 1, 8](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-1.pdf#page=8) | Frankfurter |
+| `1961/464` | [370 U.S. 9, 18](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-9.pdf#page=10) | Frankfurter, White |
+| `1961/241` | [370 U.S. 19, 30](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-19.pdf#page=12) | Frankfurter, White |
+| `1961/283` | [370 U.S. 31, 38](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-31.pdf#page=8) | Frankfurter, White |
+| `1961/648` | [370 U.S. 41, 42](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-41.pdf#page=2) | Frankfurter |
+| `1961/475` | [370 U.S. 49, 55](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-49.pdf#page=7) | Frankfurter, White |
+| `1961/190` | [370 U.S. 65, 75](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-65.pdf#page=11) | Frankfurter, White |
+| `1961/79` | [370 U.S. 76, 100](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-76.pdf#page=25) | Frankfurter, White |
+| `1961/532` | [370 U.S. 114, 132](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-114.pdf#page=19) | Frankfurter |
+| `1961/236` | [370 U.S. 139, 147](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-139.pdf#page=9) | Frankfurter, White |
+| `1961/773` | [370 U.S. 154, 156](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-154.pdf#page=3) | Frankfurter |
+| `1961/604` | [370 U.S. 159, 162](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-159.pdf#page=4) | Frankfurter, Warren |
+| `1961/480` | [370 U.S. 165, 171](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-165.pdf#page=7) | Frankfurter |
+| `1961/166` | [370 U.S. 173, 185](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-173.pdf#page=13) | Frankfurter |
+| `1961/836` | [370 U.S. 190, 191](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-190.pdf#page=2) | Frankfurter |
+| `1961/434` | [370 U.S. 195, 215](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-195.pdf#page=21) | Frankfurter |
+| `1961/498` | [370 U.S. 230, 236](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-230.pdf#page=7) | Frankfurter, White |
+| `1961/430` | [370 U.S. 238, 249](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-238.pdf#page=12) | Frankfurter |
+| `1961/598` | [370 U.S. 254, 267](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-254.pdf#page=14) | Frankfurter |
+| `1961/396` | [370 U.S. 269, 270](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-269.pdf#page=2) | Frankfurter, White |
+| `1961/436` | [370 U.S. 288](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-288.pdf#page=1) | Frankfurter, White |
+| `1961/369` | [370 U.S. 375, 395](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-375.pdf#page=21) | Frankfurter, White |
+| `1961/488` | [370 U.S. 405, 416](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-405.pdf#page=12) | Frankfurter |
+| `1961/468` | [370 U.S. 421, 436](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-421.pdf#page=16) | Frankfurter, White |
+| `1961/144` | [370 U.S. 451, 458](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-451.pdf#page=8) | Frankfurter, White |
+| `1961/439` | [370 U.S. 460, 472](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-460.pdf#page=13) | Frankfurter |
+| `1961/123` | [370 U.S. 478, 495](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-478.pdf#page=18) | Frankfurter, White |
+| `1961/242` | [370 U.S. 530, 585](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-530.pdf#page=56) | Frankfurter, White |
+| `1961/400` | [370 U.S. 607, 618](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-607.pdf#page=12) | Frankfurter, White |
+| `1961/422` | [370 U.S. 626, 636](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-626.pdf#page=11) | Frankfurter, White |
+| `1961/478` | [370 U.S. 650, 659](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-650.pdf#page=10) | Frankfurter, White |
+| `1961/304` | [370 U.S. 690, 710](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-690.pdf#page=21) | Frankfurter |
+| `1961/13` | [370 U.S. 711](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-711.pdf#page=1) | Frankfurter, White |
+| `1961/138` | [370 U.S. 713, 716](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-713.pdf#page=4) | Frankfurter, Harlan, White |
+| `1961/454` | [370 U.S. 717, 718](https://www.govinfo.gov/content/pkg/USREPORTS-370/pdf/USREPORTS-370-717.pdf#page=2) | Frankfurter, White |
+| `1961/8_orig` | [373 U.S. 546, 602](https://tile.loc.gov/storage-services/service/ll/usrep/usrep373/usrep373546/usrep373546.pdf#page=57) | Warren |
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -301,7 +376,11 @@ The other nine records break down as follows.
 
 ### Resume the review
 
-Run `python scripts/vote_fixes.py --nonparticipation` for cached evidence. With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1961/101` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 859 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `fcc4127cab87336500346abe54648e231529f504d51b08433f2a2bdea43476e4`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` for cached evidence. The roster check compares justice IDs with service dates on the recorded decision day. It includes voters whose sides were undisclosed, handles separate periods of service and counts a justice only once on a change of role. A null roster means the comparison lacks a decision date or vote record.
+
+A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. These are leads for later print review as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
+
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1962/104` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 967 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `501ec617c19a6529ebc54c951a1bb0831d1e48d3e7ac91ff606e5d43a145096f`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
