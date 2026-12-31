@@ -146,6 +146,35 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(rows, self.run_scan(0, short_lineups=True)[0])
         self.fetch.assert_not_called()
 
+    def test_roster_reports_unrecorded_orders_without_inferring_absences(self):
+        self.files['justices.js'] = {'justices': []}
+        self.files['scotus.js'] = {'cases': [{'id': IDS[0], 'dec': '1991-10-07'}]}
+        self.files['votes.js'] = {'j': [], 'c': {IDS[1]: [0, 0, [], []]}}
+        self.cache.mkdir(parents=True)
+        for cid in IDS:
+            raw = f'window.OPINIONS["{cid}"]={{"ops":[{{"p":["Motion granted."]}}]}}'
+            (self.cache / (cid.replace('/', '_') + '.js')).write_text(raw)
+        self.assertEqual(self.run_scan(0, short_lineups=True)[0], [])
+        rows, status = self.run_scan(0, roster=True, short_lineups=True)
+        self.assertEqual(rows, [dict(id=cid, vote=None, review='no recorded votes', date=date, roster=None)
+                                for cid, date in zip(IDS, ['1991-10-07', None])])
+        self.assertIn('Opinions without recorded votes: 2', status)
+        self.assertIn('for print review: 0', status)
+        self.fetch.assert_not_called()
+
+    def test_missing_vote_does_not_suppress_passages_or_repeat_gap(self):
+        self.files['justices.js'] = {'justices': []}
+        self.files['scotus.js'] = {'cases': []}
+        self.cache.mkdir(parents=True)
+        (self.cache / '1991_2.js').write_bytes(opinion(IDS[1]))
+        rows, status = self.run_scan(0, start=IDS[1], roster=True)
+        gap, first, second = rows
+        self.assertEqual(gap['review'], 'no recorded votes')
+        self.assertEqual([first['part'], second['part']], [0, 1])
+        self.assertTrue(all(r['vote'] is None and r['roster'] is None for r in rows))
+        self.assertIn('Opinions without recorded votes: 1', status)
+        self.fetch.assert_not_called()
+
     def test_roster_flags_outside_tenure_even_in_a_full_lineup(self):
         self.files['justices.js'] = {'justices': [
             {'id': str(i), 'roles': [{'start': 'October 1, 1992' if i == 8 else 'October 1, 1990'}]}

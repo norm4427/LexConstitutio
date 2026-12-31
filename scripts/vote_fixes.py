@@ -12,6 +12,7 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
         --roster adds the decision date and differences from the justices serving that day to each lead.
+        Report cases with no recorded votes separately, even when the opinion has no matching passage.
         Flag listed voters outside their service dates even in a full lineup. A delayed opinion or a bad
         decision date can explain a mismatch. Never infer a vote from a tenure date.
         Check each lead against the U.S. Reports before editing. Without --fetch this makes no requests.
@@ -296,7 +297,7 @@ def scan_batch(limit, start, short_lineups, roster=False):
     if base != 'https://opinions.lexconstitutio.com/scotus/op/':
         raise ValueError('unexpected R2 origin, check op-index.js before fetching')
     opener = urllib.request.build_opener(NoRedirect)
-    fetched = scanned = hits = leads = 0
+    fetched = scanned = hits = leads = missing = 0
     next_index = offset
     for pos, cid in enumerate(ids[offset:], offset):
         if not re.fullmatch(r'[\w-]+/[\w-]+', cid):
@@ -335,6 +336,11 @@ def scan_batch(limit, start, short_lineups, roster=False):
             next_index += 1
         row = votes['c'].get(cid)
         context = roster_context(dates.get(cid), row, votes['j'], ranges) if roster else None
+        # Orders such as Nebraska v. Iowa (379 U.S. 996) may give no division.
+        # Keep the gap distinct from a short lineup or an absence, once per case.
+        if roster and (not row or not sum(row[:2])):
+            emit(dict(id=cid, vote=None, review='no recorded votes', date=dates.get(cid)), None)
+            missing += 1
         body_hit = False
         for part, label, text in sections:
             for hit in participation_hits(cid, text, votes):
@@ -359,6 +365,8 @@ def scan_batch(limit, start, short_lineups, roster=False):
           f'First {next_index} index IDs SHA-256: {digest}', file=sys.stderr)
     if short_lineups:
         print(f'Short lineups without a body match for print review: {leads}', file=sys.stderr)
+    if roster:
+        print(f'Opinions without recorded votes: {missing}', file=sys.stderr)
 
 
 def participation_cli():
@@ -368,7 +376,7 @@ def participation_cli():
     parser.add_argument('--fetch', type=int, default=0, help='maximum new opinions, one request per second')
     parser.add_argument('--start', help='start at this case ID, inclusive')
     parser.add_argument('--short-lineups', action='store_true', help='also report 1–8 votes without a body match')
-    parser.add_argument('--roster', action='store_true', help='compare reported lineups with service dates in justices.js')
+    parser.add_argument('--roster', action='store_true', help='compare lineups with service dates and flag missing votes')
     args = parser.parse_args()
     if args.fetch < 0:
         parser.error('--fetch must be nonnegative')
