@@ -14,6 +14,8 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
         --roster adds the decision date and differences from the justices serving that day to each lead.
+        On short lineups without a body notice, separate_opinions flags unlisted justices named in
+        separate opinion headings. Check the scope in print. A procedural dissent is not an absence.
         On a title and surname match, notice_ids lists unique matches to serving justices, even without
         a vote record. These names can concern a companion or an earlier decision. Check the printed notice.
         Report cases with no recorded votes separately, even when the opinion has no matching passage.
@@ -318,6 +320,29 @@ def notice_surnames(decision, surnames, ranges):
     return {name: next(iter(ids)) for name, ids in matches.items() if len(ids) == 1}
 
 
+SEPARATE_HEADING = re.compile(
+    r"(?P<signers>(?:Mr\. )?(?:Chief )?Justice [\w’'-]+"
+    r"(?:,? with whom .+? (?:concur|concurs|join|joins))?),? (?:dissenting|concurring)\b", re.I)
+
+
+def unlisted_headings(sections, notice_names, unlisted):
+    """Surface counterevidence to a possible absence without assigning votes."""
+    from case_lookup import sentences
+    found = []
+    for part, label, text in sections:
+        if not part or label is not None or not text:
+            continue
+        heading = sentences(text[:350])[0]
+        match = SEPARATE_HEADING.match(heading)
+        if not match:
+            continue
+        names = re.findall(r"\bjustice\s+([\w’'-]+)", match['signers'], re.I)
+        ids = {notice_names.get(surname(name)) for name in names}.intersection(unlisted)
+        if ids:
+            found.append(dict(part=part, heading=heading, unlisted=sorted(ids)))
+    return found
+
+
 def scan_r2(limit, start=None, short_lineups=False, roster=False):
     import case_lookup
     if limit:
@@ -415,7 +440,12 @@ def scan_batch(limit, start, short_lineups, roster=False):
                 hits += 1
         # Some transcripts stop at the judgment before the printed notice, e.g. 357 U.S. 300.
         if short_lineups and not body_hit and row and 0 < sum(row[:2]) < 9:
-            emit(dict(id=cid, vote=row[:2], review='short lineup without body match'), context)
+            lead = dict(id=cid, vote=row[:2], review='short lineup without body match')
+            if context and context['unlisted']:
+                headings = unlisted_headings(sections, notice_names, context['unlisted'])
+                if headings:
+                    lead['separate_opinions'] = headings
+            emit(lead, context)
             leads += 1
         elif not body_hit and context and context['outside_tenure']:
             emit(dict(id=cid, vote=row[:2], review='voter outside recorded tenure'), context)

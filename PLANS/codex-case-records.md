@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,963 of 27,971 R2 entries in op-index.js order at 5f1e1be6 through `1969/944`. Of 83 phrase matches, 70 identify 76 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 541 shorter lineups without a body match, 394 have 494 absences confirmed in print, 129 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 572 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
+Reviewed the first 2,087 of 27,971 R2 entries in op-index.js order at 4a53b458 through `1970/99`. Of 96 phrase matches, 83 identify 92 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 544 shorter lineups without a body match, 396 have 496 absences confirmed in print, 129 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 17 remain open. Two more absences are confirmed within the open cases. These 590 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -683,6 +683,34 @@ The [Arkansas v. Tennessee heading](https://www.govinfo.gov/content/pkg/USREPORT
 
 **Additional wording.** Kordel uses “did not take part” for Black in print. The cached opinion omits the notice. In `1969/72`, the text reads “Blacicmun” and the print identifies Blackmun. The 15 cached passages in 13 cases account for 16 absences. Print confirms another 15 in the other 15 short lineups with missing justices. The scanner also checks that wording in Hurtado and looks for “did not participate” and “did not sit in this case” with a judicial subject. The earlier evidence for Field in Hurtado, Catron in Groves and Warren in Arizona and Walton is listed below. These four absences moved from the short-lineup count to the passage count. They count once each.
 
+### The 1970 group, `1970/1059` through `1970/99`
+
+All 124 citations identify distinct site records and SCDB cases. The 1,094 recorded participants include 16 without side assignments in the two 4–4 decisions, Atlantic City Electric and Decker. The only difference in sides or writing flags is the existing correction in United States v. White (`1970/13`). Brennan concurred in the result at [401 U.S. 745, 755](https://tile.loc.gov/storage-services/service/ll/usrep/usrep401/usrep401745/usrep401745.pdf#page=11). Keep 6–3. The heading of Lines v. Frederick (`1970/412`, [400 U.S. 18](https://www.govinfo.gov/content/pkg/USREPORTS-400/pdf/USREPORTS-400-18.pdf#page=1)) gives November 9, 1970, as on the site. SCDB gives November 12. No vote or date changes.
+
+**Eighteen absences in 15 decisions.** Thirteen cached notices account for 16 absences. The cached Johnson and Clay texts omit the notices for Burger and Marshall respectively. The notices for Nos. 78, 61, 81, 154 and 464 also cover Nos. 106, 59, 82, 226 and 469 respectively. None of those companions has a separate 1970 key. In Williams, Harlan dissented in No. 81 but concurred in the judgment in No. 82. Do not transfer the split between dockets.
+
+| Site key | Printed notice | Took no part |
+| --- | --- | --- |
+| `1970/25` | [400 U.S. 48, 58](https://www.govinfo.gov/content/pkg/USREPORTS-400/pdf/USREPORTS-400-48.pdf#page=11) | Harlan, Marshall, White |
+| `1970/78` | [400 U.S. 73](https://www.govinfo.gov/content/pkg/USREPORTS-400/pdf/USREPORTS-400-73.pdf#page=1) | Douglas |
+| `1970/113` | [400 U.S. 348, 349](https://www.govinfo.gov/content/pkg/USREPORTS-400/pdf/USREPORTS-400-348.pdf#page=2) | Douglas |
+| `1970/434` | [401 U.S. 576, 586](https://tile.loc.gov/storage-services/service/ll/usrep/usrep401/usrep401576/usrep401576.pdf#page=11) | Stewart (decision only) |
+| `1970/61` | [401 U.S. 617, 639](https://tile.loc.gov/storage-services/service/ll/usrep/usrep401/usrep401617/usrep401617.pdf#page=23) | Burger |
+| `1970/81` | [401 U.S. 646, 660](https://tile.loc.gov/storage-services/service/ll/usrep/usrep401/usrep401646/usrep401646.pdf#page=15) | Douglas |
+| `1970/5342` | [401 U.S. 808, 814](https://tile.loc.gov/storage-services/service/ll/usrep/usrep401/usrep401808/usrep401808.pdf#page=7) | White (decision only) |
+| `1970/5247` | [401 U.S. 846](https://www.govinfo.gov/content/pkg/USREPORTS-401/pdf/USREPORTS-401-846.pdf#page=1) | Burger |
+| `1970/154` | [402 U.S. 137, 143](https://www.govinfo.gov/content/pkg/USREPORTS-402/pdf/USREPORTS-402-137.pdf#page=7) | Douglas |
+| `1970/464` | [402 U.S. 515, 529](https://www.govinfo.gov/content/pkg/USREPORTS-402/pdf/USREPORTS-402-515.pdf#page=15) | Blackmun (decision only) |
+| `1970/759` | [402 U.S. 673, 683](https://www.govinfo.gov/content/pkg/USREPORTS-402/pdf/USREPORTS-402-673.pdf#page=11) | Black, Blackmun |
+| `1970/31_orig` | [403 U.S. 9, 13](https://www.govinfo.gov/content/pkg/USREPORTS-403/pdf/USREPORTS-403-9.pdf#page=5) | Marshall |
+| `1970/66` | [403 U.S. 29, 57](https://tile.loc.gov/storage-services/service/ll/usrep/usrep403/usrep403029/usrep403029.pdf#page=29) | Douglas |
+| `1970/1267` | [403 U.S. 384, 387](https://www.govinfo.gov/content/pkg/USREPORTS-403/pdf/USREPORTS-403-384.pdf#page=4) | Marshall (decision only) |
+| `1970/783` | [403 U.S. 698, 705](https://www.govinfo.gov/content/pkg/USREPORTS-403/pdf/USREPORTS-403-698.pdf#page=8) | Marshall |
+
+**A dissent from dismissal.** In Triangle Improvement Council (`1970/712`, [402 U.S. 497, 502](https://www.govinfo.gov/content/pkg/USREPORTS-402/pdf/USREPORTS-402-497.pdf#page=6)), Harlan concurred in dismissing the writ as improvidently granted. The cached dissent names only Douglas in its heading. Page 502 also names Black, Brennan and Marshall as joining. SCDB 1970-102 assigns all four vote code 6 with no majority field. Keep the recorded 5–0 split open for the same procedural question as Linehan and Drews. None of the four was absent.
+
+With `--short-lineups --roster`, the scanner now lists unrecorded justices named in separate opinion headings. Check these leads in print before classifying an absence. The cached Drews heading names only Warren. The print also names Douglas.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -810,7 +838,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1970/1059` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,963 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `0ed793af29ae61fe2f0423baa822d2add2dda25f9cccadd6b20e12daec1fecfb`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1971/17_orig` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 2,087 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `7c810e0ac1dcf3be0ae96aefceaaa3e9fa36e1168bd06da656e169bc9d008f20`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 

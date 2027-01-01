@@ -126,6 +126,49 @@ class Nonparticipation(unittest.TestCase):
         self.assertTrue(all('passage' in row for row in rows))
         self.assertIn('for print review: 0', status)
 
+    def test_unlisted_signers_of_dismissal_dissent_are_review_leads(self):
+        # Triangle Improvement Council, 402 U.S. 497, 502. SCDB records
+        # five votes on the order and no side for the four dissenters.
+        cid = '1970/712'
+        names = 'Burger Harlan Stewart White Blackmun Douglas Black Brennan Marshall'.split()
+        self.files['op-index.js']['r2'] = [cid]
+        self.files['scotus.js'] = {'cases': [{'id': cid, 'dec': '1971-05-17'}]}
+        self.files['justices.js'] = {'justices': [
+            {'id': n.lower(), 'last': n, 'roles': [{'start': 'June 9, 1970'}]} for n in names]}
+        self.files['votes.js'] = {'j': [[n, n.lower()] for n in names],
+                                  'c': {cid: [5, 0, [[i, 2 if i == 1 else 0] for i in range(5)], []]}}
+        heading = ('Mr. Justice Douglas, with whom Mr. Justice Black, Mr. Justice Brennan, '
+                   'and Mr. Justice Marshall concur, dissenting.')
+        raw = {'ops': [{'p': ['Per Curiam. The writ is dismissed.']},
+                       {'p': ['Mr. Justice Harlan, concurring.']},
+                       {'p': [heading, 'This case involves two projects.']}]}
+        self.cache.mkdir(parents=True)
+        (self.cache / '1970_712.js').write_text('window.OPINIONS["1970/712"]=' + json.dumps(raw))
+        (lead,), status = self.run_scan(0, roster=True, short_lineups=True)
+        self.assertEqual(lead['vote'], [5, 0])
+        self.assertEqual(lead['roster']['unlisted'], ['black', 'brennan', 'douglas', 'marshall'])
+        self.assertEqual(lead['separate_opinions'], [
+            dict(part=2, heading=heading, unlisted=lead['roster']['unlisted'])])
+        self.assertIn('0 passages for review', status)
+        self.assertNotIn('separate_opinions', self.run_scan(0, short_lineups=True)[0][0])
+        # The cached text omits the three joiners named on the printed page.
+        raw['ops'][2]['p'][0] = 'Mr. Justice Douglas dissenting.'
+        (self.cache / '1970_712.js').write_text('window.OPINIONS["1970/712"]=' + json.dumps(raw))
+        (short,), _ = self.run_scan(0, roster=True, short_lineups=True)
+        self.assertEqual(short['separate_opinions'], [
+            dict(part=2, heading='Mr. Justice Douglas dissenting.', unlisted=['douglas'])])
+        self.assertEqual(short['roster'], lead['roster'])
+        self.fetch.assert_not_called()
+
+    def test_heading_check_ignores_footnotes_quotations_and_ambiguous_names(self):
+        heading = 'Mr. Justice Black, dissenting.'
+        sections = [(0, None, heading), (1, '1', heading), (1, None, 'As quoted: ' + heading),
+                    (2, None, 'Mr. Justice Black wrote earlier. Justice White, dissenting.'),
+                    (3, None, 'Mr. Justice Smith, dissenting.'),
+                    (4, None, 'Mr. Justice Black wrote a dissenting opinion in the earlier case.'),
+                    (5, None, 'Justice Black, quoting Justice White’s dissenting opinion, explained.')]
+        self.assertEqual(vf.unlisted_headings(sections, {'black': 'b'}, ['b', 'smith']), [])
+
     def test_roster_uses_decision_date_for_vacancy_and_later_appointment(self):
         self.files['justices.js'] = {'justices': [
             {'id': 'old', 'roles': [{'start': 'March 25, 1957', 'end': 'March 31, 1962'}]},
