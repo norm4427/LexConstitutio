@@ -305,6 +305,22 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(june['roster']['unlisted'], [])
         self.fetch.assert_not_called()
 
+    def test_seven_votes_across_the_two_january_1972_appointments(self):
+        # Chevron Oil and Groppi have the same seven voters. In Kastigar
+        # Powell wrote for the Court while Brennan and Rehnquist sat out.
+        data = Path(__file__).resolve().parents[1] / 'docs/data'
+        votes = vf.read(data / 'votes.js')[1]
+        ranges = vf.tenure_ranges(vf.read(data / 'justices.js')[1]['justices'])
+        for cid, day, missing in [
+                ('1971/70-11', '1971-12-06', []),
+                ('1971/70-112', '1972-01-13', ['lewis-f-powell-jr', 'william-rehnquist']),
+                ('1971/70-117', '1972-05-22', ['william-j-brennan-jr', 'william-rehnquist'])]:
+            with self.subTest(cid=cid):
+                row = votes['c'][cid]
+                self.assertEqual(sum(row[:2]), 7)
+                self.assertEqual(vf.roster_context(day, row, votes['j'], ranges),
+                                 dict(date=day, serving=7 + len(missing), unlisted=missing, outside_tenure=[]))
+
     def test_june_23_decisions_preceded_burger_oath(self):
         # Shipley and Von Cleef were decided before the change of Chief Justice.
         day = '1969-06-23'
