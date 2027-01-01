@@ -259,11 +259,23 @@ def tenure_ranges(justices):
             for j in justices for r in j['roles']]
 
 
+def decision_roster(decision, ranges):
+    """Justices serving when the Court disposed of the day's cases."""
+    if not decision:
+        return set()
+    serving = {jid for jid, start, end in ranges if start <= decision <= end}
+    # 395 U.S. xv: Warren finished the term's dispositions before Burger
+    # took the oath. Both service records include the transition date.
+    if decision == '1969-06-23':
+        serving.discard('warren-e-burger')
+    return serving
+
+
 def roster_context(decision, row, justices, ranges):
     """A list of differences for print review. A missing vote record is not an empty lineup."""
     if not decision or not row or not sum(row[:2]):
         return None
-    serving = {jid for jid, start, end in ranges if start <= decision <= end}
+    serving = decision_roster(decision, ranges)
     listed = {justices[i][1] for side in row[2:4] for i, flag in side}
     if len(row) > 5:
         listed.update(justices[i][1] for i in row[5])
@@ -274,10 +286,9 @@ def roster_context(decision, row, justices, ranges):
 def notice_surnames(decision, surnames, ranges):
     """Exclude ambiguous surnames and count a change of role only once."""
     matches = {}
-    if decision:
-        for jid, start, end in ranges:
-            if start <= decision <= end and surnames[jid]:
-                matches.setdefault(surnames[jid], set()).add(jid)
+    for jid in decision_roster(decision, ranges):
+        if surnames[jid]:
+            matches.setdefault(surnames[jid], set()).add(jid)
     return {name: next(iter(ids)) for name, ids in matches.items() if len(ids) == 1}
 
 

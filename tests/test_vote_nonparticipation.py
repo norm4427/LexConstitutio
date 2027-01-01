@@ -262,6 +262,24 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(june['roster']['unlisted'], [])
         self.fetch.assert_not_called()
 
+    def test_june_23_decisions_preceded_burger_oath(self):
+        # Shipley and Von Cleef were decided before the change of Chief Justice.
+        day = '1969-06-23'
+        ranges = [('earl-warren', '1953-10-05', day), ('warren-e-burger', day, '1986-09-26')]
+        judges = [['Earl Warren', 'earl-warren'], ['Warren Burger', 'warren-e-burger']]
+        for name in 'Black Douglas Harlan Brennan Stewart White Marshall'.split():
+            ranges.append((name, '1967-10-02', '1970-01-01'))
+            judges.append([name, name])
+        row = [6, 2, [[i, 0] for i in (0, 3, 4, 5, 6, 8)], [[2, 0], [7, 0]]]
+        self.assertEqual(vf.roster_context(day, row, judges, ranges),
+                         dict(date=day, serving=8, unlisted=[], outside_tenure=[]))
+        surnames = {jid: vf.surname(name) for name, jid in judges}
+        self.assertNotIn('burger', vf.notice_surnames(day, surnames, ranges))
+        self.assertIn('warren', vf.notice_surnames(day, surnames, ranges))
+        later = vf.roster_context('1969-06-24', row, judges, ranges)
+        self.assertEqual(later['unlisted'], ['warren-e-burger'])
+        self.assertEqual(later['outside_tenure'], ['earl-warren'])
+
     def test_roster_tie_uses_ids_and_respects_separate_periods_of_service(self):
         ranges = vf.tenure_ranges([
             {'id': 'a', 'roles': [{'start': 'May 1, 1900', 'end': 'June 1, 1901'}, {'start': 'June 1, 1905'}]},
