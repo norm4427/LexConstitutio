@@ -25,6 +25,7 @@ import glob
 import json
 import os
 import re
+import sys
 import warnings
 from pathlib import Path
 from typing import Any
@@ -114,8 +115,10 @@ PRIOR_PLAN_EXCLUDED = {
 
 def _strip_js_assignment(raw: str) -> Any:
     """Parse the JSON payload from a ``window.X = ...;`` or ``window.X["k"] = [...];`` JS file."""
-    m = list(re.finditer(r'(?:\]|\w)\s*=\s*(?=[\[{])', raw))[-1]
-    return json.loads(raw[m.end():].strip().rstrip(';'))
+    matches = list(re.finditer(r'(?:\]|\w)\s*=\s*(?=[\[{])', raw))
+    if not matches:
+        raise ValueError('No JSON object/array assignment found in JS payload')
+    return json.loads(raw[matches[-1].end():].strip().rstrip(';'))
 
 
 def _merge_bycase_rows(existing_rows: list[list[Any]], new_rows: list[list[Any]]) -> list[list[Any]]:
@@ -230,25 +233,58 @@ def load_reg_treatment(rt_path: Path = REG_TREATMENT_PATH) -> list[dict[str, Any
         return json.load(f)
 
 
-def load_ccit_flags(flags_path: Path = CCIT_FLAGS_PATH) -> dict[str, list[str]]:
-    """Load ``docs/data/ccit-flags.js`` into ``{'r': [...], 'rp': [...], 'o': [...], 'y': [...]}``."""
-    if not flags_path.exists():
-        return {k: [] for k in CCIT_FLAG_KEYS}
-    with flags_path.open(encoding='utf-8') as f:
-        data = _strip_js_assignment(f.read())
-    return {k: [str(x) for x in data.get(k, [])] for k in CCIT_FLAG_KEYS}
+def validate_ccit_flags(ccit_flags: Any, source: str = 'ccit-flags') -> dict[str, list[str]]:
+    """Validate ``ccit-flags`` mapping shape, required keys (r/rp/o/y), and string ID lists."""
+    if not isinstance(ccit_flags, dict):
+        raise ValueError(
+            f'{source}: expected mapping with keys {list(CCIT_FLAG_KEYS)}, got {type(ccit_flags).__name__}'
+        )
+    missing = [k for k in CCIT_FLAG_KEYS if k not in ccit_flags]
+    if missing:
+        raise ValueError(f"{source}: missing required ccit-flags key(s): {', '.join(missing)}")
+
+    ordered_keys = list(CCIT_FLAG_KEYS) + sorted(k for k in ccit_flags if k not in CCIT_FLAG_KEYS)
+    normalized: dict[str, list[str]] = {}
+    for flag_key in ordered_keys:
+        items = ccit_flags[flag_key]
+        if not isinstance(items, list):
+            raise ValueError(
+                f'{source}: ccit-flags key {flag_key!r} must be a list of case IDs, got {type(items).__name__}'
+            )
+        cleaned: list[str] = []
+        for idx, item in enumerate(items):
+            if not isinstance(item, str) or not item.strip() or item != item.strip():
+                raise ValueError(
+                    f'{source}: ccit-flags key {flag_key!r} entry at index {idx} must be a non-empty case ID string, got {item!r}'
+                )
+            cleaned.append(item)
+        normalized[flag_key] = cleaned
+    return normalized
 
 
-def index_ccit_flags(ccit_flags: dict[str, list[str]] | None) -> dict[str, Any]:
-    """Index ``ccit-flags.js`` arrays by ID, deduplicating flags and recording within/cross-array duplicates."""
-    raw = ccit_flags or {}
+def load_ccit_flags(flags_path: Path | None = None) -> dict[str, list[str]]:
+    """Load and validate ``docs/data/ccit-flags.js`` into ``{'r': [...], 'rp': [...], 'o': [...], 'y': [...]}``."""
+    path = CCIT_FLAGS_PATH if flags_path is None else Path(flags_path)
+    if not path.is_file():
+        raise FileNotFoundError(f'Missing ccit-flags file: {path}')
+    raw = path.read_text(encoding='utf-8')
+    try:
+        data = _strip_js_assignment(raw)
+    except ValueError as exc:
+        raise ValueError(f'Malformed ccit-flags payload in {path}: {exc}') from exc
+    return validate_ccit_flags(data, source=str(path))
+
+
+def index_ccit_flags(ccit_flags: dict[str, list[str]]) -> dict[str, Any]:
+    """Index validated ``ccit-flags.js`` arrays by ID, deduplicating flags and recording duplicates."""
+    raw = validate_ccit_flags(ccit_flags, source='ccit_flags')
     ordered_keys = list(CCIT_FLAG_KEYS) + sorted(k for k in raw if k not in CCIT_FLAG_KEYS)
     array_counts: dict[str, int] = {}
     id_to_flags: dict[str, list[str]] = collections.defaultdict(list)
     within_array_duplicates: list[dict[str, Any]] = []
 
     for flag_key in ordered_keys:
-        items = [str(x) for x in (raw.get(flag_key) or [])]
+        items = raw[flag_key]
         array_counts[flag_key] = len(items)
         counts_here = collections.Counter(items)
         for cid, cnt in sorted(counts_here.items()):
@@ -639,7 +675,17 @@ def reconcile_cadc_bycase(
     """Reconcile all ``cadc/*`` keys in ``bycase`` and produce diagnostics and ranked candidates."""
     prior_plan_notes = PRIOR_PLAN_EXCLUDED if prior_plan_notes is None else prior_plan_notes
     bycase_duplicates = list(bycase_duplicates or [])
-    ccit_index = index_ccit_flags(ccit_flags)
+    ccit_flags_available = ccit_flags is not None
+    if ccit_flags is not None:
+        ccit_index = index_ccit_flags(ccit_flags)
+    else:
+        ccit_index = {
+            'id_to_flags': {},
+            'array_counts': {k: 0 for k in CCIT_FLAG_KEYS},
+            'distinct_ids': 0,
+            'within_array_duplicates': [],
+            'cross_array_duplicates': [],
+        }
     ccit_id_to_flags = ccit_index['id_to_flags']
     ccit_ordered_keys = list(CCIT_FLAG_KEYS) + sorted(
         k for k in ccit_index['array_counts'] if k not in CCIT_FLAG_KEYS
@@ -890,13 +936,16 @@ def reconcile_cadc_bycase(
                 })
 
     candidates.sort(key=lambda c: (-c['score'], -c['uncovered_parts'][0]['mentions'], c['date'], c['canonical_id']))
-    clean_rule_candidates = [
-        c for c in candidates
-        if c['posture'] == 'likely_rule_challenge'
-        and not c['sc_review_present']
-        and not c['ccit_flag_present']
-        and not c['prior_plan_note']
-    ]
+    if ccit_flags_available:
+        clean_rule_candidates = [
+            c for c in candidates
+            if c['posture'] == 'likely_rule_challenge'
+            and not c['sc_review_present']
+            and not c['ccit_flag_present']
+            and not c['prior_plan_note']
+        ]
+    else:
+        clean_rule_candidates = []
     ccit_flagged_rule_candidates = [
         c for c in candidates
         if c['posture'] == 'likely_rule_challenge'
@@ -941,6 +990,8 @@ def reconcile_cadc_bycase(
             'partially_covered_cases': len(partially_covered_cases),
             'uncovered_cases_total': len(candidates),
             'posture_breakdown': dict(posture_counts),
+            'ccit_flags_available': ccit_flags_available,
+            'unflagged_ranking_withheld': not ccit_flags_available,
             'clean_rule_challenge_candidates': len(clean_rule_candidates),
             'ccit_flagged_rule_no_rv_no_prior': len(ccit_flagged_rule_candidates),
             'later_history_flagged_rule_no_prior': len(later_history_flagged_rule_candidates),
@@ -966,6 +1017,8 @@ def reconcile_cadc_bycase(
             'pairs_absent_from_bycase': rt_pairs_absent_from_bycase,
         },
         'ccit_flags_summary': {
+            'available': ccit_flags_available,
+            'unflagged_ranking_withheld': not ccit_flags_available,
             'array_counts': ccit_index['array_counts'],
             'distinct_ids': ccit_index['distinct_ids'],
             'within_array_duplicates': ccit_index['within_array_duplicates'],
@@ -999,14 +1052,14 @@ def reconcile_cadc_bycase(
     }
 
 
-def run_audit(limit: int = 20) -> dict[str, Any]:
+def run_audit(limit: int = 20, ccit_flags_path: Path | None = None) -> dict[str, Any]:
     """Run the full offline audit against the local repository files."""
     bycase, bycase_duplicates = load_bycase_shards_with_report()
     by_id = load_circuit_indexes()
     moved_map = load_circuit_moved()
     ddc_ids = load_ddc_ids()
     rt_rows = load_reg_treatment()
-    ccit_flags = load_ccit_flags()
+    ccit_flags = load_ccit_flags(CCIT_FLAGS_PATH if ccit_flags_path is None else ccit_flags_path)
     active_parts, reserved_parts, _ = load_cfr_outlines()
     auth_parts = load_cfr_auth()
     report = reconcile_cadc_bycase(
@@ -1027,6 +1080,7 @@ def run_audit(limit: int = 20) -> dict[str, Any]:
 
 def format_report(report: dict[str, Any], limit: int = 20) -> str:
     c = report['counts']
+    ccit_available = c.get('ccit_flags_available', True) and not c.get('unflagged_ranking_withheld', False)
     ccit_arr = c['ccit_flags_array_counts']
     ccit_arr_s = ', '.join(f'{k}={ccit_arr.get(k, 0)}' for k in CCIT_FLAG_KEYS)
     lines = [
@@ -1039,25 +1093,36 @@ def format_report(report: dict[str, Any], limit: int = 20) -> str:
         f"  Case/part pairs: {c['total_canonical_case_part_pairs']} total | {c['covered_pairs_excluded']} covered excluded | {c['uncovered_pairs']} uncovered",
         f"  Coverage split: {c['fully_covered_cases']} fully covered cases | {c['partially_covered_cases']} partially covered cases | {c['uncovered_cases_total']} cases with uncovered parts",
         f"  Postures (uncovered cases): {c['posture_breakdown']}",
-        f"  ccit-flags.js index: {c['ccit_flags_distinct_ids']} distinct IDs ({ccit_arr_s}; within-dup={c['ccit_flags_within_array_duplicates']}, cross-dup={c['ccit_flags_cross_array_duplicates']}); {c['ccit_flagged_uncovered']} uncovered cadc cases flagged (moved-alias hits: {c['ccit_flagged_via_moved_alias']})",
-        f"  Unflagged likely_rule_challenge candidates (no SC rv, no ccit-flags, no prior PLANS exclusion): {c['clean_rule_challenge_candidates']}",
-        f"  Later-history flagged likely_rule_challenge (excl. prior PLANS): {c['ccit_flagged_rule_no_rv_no_prior']} ccit-flags only | {c['later_history_flagged_rule_no_prior']} total with rv or ccit-flags",
-        f"  CFR diagnostics (uncovered pairs): {c['cfr_diagnostics']}",
-        '',
-        f'Top {min(limit, len(report["ranked_rule_candidates"]))} unflagged ranked candidates for primary-source reading (no outcome inferred):',
     ]
-    for idx, cand in enumerate(report['ranked_rule_candidates'][:limit], 1):
-        top = cand['uncovered_parts'][0]
-        secs = ', '.join(top['sections'][:4]) + (' ...' if len(top['sections']) > 4 else '')
-        cov_note = ''
-        if cand['partially_covered']:
-            cov_s = ', '.join(f"{p['title']}/{p['part']}" for p in cand['covered_parts'])
-            cov_note = f' [PARTIAL: {cov_s} already covered]'
-        lines.append(
-            f"{idx:2d}. {cand['canonical_key']} | {cand['date']} | {cand['cite'] or '(slip/unreported)'} | "
-            f"{cand['name']} | {top['title']} CFR {top['part']} ({top['mentions']}m; secs: {secs}){cov_note}"
-        )
-        lines.append(f"    Reasons to check: {'; '.join(cand['reasons'])}")
+    if ccit_available:
+        lines.extend([
+            f"  ccit-flags.js index: {c['ccit_flags_distinct_ids']} distinct IDs ({ccit_arr_s}; within-dup={c['ccit_flags_within_array_duplicates']}, cross-dup={c['ccit_flags_cross_array_duplicates']}); {c['ccit_flagged_uncovered']} uncovered cadc cases flagged (moved-alias hits: {c['ccit_flagged_via_moved_alias']})",
+            f"  Unflagged likely_rule_challenge candidates (no SC rv, no ccit-flags, no prior PLANS exclusion): {c['clean_rule_challenge_candidates']}",
+            f"  Later-history flagged likely_rule_challenge (excl. prior PLANS): {c['ccit_flagged_rule_no_rv_no_prior']} ccit-flags only | {c['later_history_flagged_rule_no_prior']} total with rv or ccit-flags",
+            f"  CFR diagnostics (uncovered pairs): {c['cfr_diagnostics']}",
+            '',
+            f'Top {min(limit, len(report["ranked_rule_candidates"]))} unflagged ranked candidates for primary-source reading (no outcome inferred):',
+        ])
+        for idx, cand in enumerate(report['ranked_rule_candidates'][:limit], 1):
+            top = cand['uncovered_parts'][0]
+            secs = ', '.join(top['sections'][:4]) + (' ...' if len(top['sections']) > 4 else '')
+            cov_note = ''
+            if cand['partially_covered']:
+                cov_s = ', '.join(f"{p['title']}/{p['part']}" for p in cand['covered_parts'])
+                cov_note = f' [PARTIAL: {cov_s} already covered]'
+            lines.append(
+                f"{idx:2d}. {cand['canonical_key']} | {cand['date']} | {cand['cite'] or '(slip/unreported)'} | "
+                f"{cand['name']} | {top['title']} CFR {top['part']} ({top['mentions']}m; secs: {secs}){cov_note}"
+            )
+            lines.append(f"    Reasons to check: {'; '.join(cand['reasons'])}")
+    else:
+        lines.extend([
+            '  ccit-flags.js history: UNAVAILABLE (unflagged ranking withheld)',
+            f"  Later-history flagged likely_rule_challenge (excl. prior PLANS): {c['later_history_flagged_rule_no_prior']} total with rv",
+            f"  CFR diagnostics (uncovered pairs): {c['cfr_diagnostics']}",
+            '',
+            'Unflagged ranked candidates withheld: ccit-flags.js later-history data unavailable.',
+        ])
 
     ccit_flagged = report.get('ccit_flagged_rule_candidates', [])
     if ccit_flagged:
@@ -1081,12 +1146,17 @@ def format_report(report: dict[str, Any], limit: int = 20) -> str:
     return '\n'.join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description='Offline D.C. Circuit (cadc) regulation review reconciliation')
     ap.add_argument('--limit', type=int, default=20, help='Number of top candidates to print (default: 20)')
     ap.add_argument('--json', action='store_true', help='Print machine-readable JSON summary')
-    args = ap.parse_args()
-    report = run_audit(limit=args.limit)
+    ap.add_argument('--ccit-flags', type=Path, default=None, help='Path to ccit-flags.js (default: docs/data/ccit-flags.js)')
+    args = ap.parse_args(argv)
+    try:
+        report = run_audit(limit=args.limit, ccit_flags_path=args.ccit_flags)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f'Error: {exc}', file=sys.stderr)
+        return 1
     if args.json:
         print(json.dumps(report, indent=2, default=sorted))
     else:

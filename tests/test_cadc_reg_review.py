@@ -1,12 +1,15 @@
 """Offline tests for D.C. Circuit (cadc) regulation review reconciliation (Item 45)."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -308,6 +311,7 @@ class TestReconcileSynthetic(unittest.TestCase):
             reserved_parts={},
             auth_parts=auth,
             prior_plan_notes={},
+            ccit_flags={k: [] for k in R.CCIT_FLAG_KEYS},
         )
         c = rep['counts']
         self.assertEqual(c['cadc_bycase_keys'], 15)
@@ -490,11 +494,139 @@ class TestCcitFlagsReconciliation(unittest.TestCase):
         self.assertIn('via moved alias: 7015', text)
         self.assertIn('via moved alias: 7016', text)
 
+    def test_missing_file_missing_key_malformed_and_invalid_array_fail_explicitly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            missing = tdir / 'missing-test.js'
+
+            # 1. Missing file fails explicitly in load_ccit_flags, run_audit, monkeypatched default, and CLI
+            with self.assertRaises(FileNotFoundError):
+                R.load_ccit_flags(missing)
+            with self.assertRaises(FileNotFoundError):
+                R.run_audit(limit=5, ccit_flags_path=missing)
+            with mock.patch.object(R, 'CCIT_FLAGS_PATH', missing):
+                with self.assertRaises(FileNotFoundError):
+                    R.load_ccit_flags()
+                with self.assertRaises(FileNotFoundError):
+                    R.run_audit(limit=5)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                rc = R.main(['--ccit-flags', str(missing)])
+            self.assertEqual(rc, 1)
+            self.assertIn('Missing ccit-flags file', stderr.getvalue())
+
+            # 2. Missing key fails explicitly across loader, indexer, reconciler, and run_audit
+            missing_key_file = tdir / 'missing-key.js'
+            missing_key_file.write_text('window.CCIT_FLAGS={"r":["100"],"rp":[],"o":[]};', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'missing required ccit-flags key.*y'):
+                R.load_ccit_flags(missing_key_file)
+            with self.assertRaisesRegex(ValueError, 'missing required ccit-flags key.*y'):
+                R.run_audit(limit=5, ccit_flags_path=missing_key_file)
+            with self.assertRaisesRegex(ValueError, 'missing required ccit-flags key.*y'):
+                R.index_ccit_flags({'r': ['100'], 'rp': [], 'o': []})
+
+            # 3. Malformed JS/JSON payload or non-object payload fails explicitly
+            for name, body in [
+                ('no-assign.js', 'not javascript at all'),
+                ('bad-json.js', 'window.CCIT_FLAGS={"r": [};'),
+                ('non-dict.js', 'window.CCIT_FLAGS=["100"];'),
+            ]:
+                bad_file = tdir / name
+                bad_file.write_text(body, encoding='utf-8')
+                with self.subTest(bad_file=name):
+                    with self.assertRaises(ValueError):
+                        R.load_ccit_flags(bad_file)
+                    with self.assertRaises(ValueError):
+                        R.run_audit(limit=5, ccit_flags_path=bad_file)
+
+            # 4. Invalid arrays (non-list values and invalid elements) fail explicitly
+            invalid_payloads = [
+                ('string-value', {'r': '100', 'rp': [], 'o': [], 'y': []}),
+                ('null-value', {'r': None, 'rp': [], 'o': [], 'y': []}),
+                ('dict-value', {'r': {}, 'rp': [], 'o': [], 'y': []}),
+                ('int-element', {'r': [100], 'rp': [], 'o': [], 'y': []}),
+                ('null-element', {'r': [None], 'rp': [], 'o': [], 'y': []}),
+                ('empty-element', {'r': [''], 'rp': [], 'o': [], 'y': []}),
+                ('whitespace-element', {'r': [' 100 '], 'rp': [], 'o': [], 'y': []}),
+                ('bool-element', {'r': [True], 'rp': [], 'o': [], 'y': []}),
+            ]
+            for label, payload in invalid_payloads:
+                inv_file = tdir / f'{label}.js'
+                inv_file.write_text('window.CCIT_FLAGS=' + json.dumps(payload) + ';', encoding='utf-8')
+                with self.subTest(invalid=label):
+                    with self.assertRaises(ValueError):
+                        R.load_ccit_flags(inv_file)
+                    with self.assertRaises(ValueError):
+                        R.index_ccit_flags(payload)  # type: ignore[arg-type]
+                    with self.assertRaises(ValueError):
+                        R.run_audit(limit=5, ccit_flags_path=inv_file)
+
+            # 5. Complete valid data (including empty all-four-keys fixture) succeeds cleanly
+            complete_file = tdir / 'complete.js'
+            complete_file.write_text('window.CCIT_FLAGS={"r":["2751425"],"rp":[],"o":[],"y":[]};', encoding='utf-8')
+            loaded = R.load_ccit_flags(complete_file)
+            self.assertEqual(loaded, {'r': ['2751425'], 'rp': [], 'o': [], 'y': []})
+            rep_custom = R.run_audit(limit=5, ccit_flags_path=complete_file)
+            self.assertTrue(rep_custom['counts']['ccit_flags_available'])
+            self.assertFalse(rep_custom['counts']['unflagged_ranking_withheld'])
+            self.assertNotIn('2751425', {x['canonical_id'] for x in rep_custom['ranked_rule_candidates']})
+
+    def test_reconcile_withholds_unflagged_ranking_when_ccit_flags_is_none(self):
+        by_id = {
+            '7000': [_make_index_entry(7000, 'Clean Coalition v. EPA', '2024-01-10', no='No. 23-1000')],
+            '7007': [_make_index_entry(7007, 'SC Review Only Ass\'n v. EPA', '2024-01-17', no='No. 23-1007', rv=['2025/24-1'])],
+        }
+        bycase = {
+            'cadc/7000': [['40', '60', 20, ['60.1', '60.2']]],
+            'cadc/7007': [['40', '60', 13, ['60.7', '60.8']]],
+        }
+        active = {'40': {'60'}}
+        rep = R.reconcile_cadc_bycase(
+            bycase=bycase,
+            by_id=by_id,
+            moved_map={},
+            ddc_ids=set(),
+            rt_rows=[],
+            active_parts=active,
+            reserved_parts={},
+            auth_parts=active,
+            prior_plan_notes={},
+            ccit_flags=None,
+        )
+        self.assertFalse(rep['counts']['ccit_flags_available'])
+        self.assertTrue(rep['counts']['unflagged_ranking_withheld'])
+        self.assertFalse(rep['ccit_flags_summary']['available'])
+        self.assertTrue(rep['ccit_flags_summary']['unflagged_ranking_withheld'])
+        self.assertEqual(rep['counts']['clean_rule_challenge_candidates'], 0)
+        self.assertEqual(rep['ranked_rule_candidates'], [])
+        text = R.format_report(rep, limit=10)
+        self.assertIn('ccit-flags.js history: UNAVAILABLE (unflagged ranking withheld)', text)
+        self.assertIn('Unflagged ranked candidates withheld: ccit-flags.js later-history data unavailable.', text)
+
+        # Incomplete/invalid ccit_flags passed directly to reconcile_cadc_bycase also fails explicitly
+        with self.assertRaises(ValueError):
+            R.reconcile_cadc_bycase(
+                bycase=bycase,
+                by_id=by_id,
+                moved_map={},
+                ddc_ids=set(),
+                rt_rows=[],
+                active_parts=active,
+                reserved_parts={},
+                auth_parts=active,
+                prior_plan_notes={},
+                ccit_flags={'r': []},
+            )
+
 
 class TestLiveRepoInventory(unittest.TestCase):
     def test_reconcile_live_repository(self):
         rep = R.run_audit(limit=20)
         c = rep['counts']
+        self.assertTrue(c['ccit_flags_available'])
+        self.assertFalse(c['unflagged_ranking_withheld'])
+        self.assertTrue(rep['ccit_flags_summary']['available'])
+        self.assertFalse(rep['ccit_flags_summary']['unflagged_ranking_withheld'])
         self.assertEqual(c['cadc_bycase_keys'], 1918)
         self.assertEqual(c['bycase_duplicate_keys'], 0)
         self.assertEqual(c['bycase_identical_duplicates'], 0)
