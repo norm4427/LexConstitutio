@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,581 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1966/98`. Of 52 phrase matches, 42 identify 47 judicial absences. Ten concern another person, proceeding or companion docket. Of 320 shorter lineups without a body match, 280 have 361 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. All 410 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,727 of 27,971 R2 entries in op-index.js order at cef2f1b4 through `1967/997`. Of 55 phrase matches, 44 identify 49 absences in recorded lineups. Ten concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 388 shorter lineups without a body match, 348 have 439 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 490 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -351,6 +351,10 @@ The roster scan now reports one “no recorded votes” row per affected record,
 - **Nebraska v. Iowa** (`1964/17-orig`, 379 U.S. 996). The [Journal, February 1, 1965, p. 175](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1964_journal.pdf#page=185) grants leave to file and appoints a special master. There is no matching SCDB vote. Do not import the split from Calhoon (`1964/17`) or from the 1971 and 1972 entries for the same original docket.
 - **Hicks v. District of Columbia** (`1965/51`, [383 U.S. 252](https://www.govinfo.gov/content/pkg/USREPORTS-383/pdf/USREPORTS-383-252.pdf#page=1)). The Court dismissed the writ as improvidently granted. The [Journal, February 28, 1966, p. 255](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1965_journal.pdf#page=267) records Warren announcing the order, Harlan concurring and Douglas dissenting. Neither source gives a full lineup. No SCDB record matched the citation. Leave the split blank.
 - **Gills v. California** (`1966/1043`, [387 U.S. 574](https://www.govinfo.gov/content/pkg/USREPORTS-387/pdf/USREPORTS-387-574.pdf#page=1)). The Court granted certiorari, vacated and remanded in light of Chapman. Neither the order nor the [Journal, June 5, 1967, p. 417](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1966_journal.pdf#page=429) gives a split. No SCDB row matched this citation.
+- **California v. Phillips Petroleum Co.** (`1967/373`, [391 U.S. 365](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-365.pdf#page=1)). The Court granted certiorari, vacated and remanded in light of the Permian Basin Area Rate Cases. Douglas dissented and Marshall took no part. The notice covers Nos. 373, 380 and 385.
+- **Central Bank & Trust Co. v. United States** (`1967/1269`, [391 U.S. 469](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-469.pdf#page=1)). The Court affirmed in Nos. 1269 and 1270. Black and White would have set the appeals for argument. Fortas took no part.
+
+Neither 1967 order has a vote record or a matching SCDB citation. Nos. 380, 385 and 1270 have no separate site keys in this group. Leave both splits blank. With `--roster`, a passage with an explicit justice title and an unambiguous surname on the decision date can now supply `notice_ids` even when there is no lineup. The printed name is a lead only. It does not add anyone to the participants or establish which docket the notice concerns.
 
 ### From `1964/578` through `1965/23`
 
@@ -446,6 +450,91 @@ Clark’s [last day of service](https://www.supremecourt.gov/about/members_text.
 **Specht** (`1966/831`) remains open at 8–0. SCDB case 1966-079 has an empty vote, opinion and majority field for Stewart. [386 U.S. 605, 611](https://www.govinfo.gov/content/pkg/USREPORTS-386/pdf/USREPORTS-386-605.pdf#page=7) reports Harlan’s separate grounds for agreement. Neither that page nor the [Court’s Journal, April 11, 1967, p. 317](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1966_journal.pdf#page=329) explains Stewart’s omission. The Stewart and Fortas exclusion immediately above Specht in the Journal belongs to No. 342.
 
 **Procter & Gamble** (`1966/342`) has a date discrepancy. The site and SCDB give April 10, 1967. The [printed heading at 386 U.S. 568](https://www.govinfo.gov/content/pkg/USREPORTS-386/pdf/USREPORTS-386-568.pdf#page=1) and the same Journal page give April 11. Both dates produce the same roster. Flag the case date for the metadata build and leave the vote unchanged.
+
+### From `1967/1016` through `1967/997`
+
+Of 146 distinct citations, 144 match one SCDB case each. Checked 1,216 participants against the justice-centered file, including sides and writing flags where recorded. The only differences are the existing corrections for Douglas’s dissent in [Whitney, 389 U.S. 138](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-138.pdf#page=1) and Brennan’s dissent in [Hanner, 390 U.S. 736, 742](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-736.pdf#page=7). Both printed opinions support the corrections. The two orders without lineups are listed separately above.
+
+There are 74 full lineups and 70 shorter ones (61 with eight participants, eight with seven and one with six). The following notices account for all 80 absences. No vote changes.
+
+| Site key | Printed notice | Took no part |
+| --- | --- | --- |
+| `1967/201` | [389 U.S. 15, 17](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-15.pdf#page=3) | Marshall |
+| `1967/330` | [389 U.S. 18, 19](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-18.pdf#page=2) | Marshall |
+| `1967/164` | [389 U.S. 47](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-47.pdf#page=1) | Marshall |
+| `1967/41` | [389 U.S. 80](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-80.pdf#page=1) | Marshall |
+| `1967/467` | [389 U.S. 81, 85](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-81.pdf#page=5) | Fortas |
+| `1967/36` | [389 U.S. 90, 107](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-90.pdf#page=18) | Marshall |
+| `1967/54` | [389 U.S. 121, 127](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-121.pdf#page=7) | Marshall |
+| `1967/9-orig` | [389 U.S. 155, 161](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-155.pdf#page=7) | Marshall, Warren |
+| `1967/20` | [389 U.S. 179, 190](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-179.pdf#page=12) | Marshall |
+| `1967/31` | [389 U.S. 191, 210](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-191.pdf#page=20) | Marshall |
+| `1967/568` | [389 U.S. 212](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-212.pdf#page=1) | Marshall |
+| `1967/48` | [389 U.S. 235, 240](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-235.pdf#page=6) | Marshall |
+| `1967/8` | [389 U.S. 258, 268](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-258.pdf#page=11) | Marshall |
+| `1967/15` | [389 U.S. 290, 294](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-290.pdf#page=5) | Marshall |
+| `1967/113` | [389 U.S. 299, 307](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-299.pdf#page=9) | Marshall |
+| `1967/26` | [389 U.S. 308](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-308.pdf#page=1) | Marshall |
+| `1967/659` | [389 U.S. 323](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-323.pdf#page=1) | Marshall |
+| `1967/104` | [389 U.S. 332, 346](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-332.pdf#page=15) | Marshall |
+| `1967/49` | [389 U.S. 375, 381](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-375.pdf#page=7) | Marshall |
+| `1967/694` | [389 U.S. 409, 412](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-409.pdf#page=4) | Marshall |
+| `1967/21` | [389 U.S. 429, 441](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-429.pdf#page=13) | Marshall |
+| `1967/57` | [389 U.S. 463, 476](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-463.pdf#page=14) | Marshall |
+| `1967/58` | [389 U.S. 477, 485](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-477.pdf#page=9) | Marshall |
+| `1967/433` | [389 U.S. 486, 528](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-486.pdf#page=43) | Marshall |
+| `1967/40` | [390 U.S. 1, 13](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-1.pdf#page=13) | Douglas, Marshall |
+| `1967/196` | [390 U.S. 17, 27](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-17.pdf#page=11) | Marshall |
+| `1967/2` | [390 U.S. 39, 61](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-39.pdf#page=23) | Marshall |
+| `1967/12` | [390 U.S. 62, 72](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-62.pdf#page=11) | Marshall |
+| `1967/86` | [390 U.S. 171, 192](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-171.pdf#page=22) | Fortas, Marshall |
+| `1967/305` | [390 U.S. 207, 221](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-207.pdf#page=15) | Douglas, Marshall |
+| `1967/107` | [390 U.S. 222, 227](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-222.pdf#page=6) | Marshall |
+| `1967/267` | [390 U.S. 228, 233](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-228.pdf#page=6) | Marshall |
+| `1967/92` | [390 U.S. 234, 236](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-234.pdf#page=3) | Marshall |
+| `1967/257` | [390 U.S. 238, 253](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-238.pdf#page=16) | Marshall |
+| `1967/178` | [390 U.S. 254, 260](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-254.pdf#page=7) | Brennan, Marshall |
+| `1967/69` | [390 U.S. 261, 282](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-261.pdf#page=22) | Marshall |
+| `1967/27` | [390 U.S. 341, 358](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-341.pdf#page=18) | Marshall |
+| `1967/65` | [390 U.S. 365, 376](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-365.pdf#page=12) | Marshall |
+| `1967/55` | [390 U.S. 377, 394](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-377.pdf#page=18) | Marshall |
+| `1967/339` | [390 U.S. 400, 403](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-400.pdf#page=4) | Marshall |
+| `1967/237` | [390 U.S. 404](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-404.pdf#page=1) | Marshall |
+| `1967/38` | [390 U.S. 414, 454](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-414.pdf#page=41) | Marshall |
+| `1967/700` | [390 U.S. 456](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-456.pdf#page=1) | Marshall |
+| `1967/59` | [390 U.S. 459, 467](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-459.pdf#page=9) | Marshall |
+| `1967/219` | [390 U.S. 468, 473](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-468.pdf#page=6) | Marshall |
+| `1967/39` | [390 U.S. 474, 486](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-474.pdf#page=13) | Marshall |
+| `1967/276` | [390 U.S. 530, 535](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-530.pdf#page=6) | Marshall |
+| `1967/73` | [390 U.S. 544, 552](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-544.pdf#page=9) | Stewart |
+| `1967/482` | [390 U.S. 563, 567](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-563.pdf#page=5) | Marshall |
+| `1967/85` | [390 U.S. 570, 591](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-570.pdf#page=22) | Marshall |
+| `1967/630` | [390 U.S. 599, 605](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-599.pdf#page=7) | Marshall |
+| `1967/90` | [390 U.S. 747, 828](https://www.govinfo.gov/content/pkg/USREPORTS-390/pdf/USREPORTS-390-747.pdf#page=82) | Marshall |
+| `1967/726` | [391 U.S. 1, 5](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-1.pdf#page=5) | Marshall |
+| `1967/60` | [391 U.S. 9, 52](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-9.pdf#page=44) | Marshall |
+| `1967/760` | [391 U.S. 83, 98](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-83.pdf#page=16) | Marshall |
+| `1967/309` | [391 U.S. 99, 114](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-99.pdf#page=16) | Marshall, Warren |
+| `1967/71` | [391 U.S. 234, 242](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-234.pdf#page=9) | Marshall |
+| `1967/597` | [391 U.S. 244, 252](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-244.pdf#page=9) | Marshall |
+| `1967/23` | [391 U.S. 253, 299](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-253.pdf#page=47) | Douglas |
+| `1967/187` | [391 U.S. 404, 413](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-404.pdf#page=10) | Marshall |
+| `1967/800` | [391 U.S. 461](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-461.pdf#page=1) | Marshall |
+| `1967/127` | [391 U.S. 471, 485](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-471.pdf#page=15) | Marshall |
+| `1967/891` | [391 U.S. 492, 509](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-492.pdf#page=18) | Marshall |
+| `1967/191` | [391 U.S. 604](https://www.govinfo.gov/content/pkg/USREPORTS-391/pdf/USREPORTS-391-604.pdf#page=1) | Fortas, Marshall |
+| `1967/363` | [392 U.S. 157, 181](https://www.govinfo.gov/content/pkg/USREPORTS-392/pdf/USREPORTS-392-157.pdf#page=25) | Douglas, Marshall |
+| `1967/742` | [392 U.S. 183, 201](https://www.govinfo.gov/content/pkg/USREPORTS-392/pdf/USREPORTS-392-183.pdf#page=19) | Marshall |
+| `1967/755` | [392 U.S. 339, 348](https://www.govinfo.gov/content/pkg/USREPORTS-392/pdf/USREPORTS-392-339.pdf#page=10) | Fortas |
+| `1967/618` | [392 U.S. 390, 402](https://www.govinfo.gov/content/pkg/USREPORTS-392/pdf/USREPORTS-392-390.pdf#page=13) | Douglas, Harlan, Marshall |
+| `1967/335` | [392 U.S. 481, 504](https://www.govinfo.gov/content/pkg/USREPORTS-392/pdf/USREPORTS-392-481.pdf#page=24) | Marshall |
+| `1967/133` | [394 U.S. 165, 187](https://www.govinfo.gov/content/pkg/USREPORTS-394/pdf/USREPORTS-394-165.pdf#page=23) | Marshall |
+
+The four 4–4 records retain 32 participants without side assignments. Marshall sat out all four. Penn-Olin (`1967/26`) is distinct from `1963/503`. Biggers names Douglas as a dissenter but does not identify both sides. In Anderson four would reverse and four would dismiss the writ as improvidently granted, leaving the judgment in effect. World Airways reports an equal division. The notice also covers Nos. 946 and 969, which have no separate keys in this group.
+
+The Ioannou notice concerns the 1968 motion for leave to seek rehearing on a 1962 docket. Keep it separate from `1962/191`. In Fortnightly the notice for Harlan covers only the decision. Alderman (`1967/133`) was decided March 10, 1969. Use the decision date for the roster.
+
+Three report headings support the site dates over SCDB. [Bohannan](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-1.pdf#page=1) is October 9, 1967 (SCDB October 19), [Whitehill](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-54.pdf#page=1) is November 6 (SCDB November 16) and [Rockefeller](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-421.pdf#page=1) is December 18 (SCDB December 16).
 
 ### The remaining 31 early lineups
 
@@ -574,7 +663,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1967/1016` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,581 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `3261b3a0e924ea16f8d0cfeb70b24c1642ac308fd14fac895b7d08447509c1a9`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1968/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,727 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `421ba4695d9eb3080d4ab70db3c69ede6f420af30da6175eb0a35f88dcef139e`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 

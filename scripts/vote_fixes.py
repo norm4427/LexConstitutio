@@ -12,6 +12,8 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
         --roster adds the decision date and differences from the justices serving that day to each lead.
+        On a title and surname match, notice_ids lists unique matches to serving justices, even without
+        a vote record. These names can concern a companion or an earlier decision. Check the printed notice.
         Report cases with no recorded votes separately, even when the opinion has no matching passage.
         Flag listed voters outside their service dates even in a full lineup. A delayed opinion or a bad
         decision date can explain a mismatch. Never infer a vote from a tenure date.
@@ -190,7 +192,7 @@ def participation_sections(raw, cid):
     return sections
 
 
-def participation_hits(cid, text, votes):
+def participation_hits(cid, text, votes, notice_names=None):
     """Report every occurrence, including unnamed Chief Justices and cases with no vote.
     The names are review leads only: a passage may refer to an earlier case."""
     from case_lookup import sentences
@@ -213,9 +215,17 @@ def participation_hits(cid, text, votes):
         names = [n for n in participants if re.search(rf'\b{surname(n)}\b', letters)]
         # An adjacent notice may apply to different dockets in the same opinion.
         notice = sentences(text[m.start():m.end() + 110])[0]
-        yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1], participants=participants,
+        hit = dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1], participants=participants,
                    listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
                    passage=(before + ' ' + notice).strip())
+        if notice_names:
+            # Keep a printed name separate from the participants. For example,
+            # 391 U.S. 469 names Fortas, but there is no recorded lineup.
+            ids = {notice_names[name] for name in re.findall(r'\bjustice\s+([a-z]+)\b', letters)
+                   if name in notice_names}
+            if ids:
+                hit['notice_ids'] = sorted(ids)
+        yield hit
 
 
 @contextmanager
@@ -261,6 +271,16 @@ def roster_context(decision, row, justices, ranges):
                 outside_tenure=sorted(listed - serving))
 
 
+def notice_surnames(decision, surnames, ranges):
+    """Exclude ambiguous surnames and count a change of role only once."""
+    matches = {}
+    if decision:
+        for jid, start, end in ranges:
+            if start <= decision <= end and surnames[jid]:
+                matches.setdefault(surnames[jid], set()).add(jid)
+    return {name: next(iter(ids)) for name, ids in matches.items() if len(ids) == 1}
+
+
 def scan_r2(limit, start=None, short_lineups=False, roster=False):
     import case_lookup
     if limit:
@@ -286,7 +306,9 @@ def scan_batch(limit, start, short_lineups, roster=False):
     votes = case_lookup.load('votes.js')
     if roster:
         dates = {c['id']: c.get('dec') for c in case_lookup.load('scotus.js')['cases']}
-        ranges = tenure_ranges(case_lookup.load('justices.js')['justices'])
+        justices = case_lookup.load('justices.js')['justices']
+        ranges = tenure_ranges(justices)
+        surnames = {j['id']: surname(j.get('last', '')) for j in justices}
 
     def emit(lead, context):
         if roster:
@@ -344,8 +366,9 @@ def scan_batch(limit, start, short_lineups, roster=False):
             emit(dict(id=cid, vote=None, review='no recorded votes', date=dates.get(cid)), None)
             missing += 1
         body_hit = False
+        notice_names = notice_surnames(dates.get(cid), surnames, ranges) if roster else None
         for part, label, text in sections:
-            for hit in participation_hits(cid, text, votes):
+            for hit in participation_hits(cid, text, votes, notice_names):
                 hit['part'] = part
                 if label is not None:
                     hit['footnote'] = label

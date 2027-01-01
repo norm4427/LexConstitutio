@@ -190,6 +190,53 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(lead['review'], 'voter outside recorded tenure')
         self.assertEqual(lead['roster']['outside_tenure'], ['8'])
 
+    def test_named_justice_in_order_without_recorded_votes(self):
+        # Central Bank, 391 U.S. 469. The order names Fortas but reports no vote count.
+        self.files['justices.js'] = {'justices': [
+            {'id': 'abe-fortas', 'last': 'Fortas', 'roles': [{'start': 'October 4, 1965'}]}]}
+        self.files['scotus.js'] = {'cases': [{'id': IDS[1], 'dec': '1968-05-27'}]}
+        self.cache.mkdir(parents=True)
+        text = 'MR. JUSTICE FORTAS took no part in the consideration or decision of these cases.'
+        raw = {'ops': [{'p': [text]}]}
+        (self.cache / '1991_2.js').write_text('window.OPINIONS["1991/2"]=' + json.dumps(raw))
+        (gap, hit), _ = self.run_scan(0, roster=True)
+        self.assertEqual(gap['review'], 'no recorded votes')
+        self.assertEqual(hit['notice_ids'], ['abe-fortas'])
+        self.assertIsNone(hit['vote'])
+        self.assertIsNone(hit['roster'])
+        self.assertEqual(hit['participants'], [])
+        self.assertEqual(hit['listed_names'], [])
+        self.assertNotIn('notice_ids', self.run_scan(0)[0][0])
+        self.fetch.assert_not_called()
+
+    def test_notice_names_require_title_and_service_on_decision_date(self):
+        judges = [
+            {'id': 'john-marshall', 'last': 'Marshall', 'roles': [{'start': 'February 4, 1801', 'end': 'July 6, 1835'}]},
+            {'id': 'thurgood-marshall', 'last': 'Marshall', 'roles': [{'start': 'October 2, 1967'}]},
+            {'id': 'harlan', 'last': 'Harlan II', 'roles': [{'start': 'March 28, 1955'}]}]
+        self.files['scotus.js'] = {'cases': [{'id': IDS[0], 'dec': '1967-12-11'}]}
+        self.files['justices.js'] = {'justices': judges}
+        self.files['votes.js'] = {'j': [['John Marshall Harlan II', 'harlan']],
+                                  'c': {IDS[0]: [1, 0, [], [], 0, [0]]}}
+        self.cache.mkdir(parents=True)
+        raw = {'ops': [{'p': ['Mr. Justice Marshall took no part. Marshall took no part.',
+                              'Mr. Justice Harlan took no part in the earlier case.']}]}
+        (self.cache / '1991_1.js').write_text('window.OPINIONS["1991/1"]=' + json.dumps(raw))
+        (first, bare, earlier), _ = self.run_scan(0, roster=True)
+        self.assertEqual(first['notice_ids'], ['thurgood-marshall'])
+        self.assertEqual(first['listed_names'], [])
+        self.assertNotIn('notice_ids', bare)
+        self.assertEqual(earlier['notice_ids'], ['harlan'])
+        self.assertEqual(earlier['listed_names'], ['John Marshall Harlan II'])
+
+    def test_notice_surnames_distinguish_role_change_from_ambiguous_name(self):
+        day = '1900-01-01'
+        roles = [('a', '1899-01-01', day), ('a', day, '1902-01-01'),
+                 ('b', day, day), ('c', day, day)]
+        names = {'a': 'smith', 'b': 'jones', 'c': 'jones'}
+        self.assertEqual(vf.notice_surnames(day, names, roles), {'smith': 'a'})
+        self.assertEqual(vf.notice_surnames(None, names, roles), {})
+
     def test_roster_tie_uses_ids_and_respects_separate_periods_of_service(self):
         ranges = vf.tenure_ranges([
             {'id': 'a', 'roles': [{'start': 'May 1, 1900', 'end': 'June 1, 1901'}, {'start': 'June 1, 1905'}]},
