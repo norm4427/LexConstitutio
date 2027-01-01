@@ -6,10 +6,10 @@ Offline reconciliation of D.C. Circuit CFR references in `docs/data/cfr/bycase/*
 
 | Metric | Count | Notes |
 | --- | ---: | --- |
-| Total keys in `docs/data/cfr/bycase/*.json` (256 shards) | 17,440 | Full circuit + Supreme Court `bycase` inventory |
+| Total keys in `docs/data/cfr/bycase/*.json` (256 shards) | 17,440 | Full circuit + Supreme Court `bycase` inventory (`0` duplicate shard keys: `0` identical, `0` conflicting) |
 | `cadc/*` keys in `docs/data/cfr/bycase/*.json` | 1,918 | Scope of primary reconciliation |
 | — Direct `cadc` index matches (`docs/data/circuit-index/cadc-*.js`) | 1,468 | Unique cluster IDs, zero duplicate index IDs |
-| — Moved `cadc` redirects (`docs/data/circuit-moved.js` → `cadc/...`) | 57 | All 57 canonical targets also appear directly in `bycase` (merged) |
+| — Moved `cadc` redirects (`docs/data/circuit-moved.js` → `cadc/...`) | 57 | All 57 canonical targets also appear directly in `bycase` (merged); shard year and nonempty decision year both match target |
 | — Excluded D.C. District Court records (`docs/data/ddc/ids.js`) | 392 | Split from `cadc` into `ddc` by `fix_circuit_courts.py` (`F. Supp.`) |
 | — Outgoing cross-court redirect (`cadc/8441587` → `ca1/2014/2649740`) | 1 | *United States v. Lyons* (First Circuit, excluded from `cadc`) |
 | — Ambiguous or missing `cadc` targets | 0 | All 1,918 keys accounted for |
@@ -122,8 +122,8 @@ Candidates below have no `rv` Supreme Court review flag in `circuit-index` and a
 ## 4. Verification & Gaps
 
 ### Commands Run
-- `python3 scripts/check_cadc_reg_review.py --limit 25` — reproduced all counts above on the live local repository.
-- `python3 -m unittest -v tests.test_cadc_reg_review tests.test_reg_treatment tests.test_scripts` — 10 tests OK (synthetic redirect/ambiguity/duplicate/partial-coverage/posture tests + live-repo reconciliation assertions + existing `reg_treatment` and `test_scripts` checks).
+- `python3 scripts/check_cadc_reg_review.py --limit 25` — reproduced all counts above on the live local repository (`0` duplicate `bycase` shard keys across `17,440` keys; `1,918` `cadc` keys; `1,468` canonical cases; `2,412` uncovered pairs across `1,451` cases).
+- `python3 -m unittest -v tests.test_cadc_reg_review tests.test_reg_treatment tests.test_scripts` — 13 tests OK (redirect shard-year and nonempty-decision-year mismatch tests in both directions, identical and conflicting `bycase` shard duplicate detection/merging, duplicate-ref/partial-coverage/posture tests, live-repo reconciliation assertions, and existing `reg_treatment` and `test_scripts` checks).
 - `node tests/admin-search.cjs` — OK (`140 rulings on regulations`).
 
 ### Offline Gaps (Deferred to PC / Networked Session)

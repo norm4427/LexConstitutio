@@ -23,6 +23,7 @@ import glob
 import json
 import os
 import re
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -106,15 +107,71 @@ def _strip_js_assignment(raw: str) -> Any:
     return json.loads(raw[m.end():].strip().rstrip(';'))
 
 
-def load_bycase_shards(bycase_dir: Path = BYCASE_DIR) -> dict[str, list[list[Any]]]:
-    """Load all ``docs/data/cfr/bycase/*.json`` shards into one case-key map."""
+def _merge_bycase_rows(existing_rows: list[list[Any]], new_rows: list[list[Any]]) -> list[list[Any]]:
+    """Merge duplicate shard entries for one case key without losing distinct parts or sections."""
+    by_part: dict[tuple[str, str], tuple[int, list[str]]] = {}
+    for row in list(existing_rows) + list(new_rows):
+        title, part, mentions, secs = str(row[0]), str(row[1]), int(row[2]), [str(s) for s in row[3]]
+        tp = (title, part)
+        if tp not in by_part:
+            by_part[tp] = (mentions, list(dict.fromkeys(secs)))
+        else:
+            prev_m, prev_secs = by_part[tp]
+            merged_secs = list(dict.fromkeys(prev_secs + secs))
+            by_part[tp] = (max(prev_m, mentions), merged_secs)
+    merged = [[t, p, m, secs] for (t, p), (m, secs) in by_part.items()]
+    merged.sort(key=lambda r: (-r[2], r[0], r[1]))
+    return merged
+
+
+def load_bycase_shards(
+    bycase_dir: Path = BYCASE_DIR,
+    duplicates: list[dict[str, Any]] | None = None,
+) -> dict[str, list[list[Any]]]:
+    """Load all ``docs/data/cfr/bycase/*.json`` shards, detecting and reporting duplicate keys."""
     bycase: dict[str, list[list[Any]]] = {}
+    seen_shards: dict[str, list[tuple[str, list[list[Any]]]]] = {}
     for p in sorted(bycase_dir.glob('*.json')):
         with p.open(encoding='utf-8') as f:
             data = json.load(f)
         for k, v in data.items():
-            bycase[k] = v
+            if k in bycase:
+                prev_entries = seen_shards[k]
+                first_shard = prev_entries[0][0]
+                is_identical = all(prev_v == v for _, prev_v in prev_entries)
+                status = 'identical' if is_identical else 'conflicting'
+                rec = {
+                    'key': k,
+                    'status': status,
+                    'first_shard': first_shard,
+                    'duplicate_shard': p.name,
+                    'shards': [s for s, _ in prev_entries] + [p.name],
+                    'existing_rows': bycase[k],
+                    'new_rows': v,
+                }
+                if duplicates is not None:
+                    duplicates.append(rec)
+                else:
+                    warnings.warn(
+                        f"Duplicate bycase key {k!r} ({status}) in {p.name}; already loaded from {first_shard}",
+                        stacklevel=2,
+                    )
+                prev_entries.append((p.name, v))
+                if not is_identical:
+                    bycase[k] = _merge_bycase_rows(bycase[k], v)
+            else:
+                seen_shards[k] = [(p.name, v)]
+                bycase[k] = v
     return bycase
+
+
+def load_bycase_shards_with_report(
+    bycase_dir: Path = BYCASE_DIR,
+) -> tuple[dict[str, list[list[Any]]], list[dict[str, Any]]]:
+    """Load all ``docs/data/cfr/bycase/*.json`` shards and return ``(bycase, duplicate_reports)``."""
+    duplicates: list[dict[str, Any]] = []
+    bycase = load_bycase_shards(bycase_dir=bycase_dir, duplicates=duplicates)
+    return bycase, duplicates
 
 
 def load_circuit_indexes(index_dir: Path = CIRCUIT_INDEX_DIR) -> dict[str, list[dict[str, Any]]]:
@@ -283,15 +340,18 @@ def resolve_circuit_key(
 
         hit = tgt_hits[0]
         rec = hit['record']
-        rec_year = (rec.get('d') or '')[:4]
-        if hit['court'] != tgt_court or (hit['year'] != tgt_year and rec_year != tgt_year):
-            return {
+        rec_year = str(rec.get('d') or '').strip()[:4]
+        if hit['court'] != tgt_court or hit['year'] != tgt_year or (rec_year and rec_year != tgt_year):
+            mismatch: dict[str, Any] = {
                 'source_key': source_key,
                 'status': 'ambiguous_target',
                 'reason': 'redirect_target_mismatch',
                 'redirect_raw': moved_target,
                 'actual': f"{hit['court']}/{hit['year']}/{tgt_id}",
             }
+            if rec_year:
+                mismatch['decision_year'] = rec_year
+            return mismatch
 
         status = 'resolved_redirect' if tgt_court == 'cadc' else 'cross_court'
         reason = 'moved_to_cadc' if tgt_court == 'cadc' else 'cross_court_redirect'
@@ -315,7 +375,7 @@ def resolve_circuit_key(
                 'status': 'ambiguous_target',
                 'reason': 'ambiguous_index_id',
                 'index_hits': len(idx_hits),
-                'files': [h['file'] for h in idx_hits],
+                'files': [h.get('file', '') for h in idx_hits],
             }
         hit = idx_hits[0]
         if hit['court'] != source_court:
@@ -517,9 +577,11 @@ def reconcile_cadc_bycase(
     reserved_parts: dict[str, set[str]],
     auth_parts: dict[str, set[str]],
     prior_plan_notes: dict[str, str] | None = None,
+    bycase_duplicates: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Reconcile all ``cadc/*`` keys in ``bycase`` and produce diagnostics and ranked candidates."""
     prior_plan_notes = PRIOR_PLAN_EXCLUDED if prior_plan_notes is None else prior_plan_notes
+    bycase_duplicates = list(bycase_duplicates or [])
     rt_info = canonicalize_reg_treatment(rt_rows, by_id, moved_map)
     covered_pairs = rt_info['covered_pairs']
     covered_by_case = rt_info['covered_by_case']
@@ -581,7 +643,7 @@ def reconcile_cadc_bycase(
                 'source_key': k,
                 'status': res['status'],
                 'reason': res['reason'],
-                'detail': {x: res[x] for x in ('redirect_raw', 'canonical_key', 'actual', 'files') if x in res},
+                'detail': {x: res[x] for x in ('redirect_raw', 'canonical_key', 'actual', 'decision_year', 'files') if x in res},
             })
 
     # Check non-cadc keys in bycase that redirect into cadc via circuit-moved.js.
@@ -744,6 +806,10 @@ def reconcile_cadc_bycase(
         'counts': {
             'total_bycase_keys': len(bycase),
             'cadc_bycase_keys': len(cadc_keys),
+            'bycase_duplicate_keys': len(bycase_duplicates),
+            'bycase_identical_duplicates': sum(1 for d in bycase_duplicates if d.get('status') == 'identical'),
+            'bycase_conflicting_duplicates': sum(1 for d in bycase_duplicates if d.get('status') == 'conflicting'),
+            'cadc_bycase_duplicate_keys': sum(1 for d in bycase_duplicates if str(d.get('key', '')).startswith('cadc/')),
             'resolution_statuses': dict(resolution_counts),
             'resolution_reasons': dict(resolution_reasons),
             'canonical_cadc_cases': len(canonical_cases),
@@ -772,6 +838,7 @@ def reconcile_cadc_bycase(
             'unresolved': rt_info['unresolved'],
             'pairs_absent_from_bycase': rt_pairs_absent_from_bycase,
         },
+        'bycase_duplicates': bycase_duplicates,
         'flagged_keys': flagged_keys,
         'incoming_cross_court': incoming_cross_court,
         'mention_discrepancies': mention_discrepancies,
@@ -790,7 +857,7 @@ def reconcile_cadc_bycase(
 
 def run_audit(limit: int = 20) -> dict[str, Any]:
     """Run the full offline audit against the local repository files."""
-    bycase = load_bycase_shards()
+    bycase, bycase_duplicates = load_bycase_shards_with_report()
     by_id = load_circuit_indexes()
     moved_map = load_circuit_moved()
     ddc_ids = load_ddc_ids()
@@ -806,6 +873,7 @@ def run_audit(limit: int = 20) -> dict[str, Any]:
         active_parts=active_parts,
         reserved_parts=reserved_parts,
         auth_parts=auth_parts,
+        bycase_duplicates=bycase_duplicates,
     )
     report['reading_list'] = report['ranked_rule_candidates'][:limit]
     return report
@@ -815,7 +883,7 @@ def format_report(report: dict[str, Any], limit: int = 20) -> str:
     c = report['counts']
     lines = [
         'D.C. Circuit (cadc) CFR reconciliation summary',
-        f"  bycase total keys: {c['total_bycase_keys']} | cadc keys: {c['cadc_bycase_keys']}",
+        f"  bycase total keys: {c['total_bycase_keys']} | cadc keys: {c['cadc_bycase_keys']} | duplicate shard keys: {c['bycase_duplicate_keys']} (identical: {c['bycase_identical_duplicates']}, conflicting: {c['bycase_conflicting_duplicates']})",
         f"  Resolution statuses: {c['resolution_statuses']}",
         f"  Resolution reasons:  {c['resolution_reasons']}",
         f"  Canonical cadc cases: {c['canonical_cadc_cases']} (merged moved duplicates: {c['duplicate_moved_merged']}, mention discrepancies: {c['mention_discrepancies_on_merged']})",

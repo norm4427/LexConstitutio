@@ -1,8 +1,11 @@
 """Offline tests for D.C. Circuit (cadc) regulation review reconciliation (Item 45)."""
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,6 +117,122 @@ class TestResolveCircuitKey(unittest.TestCase):
                 res = R.resolve_circuit_key(key, by_id, moved)
                 self.assertEqual(res['status'], exp_status)
                 self.assertEqual(res['reason'], exp_reason)
+
+    def test_redirect_year_requires_shard_match_and_nonempty_decision_year_match(self):
+        # Direction 1: target shard year (2011) disagrees with redirect year (2010),
+        # even when decision date d starts with 2010.
+        r_shard_mismatch = R.resolve_circuit_key(
+            'cadc/12',
+            {'13': [{'court': 'cadc', 'year': '2011', 'record': {'d': '2010-09-08'}}]},
+            {'12': 'cadc/2010/13'},
+        )
+        self.assertEqual(r_shard_mismatch['status'], 'ambiguous_target')
+        self.assertEqual(r_shard_mismatch['reason'], 'redirect_target_mismatch')
+        self.assertEqual(r_shard_mismatch['actual'], 'cadc/2011/13')
+        self.assertEqual(r_shard_mismatch['decision_year'], '2010')
+
+        # Direction 2: target shard year matches (2010), but nonempty decision date year (2011) conflicts.
+        r_decision_mismatch = R.resolve_circuit_key(
+            'cadc/12',
+            {'13': [{'court': 'cadc', 'year': '2010', 'record': {'d': '2011-09-08'}}]},
+            {'12': 'cadc/2010/13'},
+        )
+        self.assertEqual(r_decision_mismatch['status'], 'ambiguous_target')
+        self.assertEqual(r_decision_mismatch['reason'], 'redirect_target_mismatch')
+        self.assertEqual(r_decision_mismatch['actual'], 'cadc/2010/13')
+        self.assertEqual(r_decision_mismatch['decision_year'], '2011')
+
+        # Empty decision date still resolves when shard year matches.
+        r_empty_date = R.resolve_circuit_key(
+            'cadc/12',
+            {'13': [{'court': 'cadc', 'year': '2010', 'record': {'d': ''}}]},
+            {'12': 'cadc/2010/13'},
+        )
+        self.assertEqual(r_empty_date['status'], 'resolved_redirect')
+        self.assertEqual(r_empty_date['canonical_key'], 'cadc/2010/13')
+
+        # Matching shard year and decision year resolves cleanly.
+        r_match = R.resolve_circuit_key(
+            'cadc/12',
+            {'13': [{'court': 'cadc', 'year': '2010', 'record': {'d': '2010-09-08'}}]},
+            {'12': 'cadc/2010/13'},
+        )
+        self.assertEqual(r_match['status'], 'resolved_redirect')
+        self.assertEqual(r_match['canonical_key'], 'cadc/2010/13')
+
+
+class TestLoadBycaseShards(unittest.TestCase):
+    def test_identical_duplicate_key_detected_and_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            rows = [['40', '1', 3, ['40.1']]]
+            (tdir / '00.json').write_text(json.dumps({'cadc/12': rows}), encoding='utf-8')
+            (tdir / '01.json').write_text(json.dumps({'cadc/12': rows}), encoding='utf-8')
+
+            bycase, dups = R.load_bycase_shards_with_report(tdir)
+            self.assertEqual(bycase['cadc/12'], rows)
+            self.assertEqual(len(dups), 1)
+            self.assertEqual(dups[0]['key'], 'cadc/12')
+            self.assertEqual(dups[0]['status'], 'identical')
+            self.assertEqual(dups[0]['shards'], ['00.json', '01.json'])
+
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always')
+                bycase_warn = R.load_bycase_shards(tdir)
+            self.assertEqual(bycase_warn['cadc/12'], rows)
+            self.assertEqual(len(caught), 1)
+            self.assertIn('identical', str(caught[0].message))
+            self.assertIn('cadc/12', str(caught[0].message))
+
+    def test_conflicting_duplicate_key_detected_reported_and_merged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            rows_a = [['40', '1', 4, ['40.1']]]
+            rows_b = [['40', '2', 5, ['40.2']]]
+            (tdir / '00.json').write_text(json.dumps({'cadc/12': rows_a}), encoding='utf-8')
+            (tdir / '01.json').write_text(json.dumps({'cadc/12': rows_b}), encoding='utf-8')
+
+            bycase, dups = R.load_bycase_shards_with_report(tdir)
+            self.assertEqual(len(dups), 1)
+            self.assertEqual(dups[0]['key'], 'cadc/12')
+            self.assertEqual(dups[0]['status'], 'conflicting')
+            self.assertEqual(dups[0]['first_shard'], '00.json')
+            self.assertEqual(dups[0]['duplicate_shard'], '01.json')
+            self.assertEqual(dups[0]['existing_rows'], rows_a)
+            self.assertEqual(dups[0]['new_rows'], rows_b)
+
+            # Neither 40/1 nor 40/2 is silently lost.
+            parts = {(r[0], r[1]) for r in bycase['cadc/12']}
+            self.assertEqual(parts, {('40', '1'), ('40', '2')})
+
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always')
+                bycase_warn = R.load_bycase_shards(tdir)
+            self.assertEqual({(r[0], r[1]) for r in bycase_warn['cadc/12']}, {('40', '1'), ('40', '2')})
+            self.assertEqual(len(caught), 1)
+            self.assertIn('conflicting', str(caught[0].message))
+
+            # Verify reconcile_cadc_bycase surfaces the duplicate counts and preserves both parts.
+            by_id = {'12': [_make_index_entry(12, 'Coalition v. EPA', '2024-05-01', no='No. 23-1001')]}
+            rep = R.reconcile_cadc_bycase(
+                bycase=bycase,
+                by_id=by_id,
+                moved_map={},
+                ddc_ids=set(),
+                rt_rows=[],
+                active_parts={'40': {'1', '2'}},
+                reserved_parts={},
+                auth_parts={'40': {'1', '2'}},
+                prior_plan_notes={},
+                bycase_duplicates=dups,
+            )
+            self.assertEqual(rep['counts']['bycase_duplicate_keys'], 1)
+            self.assertEqual(rep['counts']['bycase_identical_duplicates'], 0)
+            self.assertEqual(rep['counts']['bycase_conflicting_duplicates'], 1)
+            self.assertEqual(rep['counts']['cadc_bycase_duplicate_keys'], 1)
+            self.assertEqual(len(rep['bycase_duplicates']), 1)
+            uncov = {(p['title'], p['part']) for p in rep['all_uncovered_candidates'][0]['uncovered_parts']}
+            self.assertEqual(uncov, {('40', '1'), ('40', '2')})
 
 
 class TestReconcileSynthetic(unittest.TestCase):
@@ -241,6 +360,10 @@ class TestLiveRepoInventory(unittest.TestCase):
         rep = R.run_audit(limit=20)
         c = rep['counts']
         self.assertEqual(c['cadc_bycase_keys'], 1918)
+        self.assertEqual(c['bycase_duplicate_keys'], 0)
+        self.assertEqual(c['bycase_identical_duplicates'], 0)
+        self.assertEqual(c['bycase_conflicting_duplicates'], 0)
+        self.assertEqual(rep['bycase_duplicates'], [])
         self.assertEqual(c['resolution_statuses']['resolved_direct'], 1468)
         self.assertEqual(c['resolution_statuses']['resolved_redirect'], 57)
         self.assertEqual(c['resolution_statuses']['excluded_ddc'], 392)
