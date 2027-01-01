@@ -309,10 +309,96 @@ class JpmlCoverageTest(unittest.TestCase):
             self.assertEqual(report['by_sitemap_year']['2015']['packages'], 5)
             self.assertEqual(report['by_sitemap_year']['2026']['packages'], 3)
             self.assertEqual(report['by_sitemap_year']['2024']['packages'], 1)
-            # Sitemap years are separated from constituent order dates (1968 order inside 2015 package)
-            self.assertEqual(report['by_order_date_year']['1968']['orders'], 1)
+            # Sitemap years are separated from MODS issue years (constituent dateIssued with package fallback)
+            self.assertNotIn('by_order_date_year', report)
+            self.assertEqual(report['by_mods_issue_year']['1968']['orders'], 1)
+            self.assertEqual(report['by_mods_issue_year']['1968']['package_fallback_granules'], 0)
             self.assertEqual(report['docket_year_codes_by_sitemap_year']['2015'], {'15': 5})
             self.assertTrue(any(f['sitemap_year'] == 2015 for f in report['concentration_flags']))
+
+    def test_mdl_mentions_exclude_footnote_and_include_cited_dockets(self):
+        # Regression test: 'mdl_numbers' records all MDL mentions (including cited dockets like 2782/2846),
+        # while excluding footnote superscripts attached to generic phrases like 'Single-Manufacturer MDL 2'.
+        sample = (
+            'UNITED STATES JUDICIAL PANEL ON MULTIDISTRICT LITIGATION\n'
+            'IN RE: SYNTHETIC LITIGATION, MDL No. 3185\n'
+            'TRANSFER ORDER\n'
+            'I. Single-Manufacturer MDL 2\n'
+            'We have previously centralized single-product actions, see In re Alpha, MDL No. 2782,\n'
+            'and In re Beta, MDL No. 2846, as well as Single-Manufacturer MDL\n2.\n'
+            'IT IS THEREFORE ORDERED that Schedule A is transferred.'
+        )
+        res = jpc.analyze_order_text(sample, subtitle='Transfer Order')
+        self.assertEqual(res['mdl_numbers'], ['2782', '2846', '3185'])
+        self.assertNotIn('2', res['mdl_numbers'])
+
+        # Explicit 'MDL No. 2' citation is still captured when 'No.' is present
+        explicit = jpc.extract_mdl_mentions('See In re Early Docket, MDL No. 2 (J.P.M.L. 1968).')
+        self.assertEqual(explicit, ['2'])
+
+    def test_mods_issue_year_package_fallback_discrepancy(self):
+        # Regression test for 68-F-00010-2 style discrepancy:
+        # Constituent 68-F-00010-2 was filed October 21, 1968 in the PDF text, but GovInfo MODS
+        # omits/overrides constituent dateIssued and places the package under 2015-04-27.
+        mods_68 = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<mods xmlns="http://www.loc.gov/mods/v3">'
+            '<identifier type="package">USCOURTS-jpml-1_68-F-00010</identifier>'
+            '<titleInfo><title>In re: Legacy Synthetic MDL</title></titleInfo>'
+            '<originInfo><dateIssued>2015-04-27</dateIssued></originInfo>'
+            '<extension><caseNumber>MDL No. 10</caseNumber></extension>'
+            '<relatedItem type="constituent"><partNumber>2</partNumber>'
+            '<titleInfo><subTitle>Transfer Order</subTitle></titleInfo>'
+            '<location><url displayLabel="PDF">https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_68-F-00010/pdf/USCOURTS-jpml-1_68-F-00010-2.pdf</url></location>'
+            '</relatedItem>'
+            '</mods>'
+        )
+        txt_68 = (
+            'JUDICIAL PANEL ON MULTIDISTRICT LITIGATION\n'
+            'Filed October 21, 1968\n'
+            'TRANSFER ORDER\n'
+            'IT IS THEREFORE ORDERED that the actions listed on Schedule A are transferred.'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            (tdir / 'mods').mkdir()
+            (tdir / 'txt').mkdir()
+            (tdir / 'USCOURTS_jpml_2015_sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<url><loc>https://www.govinfo.gov/app/details/USCOURTS-jpml-1_68-F-00010</loc>'
+                '<lastmod>2015-04-27T00:00:00Z</lastmod></url></urlset>',
+                encoding='utf-8',
+            )
+            (tdir / 'mods' / 'USCOURTS-jpml-1_68-F-00010.xml').write_text(mods_68, encoding='utf-8')
+            (tdir / 'txt' / 'USCOURTS-jpml-1_68-F-00010-2.txt').write_text(txt_68, encoding='utf-8')
+
+            parsed = jpc.parse_mods(mods_68, text_by_granule={'USCOURTS-jpml-1_68-F-00010-2': txt_68})
+            self.assertEqual(parsed['granules'][0]['granule_id'], 'USCOURTS-jpml-1_68-F-00010-2')
+            self.assertEqual(parsed['granules'][0]['date_issued'], '2015-04-27')
+            self.assertEqual(parsed['granules'][0]['date_issued_source'], 'package_fallback')
+
+            proc_json = subprocess.run(
+                [sys.executable, str(ROOT / 'scripts' / 'check_jpml_coverage.py'), '--dir', str(tdir), '--json'],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            report = json.loads(proc_json.stdout)
+            self.assertNotIn('by_order_date_year', report)
+            self.assertNotIn('1968', report['by_mods_issue_year'])
+            self.assertEqual(report['by_mods_issue_year']['2015']['orders'], 1)
+            self.assertEqual(report['by_mods_issue_year']['2015']['package_fallback_granules'], 1)
+            self.assertEqual(report['totals']['granules_using_package_date_fallback'], 1)
+
+            proc_text = subprocess.run(
+                [sys.executable, str(ROOT / 'scripts' / 'check_jpml_coverage.py'), '--dir', str(tdir)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn('By MODS issue year', proc_text.stdout)
+            self.assertNotIn('By MODS/order date year', proc_text.stdout)
 
 
 if __name__ == '__main__':

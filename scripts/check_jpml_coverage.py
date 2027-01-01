@@ -30,7 +30,20 @@ RX_URL_GRANULE_PDF = re.compile(r'/pkg/(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)/pdf
 RX_GRANULE_ID = re.compile(r'^(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?-\d{3,})-(\d{1,3})(?:\.(?:pdf|xml|htm|html))?$', re.I)
 RX_PKG_ONLY = re.compile(r'^(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)(?:\.(?:pdf|xml|htm|html))?$', re.I)
 RX_SITEMAP_YEAR = re.compile(r'USCOURTS_([a-z0-9]+)_(\d{4})_sitemap\.xml$', re.I)
-RX_MDL = re.compile(r'\bMDL\s+(?:No\.?\s*)?(\d{1,5})\b', re.I)
+RX_MDL_EXPLICIT = re.compile(
+    r'\bMDL\s+(?:Docket\s+)?(?:No\.?|#)\s*(\d{1,5})\b',
+    re.I,
+)
+RX_MDL_BARE = re.compile(
+    r'(?:(?P<prev>[A-Za-z0-9-]+)\s+)?\bMDL\s+(?P<num>\d{1,5})\b',
+    re.I,
+)
+RX_MDL_GENERIC_PREV = re.compile(
+    r'^(?:a|an|the|this|that|these|those|each|every|such|any|another|prior|earlier|'
+    r'existing|separate|new|proposed|pending|related|single-manufacturer|multi-defendant|'
+    r'industry-wide|[a-z]+-[a-z]+)$',
+    re.I,
+)
 
 RX_FILING_SUBTITLE = re.compile(
     r'\b(?:motion|brief|memorandum in (?:support|opposition)|response|reply|opposition|'
@@ -93,6 +106,26 @@ def extract_docket_year_code(package_id):
     """Return the 2-digit docket-year code from a JPML package ID (e.g. '68' or '26'), or None."""
     m = RX_DOCKET_YEAR.search(package_id or '')
     return m.group(1) if m else None
+
+
+def extract_mdl_mentions(text):
+    """Extract MDL docket numbers mentioned anywhere in text (mentions only, not exclusively caption docket).
+
+    Includes explicit citations (e.g. 'MDL No. 2782', 'MDL No. 2846') as well as bare
+    multi-digit references ('MDL 3185'), while excluding footnote superscripts attached to
+    generic uses of 'MDL' (such as 'Single-Manufacturer MDL 2').
+    """
+    norm = normalize_pdf_text(text)
+    found = set(RX_MDL_EXPLICIT.findall(norm))
+    for m in RX_MDL_BARE.finditer(norm):
+        prev = m.group('prev') or ''
+        num = m.group('num')
+        if len(num) == 1:
+            continue
+        if prev and RX_MDL_GENERIC_PREV.match(prev) and len(num) <= 2:
+            continue
+        found.add(num)
+    return sorted(found)
 
 
 def _strip_ns(tag):
@@ -272,12 +305,13 @@ def analyze_order_text(text, subtitle=''):
 
     Collapses wrapped PDF newlines, favors operative clauses over background recitals,
     distinguishes party requests from judicial rulings, and leaves ambiguous orders
-    as 'unclassified'.
+    as 'unclassified'. Note: 'mdl_numbers' records mentions only (all MDL dockets
+    mentioned in the text, including cited dockets, excluding generic-noun footnotes).
     """
     norm = normalize_pdf_text(text)
     sub = normalize_pdf_text(subtitle)
     doc_kind = classify_granule(subtitle=sub, text=norm)
-    mdls = sorted(set(RX_MDL.findall(f'{sub} {norm}')))
+    mdls = extract_mdl_mentions(f'{sub} {norm}')
     schedules = {}
 
     if doc_kind != 'order':
@@ -405,7 +439,9 @@ def parse_mods(xml_text, fallback_package_id=None, text_by_granule=None):
             continue
         part_num = _find_text(child, 'partNumber')
         subtitle = _find_text(child, 'subTitle')
-        g_date = _find_text(child, 'dateIssued') or date_issued
+        raw_g_date = _find_text(child, 'dateIssued')
+        g_date = raw_g_date or date_issued
+        date_source = 'constituent' if raw_g_date else ('package_fallback' if date_issued else 'missing')
         pdf_url = ''
         gran_id = ''
         for node in child.iter():
@@ -436,6 +472,7 @@ def parse_mods(xml_text, fallback_package_id=None, text_by_granule=None):
             'part_number': int(part_num) if part_num.isdigit() else None,
             'subtitle': subtitle,
             'date_issued': g_date,
+            'date_issued_source': date_source,
             'pdf_url': pdf_url,
             'doc_kind': analysis['doc_kind'],
             'disposition': analysis['disposition'],
@@ -457,7 +494,13 @@ def parse_mods(xml_text, fallback_package_id=None, text_by_granule=None):
 
 
 def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers=None):
-    """Deduplicate sitemap entries, attach MODS granules, report sitemap years separately from order dates, and flag concentration anomalies."""
+    """Deduplicate sitemap entries, attach MODS granules, report sitemap years separately from MODS issue years, and flag concentration anomalies.
+
+    Note: by_mods_issue_year groups by MODS <dateIssued> (falling back to the package's MODS
+    <dateIssued> when a constituent omits its own or inherits the package backfill date, e.g.,
+    USCOURTS-jpml-1_68-F-00010-2 filed Oct. 21, 1968 but listed under MODS issue year 2015).
+    It does NOT represent verified filing/order dates from the PDF text.
+    """
     dedup_pkgs = {}
     dup_packages = 0
     cross_year_dups = []
@@ -509,7 +552,9 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
         }
 
     by_sitemap_year = collections.defaultdict(_empty_bucket)
-    by_order_date_year = collections.defaultdict(lambda: {'packages': 0, 'granules': 0, 'orders': 0, 'filings': 0, 'other': 0})
+    by_mods_issue_year = collections.defaultdict(
+        lambda: {'packages': 0, 'granules': 0, 'orders': 0, 'filings': 0, 'other': 0, 'package_fallback_granules': 0}
+    )
     docket_codes_by_sitemap_year = collections.defaultdict(collections.Counter)
 
     total_granules = 0
@@ -518,6 +563,7 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
     total_other = 0
     total_mixed = 0
     total_unclassified = 0
+    total_pkg_date_fallbacks = 0
     dup_granules = 0
     granule_ids = set()
 
@@ -534,7 +580,7 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
         # Package-level MODS dateIssued year (separate from sitemap year)
         m_yr = rec.get('year') if rec else None
         m_key = str(m_yr) if m_yr is not None else 'unknown'
-        by_order_date_year[m_key]['packages'] += 1
+        by_mods_issue_year[m_key]['packages'] += 1
 
         if not rec:
             s_bucket['packages_without_mods'] += 1
@@ -546,13 +592,19 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             total_granules += 1
 
             g_date = g.get('date_issued') or ''
+            used_fallback = (g.get('date_issued_source') == 'package_fallback') or (
+                not g_date and m_key != 'unknown'
+            )
             g_ykey = g_date[:4] if len(g_date) >= 4 and g_date[:4].isdigit() else m_key
-            by_order_date_year[g_ykey]['granules'] += 1
+            by_mods_issue_year[g_ykey]['granules'] += 1
+            if used_fallback:
+                by_mods_issue_year[g_ykey]['package_fallback_granules'] += 1
+                total_pkg_date_fallbacks += 1
 
             if g['doc_kind'] == 'order':
                 s_bucket['orders'] += 1
                 total_orders += 1
-                by_order_date_year[g_ykey]['orders'] += 1
+                by_mods_issue_year[g_ykey]['orders'] += 1
                 if g['disposition'] == 'mixed':
                     s_bucket['mixed_orders'] += 1
                     total_mixed += 1
@@ -562,11 +614,11 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             elif g['doc_kind'] == 'filing':
                 s_bucket['filings'] += 1
                 total_filings += 1
-                by_order_date_year[g_ykey]['filings'] += 1
+                by_mods_issue_year[g_ykey]['filings'] += 1
             else:
                 s_bucket['other'] += 1
                 total_other += 1
-                by_order_date_year[g_ykey]['other'] += 1
+                by_mods_issue_year[g_ykey]['other'] += 1
 
     # Flag concentration spikes across sitemap years (e.g., 2015's 989/1710 concentration)
     year_counts = [v['packages'] for k, v in by_sitemap_year.items() if k != 'unknown' and v['packages'] > 0]
@@ -590,7 +642,7 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             })
 
     sorted_sitemap = dict(sorted(by_sitemap_year.items()))
-    sorted_order_dates = dict(sorted(by_order_date_year.items()))
+    sorted_mods_issue = dict(sorted(by_mods_issue_year.items()))
     sorted_docket_codes = {k: dict(sorted(v.items())) for k, v in sorted(docket_codes_by_sitemap_year.items())}
 
     return {
@@ -608,9 +660,10 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             'other': total_other,
             'mixed_disposition_orders': total_mixed,
             'unclassified_orders': total_unclassified,
+            'granules_using_package_date_fallback': total_pkg_date_fallbacks,
         },
         'by_sitemap_year': sorted_sitemap,
-        'by_order_date_year': sorted_order_dates,
+        'by_mods_issue_year': sorted_mods_issue,
         'docket_year_codes_by_sitemap_year': sorted_docket_codes,
         'by_year': sorted_sitemap,
         'concentration_flags': concentration_flags,
@@ -670,13 +723,13 @@ def main():
     t = report['totals']
     print(f"JPML coverage check (live_verified={report['live_verified']}, recommendation={report['recommendation']})")
     print(f"Distinct packages: {t['distinct_packages']} (duplicate refs dropped: {t['duplicate_package_refs']})")
-    print(f"Distinct granules: {t['distinct_granules']} (orders: {t['orders']}, filings: {t['filings']}, other: {t['other']}, mixed orders: {t['mixed_disposition_orders']}, unclassified orders: {t['unclassified_orders']})")
+    print(f"Distinct granules: {t['distinct_granules']} (orders: {t['orders']}, filings: {t['filings']}, other: {t['other']}, mixed orders: {t['mixed_disposition_orders']}, unclassified orders: {t['unclassified_orders']}, package-date fallbacks: {t['granules_using_package_date_fallback']})")
     print('By sitemap year:')
     for y, row in report['by_sitemap_year'].items():
         print(f"  {y}: packages={row['packages']} granules={row['granules']} orders={row['orders']} filings={row['filings']} mixed={row['mixed_orders']}")
-    print('By MODS/order date year:')
-    for y, row in report['by_order_date_year'].items():
-        print(f"  {y}: packages={row['packages']} granules={row['granules']} orders={row['orders']} filings={row['filings']}")
+    print('By MODS issue year (granule dateIssued with package fallback):')
+    for y, row in report['by_mods_issue_year'].items():
+        print(f"  {y}: packages={row['packages']} granules={row['granules']} orders={row['orders']} filings={row['filings']} pkg_fallback={row['package_fallback_granules']}")
     if report['concentration_flags']:
         print('Concentration flags:', report['concentration_flags'])
 
