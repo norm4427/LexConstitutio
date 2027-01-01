@@ -9,6 +9,8 @@ build_votes.py runs this at its end. After it: build_stats.py, build_analytics.p
     python scripts/vote_fixes.py --scan DIR list contradictions between votes.js and the opinion files in DIR (docs/data/op, data/raw/op_lookup)
     python scripts/vote_fixes.py --nonparticipation [--fetch 100] [--short-lineups] [--roster] > review.jsonl
         Compare cached R2 opinions with votes.js. Repeat to add another batch and regenerate the full report.
+        Search for "took no part" and titled judicial notices using "did not take part", "did not participate"
+        or "did not sit in this case". Check the printed scope before attributing an absence.
         --short-lineups also flags fewer than nine recorded votes without a body notice. A vacancy, a smaller
         Court or missing text can explain the count. These are leads for checking print, not inferred absences.
         --roster adds the decision date and differences from the justices serving that day to each lead.
@@ -192,6 +194,13 @@ def participation_sections(raw, cid):
     return sections
 
 
+NONPARTICIPATION = re.compile(
+    r'\btook[\s‐‑-]+no[\s‐‑-]+part\b|'
+    r'\b(?P<alternate>did not (?:take part|participate|sit in this case(?=\.)))\b', re.I)
+JUDICIAL_SUBJECT = re.compile(
+    r"(?:The Chief Justice|(?:M[reb]\. )?(?:Chief )?Justice [\w’'-]+)(?:, having been indisposed,)?", re.I)
+
+
 def participation_hits(cid, text, votes, notice_names=None):
     """Report every occurrence, including unnamed Chief Justices and cases with no vote.
     The names are review leads only: a passage may refer to an earlier case."""
@@ -202,7 +211,7 @@ def participation_hits(cid, text, votes, notice_names=None):
     # without revealing who voted on which side. Keep that distinction.
     unsided = [votes['j'][i][0] for i in r[5]] if r and len(r) > 5 else []
     participants = sides[0] + sides[1] + unsided
-    matches = list(re.finditer(r'\btook[\s‐‑-]+no[\s‐‑-]+part\b', text, re.I))
+    matches = list(NONPARTICIPATION.finditer(text))
     # 399 U.S. 373 gives Stewart and Blackmun different scopes in one
     # sentence. Split only between two verbs, never within a joint subject.
     start = 0
@@ -224,6 +233,10 @@ def participation_hits(cid, text, votes, notice_names=None):
         normalized = re.sub(r'\bM[reb]\.(?=\s+(?:Chief\s+)?Justice\b)', 'Mr.', context, flags=re.I)
         boundary = (sentences(normalized) or [''])[-1]
         before = context.rstrip()[-len(boundary):] if boundary else ''
+        # Kordel, 397 U.S. 13, and Hurtado, 110 U.S. 558, use "did not take
+        # part". Limit the more general verbs to notices with a judicial subject.
+        if m['alternate'] and not JUDICIAL_SUBJECT.fullmatch(before):
+            continue
         letters = re.sub('[^a-z ]', '', fold(before).lower().replace(',', ' '))
         names = [n for n in participants if re.search(rf'\b{surname(n)}\b', letters)]
         # An adjacent notice may apply to different dockets in the same opinion.

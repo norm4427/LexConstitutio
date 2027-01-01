@@ -345,6 +345,28 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(hits[1]['passage'], joint)
         self.assertEqual(hits[1]['notice_ids'], ['harry-blackmun', 'potter-stewart'])
 
+    def test_alternate_judicial_notices(self):
+        names = {'black': 'hugo-black', 'field': 'stephen-johnson-field', 'catron': 'john-catron'}
+        for text, justice in [
+                ('Mr. Justice Black did not take part in the decision of this case.', 'hugo-black'),
+                ('Mr. Justice Field did not take part in the decision of this case.', 'stephen-johnson-field'),
+                ('Mr. Justice Catron, having been indisposed, did not sit in this case.', 'john-catron'),
+                ('The Chief Justice did not participate in this proceeding.', None)]:
+            with self.subTest(text=text):
+                hit, = vf.participation_hits('order', text, VOTES, names)
+                self.assertEqual(hit['passage'], text)
+                self.assertEqual(hit.get('notice_ids'), [justice] if justice else None)
+                self.assertEqual(hit['chief_mentioned'], justice is None)
+
+    def test_other_actors_and_duplicated_verbs(self):
+        for text in ['The witness did not take part in the decision.',
+                     'And one Justice did not participate in the cases.',
+                     'Justice Black wrote that the agency did not participate in the hearing.']:
+            self.assertEqual(list(vf.participation_hits('other', text, VOTES)), [])
+        text = 'Mr. Justice Day did not sit in these cases and took no part in their decision.'
+        hit, = vf.participation_hits('order', text, VOTES)
+        self.assertEqual(hit['passage'], text)
+
     def test_one_downloader_allows_offline_review_and_restart(self):
         with vf.downloader_lock(self.cache):
             with self.assertRaisesRegex(SystemExit, 'Cannot lock'):
