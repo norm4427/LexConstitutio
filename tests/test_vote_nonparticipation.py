@@ -237,6 +237,31 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(vf.notice_surnames(day, names, roles), {'smith': 'a'})
         self.assertEqual(vf.notice_surnames(None, names, roles), {})
 
+    def test_kramer_lineups_distinguish_absence_from_vacancy(self):
+        # The same eight voted in 394 U.S. 823 and 395 U.S. 621. Only the
+        # first decision predates Fortas's departure on May 14, 1969.
+        first, second = '1968/156', '1968/258'
+        self.files['op-index.js']['r2'] = [first, second]
+        self.files['scotus.js'] = {'cases': [{'id': first, 'dec': '1969-05-05'},
+                                             {'id': second, 'dec': '1969-06-16'}]}
+        names = 'Douglas Marshall Brennan White Warren Harlan Black Stewart'.split()
+        self.files['justices.js'] = {'justices': [
+            {'id': name, 'roles': [{'start': 'October 2, 1967'}]} for name in names
+        ] + [{'id': 'abe-fortas', 'roles': [{'start': 'October 4, 1965', 'end': 'May 14, 1969'}]}]}
+        voters = [[i, 0] for i in range(8)]
+        self.files['votes.js'] = {'j': [[name, name] for name in names],
+                                  'c': {first: [8, 0, voters, []], second: [5, 3, voters[:5], voters[5:]]}}
+        self.cache.mkdir(parents=True)
+        for cid in (first, second):
+            path = self.cache / (cid.replace('/', '_') + '.js')
+            path.write_text(f'window.OPINIONS["{cid}"]=' + '{"ops":[{"p":["Judgment."]}]}')
+        (may, june), _ = self.run_scan(0, short_lineups=True, roster=True)
+        self.assertEqual(may['roster']['serving'], 9)
+        self.assertEqual(may['roster']['unlisted'], ['abe-fortas'])
+        self.assertEqual(june['roster']['serving'], 8)
+        self.assertEqual(june['roster']['unlisted'], [])
+        self.fetch.assert_not_called()
+
     def test_roster_tie_uses_ids_and_respects_separate_periods_of_service(self):
         ranges = vf.tenure_ranges([
             {'id': 'a', 'roles': [{'start': 'May 1, 1900', 'end': 'June 1, 1901'}, {'start': 'June 1, 1905'}]},

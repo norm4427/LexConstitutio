@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,727 of 27,971 R2 entries in op-index.js order at cef2f1b4 through `1967/997`. Of 55 phrase matches, 44 identify 49 absences in recorded lineups. Ten concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 388 shorter lineups without a body match, 348 have 439 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 490 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,767 of 27,971 R2 entries in op-index.js order at 1dbd1a34 through `1968/370`. Of 55 phrase matches, 44 identify 49 absences in recorded lineups. Ten concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 403 shorter lineups without a body match, 357 have 449 absences confirmed in print, 28 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 500 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -536,6 +536,32 @@ The Ioannou notice concerns the 1968 motion for leave to seek rehearing on a 196
 
 Three report headings support the site dates over SCDB. [Bohannan](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-1.pdf#page=1) is October 9, 1967 (SCDB October 19), [Whitehill](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-54.pdf#page=1) is November 6 (SCDB November 16) and [Rockefeller](https://www.govinfo.gov/content/pkg/USREPORTS-389/pdf/USREPORTS-389-421.pdf#page=1) is December 18 (SCDB December 16).
 
+### From `1968/10` through `1968/370`
+
+Each of these 40 citations matches one SCDB case. All 344 individual voters, sides and writing flags agree. There are 25 nine-member lineups, 14 with eight votes and one with seven. The printed notices explain ten absences across nine cases. In the other six short lineups every serving justice voted.
+
+| Site key | Printed notice or decision date | Absent or accounted for |
+| --- | --- | --- |
+| `1968/247` | [393 U.S. 71, 73](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-71.pdf#page=3) | Fortas, Marshall |
+| `1968/206` | [393 U.S. 79](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-79.pdf#page=1) | Marshall |
+| `1968/16` | [393 U.S. 129, 144](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-129.pdf#page=16) | Fortas |
+| `1968/19` | [393 U.S. 186, 196](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-186.pdf#page=11) | Marshall |
+| `1968/29` | [393 U.S. 199, 210](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-199.pdf#page=12) | Harlan (decision only) |
+| `1968/31_orig` | [394 U.S. 89, 96](https://www.govinfo.gov/content/pkg/USREPORTS-394/pdf/USREPORTS-394-89.pdf#page=8) | Marshall |
+| `1968/243` | [394 U.S. 131, 140](https://www.govinfo.gov/content/pkg/USREPORTS-394/pdf/USREPORTS-394-131.pdf#page=10) | Fortas |
+| `1968/273` | [394 U.S. 423, 436](https://www.govinfo.gov/content/pkg/USREPORTS-394/pdf/USREPORTS-394-423.pdf#page=14) | Marshall |
+| `1968/156` | [394 U.S. 823, 830](https://www.govinfo.gov/content/pkg/USREPORTS-394/pdf/USREPORTS-394-823.pdf#page=8) | Fortas |
+| `1968/366` | [395 U.S. 57](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-57.pdf#page=1) | All eight serving justices |
+| `1968/297` | [395 U.S. 62](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-62.pdf#page=1) | All eight serving justices |
+| `1968/200` | [395 U.S. 147](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-147.pdf#page=1) | All eight serving justices |
+| `1968/130` | [395 U.S. 337](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-337.pdf#page=1) | All eight serving justices |
+| `1968/228` | [395 U.S. 402](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-402.pdf#page=1) | All eight serving justices |
+| `1968/258` | [395 U.S. 621](https://www.govinfo.gov/content/pkg/USREPORTS-395/pdf/USREPORTS-395-621.pdf#page=1) | All eight serving justices |
+
+The two Kramer decisions have the same eight participants. Fortas took no part in Caribbean Mills on May 5. He [left the Court on May 14, 1969](https://www.supremecourt.gov/about/members_text.aspx), before Union Free School District on June 16. The six decisions above in volume 395 fall between May 19 and June 16. Do not count the vacancy as six additional absences.
+
+The [United Gas heading](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-71.pdf#page=1) supports October 21, 1968, as on the site. SCDB gives October 24. The notice covers Nos. 247 and 248. The [Locomotive Firemen decision](https://www.govinfo.gov/content/pkg/USREPORTS-393/pdf/USREPORTS-393-129.pdf#page=1) covers Nos. 16 and 18. Neither companion has a separate 1968 key. Keep Utah at `1968/31_orig` and Watts at `1968/1107_misc`. No vote or date changes.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -663,7 +689,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1968/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,727 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `421ba4695d9eb3080d4ab70db3c69ede6f420af30da6175eb0a35f88dcef139e`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1968/375` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,767 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `2952b3348bfa7dbb8ba9ead70741d6160f6113c4b8e7dd7af121d47a1f2cf4c2`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
