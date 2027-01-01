@@ -38,6 +38,7 @@ Running `python3 scripts/check_reg_review_list.py` against the local repository 
   2. **`598 U.S. 175` (`2023-04-14`):** `2022/21-1239` (*SEC v. Cochran*) and `2022/21-86` (*Axon Enterprise, Inc. v. FTC*) — both in R2, sharing `598us1r10_febh.pdf` and identical `bycase` references (`16/3`, `17/201`). Deduplicated to `1` R2 opinion (`2022/21-1239`).
   3. **`609 U.S. 958` (`2026-06-30`):** `2025/24-43` (*West Virginia v. B.P.J.*) and `2025/24-38` (*Little v. Hecox*) — both in R2, sharing `609us2r68_hgci.pdf` and identical `bycase` references (`34/106`, `45/86`). Deduplicated to `1` R2 opinion (`2025/24-38`).
 - **Distinct unreviewed R2 opinion units after deduplication:** **`478`** (`481 - 1 local-covered companion - 2 R2 companion IDs`).
+- **Conflict-safe consolidation guard (`dedupe_consolidated_cases`):** Cases are merged into `consolidated_groups` only when they share a single non-empty, non-placeholder `cit`, a single non-empty `pdf`, and at most one non-empty `dec`. When cases share a citation with different or missing Court PDFs (e.g., if `2020/18-1447` *Republic of Hungary v. Simon* and `2020/19-199` *Salinas v. U.S. Railroad Retirement Board* both appear on `141 S. Ct. 691` with different PDFs — only *Salinas* is in the current `bycase` input), share a placeholder `___` citation, or share a PDF with a missing or differing citation (not assuming every shared PDF is one ruling), `dedupe_consolidated_cases` keeps them separate (`status: "review_conflict"`), surfaces `consolidation_evidence_conflict`, and records the conflict in `deduplication.consolidation_conflicts`. Rerun on the current `544` Supreme Court IDs finds **`0` consolidation conflicts**.
 
 ---
 
@@ -46,14 +47,15 @@ Running `python3 scripts/check_reg_review_list.py` against the local repository 
 Checking all `779` references across the `481` unreviewed R2 IDs against `docs/data/cfr/t*.json` (`49` titles; Title 35 Panama Canal is excluded by `scripts/build_cfr_links.py`) and `docs/data/cfr/auth/*.json`:
 
 1. **Missing or reserved/range outline parts:** `0` missing titles, `0` missing parts, and `0` reserved/range outline parts (`scripts/build_cfr_links.py` already filtered references against the CFR outline at build time).
-2. **Empty section lists (`sections == []`):** **`143` of `779` references (`18.4%`)** lack section numbers: **`59`** cases have *only* empty-section references, and **`66`** additional cases have a mix of empty-section and sectioned references. Per `scripts/build_cfr_links.py`, `sections == []` arises from either:
+2. **Section prefix integrity (`section_prefix_mismatch`):** `audit_cfr_refs` checks every raw section value via `section_matches_part` (`<part>.<non-empty>`) and flags mismatched numeric/part prefixes (e.g., `999.21` or `42` under `40/52`) with `section_prefix_mismatch` while **retaining the raw section value** intact in `part_details.sections`, `mismatched_sections`, `ref_diagnostics.section_prefix_mismatches`, and `evaluate_candidate` (`refs` and `caution_flags`). Rerun across all `779` R2 unreviewed references finds **`0` section prefix mismatches** (and `0` across all `17,440` `bycase` keys).
+3. **Empty section lists (`sections == []`):** **`143` of `779` references (`18.4%`)** lack section numbers: **`59`** cases have *only* empty-section references, and **`66`** additional cases have a mix of empty-section and sectioned references. Per `scripts/build_cfr_links.py`, `sections == []` arises from either:
    - bare Part-level citations (e.g., `"17 C.F.R. Part 240"` in `2023/22-859` *SEC v. Jarkesy*), or
    - **older, renumbered, or repealed sections** missing from today's CFR part outline (e.g., `8/3` pre-2003 EOIR regulations moved to `8/1003`; `45/233` in `1976/75-1181` *Batterton v. Francis*; `20/404` & `20/422` in `1989/88-1377` *Sullivan v. Zebley*; `11/116` in `2021/21-12` *FEC v. Ted Cruz for Senate*).
-3. **Section list truncation (`>= 12` sections):** `build_cfr_links.py` caps `sections` at `[:12]`. **`2`** R2 candidates hit this cap:
+4. **Section list truncation (`>= 12` sections):** `build_cfr_links.py` caps `sections` at `[:12]`. **`2`** R2 candidates hit this cap:
    - `1984/83-1013` (*Chemical Manufacturers Ass'n v. NRDC*, `470 U.S. 116`) on `40/415` (`12` sections shown).
    - `2001/01-46` (*FMC v. South Carolina State Ports Authority*, `535 U.S. 743`) on `46/502` (`12` sections shown).
-4. **Missing `auth/*.json` mappings:** **`17`** R2 candidate references lack a U.S. Code authority entry in `docs/data/cfr/auth/<title>.json` (e.g., `33/328`, `40/19`, `26/54`, `27/479`, `28/72`, `40/154`, `40/71`). This reflects coverage limits in the Parallel Table of Authorities and Rules rather than an invalid CFR part, but statutory-authority verification must be read from the primary opinion and USC text rather than assumed from `auth/`.
-5. **Offline context gap (`cites/*.json` and `r2` texts absent):** `docs/data/cfr/bycase/*.json` stores only `[title, part, mentions, [sections]]`. Unlike `cites/<title>.json` (gitignored / R2-only), `bycase` omits **opinion bit** (`1` majority vs `2` concurrence vs `4` dissent) and **sentence snippets**, and `docs/data/cfr/t*.json` omits section-level inventories (`statutes.lexconstitutio.com/cfr/part/<t>/<p>.js`).
+5. **Missing `auth/*.json` mappings:** **`17`** R2 candidate references lack a U.S. Code authority entry in `docs/data/cfr/auth/<title>.json` (e.g., `33/328`, `40/19`, `26/54`, `27/479`, `28/72`, `40/154`, `40/71`). This reflects coverage limits in the Parallel Table of Authorities and Rules rather than an invalid CFR part, but statutory-authority verification must be read from the primary opinion and USC text rather than assumed from `auth/`.
+6. **Offline context gap (`cites/*.json` and `r2` texts absent):** `docs/data/cfr/bycase/*.json` stores only `[title, part, mentions, [sections]]`. Unlike `cites/<title>.json` (gitignored / R2-only), `bycase` omits **opinion bit** (`1` majority vs `2` concurrence vs `4` dissent) and **sentence snippets**, and `docs/data/cfr/t*.json` omits section-level inventories (`statutes.lexconstitutio.com/cfr/part/<t>/<p>.js`).
 
 ---
 
@@ -123,10 +125,10 @@ Recommended primary-source reading order for R2 inspection (excluding the `5` ex
 
 ## 7. Verification & Remaining Steps (for PC / Networked Session)
 
-- **Ran offline checks:**
-  - `python3 -m unittest -v tests.test_reg_review_list tests.test_reg_treatment tests.test_scripts`
-  - `python3 scripts/check_reg_review_list.py --limit 20`
-  - `node tests/admin-search.cjs` (`ok; 140 rulings on regulations`)
+- **Ran offline checks (post-hardening):**
+  - `python3 -m unittest -v tests.test_reg_review_list tests.test_reg_treatment tests.test_scripts` (`12` OK, including synthetic *Simon*/*Salinas* conflicting-PDF, shared-PDF missing/differing-citation, placeholder-citation, and `section_prefix_mismatch` raw-retention tests plus local inventory verification).
+  - `python3 scripts/check_reg_review_list.py --limit 20` (rerun counts unchanged: `544` SC `bycase` keys, `486` R2, `5` existing `sc`, `481` unreviewed R2 IDs, `3` verified consolidated groups, `0` consolidation conflicts, `478` distinct unreviewed R2 opinions, `779` refs, `0` section prefix mismatches).
+  - `node tests/admin-search.cjs` (`ok; 140 rulings on regulations`).
 - **Deferred (blocked offline / out of scope for this task):**
   - Fetching Supreme Court opinion `.js` shards from `opinions.lexconstitutio.com/scotus/op/` or running `scripts/reg_treatment.py find` / `build` against live R2 and `statutes.lexconstitutio.com/cfr/part/...`.
   - Hand-reading each candidate opinion on R2, verifying exact verbatim quotation strings and current CFR section existence via `scripts/reg_treatment.py build`, and adding verified entries to `data/reg_treatment.json`.

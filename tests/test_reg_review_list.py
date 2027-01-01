@@ -199,6 +199,201 @@ class SyntheticReviewListTests(unittest.TestCase):
             stay = next(x for x in rep['reading_list'] if x['case_id'] == '2021/21a240')
             self.assertIn('stay_or_emergency_application_exclusion', stay['caution_flags'])
 
+    def test_simon_salinas_shared_cit_different_pdf_kept_separate(self):
+        cases = {
+            '2020/18-1447': {
+                'id': '2020/18-1447',
+                'n': 'Republic of Hungary v. Simon',
+                'cit': '141 S. Ct. 691',
+                'dec': '2021-02-03',
+                'd': '18-1447',
+                'pdf': 'https://www.supremecourt.gov/opinions/20pdf/18-1447_igkn.pdf',
+            },
+            '2020/19-199': {
+                'id': '2020/19-199',
+                'n': 'Salinas v. United States Railroad Retirement Board',
+                'cit': '141 S. Ct. 691',
+                'dec': '2021-02-03',
+                'd': '19-199',
+                'pdf': 'https://www.supremecourt.gov/opinions/20pdf/19-199_o7jq.pdf',
+            },
+        }
+        sc_ids = {'2020/18-1447', '2020/19-199'}
+        sc_bycase = {
+            '2020/18-1447': [['22', '51', 1, ['51.1']]],
+            '2020/19-199': [['20', '260', 2, ['260.10']]],
+        }
+        res = R.dedupe_consolidated_cases(sc_ids, sc_bycase, cases, set(), sc_ids)
+        self.assertEqual(res['consolidated_groups'], [])
+        self.assertEqual(len(res['consolidation_conflicts']), 1)
+        conflict = res['consolidation_conflicts'][0]
+        self.assertEqual(conflict['member_ids'], ['2020/18-1447', '2020/19-199'])
+        self.assertIn('shared_cit_different_pdf', conflict['reasons'])
+        for cid in ('2020/18-1447', '2020/19-199'):
+            self.assertEqual(res['companion_info'][cid]['status'], 'review_conflict')
+            ev = R.evaluate_candidate(
+                cid, sc_bycase[cid], cases[cid], {}, consolidation=res['companion_info'][cid]
+            )
+            self.assertIn('consolidation_evidence_conflict', ev['caution_flags'])
+
+    def test_shared_pdf_both_missing_cit_and_placeholder_cit_not_merged(self):
+        cases = {
+            '2019/17-1623': {
+                'id': '2019/17-1623', 'n': 'Zarda', 'cit': None, 'dec': '2020-06-15',
+                'pdf': 'https://www.supremecourt.gov/opinions/preliminaryprint/590US2PP_web.pdf#page=232',
+            },
+            '2019/18-107': {
+                'id': '2019/18-107', 'n': 'Harris Funeral Homes', 'cit': '', 'dec': '2020-06-15',
+                'pdf': 'https://www.supremecourt.gov/opinions/preliminaryprint/590US2PP_web.pdf#page=232',
+            },
+            '2012/12-623': {
+                'id': '2012/12-623', 'n': 'Placeholder A', 'cit': '570 U.S. ___', 'dec': '2013-06-24',
+                'pdf': 'https://www.govinfo.gov/content/pkg/USREPORTS-570/pdf/USREPORTS-570-BackMatter-2.pdf',
+            },
+            '2013/12-1094': {
+                'id': '2013/12-1094', 'n': 'Placeholder B', 'cit': '570 U.S. ___', 'dec': '2014-05-05',
+                'pdf': 'https://www.govinfo.gov/content/pkg/USREPORTS-571/pdf/USREPORTS-571-BackMatter-3.pdf#page=185',
+            },
+            '1954/1': {
+                'id': '1954/1', 'n': 'Missing PDF A', 'cit': '349 U.S. 901', 'dec': '1955-05-09',
+                'pdf': '',
+            },
+            '1954/2': {
+                'id': '1954/2', 'n': 'Missing PDF B', 'cit': '349 U.S. 901', 'dec': '1955-05-09',
+                'pdf': 'https://www.govinfo.gov/content/pkg/USREPORTS-349/pdf/USREPORTS-349.pdf#page=1003',
+            },
+        }
+        sc_ids = set(cases.keys())
+        sc_bycase = {cid: [['40', '52', 1, ['52.21']]] for cid in sc_ids}
+        res = R.dedupe_consolidated_cases(sc_ids, sc_bycase, cases, set(), sc_ids)
+        self.assertEqual(res['consolidated_groups'], [])
+        self.assertEqual(len(res['consolidation_conflicts']), 3)
+        by_members = {tuple(cf['member_ids']): cf for cf in res['consolidation_conflicts']}
+        self.assertIn('shared_pdf_missing_cit', by_members[('2019/17-1623', '2019/18-107')]['reasons'])
+        self.assertIn('shared_cit_placeholder', by_members[('2012/12-623', '2013/12-1094')]['reasons'])
+        self.assertIn('shared_cit_different_pdf', by_members[('2012/12-623', '2013/12-1094')]['reasons'])
+        self.assertIn('shared_cit_missing_pdf', by_members[('1954/1', '1954/2')]['reasons'])
+        for cid in sc_ids:
+            self.assertEqual(res['companion_info'][cid]['status'], 'review_conflict')
+
+    def test_shared_pdf_missing_or_different_citation_not_merged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _write_synthetic_repo(Path(tmp))
+            scotus_path = root / 'docs' / 'data' / 'scotus.js'
+            op_index_path = root / 'docs' / 'data' / 'op-index.js'
+            bycase_dir = root / 'docs' / 'data' / 'cfr' / 'bycase'
+
+            scotus = R.load_js_object(scotus_path)
+            op_index = R.load_js_object(op_index_path)
+
+            extra_cases = [
+                # Shared cit, different PDFs (Simon & Salinas)
+                {
+                    'id': '2020/18-1447', 'n': 'Republic of Hungary v. Simon',
+                    'cit': '141 S. Ct. 691', 'dec': '2021-02-03', 'd': '18-1447',
+                    'pdf': 'https://www.supremecourt.gov/opinions/20pdf/18-1447_igkn.pdf',
+                },
+                {
+                    'id': '2020/19-199', 'n': 'Salinas v. United States Railroad Retirement Board',
+                    'cit': '141 S. Ct. 691', 'dec': '2021-02-03', 'd': '19-199',
+                    'pdf': 'https://www.supremecourt.gov/opinions/20pdf/19-199_o7jq.pdf',
+                },
+                # Shared PDF, one missing citation
+                {
+                    'id': '2018/18-422', 'n': 'Rucho v. Common Cause',
+                    'cit': '139 S. Ct. 2484', 'dec': '2019-06-27', 'd': '18-422',
+                    'pdf': 'https://www.supremecourt.gov/opinions/18pdf/18-422_9ol1.pdf',
+                },
+                {
+                    'id': '2018/18-726', 'n': 'Lamone v. Benisek',
+                    'cit': None, 'dec': '2019-06-27', 'd': '18-726',
+                    'pdf': 'https://www.supremecourt.gov/opinions/18pdf/18-422_9ol1.pdf',
+                },
+                # Shared appendix PDF, different citations and dates -> distinct rulings
+                {
+                    'id': 'scdb/1873-215', 'n': 'Appendix Case One',
+                    'cit': '131 U.S. ccvii', 'dec': '1874-01-01', 'd': '1873-215',
+                    'pdf': 'https://tile.loc.gov/usrep131appendix.pdf#page=207',
+                },
+                {
+                    'id': 'scdb/1879-233', 'n': 'Appendix Case Two',
+                    'cit': '131 U.S. clxvlii', 'dec': '1880-01-01', 'd': '1879-233',
+                    'pdf': 'https://tile.loc.gov/usrep131appendix.pdf#page=207',
+                },
+            ]
+            scotus['cases'].extend(extra_cases)
+            scotus_path.write_text('window.SCOTUS=' + json.dumps(scotus) + ';', encoding='utf-8')
+            op_index['r2'].extend([c['id'] for c in extra_cases])
+            op_index_path.write_text('window.OPINION_INDEX=' + json.dumps(op_index) + ';', encoding='utf-8')
+
+            for c in extra_cases:
+                shard_file = bycase_dir / f"{R.fnv1a_shard(c['id'])}.json"
+                payload = json.loads(shard_file.read_text(encoding='utf-8')) if shard_file.exists() else {}
+                payload[c['id']] = [['40', '52', 3, ['52.21']]]
+                shard_file.write_text(json.dumps(payload), encoding='utf-8')
+
+            rep = R.build_review_report(root=root, reading_limit=30)
+            # Baseline had 5 distinct R2 unreviewed; all 6 conflicting cases must stay separate -> 5 + 6 = 11
+            self.assertEqual(rep['counts']['r2_unreviewed_distinct_opinions'], 11)
+            self.assertEqual(len(rep['deduplication']['consolidated_groups']), 2)
+            conflicts = rep['deduplication']['consolidation_conflicts']
+            self.assertEqual(len(conflicts), 3)
+
+            by_members = {tuple(cf['member_ids']): cf for cf in conflicts}
+            self.assertIn('shared_cit_different_pdf', by_members[('2020/18-1447', '2020/19-199')]['reasons'])
+            self.assertIn('shared_pdf_missing_cit', by_members[('2018/18-422', '2018/18-726')]['reasons'])
+            self.assertIn('shared_pdf_different_cit', by_members[('scdb/1873-215', 'scdb/1879-233')]['reasons'])
+            self.assertIn(
+                'shared_evidence_different_decision_date',
+                by_members[('scdb/1873-215', 'scdb/1879-233')]['reasons'],
+            )
+
+            reading_by_id = {item['case_id']: item for item in rep['reading_list']}
+            for c in extra_cases:
+                self.assertIn(c['id'], reading_by_id)
+                self.assertIn('consolidation_evidence_conflict', reading_by_id[c['id']]['caution_flags'])
+
+    def test_audit_cfr_refs_flags_section_prefix_mismatch_and_retains_raw_value(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _write_synthetic_repo(Path(tmp))
+            cfr_dir = root / 'docs' / 'data' / 'cfr'
+            outlines = R.load_cfr_outlines(cfr_dir)
+            auth_parts = R.load_cfr_auth(cfr_dir)
+
+            audit = R.audit_cfr_refs(
+                [['40', '52', 2, ['52.21', '999.21', '42']]],
+                outlines,
+                auth_parts=auth_parts,
+            )
+            detail = audit['part_details'][0]
+            self.assertIn('section_prefix_mismatch', detail['flags'])
+            self.assertEqual(detail['sections'], ['52.21', '999.21', '42'])
+            self.assertEqual(detail['mismatched_sections'], ['999.21', '42'])
+            self.assertEqual(audit['section_prefix_mismatch_parts'], ['40/52'])
+            self.assertEqual(
+                audit['section_prefix_mismatches'],
+                [
+                    {'title_part': '40/52', 'expected_part': '52', 'section': '999.21'},
+                    {'title_part': '40/52', 'expected_part': '52', 'section': '42'},
+                ],
+            )
+
+            # End-to-end report check: flag surfaced and raw '999.21' preserved in refs and diagnostics
+            shard_file = cfr_dir / 'bycase' / f"{R.fnv1a_shard('2024/24-100')}.json"
+            payload = json.loads(shard_file.read_text(encoding='utf-8'))
+            payload['2024/24-100'].append(['29', '825', 1, ['999.21']])
+            shard_file.write_text(json.dumps(payload), encoding='utf-8')
+
+            rep = R.build_review_report(root=root, reading_limit=20)
+            self.assertEqual(
+                rep['ref_diagnostics']['section_prefix_mismatches'],
+                [{'case_id': '2024/24-100', 'title_part': '29/825', 'expected_part': '825', 'section': '999.21'}],
+            )
+            ev = next(x for x in rep['reading_list'] if x['case_id'] == '2024/24-100')
+            self.assertIn('section_prefix_mismatch', ev['caution_flags'])
+            bad_ref = next(r for r in ev['refs'] if r[0] == '29' and r[1] == '825')
+            self.assertEqual(bad_ref[3], ['999.21'])
+
 
 class LocalInventoryTests(unittest.TestCase):
     def test_repo_inventory_counts_and_named_cases(self):
@@ -224,10 +419,12 @@ class LocalInventoryTests(unittest.TestCase):
         self.assertEqual(d['shard_mismatches'], [])
         self.assertEqual(d['within_case_dup_refs'], 0)
         self.assertEqual(len(d['consolidated_groups']), 3)
+        self.assertEqual(d['consolidation_conflicts'], [])
 
         self.assertEqual(rd['missing_title_refs'], [])
         self.assertEqual(rd['missing_part_refs'], [])
         self.assertEqual(rd['reserved_or_range_refs'], [])
+        self.assertEqual(rd['section_prefix_mismatches'], [])
         self.assertEqual(rd['empty_section_refs'], 143)
         self.assertEqual(rd['all_empty_section_cases'], 59)
         self.assertEqual(rd['mixed_empty_section_cases'], 66)

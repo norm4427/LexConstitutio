@@ -207,6 +207,19 @@ def pick_canonical_id(cids: list[str], cases: dict[str, dict[str, Any]]) -> str:
     return sorted(cids, key=sort_key)[0]
 
 
+def is_placeholder_cit(cit: str) -> bool:
+    return bool(cit and '___' in cit)
+
+
+def section_matches_part(section: str, part: str) -> bool:
+    """Check that a raw CFR section string begins with '<part>.' and has a non-empty section suffix."""
+    s = str(section).strip()
+    if '.' not in s:
+        return False
+    prefix, rest = s.split('.', 1)
+    return bool(rest) and prefix == part
+
+
 def dedupe_consolidated_cases(
     sc_ids: set[str],
     sc_bycase: dict[str, list[list[Any]]],
@@ -214,60 +227,147 @@ def dedupe_consolidated_cases(
     local_ids: set[str],
     r2_ids: set[str],
 ) -> dict[str, Any]:
-    """Identify consolidated/companion Supreme Court IDs sharing cit or pdf across sc_ids."""
-    groups_by_key: dict[str, list[str]] = collections.defaultdict(list)
-    for cid in sorted(sc_ids):
+    """Identify consolidated Supreme Court IDs while keeping conflicting or incomplete cit/pdf evidence separate."""
+    sorted_ids = sorted(sc_ids)
+    by_cit: dict[str, list[str]] = collections.defaultdict(list)
+    by_pdf: dict[str, list[str]] = collections.defaultdict(list)
+    adj: dict[str, set[str]] = {cid: set() for cid in sorted_ids}
+
+    for cid in sorted_ids:
         c = cases.get(cid, {})
         cit = normalize_cit(c.get('cit'))
         pdf = (c.get('pdf') or '').strip()
         if cit:
-            key = f'cit:{cit}'
-        elif pdf:
-            key = f'pdf:{pdf}'
-        else:
-            key = f'id:{cid}'
-        groups_by_key[key].append(cid)
+            by_cit[cit].append(cid)
+        if pdf:
+            by_pdf[pdf].append(cid)
+
+    for bucket in list(by_cit.values()) + list(by_pdf.values()):
+        if len(bucket) > 1:
+            first = bucket[0]
+            for other in bucket[1:]:
+                adj[first].add(other)
+                adj[other].add(first)
+
+    visited: set[str] = set()
+    components: list[list[str]] = []
+    for cid in sorted_ids:
+        if cid in visited:
+            continue
+        comp: list[str] = []
+        stack = [cid]
+        visited.add(cid)
+        while stack:
+            cur = stack.pop()
+            comp.append(cur)
+            for nxt in adj[cur]:
+                if nxt not in visited:
+                    visited.add(nxt)
+                    stack.append(nxt)
+        if len(comp) >= 2:
+            components.append(sorted(comp))
 
     consolidated_groups: list[dict[str, Any]] = []
+    consolidation_conflicts: list[dict[str, Any]] = []
     companion_info: dict[str, dict[str, Any]] = {}
 
-    for key, cids in sorted(groups_by_key.items()):
-        if len(cids) < 2:
-            continue
-        local_members = [cid for cid in cids if cid in local_ids]
-        r2_members = [cid for cid in cids if cid in r2_ids]
-        canonical = pick_canonical_id(local_members or cids, cases)
-        merged_refs_raw = [ref for cid in cids for ref in sc_bycase.get(cid, [])]
-        merged_refs, _ = dedupe_case_refs(merged_refs_raw)
-        group_entry = {
-            'group_key': key,
-            'citation': normalize_cit(cases.get(cids[0], {}).get('cit')),
-            'canonical_id': canonical,
-            'member_ids': cids,
-            'local_members': local_members,
-            'r2_members': r2_members,
-            'covered_by_local': bool(local_members),
-            'merged_refs': merged_refs,
-        }
-        consolidated_groups.append(group_entry)
-        for cid in cids:
-            companions = [other for other in cids if other != cid]
-            if local_members and cid in r2_members:
-                status = 'covered_by_local_companion'
-            elif cid == canonical:
-                status = 'canonical_with_companions'
-            else:
-                status = 'r2_companion_duplicate'
-            companion_info[cid] = {
-                'status': status,
+    for cids in components:
+        raw_cits = {normalize_cit(cases.get(cid, {}).get('cit')) for cid in cids}
+        raw_pdfs = {(cases.get(cid, {}).get('pdf') or '').strip() for cid in cids}
+        raw_decs = {(cases.get(cid, {}).get('dec') or '').strip() for cid in cids}
+
+        non_empty_cits = sorted(x for x in raw_cits if x)
+        non_empty_pdfs = sorted(x for x in raw_pdfs if x)
+        non_empty_decs = sorted(x for x in raw_decs if x)
+        has_missing_cit = '' in raw_cits
+        has_missing_pdf = '' in raw_pdfs
+        has_placeholder_cit = any(is_placeholder_cit(x) for x in non_empty_cits)
+
+        consistent_consolidation = (
+            len(non_empty_cits) == 1
+            and not has_missing_cit
+            and not has_placeholder_cit
+            and len(non_empty_pdfs) == 1
+            and not has_missing_pdf
+            and len(non_empty_decs) <= 1
+        )
+
+        if consistent_consolidation:
+            cit = non_empty_cits[0]
+            pdf = non_empty_pdfs[0]
+            key = f'cit:{cit}'
+            local_members = [cid for cid in cids if cid in local_ids]
+            r2_members = [cid for cid in cids if cid in r2_ids]
+            canonical = pick_canonical_id(local_members or cids, cases)
+            merged_refs_raw = [ref for cid in cids for ref in sc_bycase.get(cid, [])]
+            merged_refs, _ = dedupe_case_refs(merged_refs_raw)
+            group_entry = {
                 'group_key': key,
+                'citation': cit,
+                'pdf': pdf,
                 'canonical_id': canonical,
-                'companions': companions,
+                'member_ids': cids,
                 'local_members': local_members,
+                'r2_members': r2_members,
+                'covered_by_local': bool(local_members),
+                'merged_refs': merged_refs,
             }
+            consolidated_groups.append(group_entry)
+            for cid in cids:
+                companions = [other for other in cids if other != cid]
+                if local_members and cid in r2_members:
+                    status = 'covered_by_local_companion'
+                elif cid == canonical:
+                    status = 'canonical_with_companions'
+                else:
+                    status = 'r2_companion_duplicate'
+                companion_info[cid] = {
+                    'status': status,
+                    'group_key': key,
+                    'canonical_id': canonical,
+                    'companions': companions,
+                    'local_members': local_members,
+                }
+        else:
+            reasons: list[str] = []
+            if len(non_empty_cits) == 1 and len(non_empty_pdfs) > 1:
+                reasons.append('shared_cit_different_pdf')
+            if len(non_empty_cits) >= 1 and has_missing_pdf:
+                reasons.append('shared_cit_missing_pdf')
+            if has_placeholder_cit:
+                reasons.append('shared_cit_placeholder')
+            if len(non_empty_pdfs) == 1 and has_missing_cit:
+                reasons.append('shared_pdf_missing_cit')
+            if len(non_empty_pdfs) == 1 and len(non_empty_cits) > 1:
+                reasons.append('shared_pdf_different_cit')
+            if len(non_empty_pdfs) > 1 and len(non_empty_cits) > 1:
+                reasons.append('mixed_cit_and_pdf_overlap')
+            if len(non_empty_decs) > 1:
+                reasons.append('shared_evidence_different_decision_date')
+            if not reasons:
+                reasons.append('unverified_consolidation_evidence')
+
+            conflict_entry = {
+                'member_ids': cids,
+                'citations': non_empty_cits,
+                'pdfs': non_empty_pdfs,
+                'decision_dates': non_empty_decs,
+                'reasons': reasons,
+            }
+            consolidation_conflicts.append(conflict_entry)
+            for cid in cids:
+                companions = [other for other in cids if other != cid]
+                companion_info[cid] = {
+                    'status': 'review_conflict',
+                    'companions': companions,
+                    'citations': non_empty_cits,
+                    'pdfs': non_empty_pdfs,
+                    'reasons': reasons,
+                }
 
     return {
         'consolidated_groups': consolidated_groups,
+        'consolidation_conflicts': consolidation_conflicts,
         'companion_info': companion_info,
     }
 
@@ -284,10 +384,13 @@ def audit_cfr_refs(
     empty_section_parts: list[str] = []
     section_cap_12_parts: list[str] = []
     missing_auth_parts: list[str] = []
+    section_prefix_mismatch_parts: list[str] = []
+    section_prefix_mismatches: list[dict[str, str]] = []
     part_details: list[dict[str, Any]] = []
 
     for row in refs:
-        t, p, mentions, secs = str(row[0]), str(row[1]), int(row[2]), list(row[3])
+        t, p, mentions = str(row[0]), str(row[1]), int(row[2])
+        secs = [str(s) for s in (row[3] or [])]
         tp = f'{t}/{p}'
         outline_title = outlines.get(t)
         part_meta = outline_title.get(p) if outline_title is not None else None
@@ -305,6 +408,16 @@ def audit_cfr_refs(
         if not secs:
             empty_section_parts.append(tp)
             flags.append('empty_sections')
+        mismatched_secs = [raw_sec for raw_sec in secs if not section_matches_part(raw_sec, p)]
+        if mismatched_secs:
+            section_prefix_mismatch_parts.append(tp)
+            flags.append('section_prefix_mismatch')
+            for raw_sec in mismatched_secs:
+                section_prefix_mismatches.append({
+                    'title_part': tp,
+                    'expected_part': p,
+                    'section': raw_sec,
+                })
         if len(secs) >= 12:
             section_cap_12_parts.append(tp)
             flags.append('section_cap_12')
@@ -319,6 +432,7 @@ def audit_cfr_refs(
             'part_label': part_meta['label'] if part_meta else None,
             'mentions': mentions,
             'sections': secs,
+            'mismatched_sections': mismatched_secs,
             'flags': flags,
         })
 
@@ -330,6 +444,8 @@ def audit_cfr_refs(
         'empty_section_parts': empty_section_parts,
         'section_cap_12_parts': section_cap_12_parts,
         'missing_auth_parts': missing_auth_parts,
+        'section_prefix_mismatch_parts': section_prefix_mismatch_parts,
+        'section_prefix_mismatches': section_prefix_mismatches,
         'all_empty_sections': bool(refs) and len(empty_section_parts) == len(refs),
     }
 
@@ -453,6 +569,15 @@ def evaluate_candidate(
     if ref_audit['missing_auth_parts']:
         caution_flags.append('missing_auth_mapping')
 
+    if ref_audit['section_prefix_mismatches']:
+        caution_flags.append('section_prefix_mismatch')
+        bad_desc = ', '.join(
+            f"{m['title_part']}:{m['section']}" for m in ref_audit['section_prefix_mismatches']
+        )
+        uncertainties.append(
+            f"Raw CFR section prefix mismatch ({bad_desc}); raw section value(s) retained for verification."
+        )
+
     if ref_audit['missing_titles'] or ref_audit['missing_parts'] or ref_audit['reserved_or_range_parts']:
         caution_flags.append('missing_or_ambiguous_outline_part')
         uncertainties.append('One or more referenced CFR parts are missing, reserved, or range-grouped in local outlines.')
@@ -476,6 +601,12 @@ def evaluate_candidate(
         caution_flags.append('consolidated_companion_duplicate')
         uncertainties.append(f"Consolidated companion of canonical R2 ID {consolidation.get('canonical_id')}.")
         score -= 6
+    elif cons_status == 'review_conflict':
+        caution_flags.append('consolidation_evidence_conflict')
+        uncertainties.append(
+            f"Conflicting or incomplete citation/PDF evidence with {consolidation.get('companions')} "
+            f"({', '.join(consolidation.get('reasons', []))}); kept separate for review."
+        )
 
     if score >= 7:
         triage_bucket = 'priority_high'
@@ -558,17 +689,19 @@ def build_review_report(root: Path = ROOT, reading_limit: int = 20) -> dict[str,
     consolidation = dedupe_consolidated_cases(sc_ids, sc_bycase, cases, local_ids, r2_ids)
     companion_info = consolidation['companion_info']
 
-    # Count distinct R2 unreviewed opinion units after deduplicating consolidated pairs
+    # Count distinct R2 unreviewed opinion units after deduplicating verified consolidated pairs
     distinct_r2_unreviewed = [
         cid for cid in r2_unreviewed_ids
-        if companion_info.get(cid, {}).get('status', 'unique') in ('unique', 'canonical_with_companions')
+        if companion_info.get(cid, {}).get('status', 'unique')
+        in ('unique', 'canonical_with_companions', 'review_conflict')
     ]
 
-    # Audit all 481 R2 unreviewed cases
+    # Audit all R2 unreviewed cases
     evaluated_all: list[dict[str, Any]] = []
     missing_title_refs: list[dict[str, str]] = []
     missing_part_refs: list[dict[str, str]] = []
     reserved_or_range_refs: list[dict[str, str]] = []
+    section_prefix_mismatches: list[dict[str, str]] = []
     empty_section_ref_count = 0
     all_empty_cases = 0
     mixed_empty_cases = 0
@@ -596,6 +729,8 @@ def build_review_report(root: Path = ROOT, reading_limit: int = 20) -> dict[str,
             missing_part_refs.append({'case_id': cid, 'title_part': tp})
         for tp in ra['reserved_or_range_parts']:
             reserved_or_range_refs.append({'case_id': cid, 'title_part': tp})
+        for m in ra['section_prefix_mismatches']:
+            section_prefix_mismatches.append({'case_id': cid, **m})
         empty_section_ref_count += len(ra['empty_section_parts'])
         if ra['all_empty_sections']:
             all_empty_cases += 1
@@ -648,11 +783,13 @@ def build_review_report(root: Path = ROOT, reading_limit: int = 20) -> dict[str,
             'within_case_dup_refs': bycase_info['within_case_dup_refs'],
             'within_case_dup_cases': bycase_info['within_case_dup_cases'],
             'consolidated_groups': consolidation['consolidated_groups'],
+            'consolidation_conflicts': consolidation['consolidation_conflicts'],
         },
         'ref_diagnostics': {
             'missing_title_refs': missing_title_refs,
             'missing_part_refs': missing_part_refs,
             'reserved_or_range_refs': reserved_or_range_refs,
+            'section_prefix_mismatches': section_prefix_mismatches,
             'empty_section_refs': empty_section_ref_count,
             'all_empty_section_cases': all_empty_cases,
             'mixed_empty_section_cases': mixed_empty_cases,
@@ -691,10 +828,12 @@ def format_text_report(report: dict[str, Any]) -> str:
         f"Deduplication: cross-shard dups={len(d['cross_shard_duplicates'])}, "
         f"shard mismatches={len(d['shard_mismatches'])}, "
         f"within-case dup refs={d['within_case_dup_refs']}, "
-        f"consolidated groups={len(d['consolidated_groups'])}",
+        f"consolidated groups={len(d['consolidated_groups'])}, "
+        f"consolidation conflicts={len(d['consolidation_conflicts'])}",
         f"CFR outline diagnostics ({c['r2_unreviewed_total_refs']} refs across {c['r2_unreviewed_ids']} IDs, {c['outline_titles']} outline titles): "
         f"missing titles={len(rd['missing_title_refs'])}, missing parts={len(rd['missing_part_refs'])}, "
         f"reserved/range={len(rd['reserved_or_range_refs'])}, "
+        f"section prefix mismatches={len(rd['section_prefix_mismatches'])}, "
         f"empty-section refs={rd['empty_section_refs']} "
         f"(all-empty cases={rd['all_empty_section_cases']}, mixed={rd['mixed_empty_section_cases']}), "
         f"12-section cap cases={len(rd['section_cap_12_cases'])}, "
