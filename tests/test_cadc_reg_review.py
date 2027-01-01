@@ -1,0 +1,279 @@
+"""Offline tests for D.C. Circuit (cadc) regulation review reconciliation (Item 45)."""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+
+import check_cadc_reg_review as R  # noqa: E402
+
+
+def _make_index_entry(
+    cid: int,
+    name: str,
+    date: str,
+    court: str = 'cadc',
+    cite: str = '100 F.4th 1',
+    no: str = 'No. 24-1001',
+    rv: list | None = None,
+) -> dict:
+    rec = {
+        'i': cid,
+        'n': name,
+        'd': date,
+        'c': cite,
+        'no': no,
+        'op': ['majority'],
+    }
+    if rv is not None:
+        rec['rv'] = rv
+    return {
+        'court': court,
+        'year': date[:4],
+        'file': f'{court}-{date[:4]}.js',
+        'record': rec,
+    }
+
+
+class TestResolveCircuitKey(unittest.TestCase):
+    def test_direct_and_redirect_and_cross_court(self):
+        by_id = {
+            '100': [_make_index_entry(100, 'Alpha Ass\'n v. EPA', '2024-05-01')],
+            '200': [_make_index_entry(200, 'Beta Coal. v. FCC', '2023-06-01')],
+            '300': [_make_index_entry(300, 'United States v. Gamma', '2022-03-01', court='ca1', no='No. 21-1001')],
+            '400': [_make_index_entry(400, 'Doe v. Parole Comm\'n', '2015-01-16', cite="602 F. App'x 530")],
+        }
+        moved = {
+            '201': 'cadc/2023/200',
+            '301': 'ca1/2022/300',
+            '400': 'cadc/2015/400',  # cross-court same-ID migration from cafc
+        }
+        ddc_ids = {'500'}
+
+        r1 = R.resolve_circuit_key('cadc/100', by_id, moved, ddc_ids)
+        self.assertEqual(r1['status'], 'resolved_direct')
+        self.assertEqual(r1['canonical_id'], '100')
+
+        r2 = R.resolve_circuit_key('cadc/201', by_id, moved, ddc_ids)
+        self.assertEqual(r2['status'], 'resolved_redirect')
+        self.assertEqual(r2['canonical_key'], 'cadc/2023/200')
+
+        r3 = R.resolve_circuit_key('cadc/301', by_id, moved, ddc_ids)
+        self.assertEqual(r3['status'], 'cross_court')
+        self.assertEqual(r3['canonical_court'], 'ca1')
+
+        r4 = R.resolve_circuit_key('cafc/400', by_id, moved, ddc_ids)
+        self.assertEqual(r4['status'], 'resolved_redirect')
+        self.assertEqual(r4['canonical_key'], 'cadc/2015/400')
+
+        r5 = R.resolve_circuit_key('cadc/500', by_id, moved, ddc_ids)
+        self.assertEqual(r5['status'], 'excluded_ddc')
+        self.assertEqual(r5['reason'], 'district_court_ddc')
+
+        r6 = R.resolve_circuit_key('cadc/999', by_id, moved, ddc_ids)
+        self.assertEqual(r6['status'], 'missing_target')
+        self.assertEqual(r6['reason'], 'missing_from_index')
+
+    def test_ambiguous_and_malformed_targets_fail_closed(self):
+        by_id = {
+            '10': [
+                _make_index_entry(10, 'Dup A', '2020-01-01'),
+                _make_index_entry(10, 'Dup B', '2021-01-01'),
+            ],
+            '20': [_make_index_entry(20, 'Direct And Moved', '2020-02-01')],
+            '30': [_make_index_entry(30, 'Target Case', '2020-03-01')],
+            '40': [_make_index_entry(40, 'Mismatch Year', '2021-04-01')],
+            '50': [_make_index_entry(50, 'Self Redirect', '2020-05-01')],
+        }
+        moved = {
+            '20': 'cadc/2020/30',        # also exists directly in index
+            '21': 'bad-target-format',   # malformed
+            '22': 'cadc/2020/23',        # chained -> 23 -> 30
+            '23': 'cadc/2020/30',
+            '24': 'cadc/2020/9999',      # missing target
+            '25': 'cadc/2020/10',        # ambiguous target (2 index entries)
+            '26': 'cadc/2019/40',        # year mismatch (2019 vs 2021)
+            '50': 'cadc/2020/50',        # same-court self-redirect
+        }
+
+        cases = [
+            ('cadc/10', 'ambiguous_target', 'ambiguous_index_id'),
+            ('cadc/20', 'ambiguous_target', 'both_direct_and_moved'),
+            ('cadc/21', 'ambiguous_target', 'malformed_redirect'),
+            ('cadc/22', 'ambiguous_target', 'chained_redirect'),
+            ('cadc/24', 'missing_target', 'missing_redirect_target'),
+            ('cadc/25', 'ambiguous_target', 'ambiguous_redirect_target'),
+            ('cadc/26', 'ambiguous_target', 'redirect_target_mismatch'),
+            ('cadc/50', 'ambiguous_target', 'self_redirect'),
+        ]
+        for key, exp_status, exp_reason in cases:
+            with self.subTest(key=key):
+                res = R.resolve_circuit_key(key, by_id, moved)
+                self.assertEqual(res['status'], exp_status)
+                self.assertEqual(res['reason'], exp_reason)
+
+
+class TestReconcileSynthetic(unittest.TestCase):
+    def test_duplicate_refs_partial_coverage_and_postures(self):
+        by_id = {
+            # Canonical target of moved 1001; partially covered on 34/600, uncovered on 34/668
+            '1000': [_make_index_entry(1000, 'College Ass\'n v. Secretary of Education', '2012-06-05', no='No. 11-5174')],
+            # Fully covered via moved ID 2001
+            '2000': [_make_index_entry(2000, 'Tobacco Co. v. FDA', '2012-08-24', no='No. 11-5332')],
+            # Ambiguous duplicate in index
+            '3000': [
+                _make_index_entry(3000, 'Ambiguous Case', '2020-01-01'),
+                _make_index_entry(3000, 'Ambiguous Case', '2020-01-02'),
+            ],
+            # Rule challenge vs order vs enforcement vs incidental vs SC rv
+            '4000': [_make_index_entry(4000, 'Petroleum Ass\'n v. EPA', '2022-05-01', no='No. 21-1010')],
+            '4001': [_make_index_entry(4001, 'Acme Corp. v. FERC', '2022-05-02', no='No. 21-1011')],
+            '4002': [_make_index_entry(4002, 'Employee v. Secretary of Agriculture', '2022-05-03', no='No. 21-5012')],
+            '4003': [_make_index_entry(4003, 'United States v. Defendant', '2022-05-04', no='No. 21-3013')],
+            '4004': [_make_index_entry(4004, 'Summary Petitioner v. EPA', '2022-05-05', cite="800 F. App'x 10", no='No. 21-1014')],
+            '4005': [_make_index_entry(4005, 'Brief Mention Ass\'n v. EPA', '2022-05-06', no='No. 21-1015')],
+            '4006': [_make_index_entry(4006, 'Reversed Ass\'n v. EPA', '2022-05-07', no='No. 21-1016', rv=['2023/22-100'])],
+            # Companion same-date/same-name opinions
+            '5001': [_make_index_entry(5001, 'Hemp Industries Ass\'n v. DEA', '2022-06-10', cite='36 F.4th 269', no='No. 21-1020')],
+            '5002': [_make_index_entry(5002, 'Hemp Industries Ass\'n v. DEA', '2022-06-10', cite='36 F.4th 278', no='No. 21-1021')],
+        }
+        moved = {
+            '1001': 'cadc/2012/1000',
+            '2001': 'cadc/2012/2000',
+        }
+        ddc_ids = {'6000'}
+        bycase = {
+            'cadc/1000': [['34', '600', 5, ['600.2']], ['34', '668', 29, ['668.13', '668.14']]],
+            'cadc/1001': [['34', '600', 4, ['600.2']], ['34', '668', 25, ['668.13', '668.71']]],  # duplicate moved ref
+            'cadc/2000': [['21', '1141', 10, ['1141.1']]],
+            'cadc/3000': [['40', '60', 12, ['60.1']]],
+            'cadc/4000': [['40', '60', 20, ['60.20', '60.21']]],
+            'cadc/4001': [['18', '35', 15, ['35.35']]],
+            'cadc/4002': [['29', '1614', 18, ['1614.105']]],
+            'cadc/4003': [['21', '1308', 8, ['1308.11']]],
+            'cadc/4004': [['40', '60', 12, ['60.1']]],
+            'cadc/4005': [['40', '60', 2, ['60.1']]],
+            'cadc/4006': [['40', '60', 30, ['60.1', '60.2']]],
+            'cadc/5001': [['21', '1308', 9, ['1308.11']]],
+            'cadc/5002': [['21', '1308', 9, ['1308.11']]],
+            'cadc/6000': [['40', '60', 10, ['60.1']]],  # DDC
+            'cadc/9999': [['40', '60', 10, ['60.1']]],  # missing
+        }
+        rt_rows = [
+            # Covers 34/600 on 1000 via moved ID 1001!
+            {'title': '34', 'part': '600', 'sections': ['600.2'], 'outcome': 'p', 'court': 'cadc', 'case': '1001', 'date': '2012-06-05', 'name': 'College Ass\'n'},
+            # Covers 21/1141 on 2000 via moved ID 2001!
+            {'title': '21', 'part': '1141', 'sections': ['1141.1'], 'outcome': 'v', 'court': 'cadc', 'case': '2001', 'date': '2012-08-24', 'name': 'Tobacco Co.'},
+        ]
+        active = {
+            '34': {'600', '668'},
+            '21': {'1141', '1308'},
+            '40': {'60'},
+            '18': {'35'},
+            '29': {'1614'},
+        }
+        auth = {
+            '34': {'600', '668'},
+            '40': {'60'},
+        }
+        rep = R.reconcile_cadc_bycase(
+            bycase=bycase,
+            by_id=by_id,
+            moved_map=moved,
+            ddc_ids=ddc_ids,
+            rt_rows=rt_rows,
+            active_parts=active,
+            reserved_parts={},
+            auth_parts=auth,
+            prior_plan_notes={},
+        )
+        c = rep['counts']
+        self.assertEqual(c['cadc_bycase_keys'], 15)
+        self.assertEqual(c['duplicate_moved_merged'], 1)
+        self.assertEqual(c['fully_covered_cases'], 1)
+        self.assertEqual(c['partially_covered_cases'], 1)
+        self.assertEqual(c['covered_pairs_excluded'], 2)
+
+        # Partially covered case 1000 keeps 34/668 with max(29,25)=29 and union of sections
+        partial = rep['partially_covered_cases'][0]
+        self.assertEqual(partial['canonical_id'], '1000')
+        self.assertEqual(len(partial['uncovered_parts']), 1)
+        p668 = partial['uncovered_parts'][0]
+        self.assertEqual((p668['title'], p668['part'], p668['mentions']), ('34', '668', 29))
+        self.assertEqual(p668['sections'], ['668.13', '668.14', '668.71'])
+
+        # Mention discrepancies recorded for merged 1000/1001
+        self.assertEqual(len(rep['mention_discrepancies']), 2)
+
+        # Flagged keys cover 3000 (ambiguous), 6000 (DDC), 9999 (missing)
+        flagged = {x['source_key']: x for x in rep['flagged_keys']}
+        self.assertEqual(flagged['cadc/3000']['status'], 'ambiguous_target')
+        self.assertEqual(flagged['cadc/6000']['status'], 'excluded_ddc')
+        self.assertEqual(flagged['cadc/9999']['status'], 'missing_target')
+
+        # Postures
+        by_cid = {x['canonical_id']: x for x in rep['all_uncovered_candidates']}
+        self.assertEqual(by_cid['4000']['posture'], 'likely_rule_challenge')
+        self.assertEqual(by_cid['1000']['posture'], 'likely_rule_challenge')
+        self.assertEqual(by_cid['4001']['posture'], 'likely_order_or_application')
+        self.assertEqual(by_cid['4002']['posture'], 'likely_order_or_application')
+        self.assertEqual(by_cid['4003']['posture'], 'criminal_or_enforcement')
+        self.assertEqual(by_cid['4004']['posture'], 'unpublished_order')
+        self.assertEqual(by_cid['4005']['posture'], 'incidental_or_low_signal')
+        self.assertTrue(by_cid['4006']['sc_review_present'])
+        self.assertEqual(by_cid['5001']['companion_ids'], ['5002'])
+        self.assertEqual(by_cid['5002']['companion_ids'], ['5001'])
+
+        # Ranked clean rule candidates exclude SC-reviewed 4006 and orders/incidental
+        ranked_ids = [x['canonical_id'] for x in rep['ranked_rule_candidates']]
+        self.assertIn('4000', ranked_ids)
+        self.assertIn('1000', ranked_ids)
+        self.assertNotIn('4006', ranked_ids)
+        self.assertNotIn('4001', ranked_ids)
+        self.assertNotIn('2000', ranked_ids)
+
+
+class TestLiveRepoInventory(unittest.TestCase):
+    def test_reconcile_live_repository(self):
+        rep = R.run_audit(limit=20)
+        c = rep['counts']
+        self.assertEqual(c['cadc_bycase_keys'], 1918)
+        self.assertEqual(c['resolution_statuses']['resolved_direct'], 1468)
+        self.assertEqual(c['resolution_statuses']['resolved_redirect'], 57)
+        self.assertEqual(c['resolution_statuses']['excluded_ddc'], 392)
+        self.assertEqual(c['resolution_statuses']['cross_court'], 1)
+        self.assertEqual(c['canonical_cadc_cases'], 1468)
+        self.assertEqual(c['total_canonical_case_part_pairs'], 2450)
+        self.assertEqual(c['covered_pairs_excluded'], 38)
+        self.assertEqual(c['uncovered_pairs'], 2412)
+        self.assertEqual(c['fully_covered_cases'], 17)
+        self.assertEqual(c['partially_covered_cases'], 20)
+        self.assertEqual(rep['reg_treatment_summary']['unresolved'], [])
+        self.assertEqual(len(rep['reading_list']), 20)
+
+        # Verify moved reg_treatment case 3066450 -> 807354 is canonicalized and surfaced cleanly
+        absent = rep['reg_treatment_summary']['pairs_absent_from_bycase']
+        self.assertTrue(any(x['canonical_id'] == '807354' and x['title'] == '21' and x['part'] == '1141' for x in absent))
+
+        # Verify partially covered case 801572 preserves 34/668 while excluding covered 34/600
+        by_cid = {x['canonical_id']: x for x in rep['all_uncovered_candidates']}
+        apscu = by_cid['801572']
+        self.assertTrue(apscu['partially_covered'])
+        self.assertEqual([(p['title'], p['part']) for p in apscu['covered_parts']], [('34', '600')])
+        self.assertEqual([(p['title'], p['part']) for p in apscu['uncovered_parts']], [('34', '668')])
+
+        # Verify no covered pair appears in any uncovered candidate
+        rt_rows = R.load_reg_treatment()
+        by_id = R.load_circuit_indexes()
+        moved = R.load_circuit_moved()
+        covered = R.canonicalize_reg_treatment(rt_rows, by_id, moved)['covered_pairs']
+        for cand in rep['all_uncovered_candidates']:
+            for p in cand['uncovered_parts']:
+                self.assertNotIn(('cadc', cand['canonical_id'], p['title'], p['part']), covered)
+
+
+if __name__ == '__main__':
+    unittest.main()
