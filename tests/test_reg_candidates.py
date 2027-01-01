@@ -238,6 +238,123 @@ class RegCandidatesTest(unittest.TestCase):
             self.assertIn('no_cfr_citation', report['exclusion_reason_counts'])
             self.assertIn('cfr_part_not_in_local_outline', report['exclusion_reason_counts'])
 
+    def test_bycase_title_part_matching_and_unmatched_visibility(self):
+        # 1) 40 CFR 52.21 elsewhere in bycase, only 40 CFR 999.21 in opinion part under test
+        part_info = {
+            'kind': 'majority',
+            'author': 'Justice A',
+            'bit': 1,
+            'is_court_opinion': True,
+            'text': 'We hold that 40 C.F.R. § 999.21 is invalid.',
+            'fn_start': 1000,
+            'page_spans': [(0, '100')],
+        }
+        res = CRC.classify_passage_hit(
+            cid='2025/25-099',
+            part_info=part_info,
+            passage_kind='bad',
+            start=0,
+            end=len(part_info['text']),
+            local_cfr_hits={},
+            raw_cfr_hits=CRC.scan_raw_cfr(part_info['text']),
+            bycase_entries=[['40', '52', 1, ['52.21']]],
+            existing_by_case={},
+        )
+        self.assertEqual(res['status'], 'excluded')
+        self.assertIn('cfr_part_not_in_local_outline', res['exclusion_reasons'])
+        self.assertIn('raw_cfr_absent_from_local_t_json', res['incomplete_reference_flags'])
+        self.assertEqual(res['local_cfr_parts'], [])
+        self.assertEqual(res['unmatched_cfr_parts'], ['40/999'])
+        self.assertEqual(res['unmatched_cfr_sections'], ['999.21'])
+
+        # 2) Same part number (52) under a different title (29) must not match 40/52
+        part_info_diff_title = {
+            'kind': 'majority',
+            'author': 'Justice A',
+            'bit': 1,
+            'is_court_opinion': True,
+            'text': 'We hold that 29 C.F.R. § 52.1 is invalid.',
+            'fn_start': 1000,
+            'page_spans': [(0, '100')],
+        }
+        res_diff_title = CRC.classify_passage_hit(
+            cid='2025/25-098',
+            part_info=part_info_diff_title,
+            passage_kind='bad',
+            start=0,
+            end=len(part_info_diff_title['text']),
+            local_cfr_hits={},
+            raw_cfr_hits=CRC.scan_raw_cfr(part_info_diff_title['text']),
+            bycase_entries=[['40', '52', 1, ['52.21']]],
+            existing_by_case={},
+        )
+        self.assertEqual(res_diff_title['status'], 'excluded')
+        self.assertIn('cfr_part_not_in_local_outline', res_diff_title['exclusion_reasons'])
+        self.assertIn('raw_cfr_absent_from_local_t_json', res_diff_title['incomplete_reference_flags'])
+        self.assertEqual(res_diff_title['unmatched_cfr_parts'], ['29/52'])
+
+        # 3) Unmatched 40/999 alongside valid 40/52 stays visible and flagged
+        with tempfile.TemporaryDirectory() as tmp:
+            op_dir, cfr_dir, bycase_dir, treatment_path, scotus_path = self._build_fixture_env(tmp)
+            _write_op(op_dir, '2025_25-008.js', '2025/25-008', '605 U.S. 800', 800, [
+                {'k': 'majority', 'a': 'Justice A', 'p': [
+                    ['We hold that 40 C.F.R. §§ 52.21, 999.21 are invalid.', [[0, '805']]],
+                ], 'fn': []},
+                {'k': 'dissent', 'a': 'Justice B', 'p': [
+                    ['We hold that 40 C.F.R. § 999.21 is valid.', [[0, '810']]],
+                ], 'fn': []},
+            ])
+            (bycase_dir / '01.json').write_text(
+                json.dumps({'2025/25-008': [['40', '52', 1, ['52.21']]]}),
+                encoding='utf-8',
+            )
+            report = CRC.scan_local_opinions(
+                op_dir=str(op_dir),
+                cfr_dir=str(cfr_dir),
+                bycase_dir=str(bycase_dir),
+                treatment_path=str(treatment_path),
+                scotus_path=str(scotus_path),
+            )
+            maj = next(h for h in report['candidates'] if h['case'] == '2025/25-008')
+            self.assertEqual(maj['local_cfr_parts'], ['40/52'])
+            self.assertEqual(maj['unmatched_cfr_parts'], ['40/999'])
+            self.assertEqual(maj['unmatched_cfr_sections'], ['999.21'])
+            self.assertIn('raw_cfr_absent_from_local_t_json', maj['incomplete_reference_flags'])
+
+            dis = next(h for h in report['excluded'] if h['case'] == '2025/25-008')
+            self.assertIn('cfr_part_not_in_local_outline', dis['exclusion_reasons'])
+            self.assertIn('raw_cfr_absent_from_local_t_json', dis['incomplete_reference_flags'])
+            self.assertEqual(dis['unmatched_cfr_parts'], ['40/999'])
+
+    def test_footnote_page_marker_and_blank_pinpoint_after_body_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            op_dir, cfr_dir, bycase_dir, treatment_path, scotus_path = self._build_fixture_env(tmp)
+            _write_op(op_dir, '2025_25-009.js', '2025/25-009', '605 U.S. 100', 100, [
+                {'k': 'majority', 'a': 'Justice A', 'p': [
+                    ['Body opening.', [[0, '106']]],
+                    ['Body ends on page 106.', []],
+                ], 'fn': [
+                    ['1', [['We hold that 40 C.F.R. § 52.21 is invalid in unmarked footnote 1.', []]]],
+                    ['2', [['We hold that 40 C.F.R. § 52.21 is invalid in marked footnote 2.', [[0, '104']]]]],
+                    ['3', [['We hold that 40 C.F.R. § 52.21 is invalid in unmarked footnote 3.', []]]],
+                ]},
+            ])
+            report = CRC.scan_local_opinions(
+                op_dir=str(op_dir),
+                cfr_dir=str(cfr_dir),
+                bycase_dir=str(bycase_dir),
+                treatment_path=str(treatment_path),
+                scotus_path=str(scotus_path),
+            )
+            fn_hits = [h for h in report['excluded'] if h['case'] == '2025/25-009']
+            self.assertEqual(len(fn_hits), 3)
+            for h in fn_hits:
+                self.assertTrue(h['in_footnote'])
+                self.assertIn('footnote_only', h['exclusion_reasons'])
+            self.assertIsNone(fn_hits[0]['pinpoint_page'])
+            self.assertEqual(fn_hits[1]['pinpoint_page'], '104')
+            self.assertIsNone(fn_hits[2]['pinpoint_page'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -149,9 +149,12 @@ def extract_opinion_parts(op_obj):
         fn_start = offset
         for fn in op.get('fn') or []:
             if isinstance(fn, list) and len(fn) > 1 and isinstance(fn[1], list):
+                page_spans.append((offset, None))
                 for p in fn[1]:
-                    raw_txt, _ = _para_text_and_marks(p)
+                    raw_txt, marks = _para_text_and_marks(p)
                     clean_txt = re.sub(r'<[^>]+>', ' ', raw_txt).translate(DASH)
+                    for off, pg in sorted(marks, key=lambda m: m[0]):
+                        page_spans.append((offset + min(off, len(clean_txt)), pg))
                     chunks.append(clean_txt)
                     offset += len(clean_txt) + 1
 
@@ -192,6 +195,14 @@ def scan_raw_cfr(text):
         t, p, s = m.group(1), m.group(2), m.group(3)
         sec = f'{p}.{s}' if s else None
         out.append({'title': t, 'part': p, 'section': sec})
+        pos = m.end()
+        while True:
+            mm = L.MORE.match(text, pos)
+            if not mm:
+                break
+            p2, s2 = mm.group(1), mm.group(2)
+            out.append({'title': t, 'part': p2, 'section': f'{p2}.{s2}'})
+            pos = mm.end()
     return out
 
 
@@ -230,7 +241,21 @@ def classify_passage_hit(
     if ('sc', cid) in existing_by_case:
         reasons.append('duplicate_existing_treatment')
 
-    has_local_cfr = bool(local_cfr_hits) or bool(bycase_entries)
+    raw_part_keys = {f"{r['title']}/{r['part']}" for r in raw_cfr_hits}
+    bycase_part_keys = {
+        f'{row[0]}/{row[1]}'
+        for row in (bycase_entries or [])
+        if isinstance(row, (list, tuple)) and len(row) >= 2
+    }
+    matched_local_parts = set(local_cfr_hits.keys()) | (raw_part_keys & bycase_part_keys)
+    unmatched_cfr_parts = sorted(raw_part_keys - matched_local_parts)
+    unmatched_cfr_sections = sorted({
+        r['section']
+        for r in raw_cfr_hits
+        if r.get('section') and f"{r['title']}/{r['part']}" in unmatched_cfr_parts
+    })
+
+    has_local_cfr = bool(matched_local_parts)
     has_raw_cfr = bool(raw_cfr_hits)
     if not has_local_cfr and not has_raw_cfr:
         reasons.append('no_cfr_citation')
@@ -242,20 +267,27 @@ def classify_passage_hit(
     if not has_agency_or_cfr_cue and 'no_cfr_citation' not in reasons and 'non_cfr_rule_or_state_law' not in reasons:
         reasons.append('sentence_lacks_cfr_or_agency_cue')
 
-    # Check whether any local/raw CFR entry pins a specific section
-    pinned_sections = sorted({
+    # Check whether local/raw CFR entries pin specific sections
+    matched_pinned_sections = sorted({
         sec
         for vals in local_cfr_hits.values()
         for sec in vals[1]
     } | {
         r['section']
         for r in raw_cfr_hits
-        if r['section']
+        if r.get('section') and f"{r['title']}/{r['part']}" in matched_local_parts
     })
+    raw_pinned_sections = sorted({
+        r['section']
+        for r in raw_cfr_hits
+        if r.get('section')
+    })
+    pinned_sections = sorted(set(matched_pinned_sections) | set(raw_pinned_sections))
+
     incomplete_refs = []
-    if (has_local_cfr or has_raw_cfr) and not pinned_sections:
+    if (has_local_cfr and not matched_pinned_sections) or (not has_local_cfr and has_raw_cfr and not raw_pinned_sections):
         incomplete_refs.append('part_only_no_section_pin')
-    if has_raw_cfr and not has_local_cfr:
+    if unmatched_cfr_parts:
         incomplete_refs.append('raw_cfr_absent_from_local_t_json')
 
     status = 'candidate_for_hand_check' if not reasons else 'excluded'
@@ -270,8 +302,10 @@ def classify_passage_hit(
         'in_footnote': in_footnote,
         'matched_span': matched_span,
         'context': context,
-        'local_cfr_parts': sorted(local_cfr_hits.keys()),
+        'local_cfr_parts': sorted(matched_local_parts),
         'pinned_cfr_sections': pinned_sections,
+        'unmatched_cfr_parts': unmatched_cfr_parts,
+        'unmatched_cfr_sections': unmatched_cfr_sections,
         'raw_cfr_count': len(raw_cfr_hits),
         'incomplete_reference_flags': incomplete_refs,
         'status': status,
