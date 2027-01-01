@@ -17,7 +17,7 @@
 Added `scripts/check_jpml_coverage.py` and `tests/test_jpml_coverage.py` so the verification mechanics can be audited now and run against live GovInfo XML/MODS later without touching `jpml.uscourts.gov`:
 
 1. **Packages vs. granules (`split_pkg_granule`, `parse_year_sitemap`, `parse_mods`):**
-   - Separates package identifiers (`USCOURTS-jpml-1_26-F-03185`) from constituent granule identifiers (`USCOURTS-jpml-1_26-F-03185-0`) so a multi-document docket package is never double-counted as multiple cases, and rejects `jpml.uscourts.gov` URLs.
+   - Separates package identifiers (`USCOURTS-jpml-1_26-F-03185`) from constituent granule identifiers (`USCOURTS-jpml-1_26-F-03185-0`) across PDF URLs, bare IDs, and two-segment GovInfo details URLs (`.../app/details/<pkg>/<granule>` validated to match `<pkg>`, leaving package-only URLs and non-granule segments as `(pkg, None)`), so a multi-document docket package is never double-counted as multiple cases, and rejects `jpml.uscourts.gov` URLs.
    - Records `date_issued_source` (`constituent`, `package_fallback`, or `missing`) on each parsed granule so package-level `dateIssued` fallbacks are transparent.
 2. **Deduplication & year separation (`summarize_coverage`):**
    - Deduplicates repeated package entries within a year sitemap and across year sitemaps (tracking `duplicate_package_refs` and `cross_year_duplicate_packages`), deduplicates repeated constituent granules inside a package, and separates `by_sitemap_year` from `by_mods_issue_year` (MODS `dateIssued` with package fallback) alongside `docket_year_codes_by_sitemap_year`.

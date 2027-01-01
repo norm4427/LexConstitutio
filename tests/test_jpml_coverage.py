@@ -82,6 +82,30 @@ class JpmlCoverageTest(unittest.TestCase):
             ('USCOURTS-jpml-1_26-F-03185', None),
         )
         self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03185/'),
+            ('USCOURTS-jpml-1_26-F-03185', None),
+        )
+        self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03181/USCOURTS-jpml-1_26-F-03181-0'),
+            ('USCOURTS-jpml-1_26-F-03181', 'USCOURTS-jpml-1_26-F-03181-0'),
+        )
+        self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03181/USCOURTS-jpml-1_26-F-03181-0?tab=summary'),
+            ('USCOURTS-jpml-1_26-F-03181', 'USCOURTS-jpml-1_26-F-03181-0'),
+        )
+        self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/metadata/pkg/USCOURTS-jpml-1_26-F-03181/mods.xml'),
+            ('USCOURTS-jpml-1_26-F-03181', None),
+        )
+        self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03181/context'),
+            ('USCOURTS-jpml-1_26-F-03181', None),
+        )
+        self.assertEqual(
+            jpc.split_pkg_granule('https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03181/USCOURTS-jpml-1_26-F-99999-0'),
+            ('USCOURTS-jpml-1_26-F-03181', None),
+        )
+        self.assertEqual(
             jpc.split_pkg_granule('https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_26-F-03185/pdf/USCOURTS-jpml-1_26-F-03185-0.pdf'),
             ('USCOURTS-jpml-1_26-F-03185', 'USCOURTS-jpml-1_26-F-03185-0'),
         )

@@ -25,7 +25,10 @@ GOVINFO_BASE = 'https://www.govinfo.gov/'
 SITEMAP_INDEX_URL = GOVINFO_BASE + 'sitemap/USCOURTS_sitemap_index.xml'
 FORBIDDEN_HOSTS = ('jpml.uscourts.gov',)
 
-RX_URL_DETAILS = re.compile(r'/(?:app/details|metadata/pkg)/(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)(?:/|$|\?)', re.I)
+RX_URL_DETAILS = re.compile(
+    r'/(?:app/details|metadata/pkg)/(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)(?:/([^/?#]+))?(?:/|$|\?|#)',
+    re.I,
+)
 RX_URL_GRANULE_PDF = re.compile(r'/pkg/(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)/pdf/(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+)\.pdf', re.I)
 RX_GRANULE_ID = re.compile(r'^(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?-\d{3,})-(\d{1,3})(?:\.(?:pdf|xml|htm|html))?$', re.I)
 RX_PKG_ONLY = re.compile(r'^(USCOURTS-[a-z0-9]+-[A-Za-z0-9_.-]+?)(?:\.(?:pdf|xml|htm|html))?$', re.I)
@@ -152,6 +155,7 @@ def split_pkg_granule(ident):
 
     Example:
       'https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03185' -> ('USCOURTS-jpml-1_26-F-03185', None)
+      'https://www.govinfo.gov/app/details/USCOURTS-jpml-1_26-F-03181/USCOURTS-jpml-1_26-F-03181-0' -> ('USCOURTS-jpml-1_26-F-03181', 'USCOURTS-jpml-1_26-F-03181-0')
       'USCOURTS-jpml-1_26-F-03185'      -> ('USCOURTS-jpml-1_26-F-03185', None)
       'USCOURTS-jpml-1_26-F-03185-0'    -> ('USCOURTS-jpml-1_26-F-03185', 'USCOURTS-jpml-1_26-F-03185-0')
       '.../pkg/USCOURTS-jpml-1_26-F-03185/pdf/USCOURTS-jpml-1_26-F-03185-0.pdf' -> ('USCOURTS-jpml-1_26-F-03185', 'USCOURTS-jpml-1_26-F-03185-0')
@@ -163,7 +167,13 @@ def split_pkg_granule(ident):
         return m.group(1), m.group(2)
     m = RX_URL_DETAILS.search(s)
     if m:
-        return m.group(1), None
+        pkg = m.group(1)
+        seg2 = m.group(2)
+        if seg2:
+            gm = RX_GRANULE_ID.match(seg2)
+            if gm and gm.group(1).lower() == pkg.lower():
+                return pkg, f'{gm.group(1)}-{gm.group(2)}'
+        return pkg, None
     tail = s.rstrip('/').rsplit('/', 1)[-1]
     m = RX_GRANULE_ID.match(tail)
     if m:
