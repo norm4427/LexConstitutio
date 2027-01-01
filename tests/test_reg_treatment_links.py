@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # (documented as broken direct circuit-index links in PLANS/antigravity-reg-treatment-check.md).
 KNOWN_MOVED_CASE_IDS = {'2780541', '3066450', '4316875'}
 
-# Entries with ccit/Supreme Court review flags and empty `later` awaiting hand checking.
+# Entries with ccit/Supreme Court review flags and empty `later`:
+# - 8442708 (2016, 824 F.3d 33) carries a misattributed 2020/19-1231 flag that actually reversed
+#   ca3/2019/4663473 (2019-09-23, 939 F.3d 567); do not mark 8442708 reversed by 19-1231.
+# - 9402324 awaits hand checking for `later`.
 KNOWN_UNANNOTATED_LATER_CIDS = {'8442708', '9402324'}
 
 
