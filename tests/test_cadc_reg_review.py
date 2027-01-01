@@ -355,6 +355,142 @@ class TestReconcileSynthetic(unittest.TestCase):
         self.assertNotIn('2000', ranked_ids)
 
 
+class TestCcitFlagsReconciliation(unittest.TestCase):
+    def test_load_ccit_flags_js_and_index_duplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'ccit-flags.js'
+            p.write_text(
+                'window.CCIT_FLAGS={"r":["100","100"],"rp":["200"],"o":["100","300"],"y":["400","400"]};',
+                encoding='utf-8',
+            )
+            loaded = R.load_ccit_flags(p)
+            self.assertEqual(loaded, {'r': ['100', '100'], 'rp': ['200'], 'o': ['100', '300'], 'y': ['400', '400']})
+
+            idx = R.index_ccit_flags(loaded)
+            self.assertEqual(idx['array_counts'], {'r': 2, 'rp': 1, 'o': 2, 'y': 2})
+            self.assertEqual(idx['distinct_ids'], 4)
+            self.assertEqual(idx['id_to_flags']['100'], ['r', 'o'])
+            self.assertEqual(idx['id_to_flags']['200'], ['rp'])
+            self.assertEqual(idx['id_to_flags']['300'], ['o'])
+            self.assertEqual(idx['id_to_flags']['400'], ['y'])
+            self.assertEqual(
+                idx['within_array_duplicates'],
+                [
+                    {'id': '100', 'flag': 'r', 'count': 2},
+                    {'id': '400', 'flag': 'y', 'count': 2},
+                ],
+            )
+            self.assertEqual(
+                idx['cross_array_duplicates'],
+                [{'id': '100', 'flags': ['r', 'o']}],
+            )
+
+    def test_all_four_arrays_duplicates_moved_ids_and_unflagged_controls(self):
+        by_id = {
+            # Unflagged control
+            '7000': [_make_index_entry(7000, 'Clean Coalition v. EPA', '2024-01-10', no='No. 23-1000')],
+            # Flagged in r, rp, o, y directly (including within-array dup on r and cross-array dup r+o)
+            '7001': [_make_index_entry(7001, 'Reversed Ass\'n v. HHS', '2024-01-11', no='No. 23-1001')],
+            '7002': [_make_index_entry(7002, 'Partial Ass\'n v. ATF', '2024-01-12', no='No. 23-1002')],
+            '7003': [_make_index_entry(7003, 'Superseded Ass\'n v. SEC', '2024-01-13', no='No. 23-1003')],
+            '7004': [_make_index_entry(7004, 'Questioned Ass\'n v. FCC', '2024-01-14', no='No. 23-1004')],
+            # Moved alias in bycase (old 7015 -> canonical 7005; only 7015 in ccit-flags)
+            '7005': [_make_index_entry(7005, 'Moved Bycase Ass\'n v. EPA', '2024-01-15', no='No. 23-1005')],
+            # Moved alias only in circuit-moved.js (old 7016 -> canonical 7006; only 7016 in ccit-flags)
+            '7006': [_make_index_entry(7006, 'Moved MapOnly Ass\'n v. EPA', '2024-01-16', no='No. 23-1006')],
+            # SC rv control (no ccit flag)
+            '7007': [_make_index_entry(7007, 'SC Review Only Ass\'n v. EPA', '2024-01-17', no='No. 23-1007', rv=['2025/24-1'])],
+            # Both SC rv and ccit flag
+            '7008': [_make_index_entry(7008, 'Both Flags Ass\'n v. EPA', '2024-01-18', no='No. 23-1008', rv=['2025/24-2'])],
+        }
+        moved = {
+            '7015': 'cadc/2024/7005',
+            '7016': 'cadc/2024/7006',
+        }
+        bycase = {
+            'cadc/7000': [['40', '60', 20, ['60.1', '60.2']]],
+            'cadc/7001': [['45', '147', 19, ['147.1', '147.2']]],
+            'cadc/7002': [['27', '447', 18, ['447.11', '447.12']]],
+            'cadc/7003': [['17', '242', 17, ['242.1', '242.2']]],
+            'cadc/7004': [['47', '54', 16, ['54.1', '54.2']]],
+            'cadc/7015': [['40', '60', 15, ['60.3', '60.4']]],
+            'cadc/7006': [['40', '60', 14, ['60.5', '60.6']]],
+            'cadc/7007': [['40', '60', 13, ['60.7', '60.8']]],
+            'cadc/7008': [['40', '60', 12, ['60.9', '60.10']]],
+        }
+        ccit_flags = {
+            'r': ['7001', '7001', '7008'],
+            'rp': ['7002'],
+            'o': ['7001', '7003'],
+            'y': ['7004', '7015', '7016'],
+        }
+        active = {'40': {'60'}, '45': {'147'}, '27': {'447'}, '17': {'242'}, '47': {'54'}}
+        rep = R.reconcile_cadc_bycase(
+            bycase=bycase,
+            by_id=by_id,
+            moved_map=moved,
+            ddc_ids=set(),
+            rt_rows=[],
+            active_parts=active,
+            reserved_parts={},
+            auth_parts=active,
+            prior_plan_notes={},
+            ccit_flags=ccit_flags,
+        )
+
+        c = rep['counts']
+        self.assertEqual(c['clean_rule_challenge_candidates'], 1)
+        self.assertEqual(c['ccit_flagged_rule_no_rv_no_prior'], 6)
+        self.assertEqual(c['later_history_flagged_rule_no_prior'], 8)
+        self.assertEqual(c['ccit_flagged_uncovered'], 7)
+        self.assertEqual(c['sc_review_flagged_uncovered'], 2)
+        self.assertEqual(c['ccit_flagged_via_moved_alias'], 2)
+        self.assertEqual(c['ccit_flags_within_array_duplicates'], 1)
+        self.assertEqual(c['ccit_flags_cross_array_duplicates'], 1)
+        self.assertEqual(c['ccit_flags_distinct_ids'], 7)
+
+        # Only unflagged control 7000 remains in clean ranked_rule_candidates
+        self.assertEqual([x['canonical_id'] for x in rep['ranked_rule_candidates']], ['7000'])
+
+        # Flagged candidates without rv remain visible in ccit_flagged_rule_candidates
+        ccit_ids = [x['canonical_id'] for x in rep['ccit_flagged_rule_candidates']]
+        self.assertEqual(set(ccit_ids), {'7001', '7002', '7003', '7004', '7005', '7006'})
+
+        by_cid = {x['canonical_id']: x for x in rep['all_uncovered_candidates']}
+        # Unflagged control
+        self.assertFalse(by_cid['7000']['ccit_flag_present'])
+        self.assertFalse(by_cid['7000']['sc_review_present'])
+        self.assertFalse(by_cid['7000']['later_history_caution'])
+
+        # Within-array and cross-array duplicate flags deduplicated in canonical order, rv kept separate
+        self.assertEqual(by_cid['7001']['ccit_flags'], ['r', 'o'])
+        self.assertFalse(by_cid['7001']['sc_review_present'])
+        self.assertEqual(by_cid['7002']['ccit_flags'], ['rp'])
+        self.assertEqual(by_cid['7003']['ccit_flags'], ['o'])
+        self.assertEqual(by_cid['7004']['ccit_flags'], ['y'])
+
+        # Moved IDs caught both via bycase redirect (7015->7005) and moved_map only (7016->7006)
+        self.assertTrue(by_cid['7005']['ccit_flagged_via_moved_alias'])
+        self.assertEqual(by_cid['7005']['ccit_moved_alias_ids_matched'], ['7015'])
+        self.assertEqual(by_cid['7005']['ccit_flags'], ['y'])
+        self.assertTrue(by_cid['7006']['ccit_flagged_via_moved_alias'])
+        self.assertEqual(by_cid['7006']['ccit_moved_alias_ids_matched'], ['7016'])
+        self.assertEqual(by_cid['7006']['ccit_flags'], ['y'])
+
+        # SC rv control has rv without ccit_flags; 7008 keeps both separate
+        self.assertTrue(by_cid['7007']['sc_review_present'])
+        self.assertFalse(by_cid['7007']['ccit_flag_present'])
+        self.assertTrue(by_cid['7008']['sc_review_present'])
+        self.assertEqual(by_cid['7008']['ccit_flags'], ['r'])
+
+        # Human-readable output keeps flagged candidates visible for manual review without calling them clean
+        text = R.format_report(rep, limit=10)
+        self.assertIn('Unflagged likely_rule_challenge candidates (no SC rv, no ccit-flags, no prior PLANS exclusion): 1', text)
+        self.assertIn('Later-history ccit-flagged likely_rule_challenge candidates kept visible for manual review (6; not labeled clean, no outcome inferred):', text)
+        self.assertIn('via moved alias: 7015', text)
+        self.assertIn('via moved alias: 7016', text)
+
+
 class TestLiveRepoInventory(unittest.TestCase):
     def test_reconcile_live_repository(self):
         rep = R.run_audit(limit=20)
@@ -376,6 +512,35 @@ class TestLiveRepoInventory(unittest.TestCase):
         self.assertEqual(c['partially_covered_cases'], 20)
         self.assertEqual(rep['reg_treatment_summary']['unresolved'], [])
         self.assertEqual(len(rep['reading_list']), 20)
+
+        # Verify ccit-flags.js reconciliation counts and the 6 flagged candidates separated from 512
+        self.assertEqual(c['ccit_flags_array_counts'], {'r': 3584, 'rp': 664, 'o': 39, 'y': 22})
+        self.assertEqual(c['ccit_flags_distinct_ids'], 4309)
+        self.assertEqual(c['ccit_flags_within_array_duplicates'], 0)
+        self.assertEqual(c['ccit_flags_cross_array_duplicates'], 0)
+        self.assertEqual(c['ccit_flagged_uncovered'], 77)
+        self.assertEqual(c['clean_rule_challenge_candidates'], 506)
+        self.assertEqual(c['ccit_flagged_rule_no_rv_no_prior'], 6)
+        self.assertEqual(c['later_history_flagged_rule_no_prior'], 27)
+        self.assertEqual(
+            set(rep['ccit_flags_summary']['flagged_rule_no_rv_no_prior_ids']),
+            {'2751425', '2620647', '152444', '4311267', '2658320', '4605646'},
+        )
+        clean_ids = {x['canonical_id'] for x in rep['ranked_rule_candidates']}
+        flagged_by_id = {x['canonical_id']: x for x in rep['ccit_flagged_rule_candidates']}
+        expected_flags = {
+            '2751425': ['r'],
+            '2620647': ['r'],
+            '4311267': ['r'],
+            '2658320': ['r'],
+            '4605646': ['rp'],
+            '152444': ['o'],
+        }
+        for cid, exp in expected_flags.items():
+            self.assertNotIn(cid, clean_ids)
+            self.assertIn(cid, flagged_by_id)
+            self.assertEqual(flagged_by_id[cid]['ccit_flags'], exp)
+            self.assertFalse(flagged_by_id[cid]['sc_review_present'])
 
         # Verify moved reg_treatment case 3066450 -> 807354 is canonicalized and surfaced cleanly
         absent = rep['reg_treatment_summary']['pairs_absent_from_bycase']

@@ -6,14 +6,16 @@ Reconciles ``cadc/*`` keys in ``docs/data/cfr/bycase/*.json`` against:
 - ``docs/data/circuit-moved.js``
 - ``docs/data/ddc/ids.js`` (U.S. District Court for D.C. records split out of ``cadc``)
 - ``data/reg_treatment.json``
+- ``docs/data/ccit-flags.js`` (later circuit/Supreme Court history flag arrays: ``r``, ``rp``, ``o``, ``y``)
 - ``docs/data/cfr/t*.json`` and ``docs/data/cfr/auth/*.json``
 
 Produces diagnostic counts (redirects, ambiguous/missing targets, duplicate refs,
-partially covered cases, CFR outline/authority checks), posture classification
-(distinguishing likely rule challenges from agency orders/applications and
-incidental references without inferring outcomes), and a short ranked reading
-list for primary-source opinion review. Performs no network requests and makes
-no edits to ``data/`` or ``docs/``.
+partially covered cases, CFR outline/authority checks, later-history cautions),
+posture classification (distinguishing likely rule challenges from agency
+orders/applications and incidental references without inferring outcomes), and a
+short ranked reading list for primary-source opinion review while keeping
+later-history flagged candidates visible for manual review. Performs no network
+requests and makes no edits to ``data/`` or ``docs/``.
 """
 from __future__ import annotations
 
@@ -33,8 +35,17 @@ CIRCUIT_INDEX_DIR = ROOT / 'docs' / 'data' / 'circuit-index'
 CIRCUIT_MOVED_PATH = ROOT / 'docs' / 'data' / 'circuit-moved.js'
 DDC_IDS_PATH = ROOT / 'docs' / 'data' / 'ddc' / 'ids.js'
 REG_TREATMENT_PATH = ROOT / 'data' / 'reg_treatment.json'
+CCIT_FLAGS_PATH = ROOT / 'docs' / 'data' / 'ccit-flags.js'
 CFR_DIR = ROOT / 'docs' / 'data' / 'cfr'
 CFR_AUTH_DIR = CFR_DIR / 'auth'
+
+CCIT_FLAG_KEYS = ('r', 'rp', 'o', 'y')
+CCIT_FLAG_LABELS = {
+    'r': 'negative history (reversed, vacated, overruled, or abrogated)',
+    'rp': 'negative history in part (or on other grounds)',
+    'o': 'superseded, disapproved, or possibly limited',
+    'y': 'questioned',
+}
 
 TARGET_RE = re.compile(r'^([a-z0-9]+)/(\d{4})/(\d+)$')
 DOCKET_SERIES_RE = re.compile(r'\b\d{2}-(\d)\d{3}\b')
@@ -217,6 +228,51 @@ def load_reg_treatment(rt_path: Path = REG_TREATMENT_PATH) -> list[dict[str, Any
     """Load ``data/reg_treatment.json``."""
     with rt_path.open(encoding='utf-8') as f:
         return json.load(f)
+
+
+def load_ccit_flags(flags_path: Path = CCIT_FLAGS_PATH) -> dict[str, list[str]]:
+    """Load ``docs/data/ccit-flags.js`` into ``{'r': [...], 'rp': [...], 'o': [...], 'y': [...]}``."""
+    if not flags_path.exists():
+        return {k: [] for k in CCIT_FLAG_KEYS}
+    with flags_path.open(encoding='utf-8') as f:
+        data = _strip_js_assignment(f.read())
+    return {k: [str(x) for x in data.get(k, [])] for k in CCIT_FLAG_KEYS}
+
+
+def index_ccit_flags(ccit_flags: dict[str, list[str]] | None) -> dict[str, Any]:
+    """Index ``ccit-flags.js`` arrays by ID, deduplicating flags and recording within/cross-array duplicates."""
+    raw = ccit_flags or {}
+    ordered_keys = list(CCIT_FLAG_KEYS) + sorted(k for k in raw if k not in CCIT_FLAG_KEYS)
+    array_counts: dict[str, int] = {}
+    id_to_flags: dict[str, list[str]] = collections.defaultdict(list)
+    within_array_duplicates: list[dict[str, Any]] = []
+
+    for flag_key in ordered_keys:
+        items = [str(x) for x in (raw.get(flag_key) or [])]
+        array_counts[flag_key] = len(items)
+        counts_here = collections.Counter(items)
+        for cid, cnt in sorted(counts_here.items()):
+            if cnt > 1:
+                within_array_duplicates.append({
+                    'id': cid,
+                    'flag': flag_key,
+                    'count': cnt,
+                })
+            if flag_key not in id_to_flags[cid]:
+                id_to_flags[cid].append(flag_key)
+
+    cross_array_duplicates = [
+        {'id': cid, 'flags': flags}
+        for cid, flags in sorted(id_to_flags.items())
+        if len(flags) > 1
+    ]
+    return {
+        'id_to_flags': dict(id_to_flags),
+        'array_counts': array_counts,
+        'distinct_ids': len(id_to_flags),
+        'within_array_duplicates': within_array_duplicates,
+        'cross_array_duplicates': cross_array_duplicates,
+    }
 
 
 def load_cfr_outlines(cfr_dir: Path = CFR_DIR) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[tuple[str, str], str]]:
@@ -578,10 +634,21 @@ def reconcile_cadc_bycase(
     auth_parts: dict[str, set[str]],
     prior_plan_notes: dict[str, str] | None = None,
     bycase_duplicates: list[dict[str, Any]] | None = None,
+    ccit_flags: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     """Reconcile all ``cadc/*`` keys in ``bycase`` and produce diagnostics and ranked candidates."""
     prior_plan_notes = PRIOR_PLAN_EXCLUDED if prior_plan_notes is None else prior_plan_notes
     bycase_duplicates = list(bycase_duplicates or [])
+    ccit_index = index_ccit_flags(ccit_flags)
+    ccit_id_to_flags = ccit_index['id_to_flags']
+    ccit_ordered_keys = list(CCIT_FLAG_KEYS) + sorted(
+        k for k in ccit_index['array_counts'] if k not in CCIT_FLAG_KEYS
+    )
+    moved_aliases_by_target: dict[str, set[str]] = collections.defaultdict(set)
+    for old_id, tgt in moved_map.items():
+        m = TARGET_RE.fullmatch(tgt)
+        if m and m.group(1) == 'cadc':
+            moved_aliases_by_target[tgt].add(str(old_id))
     rt_info = canonicalize_reg_treatment(rt_rows, by_id, moved_map)
     covered_pairs = rt_info['covered_pairs']
     covered_by_case = rt_info['covered_by_case']
@@ -756,16 +823,42 @@ def reconcile_cadc_bycase(
         posture_info = classify_case_posture(rec, uncovered_here)
         posture_counts[posture_info['posture']] += 1
 
+        source_alias_ids = {sk.split('/', 1)[1] for sk in cinfo['source_keys'] if '/' in sk}
+        moved_aliases = sorted(
+            (source_alias_ids | moved_aliases_by_target.get(cinfo['canonical_key'], set())) - {cid}
+        )
+        ccit_flag_matches: list[dict[str, Any]] = []
+        matched_flag_set: set[str] = set()
+        for check_id, kind in [(cid, 'canonical')] + [(aid, 'moved_alias') for aid in moved_aliases]:
+            flags_here = ccit_id_to_flags.get(check_id, [])
+            if flags_here:
+                ccit_flag_matches.append({
+                    'id': check_id,
+                    'kind': kind,
+                    'flags': list(flags_here),
+                })
+                matched_flag_set.update(flags_here)
+        cand_ccit_flags = [k for k in ccit_ordered_keys if k in matched_flag_set]
+        moved_alias_ids_matched = [m['id'] for m in ccit_flag_matches if m['kind'] == 'moved_alias']
+
         cand = {
             'canonical_id': cid,
             'canonical_key': cinfo['canonical_key'],
             'source_keys': cinfo['source_keys'],
+            'moved_aliases': moved_aliases,
             'name': str(rec.get('n') or ''),
             'date': str(rec.get('d') or ''),
             'cite': str(rec.get('c') or ''),
             'docket': str(rec.get('no') or ''),
             'sc_review_present': bool(rec.get('rv')),
             'sc_review': rec.get('rv') or [],
+            'ccit_flag_present': bool(cand_ccit_flags),
+            'ccit_flags': cand_ccit_flags,
+            'ccit_flag_labels': [CCIT_FLAG_LABELS.get(k, k) for k in cand_ccit_flags],
+            'ccit_flag_matches': ccit_flag_matches,
+            'ccit_flagged_via_moved_alias': bool(moved_alias_ids_matched),
+            'ccit_moved_alias_ids_matched': moved_alias_ids_matched,
+            'later_history_caution': bool(rec.get('rv')) or bool(cand_ccit_flags),
             'partially_covered': bool(covered_here),
             'covered_parts': covered_here,
             'rt_covered_parts': covered_by_case.get(('cadc', cid), []),
@@ -799,8 +892,33 @@ def reconcile_cadc_bycase(
     candidates.sort(key=lambda c: (-c['score'], -c['uncovered_parts'][0]['mentions'], c['date'], c['canonical_id']))
     clean_rule_candidates = [
         c for c in candidates
-        if c['posture'] == 'likely_rule_challenge' and not c['sc_review_present'] and not c['prior_plan_note']
+        if c['posture'] == 'likely_rule_challenge'
+        and not c['sc_review_present']
+        and not c['ccit_flag_present']
+        and not c['prior_plan_note']
     ]
+    ccit_flagged_rule_candidates = [
+        c for c in candidates
+        if c['posture'] == 'likely_rule_challenge'
+        and c['ccit_flag_present']
+        and not c['sc_review_present']
+        and not c['prior_plan_note']
+    ]
+    later_history_flagged_rule_candidates = [
+        c for c in candidates
+        if c['posture'] == 'likely_rule_challenge'
+        and (c['sc_review_present'] or c['ccit_flag_present'])
+        and not c['prior_plan_note']
+    ]
+
+    ccit_uncovered_by_flag: dict[str, int] = {k: 0 for k in ccit_ordered_keys}
+    ccit_rule_no_rv_by_flag: dict[str, int] = {k: 0 for k in ccit_ordered_keys}
+    for c in candidates:
+        for fk in c['ccit_flags']:
+            ccit_uncovered_by_flag[fk] = ccit_uncovered_by_flag.get(fk, 0) + 1
+    for c in ccit_flagged_rule_candidates:
+        for fk in c['ccit_flags']:
+            ccit_rule_no_rv_by_flag[fk] = ccit_rule_no_rv_by_flag.get(fk, 0) + 1
 
     return {
         'counts': {
@@ -824,7 +942,16 @@ def reconcile_cadc_bycase(
             'uncovered_cases_total': len(candidates),
             'posture_breakdown': dict(posture_counts),
             'clean_rule_challenge_candidates': len(clean_rule_candidates),
+            'ccit_flagged_rule_no_rv_no_prior': len(ccit_flagged_rule_candidates),
+            'later_history_flagged_rule_no_prior': len(later_history_flagged_rule_candidates),
             'sc_review_flagged_uncovered': sum(1 for c in candidates if c['sc_review_present']),
+            'ccit_flagged_uncovered': sum(1 for c in candidates if c['ccit_flag_present']),
+            'ccit_flagged_uncovered_by_flag': ccit_uncovered_by_flag,
+            'ccit_flagged_via_moved_alias': sum(1 for c in candidates if c['ccit_flagged_via_moved_alias']),
+            'ccit_flags_distinct_ids': ccit_index['distinct_ids'],
+            'ccit_flags_array_counts': ccit_index['array_counts'],
+            'ccit_flags_within_array_duplicates': len(ccit_index['within_array_duplicates']),
+            'ccit_flags_cross_array_duplicates': len(ccit_index['cross_array_duplicates']),
             'prior_plan_flagged_uncovered': sum(1 for c in candidates if c['prior_plan_note']),
             'cfr_diagnostics': dict(cfr_diag),
             'incoming_cross_court_redirects': len(incoming_cross_court),
@@ -837,6 +964,21 @@ def reconcile_cadc_bycase(
             'redirects': rt_info['redirects'],
             'unresolved': rt_info['unresolved'],
             'pairs_absent_from_bycase': rt_pairs_absent_from_bycase,
+        },
+        'ccit_flags_summary': {
+            'array_counts': ccit_index['array_counts'],
+            'distinct_ids': ccit_index['distinct_ids'],
+            'within_array_duplicates': ccit_index['within_array_duplicates'],
+            'cross_array_duplicates': ccit_index['cross_array_duplicates'],
+            'flagged_uncovered_total': sum(1 for c in candidates if c['ccit_flag_present']),
+            'flagged_uncovered_by_flag': ccit_uncovered_by_flag,
+            'flagged_rule_no_rv_no_prior_count': len(ccit_flagged_rule_candidates),
+            'flagged_rule_no_rv_no_prior_by_flag': ccit_rule_no_rv_by_flag,
+            'flagged_rule_no_rv_no_prior_ids': [c['canonical_id'] for c in ccit_flagged_rule_candidates],
+            'flagged_via_moved_alias_ids': [
+                {'canonical_id': c['canonical_id'], 'alias_ids': c['ccit_moved_alias_ids_matched'], 'flags': c['ccit_flags']}
+                for c in candidates if c['ccit_flagged_via_moved_alias']
+            ],
         },
         'bycase_duplicates': bycase_duplicates,
         'flagged_keys': flagged_keys,
@@ -851,6 +993,8 @@ def reconcile_cadc_bycase(
             key=lambda x: (-x['uncovered_parts'][0]['mentions'], x['date']),
         ),
         'ranked_rule_candidates': clean_rule_candidates,
+        'ccit_flagged_rule_candidates': ccit_flagged_rule_candidates,
+        'later_history_flagged_rule_candidates': later_history_flagged_rule_candidates,
         'all_uncovered_candidates': candidates,
     }
 
@@ -862,6 +1006,7 @@ def run_audit(limit: int = 20) -> dict[str, Any]:
     moved_map = load_circuit_moved()
     ddc_ids = load_ddc_ids()
     rt_rows = load_reg_treatment()
+    ccit_flags = load_ccit_flags()
     active_parts, reserved_parts, _ = load_cfr_outlines()
     auth_parts = load_cfr_auth()
     report = reconcile_cadc_bycase(
@@ -874,6 +1019,7 @@ def run_audit(limit: int = 20) -> dict[str, Any]:
         reserved_parts=reserved_parts,
         auth_parts=auth_parts,
         bycase_duplicates=bycase_duplicates,
+        ccit_flags=ccit_flags,
     )
     report['reading_list'] = report['ranked_rule_candidates'][:limit]
     return report
@@ -881,6 +1027,8 @@ def run_audit(limit: int = 20) -> dict[str, Any]:
 
 def format_report(report: dict[str, Any], limit: int = 20) -> str:
     c = report['counts']
+    ccit_arr = c['ccit_flags_array_counts']
+    ccit_arr_s = ', '.join(f'{k}={ccit_arr.get(k, 0)}' for k in CCIT_FLAG_KEYS)
     lines = [
         'D.C. Circuit (cadc) CFR reconciliation summary',
         f"  bycase total keys: {c['total_bycase_keys']} | cadc keys: {c['cadc_bycase_keys']} | duplicate shard keys: {c['bycase_duplicate_keys']} (identical: {c['bycase_identical_duplicates']}, conflicting: {c['bycase_conflicting_duplicates']})",
@@ -891,10 +1039,12 @@ def format_report(report: dict[str, Any], limit: int = 20) -> str:
         f"  Case/part pairs: {c['total_canonical_case_part_pairs']} total | {c['covered_pairs_excluded']} covered excluded | {c['uncovered_pairs']} uncovered",
         f"  Coverage split: {c['fully_covered_cases']} fully covered cases | {c['partially_covered_cases']} partially covered cases | {c['uncovered_cases_total']} cases with uncovered parts",
         f"  Postures (uncovered cases): {c['posture_breakdown']}",
-        f"  Clean likely_rule_challenge candidates (no SC rv, no prior PLANS exclusion): {c['clean_rule_challenge_candidates']}",
+        f"  ccit-flags.js index: {c['ccit_flags_distinct_ids']} distinct IDs ({ccit_arr_s}; within-dup={c['ccit_flags_within_array_duplicates']}, cross-dup={c['ccit_flags_cross_array_duplicates']}); {c['ccit_flagged_uncovered']} uncovered cadc cases flagged (moved-alias hits: {c['ccit_flagged_via_moved_alias']})",
+        f"  Unflagged likely_rule_challenge candidates (no SC rv, no ccit-flags, no prior PLANS exclusion): {c['clean_rule_challenge_candidates']}",
+        f"  Later-history flagged likely_rule_challenge (excl. prior PLANS): {c['ccit_flagged_rule_no_rv_no_prior']} ccit-flags only | {c['later_history_flagged_rule_no_prior']} total with rv or ccit-flags",
         f"  CFR diagnostics (uncovered pairs): {c['cfr_diagnostics']}",
         '',
-        f'Top {min(limit, len(report["ranked_rule_candidates"]))} ranked candidates for primary-source reading (no outcome inferred):',
+        f'Top {min(limit, len(report["ranked_rule_candidates"]))} unflagged ranked candidates for primary-source reading (no outcome inferred):',
     ]
     for idx, cand in enumerate(report['ranked_rule_candidates'][:limit], 1):
         top = cand['uncovered_parts'][0]
@@ -908,6 +1058,26 @@ def format_report(report: dict[str, Any], limit: int = 20) -> str:
             f"{cand['name']} | {top['title']} CFR {top['part']} ({top['mentions']}m; secs: {secs}){cov_note}"
         )
         lines.append(f"    Reasons to check: {'; '.join(cand['reasons'])}")
+
+    ccit_flagged = report.get('ccit_flagged_rule_candidates', [])
+    if ccit_flagged:
+        lines.append('')
+        lines.append(
+            f'Later-history ccit-flagged likely_rule_challenge candidates kept visible for manual review '
+            f'({len(ccit_flagged)}; not labeled clean, no outcome inferred):'
+        )
+        for idx, cand in enumerate(ccit_flagged[:limit], 1):
+            top = cand['uncovered_parts'][0]
+            secs = ', '.join(top['sections'][:4]) + (' ...' if len(top['sections']) > 4 else '')
+            flags_s = ', '.join(cand['ccit_flags'])
+            rv_s = ', '.join(cand['sc_review']) if cand['sc_review'] else 'none'
+            alias_s = f" (via moved alias: {', '.join(cand['ccit_moved_alias_ids_matched'])})" if cand['ccit_flagged_via_moved_alias'] else ''
+            lines.append(
+                f"{idx:2d}. {cand['canonical_key']} | {cand['date']} | {cand['cite'] or '(slip/unreported)'} | "
+                f"{cand['name']} | {top['title']} CFR {top['part']} ({top['mentions']}m; secs: {secs}) "
+                f"[ccit: {flags_s}{alias_s}; rv: {rv_s}]"
+            )
+            lines.append(f"    Caution: {'; '.join(cand['ccit_flag_labels'])} | Reasons to check: {'; '.join(cand['reasons'])}")
     return '\n'.join(lines)
 
 
