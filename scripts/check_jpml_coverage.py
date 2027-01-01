@@ -40,23 +40,59 @@ RX_FILING_SUBTITLE = re.compile(
     re.I,
 )
 RX_ORDER_SUBTITLE = re.compile(
-    r'\b(?:order|opinion|transfer|centraliz|remand|conditional transfer|cto|show cause|'
-    r'stay|vacat|deny|denying|grant|granting|consolidation|panel)\b',
+    r'\b(?:transfer order|conditional transfer order|order denying|order granting|'
+    r'order of remand|opinion and order|show cause order|cto\b|order)\b',
     re.I,
 )
-RX_GRANT = re.compile(
-    r'\b(?:centraliz(?:e|ed|ing|ation)|transfer(?:red|ring|s)?|grant(?:ed|ing|s)?|consolidat(?:e|ed|ing))\b',
+RX_PANEL_CAPTION = re.compile(
+    r'UNITED STATES JUDICIAL PANEL\s+ON\s+MULTIDISTRICT LITIGATION',
     re.I,
 )
-RX_DENY = re.compile(
-    r'\b(?:den(?:y|ied|ies|ying)|declin(?:e|ed|es|ing)|refus(?:e|ed|es|ing)|not\s+(?:be\s+)?(?:centralized|transferred))\b',
+RX_OPERATIVE_MARKER = re.compile(
+    r'(?:IT IS (?:THEREFORE |FURTHER )?ORDERED\b|WE THEREFORE (?:GRANT|DENY|TRANSFER|CENTRALIZE|CONSOLIDATE|REMAND|ORDER)\b|'
+    r'ACCORDINGLY,\s*WE\b)',
     re.I,
 )
-RX_SCHEDULE_CLAUSE = re.compile(
-    r'(?:Schedule\s+([A-Z0-9]+)|actions?\s+(?:listed\s+on|in)\s+Schedule\s+([A-Z0-9]+))'
-    r'([^.;\n]{0,180})',
+RX_ORDER_TITLE = re.compile(
+    r'(?:^|\s)(?:TRANSFER ORDER|CONDITIONAL TRANSFER ORDER|ORDER DENYING (?:TRANSFER|CENTRALIZATION|CONSOLIDATION|REMAND)|'
+    r'OPINION AND ORDER|ORDER GRANTING\b[^.;\n]{0,80}|ORDER OF REMAND|ORDER TRANSFERRING\b[^.;\n]{0,120})(?=\s|$)'
+)
+RX_GRANT_RULING = re.compile(
+    r'\b(?:(?:is|are|be)\s+(?:hereby\s+)?(?:transferred|centralized|consolidated|remanded|granted)|'
+    r'(?:we|the\s+panel)\s+(?:hereby\s+)?(?:transfer|centralize|consolidate|remand|grant)|'
+    r'(?<!an\s)(?<!the\s)(?<!vacate\s)order\s+(?:transferring|centralizing|consolidating|granting)|'
+    r'(?<!vacate\s)conditional\s+transfer\s+order)\b',
     re.I,
 )
+RX_DENY_RULING = re.compile(
+    r'\b(?:(?:is|are|be)\s+(?:hereby\s+)?denied|'
+    r'(?:we|the\s+panel)\s+(?:hereby\s+)?den(?:y|ies)|'
+    r'order\s+denying(?:\s+(?:transfer|centralization|consolidation|remand|motion))?|'
+    r'denying\s+(?:centralization|transfer|consolidation|remand))\b',
+    re.I,
+)
+RX_REQUEST_ONLY = re.compile(
+    r'\b(?:motion|motions|request|requests|requested|move|moves|moving|seek|seeks|seeking|oppose|opposes|opposed)\s+'
+    r'(?:for|to)\s+(?:an?\s+order\s+(?:transferring|centralizing|consolidating|remanding|granting|denying)|'
+    r'transfer|centraliz(?:e|ation)|consolidat(?:e|ion)|remand)\b',
+    re.I,
+)
+RX_SCHEDULE_REF = re.compile(
+    r'\b(?:actions?\s+(?:listed\s+(?:on|in)|on|in)\s+)?Schedule\s+([A-Z0-9]+)\b',
+    re.I,
+)
+RX_DOCKET_YEAR = re.compile(r'USCOURTS-jpml-\d+_(\d{2})-[A-Z]-', re.I)
+
+
+def normalize_pdf_text(text):
+    """Collapse pdftotext line wraps and form feeds into single spaces."""
+    return re.sub(r'\s+', ' ', (text or '')).strip()
+
+
+def extract_docket_year_code(package_id):
+    """Return the 2-digit docket-year code from a JPML package ID (e.g. '68' or '26'), or None."""
+    m = RX_DOCKET_YEAR.search(package_id or '')
+    return m.group(1) if m else None
 
 
 def _strip_ns(tag):
@@ -141,7 +177,9 @@ def parse_year_sitemap(xml_text, court='jpml', sitemap_year=None):
         rows.append({
             'package_id': pkg,
             'granule_id': gran,
+            'sitemap_year': year,
             'year': year,
+            'docket_year_code': extract_docket_year_code(pkg),
             'lastmod': lastmod,
             'loc': loc,
         })
@@ -149,95 +187,179 @@ def parse_year_sitemap(xml_text, court='jpml', sitemap_year=None):
 
 
 def classify_granule(subtitle='', text=''):
-    """Classify a granule as 'order', 'filing', or 'other' from subtitle and/or extracted text."""
-    sub = (subtitle or '').strip()
-    body = (text or '').strip()
-    combined = f'{sub}\n{body[:3000]}'.strip()
+    """Classify a granule as 'order', 'filing', or 'other' from subtitle and/or extracted text.
 
-    if sub and RX_FILING_SUBTITLE.search(sub) and not re.search(r'\b(?:order|opinion|granting|denying)\b', sub, re.I):
-        return 'filing'
-    if body:
-        has_panel_heading = bool(re.search(
-            r'UNITED STATES JUDICIAL PANEL\s+ON\s+MULTIDISTRICT LITIGATION|'
-            r'\b(?:TRANSFER ORDER|CONDITIONAL TRANSFER ORDER|ORDER DENYING TRANSFER|'
-            r'OPINION AND ORDER|ORDER GRANTING|ORDER OF REMAND|IT IS THEREFORE ORDERED)\b',
-            body[:4000],
-            re.I,
-        ))
-        if has_panel_heading:
-            return 'order'
-        if RX_FILING_SUBTITLE.search(body[:1500]) and not RX_GRANT.search(body[:2500]) and not RX_DENY.search(body[:2500]):
+    A Panel court caption alone does not establish an order because party motions and briefs
+    also carry the Panel's header. Requires an explicit order title/operative ruling or an
+    order-specific subtitle.
+    """
+    sub = normalize_pdf_text(subtitle)
+    norm = normalize_pdf_text(text)
+
+    # Subtitle-level filing check (unless subtitle itself starts as an order, e.g. "Order Denying Motion...")
+    if sub:
+        sub_is_order_head = bool(re.match(r'^(?:conditional\s+transfer\s+|transfer\s+|opinion\s+and\s+)?order\b', sub, re.I))
+        if RX_FILING_SUBTITLE.search(sub) and not sub_is_order_head:
             return 'filing'
+
+    if norm:
+        head = norm[:4000]
+        # Strip Panel caption when scanning the opening heading for filing indicators
+        head_no_caption = RX_PANEL_CAPTION.sub(' ', head, count=1).strip()
+        has_operative = bool(RX_OPERATIVE_MARKER.search(norm))
+        has_order_title = bool(RX_ORDER_TITLE.search(head_no_caption[:1200]))
+        has_filing_head = bool(RX_FILING_SUBTITLE.search(head_no_caption[:600]))
+
+        if has_operative:
+            return 'order'
+        if has_filing_head and not has_order_title:
+            return 'filing'
+        if has_order_title:
+            return 'order'
+
     if sub and RX_ORDER_SUBTITLE.search(sub):
         return 'order'
-    if combined and RX_FILING_SUBTITLE.search(combined):
+    if sub and RX_FILING_SUBTITLE.search(sub):
         return 'filing'
     return 'other'
 
 
+def _operative_segments(norm_text):
+    """Extract operative ruling segments from normalized order text, stopping before appendix tables."""
+    cutoff = len(norm_text)
+    for pat in (
+        r'\bFOR THE PANEL\b:?',
+        r'\bIT IS (?:SO |HEREBY )?ORDERED\b.*\bClerk of the Panel\b',
+        r'\bSCHEDULE\s+[A-Z0-9]+\s+\d+:\d{2}-[a-z]{2}-\d+',
+    ):
+        m_sig = re.search(pat, norm_text, re.I)
+        if m_sig:
+            cutoff = min(cutoff, m_sig.start())
+    core = norm_text[:cutoff].strip()
+
+    markers = list(RX_OPERATIVE_MARKER.finditer(core))
+    if not markers:
+        return [], core
+
+    segments = []
+    for idx, m in enumerate(markers):
+        end = markers[idx + 1].start() if idx + 1 < len(markers) else len(core)
+        chunk = core[m.start():end].strip()
+        # Split compound operative clauses on semicolons or ", and/but/while" into sub-clauses
+        for part in re.split(r';\s*|,\s+(?=(?:and|but|while|whereas)\b)|\s+(?=\b(?:but|while|whereas)\b)', chunk, flags=re.I):
+            part = part.strip()
+            if part:
+                segments.append(part)
+    return segments, core
+
+
+def _eval_ruling_span(span):
+    """Evaluate a single ruling span for grant vs. deny ruling verbs (ignoring mere party requests)."""
+    cleaned = RX_REQUEST_ONLY.sub(' ', span)
+    cleaned = re.sub(
+        r'\b(?:motion|request|petition|application)s?\s+(?:for|to)\s+[^.;]{0,100}?\b(?=(?:is|are|be)\s+(?:hereby\s+)?denied\b)',
+        'motion ',
+        cleaned,
+        flags=re.I,
+    )
+    has_grant = bool(RX_GRANT_RULING.search(cleaned))
+    has_deny = bool(RX_DENY_RULING.search(cleaned))
+    return has_grant, has_deny
+
+
 def analyze_order_text(text, subtitle=''):
-    """Analyze a JPML order/granule for doc_kind, overall disposition, and schedule-level splits."""
-    body = text or ''
-    doc_kind = classify_granule(subtitle=subtitle, text=body)
-    mdls = sorted(set(RX_MDL.findall(f'{subtitle}\n{body}')))
+    """Analyze a JPML order/granule for doc_kind, disposition, and schedule-level splits.
+
+    Collapses wrapped PDF newlines, favors operative clauses over background recitals,
+    distinguishes party requests from judicial rulings, and leaves ambiguous orders
+    as 'unclassified'.
+    """
+    norm = normalize_pdf_text(text)
+    sub = normalize_pdf_text(subtitle)
+    doc_kind = classify_granule(subtitle=sub, text=norm)
+    mdls = sorted(set(RX_MDL.findall(f'{sub} {norm}')))
     schedules = {}
 
-    # Inspect schedule-specific clauses (e.g. "Schedule A ... centralized/transferred" and "Schedule B ... denied")
-    for m in RX_SCHEDULE_CLAUSE.finditer(body):
-        sched = (m.group(1) or m.group(2)).upper()
-        win_start = max(0, m.start() - 80)
-        win_end = min(len(body), m.end() + 40)
-        clause = body[win_start:win_end]
-        # Prefer the text immediately around/after Schedule X, bounded by sentence punctuation when present
-        after = body[m.start():min(len(body), m.end() + 40)]
-        sent_end = re.search(r'[.;\n]', after)
-        local = after[:sent_end.start()] if sent_end else after
-        before = body[max(0, m.start() - 80):m.start()]
-        prev_break = max(before.rfind('.'), before.rfind(';'), before.rfind('\n'))
-        if prev_break != -1:
-            before = before[prev_break + 1:]
-        scoped = f'{before} {local}'
+    if doc_kind != 'order':
+        return {
+            'doc_kind': doc_kind,
+            'disposition': 'not_order',
+            'schedules': schedules,
+            'has_schedule_split': False,
+            'mdl_numbers': mdls,
+        }
 
-        has_deny = bool(RX_DENY.search(scoped))
-        has_grant = bool(RX_GRANT.search(scoped))
-        if has_deny and not has_grant:
-            schedules[sched] = 'denied'
-        elif has_grant and not has_deny:
-            schedules[sched] = 'granted'
-        elif has_grant and has_deny:
-            # Phrases like "motion to transfer Schedule B is denied" mention transfer + denied
-            if re.search(r'\b(?:is|are|hereby)\s+denied\b|\bden(?:y|ies|ying)\b', scoped, re.I):
+    op_segments, core = _operative_segments(norm)
+    # Favor operative segments when present; otherwise inspect only explicit order title/core
+    ruling_sources = op_segments if op_segments else [core]
+
+    for seg in ruling_sources:
+        refs = list(RX_SCHEDULE_REF.finditer(seg))
+        if not refs:
+            continue
+        if len(refs) == 1:
+            sched = refs[0].group(1).upper()
+            has_g, has_d = _eval_ruling_span(seg)
+            if has_d and not has_g:
                 schedules[sched] = 'denied'
-            else:
-                schedules[sched] = 'mixed'
+            elif has_g and not has_d:
+                schedules[sched] = 'granted'
+            elif has_g and has_d:
+                if re.search(r'\b(?:is|are|be)\s+(?:hereby\s+)?denied\b|\bden(?:y|ies|ying)\b', seg, re.I):
+                    schedules[sched] = 'denied'
+                else:
+                    schedules[sched] = 'mixed'
+        else:
+            # Multiple schedules inside one sub-clause (e.g., "Schedule A and Schedule B are transferred"
+            # or "Schedule A is transferred and centralization of Schedule B is denied")
+            for i, rm in enumerate(refs):
+                sched = rm.group(1).upper()
+                end = refs[i + 1].start() if i + 1 < len(refs) else len(seg)
+                forward = seg[rm.start():end]
+                has_g, has_d = _eval_ruling_span(forward)
+                if not has_g and not has_d:
+                    # Shared predicate before or after the list of schedules
+                    has_g, has_d = _eval_ruling_span(seg)
+                if has_d and not has_g:
+                    schedules[sched] = 'denied'
+                elif has_g and not has_d:
+                    schedules[sched] = 'granted'
+                elif has_g and has_d:
+                    if re.search(r'\b(?:is|are|be)\s+(?:hereby\s+)?denied\b|\bden(?:y|ies|ying)\b', forward, re.I):
+                        schedules[sched] = 'denied'
+                    else:
+                        schedules[sched] = 'mixed'
 
-    # Also support prefix-style dispositions like "transfer of the actions on Schedule A is granted" / "centralization of Schedule B is denied"
     sched_outcomes = set(schedules.values())
     has_schedule_split = len(sched_outcomes) > 1 or ('mixed' in sched_outcomes)
 
-    if doc_kind != 'order':
-        disposition = 'not_order'
-    elif has_schedule_split or re.search(r'\bgranted in part\b.*\bdenied in part\b|\bdenied in part\b', body, re.I):
+    if has_schedule_split or re.search(r'\bgranted in part\b[^.]{0,60}\bdenied in part\b|\bdenied in part\b', core, re.I):
         disposition = 'mixed'
     elif sched_outcomes == {'granted'}:
         disposition = 'granted'
     elif sched_outcomes == {'denied'}:
         disposition = 'denied'
     else:
-        g = bool(RX_GRANT.search(body) or RX_GRANT.search(subtitle))
-        d = bool(RX_DENY.search(body) or RX_DENY.search(subtitle))
-        if g and d and re.search(r'\bbut\b|\bhowever\b|\bexcept\b|\bden(?:y|ies|ied)\b', body, re.I):
-            # Distinguish "motion to transfer ... is denied" from mixed dispositions
-            if re.search(r'\bmotion\b[^.\n]{0,80}\b(?:is|are)\s+denied\b', body, re.I) and not re.search(r'\btransferred\b|\bcentralized\b', body, re.I):
-                disposition = 'denied'
-            else:
-                disposition = 'mixed'
-        elif d and not g:
+        seg_grants = False
+        seg_denies = False
+        for seg in ruling_sources:
+            g, d = _eval_ruling_span(seg)
+            seg_grants = seg_grants or g
+            seg_denies = seg_denies or d
+
+        if not op_segments and not seg_grants and not seg_denies:
+            heading = f'{sub} {core[:400]}'.strip()
+            g, d = _eval_ruling_span(heading)
+            seg_grants, seg_denies = g, d
+
+        if seg_grants and seg_denies:
+            disposition = 'mixed'
+        elif seg_denies and not seg_grants:
             disposition = 'denied'
-        elif g:
+        elif seg_grants and not seg_denies:
             disposition = 'granted'
         else:
-            disposition = 'other'
+            disposition = 'unclassified'
 
     return {
         'doc_kind': doc_kind,
@@ -335,17 +457,23 @@ def parse_mods(xml_text, fallback_package_id=None, text_by_granule=None):
 
 
 def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers=None):
-    """Deduplicate sitemap entries, attach MODS granules, group by year, and flag concentration anomalies."""
+    """Deduplicate sitemap entries, attach MODS granules, report sitemap years separately from order dates, and flag concentration anomalies."""
     dedup_pkgs = {}
     dup_packages = 0
     cross_year_dups = []
 
     for row in sitemap_rows:
         pkg = row['package_id']
-        yr = row.get('year')
+        yr = row.get('sitemap_year') if row.get('sitemap_year') is not None else row.get('year')
         lm = row.get('lastmod') or ''
         if pkg not in dedup_pkgs:
-            dedup_pkgs[pkg] = {'package_id': pkg, 'year': yr, 'lastmod': lm, 'years_seen': [yr] if yr else []}
+            dedup_pkgs[pkg] = {
+                'package_id': pkg,
+                'sitemap_year': yr,
+                'lastmod': lm,
+                'years_seen': [yr] if yr else [],
+                'docket_year_code': row.get('docket_year_code') or extract_docket_year_code(pkg),
+            }
         else:
             dup_packages += 1
             prev = dedup_pkgs[pkg]
@@ -355,83 +483,115 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             if lm > prev['lastmod']:
                 prev['lastmod'] = lm
                 if yr is not None:
-                    prev['year'] = yr
+                    prev['sitemap_year'] = yr
 
     mods_by_pkg = {r['package_id']: r for r in mods_records}
     for pkg, rec in mods_by_pkg.items():
         if pkg not in dedup_pkgs:
             dedup_pkgs[pkg] = {
                 'package_id': pkg,
-                'year': rec.get('year'),
+                'sitemap_year': None,
                 'lastmod': rec.get('date_issued') or '',
-                'years_seen': [rec['year']] if rec.get('year') else [],
+                'years_seen': [],
+                'docket_year_code': extract_docket_year_code(pkg),
             }
-        elif rec.get('year') and not dedup_pkgs[pkg]['year']:
-            dedup_pkgs[pkg]['year'] = rec['year']
 
-    by_year = collections.defaultdict(lambda: {
-        'packages': 0,
-        'granules': 0,
-        'orders': 0,
-        'filings': 0,
-        'other': 0,
-        'mixed_orders': 0,
-        'packages_without_mods': 0,
-    })
+    def _empty_bucket():
+        return {
+            'packages': 0,
+            'granules': 0,
+            'orders': 0,
+            'filings': 0,
+            'other': 0,
+            'mixed_orders': 0,
+            'unclassified_orders': 0,
+            'packages_without_mods': 0,
+        }
+
+    by_sitemap_year = collections.defaultdict(_empty_bucket)
+    by_order_date_year = collections.defaultdict(lambda: {'packages': 0, 'granules': 0, 'orders': 0, 'filings': 0, 'other': 0})
+    docket_codes_by_sitemap_year = collections.defaultdict(collections.Counter)
 
     total_granules = 0
     total_orders = 0
     total_filings = 0
     total_other = 0
     total_mixed = 0
+    total_unclassified = 0
     dup_granules = 0
     granule_ids = set()
 
     for pkg, info in sorted(dedup_pkgs.items()):
         rec = mods_by_pkg.get(pkg)
-        yr = rec.get('year') if rec and rec.get('year') else info.get('year')
-        ykey = str(yr) if yr is not None else 'unknown'
-        bucket = by_year[ykey]
-        bucket['packages'] += 1
+        s_yr = info.get('sitemap_year')
+        s_key = str(s_yr) if s_yr is not None else 'unknown'
+        s_bucket = by_sitemap_year[s_key]
+        s_bucket['packages'] += 1
+
+        dcode = info.get('docket_year_code') or extract_docket_year_code(pkg) or 'unknown'
+        docket_codes_by_sitemap_year[s_key][dcode] += 1
+
+        # Package-level MODS dateIssued year (separate from sitemap year)
+        m_yr = rec.get('year') if rec else None
+        m_key = str(m_yr) if m_yr is not None else 'unknown'
+        by_order_date_year[m_key]['packages'] += 1
+
         if not rec:
-            bucket['packages_without_mods'] += 1
+            s_bucket['packages_without_mods'] += 1
             continue
         dup_granules += rec.get('duplicate_granules', 0)
         for g in rec['granules']:
             granule_ids.add(g['granule_id'])
-            bucket['granules'] += 1
+            s_bucket['granules'] += 1
             total_granules += 1
-            if g['doc_kind'] == 'order':
-                bucket['orders'] += 1
-                total_orders += 1
-                if g['disposition'] == 'mixed':
-                    bucket['mixed_orders'] += 1
-                    total_mixed += 1
-            elif g['doc_kind'] == 'filing':
-                bucket['filings'] += 1
-                total_filings += 1
-            else:
-                bucket['other'] += 1
-                total_other += 1
 
-    # Flag concentration spikes (e.g., 2015's 989/1710 concentration noted in PLANS/duet-specialty-courts.md)
-    year_counts = [v['packages'] for k, v in by_year.items() if k != 'unknown' and v['packages'] > 0]
+            g_date = g.get('date_issued') or ''
+            g_ykey = g_date[:4] if len(g_date) >= 4 and g_date[:4].isdigit() else m_key
+            by_order_date_year[g_ykey]['granules'] += 1
+
+            if g['doc_kind'] == 'order':
+                s_bucket['orders'] += 1
+                total_orders += 1
+                by_order_date_year[g_ykey]['orders'] += 1
+                if g['disposition'] == 'mixed':
+                    s_bucket['mixed_orders'] += 1
+                    total_mixed += 1
+                elif g['disposition'] == 'unclassified':
+                    s_bucket['unclassified_orders'] += 1
+                    total_unclassified += 1
+            elif g['doc_kind'] == 'filing':
+                s_bucket['filings'] += 1
+                total_filings += 1
+                by_order_date_year[g_ykey]['filings'] += 1
+            else:
+                s_bucket['other'] += 1
+                total_other += 1
+                by_order_date_year[g_ykey]['other'] += 1
+
+    # Flag concentration spikes across sitemap years (e.g., 2015's 989/1710 concentration)
+    year_counts = [v['packages'] for k, v in by_sitemap_year.items() if k != 'unknown' and v['packages'] > 0]
     med = statistics.median(year_counts) if year_counts else 0
     total_pkgs = len(dedup_pkgs)
     concentration_flags = []
-    for ykey, v in sorted(by_year.items()):
+    for ykey, v in sorted(by_sitemap_year.items()):
         if ykey == 'unknown' or total_pkgs == 0:
             continue
         share = v['packages'] / total_pkgs
         if v['packages'] >= 3 and ((share >= 0.35 and len(year_counts) >= 3) or (med > 0 and v['packages'] >= med * 3)):
             concentration_flags.append({
+                'sitemap_year': int(ykey),
                 'year': int(ykey),
                 'packages': v['packages'],
                 'share': round(share, 4),
                 'granules': v['granules'],
                 'orders': v['orders'],
                 'filings': v['filings'],
+                'docket_year_codes': dict(sorted(docket_codes_by_sitemap_year[ykey].items())),
             })
+
+    sorted_sitemap = dict(sorted(by_sitemap_year.items()))
+    sorted_order_dates = dict(sorted(by_order_date_year.items()))
+    sorted_docket_codes = {k: dict(sorted(v.items())) for k, v in sorted(docket_codes_by_sitemap_year.items())}
 
     return {
         'live_verified': bool(live_verified),
@@ -447,8 +607,12 @@ def summarize_coverage(sitemap_rows, mods_records, live_verified=False, blockers
             'filings': total_filings,
             'other': total_other,
             'mixed_disposition_orders': total_mixed,
+            'unclassified_orders': total_unclassified,
         },
-        'by_year': dict(sorted(by_year.items())),
+        'by_sitemap_year': sorted_sitemap,
+        'by_order_date_year': sorted_order_dates,
+        'docket_year_codes_by_sitemap_year': sorted_docket_codes,
+        'by_year': sorted_sitemap,
         'concentration_flags': concentration_flags,
     }
 
@@ -506,9 +670,13 @@ def main():
     t = report['totals']
     print(f"JPML coverage check (live_verified={report['live_verified']}, recommendation={report['recommendation']})")
     print(f"Distinct packages: {t['distinct_packages']} (duplicate refs dropped: {t['duplicate_package_refs']})")
-    print(f"Distinct granules: {t['distinct_granules']} (orders: {t['orders']}, filings: {t['filings']}, other: {t['other']}, mixed orders: {t['mixed_disposition_orders']})")
-    for y, row in report['by_year'].items():
+    print(f"Distinct granules: {t['distinct_granules']} (orders: {t['orders']}, filings: {t['filings']}, other: {t['other']}, mixed orders: {t['mixed_disposition_orders']}, unclassified orders: {t['unclassified_orders']})")
+    print('By sitemap year:')
+    for y, row in report['by_sitemap_year'].items():
         print(f"  {y}: packages={row['packages']} granules={row['granules']} orders={row['orders']} filings={row['filings']} mixed={row['mixed_orders']}")
+    print('By MODS/order date year:')
+    for y, row in report['by_order_date_year'].items():
+        print(f"  {y}: packages={row['packages']} granules={row['granules']} orders={row['orders']} filings={row['filings']}")
     if report['concentration_flags']:
         print('Concentration flags:', report['concentration_flags'])
 

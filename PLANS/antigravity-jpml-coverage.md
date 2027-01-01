@@ -6,8 +6,9 @@
 - **Coverage / ingest recommendation:** **Deferred pending live GovInfo verification.** No bulk texts, live counts, or site pages are imported or published on this branch.
 
 ## Prior Baseline & Verified Leads
-- **Baseline (`PLANS/duet-specialty-courts.md`, Dec 22, 2026):** `jpml` has no CourtListener opinion scraper; GovInfo `USCOURTS` (`jpml`) showed `1,710` packages (`2010–2026`), including `989` in `2015`.
-- **Official GovInfo reference leads to verify when `www.govinfo.gov` is reachable:**
+- **Baseline (`PLANS/duet-specialty-courts.md`, Dec 22, 2026):** `jpml` has no CourtListener opinion scraper; GovInfo `USCOURTS` (`jpml`) has 17 year sitemaps (`2010–2026`) totaling `1,710` unique packages (`0` duplicate references), including `989` in the `2015` sitemap.
+- **Why sitemap years must stay separate from order dates:** In the `2015` sitemap (`989` packages), `917` carry `68–92` two-digit docket-year codes (`1968–1992` legacy dockets), `17` carry `14`, and `55` carry `15`. For example, `https://www.govinfo.gov/metadata/pkg/USCOURTS-jpml-1_68-F-00010/mods.xml` has a package publication date of `2015-04-27` while its constituent docket sheets and transfer order were filed in `1968`. Accordingly, `summarize_coverage()` reports `by_sitemap_year`, `by_order_date_year`, and `docket_year_codes_by_sitemap_year` separately so bulk backfill dates are never conflated with decision years.
+- **Official GovInfo reference leads:**
   - `https://www.govinfo.gov/sitemap/USCOURTS_sitemap_index.xml` — canonical `USCOURTS_jpml_<year>_sitemap.xml` package list for per-year counts.
   - `https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_26-F-03185/pdf/USCOURTS-jpml-1_26-F-03185-0.pdf` — MDL 3185 order centralizing Schedule A.
   - `https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_26-F-03181/pdf/USCOURTS-jpml-1_26-F-03181-0.pdf` — MDL 3181 mixed-disposition order transferring Schedule A while denying centralization for Schedule B.
@@ -17,19 +18,18 @@ Added `scripts/check_jpml_coverage.py` and `tests/test_jpml_coverage.py` so the 
 
 1. **Packages vs. granules (`split_pkg_granule`, `parse_year_sitemap`, `parse_mods`):**
    - Separates package identifiers (`USCOURTS-jpml-1_26-F-03185`) from constituent granule identifiers (`USCOURTS-jpml-1_26-F-03185-0`) so a multi-document docket package is never double-counted as multiple cases, and rejects `jpml.uscourts.gov` URLs.
-2. **Deduplication & year grouping (`summarize_coverage`):**
-   - Deduplicates repeated package entries within a year sitemap and across year sitemaps (tracking `duplicate_package_refs` and `cross_year_duplicate_packages`), deduplicates repeated constituent granules inside a package, and groups packages, granules, orders, filings, and mixed-disposition orders by year.
-   - Flags year-concentration anomalies (`concentration_flags`, e.g., the 2015 spike) alongside order-vs.-filing counts.
-3. **Order vs. filing and mixed-disposition classification (`classify_granule`, `analyze_order_text`):**
-   - Distinguishes Panel orders (`Transfer Order`, `Conditional Transfer Order`, `Order Denying Transfer`, `Opinion and Order`) from party/clerk filings (`Motion for Transfer`, `Notice of Tag-Along`, `Brief`, `Stipulation`).
-   - Evaluates schedule-level dispositions in synthetic fixtures modeled on the MDL 3185 (single disposition: Schedule A centralized/transferred -> `granted`) and MDL 3181 (mixed disposition: Schedule A transferred, Schedule B centralization denied -> `mixed`, `has_schedule_split=True`) lead patterns.
+2. **Deduplication & year separation (`summarize_coverage`):**
+   - Deduplicates repeated package entries within a year sitemap and across year sitemaps (tracking `duplicate_package_refs` and `cross_year_duplicate_packages`), deduplicates repeated constituent granules inside a package, and separates `by_sitemap_year` from `by_order_date_year` (MODS/granule `dateIssued`) alongside `docket_year_codes_by_sitemap_year`.
+   - Flags year-concentration anomalies (`concentration_flags`, e.g., the 2015 spike) with docket-year code breakdowns.
+3. **Order vs. filing and mixed-disposition classification (`normalize_pdf_text`, `classify_granule`, `analyze_order_text`):**
+   - Collapses `pdftotext` line wraps and form feeds (`normalize_pdf_text`) before scanning so wrapped sentences across `Schedule A`/`Schedule B` are never truncated at `\n`.
+   - Does not treat the Panel court caption (`UNITED STATES JUDICIAL PANEL ON MULTIDISTRICT LITIGATION`) alone as proof of an order, so Panel-captioned filings such as `MOTION FOR TRANSFER` classify as `filing` (`not_order`).
+   - Favors operative ruling clauses (`IT IS THEREFORE ORDERED` / `IT IS FURTHER ORDERED`, stopping before `FOR THE PANEL:` schedule tables), strips party-request phrases (`motion for transfer`, `request to centralize`), handles bare `ORDER DENYING TRANSFER` without matching `transfer` as a grant, resolves Schedule A vs. Schedule B splits independently, and leaves ambiguous orders as `unclassified`.
 
 ## Missing Live Evidence Still Required Before Any Go/No-Go Call
-When run from an environment with DNS/HTTPS access to `www.govinfo.gov`, inspect live `USCOURTS_sitemap_index.xml`, `USCOURTS_jpml_<year>_sitemap.xml`, `mods.xml`, and a stratified sample of official PDFs to settle:
-1. **Exact distinct package vs. granule counts by year (`2010–2026`)**, confirming whether any `2010–2026` packages appear in multiple year sitemaps.
-2. **2015 concentration cause (`989` packages in Dec 22 baseline):** verify whether 2015 reflects a genuine bulk upload of routine Conditional Transfer Orders / tag-along notices, party filings, or multi-docket duplicates.
-3. **Judicial orders vs. filings ratio:** measure across sampled `mods.xml` constituents and official PDFs how often a JPML package contains party filings, clerk notices, or empty/non-substantive schedules rather than substantive Panel opinions/orders.
-4. **Reuse & privacy review:** GovInfo JPML orders are U.S. government judicial works (public domain), whereas party-submitted filings/exhibits or sealed/redacted schedules may contain private personal details (counsel/litigant addresses, SSNs, medical/MDL claimant facts) and should be checked with `scripts/private_scan.py` / `private_numbers.py` before any future ingest.
+Because `www.govinfo.gov` and `api.govinfo.gov` fail DNS resolution from this sandbox, no full granule census, privacy clearance, or ingest/publication recommendation is made yet. Before any go/no-go decision, an environment with GovInfo access should run:
+1. **Full granule census & order-vs.-filing ratio:** sample `mods.xml` constituents and extracted PDFs across both `2015` (legacy `68–92` backfills) and recent years (`2024–2026`) to measure true order counts, docket sheets, party filings, and schedule-split rates.
+2. **Reuse & privacy review:** confirm whether legacy backfills or constituent filings/exhibits contain party/counsel personal data or sealed schedules using `scripts/private_scan.py` / `private_numbers.py` before any future ingest.
 
 ## Verification
-- `python3 -m unittest tests.test_jpml_coverage`
+- `python3 -m unittest -v tests.test_jpml_coverage tests.test_scripts`

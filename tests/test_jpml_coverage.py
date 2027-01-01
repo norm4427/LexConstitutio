@@ -144,6 +144,78 @@ class JpmlCoverageTest(unittest.TestCase):
         self.assertEqual(r_deny['doc_kind'], 'order')
         self.assertEqual(r_deny['disposition'], 'denied')
 
+    def test_wrapped_pdftotext_and_ruling_vs_request_edge_cases(self):
+        # 1) Wrapped pdftotext newlines + background opposition + trailing appendix table (3185 pattern)
+        wrapped_3185 = (
+            'UNITED STATES JUDICIAL PANEL\n'
+            'on\n'
+            'MULTIDISTRICT LITIGATION\n\n'
+            'IN RE: SYNTHETIC LITIGATION\n'
+            'MDL No. 3185\n'
+            'TRANSFER ORDER\n\n'
+            'Before the Panel:* Plaintiffs move under 28 U.S.C. § 1407 to centralize\n'
+            'this litigation. Defendants oppose transfer and request that the Panel\n'
+            'deny centralization.\n\n'
+            'IT IS THEREFORE ORDERED that the actions listed on Schedule\n'
+            'A and pending outside the District of Delaware are transferred\n'
+            'to the District of Delaware for coordinated pretrial proceedings.\n\n'
+            'FOR THE PANEL:\n'
+            'Clerk of the Panel\n'
+            'SCHEDULE A\n'
+            '1:26-cv-00001 Smith v. Corp.\n'
+        )
+        r_w3185 = jpc.analyze_order_text(wrapped_3185)
+        self.assertEqual(r_w3185['doc_kind'], 'order')
+        self.assertEqual(r_w3185['disposition'], 'granted')
+        self.assertEqual(r_w3185['schedules'], {'A': 'granted'})
+        self.assertFalse(r_w3185['has_schedule_split'])
+
+        # 2) Wrapped pdftotext newlines in mixed 3181 pattern where Schedule B motion to transfer is denied
+        wrapped_3181 = (
+            'UNITED STATES JUDICIAL PANEL on MULTIDISTRICT LITIGATION\n'
+            'IN RE: SYNTHETIC MIXED LITIGATION, MDL No. 3181\n'
+            'TRANSFER ORDER\n'
+            'IT IS THEREFORE ORDERED that the actions listed on Schedule\n'
+            'A are transferred to the Northern District of California;\n'
+            'IT IS FURTHER ORDERED that the motion to transfer the actions\n'
+            'listed on Schedule\n'
+            'B is denied.\n'
+            'FOR THE PANEL:\n'
+            'SCHEDULE A\n1:26-cv-00010 Doe v. Inc.\n'
+            'SCHEDULE B\n1:26-cv-00020 Roe v. Inc.\n'
+        )
+        r_w3181 = jpc.analyze_order_text(wrapped_3181)
+        self.assertEqual(r_w3181['doc_kind'], 'order')
+        self.assertEqual(r_w3181['disposition'], 'mixed')
+        self.assertEqual(r_w3181['schedules'], {'A': 'granted', 'B': 'denied'})
+        self.assertTrue(r_w3181['has_schedule_split'])
+
+        # 3) Bare ORDER DENYING TRANSFER must not return granted
+        r_bare_deny = jpc.analyze_order_text('ORDER DENYING TRANSFER')
+        self.assertEqual(r_bare_deny['doc_kind'], 'order')
+        self.assertEqual(r_bare_deny['disposition'], 'denied')
+
+        # 4) Panel heading + MOTION FOR TRANSFER must classify as filing, not order
+        panel_motion = (
+            'UNITED STATES JUDICIAL PANEL ON MULTIDISTRICT LITIGATION\n'
+            'IN RE: SYNTHETIC LITIGATION\n'
+            'MOTION FOR TRANSFER OF ACTIONS PURSUANT TO 28 U.S.C. § 1407\n'
+            'Plaintiffs respectfully move for an order transferring these actions.'
+        )
+        r_panel_motion = jpc.analyze_order_text(panel_motion)
+        self.assertEqual(r_panel_motion['doc_kind'], 'filing')
+        self.assertEqual(r_panel_motion['disposition'], 'not_order')
+
+        # 5) Ambiguous order without clear ruling remains unclassified
+        ambiguous_order = (
+            'UNITED STATES JUDICIAL PANEL ON MULTIDISTRICT LITIGATION\n'
+            'OPINION AND ORDER\n'
+            'The Panel reviewed the parties’ submissions regarding MDL No. 3181.'
+        )
+        r_ambig = jpc.analyze_order_text(ambiguous_order)
+        self.assertEqual(r_ambig['doc_kind'], 'order')
+        self.assertEqual(r_ambig['disposition'], 'unclassified')
+
     def test_deduplication_grouping_and_concentration_flag_with_directory_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -174,15 +246,25 @@ class JpmlCoverageTest(unittest.TestCase):
                     (0, 'Transfer Order', 'https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_26-F-03181/pdf/USCOURTS-jpml-1_26-F-03181-0.pdf'),
                 ],
             )
-            mods_2015 = make_mods(
-                'USCOURTS-jpml-1_15-F-02600',
-                'In re: Synthetic 2015 MDL',
-                'MDL No. 2600',
-                '2015-04-10',
-                [
-                    (0, 'Conditional Transfer Order', 'https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_15-F-02600/pdf/USCOURTS-jpml-1_15-F-02600-0.pdf'),
-                    (1, 'Motion for Transfer', 'https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_15-F-02600/pdf/USCOURTS-jpml-1_15-F-02600-1.pdf'),
-                ],
+            # Legacy-style 2015 package whose MODS dateIssued is 2015-04-10 while constituent order date is 1968
+            mods_2015 = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<mods xmlns="http://www.loc.gov/mods/v3">'
+                '<identifier type="package">USCOURTS-jpml-1_15-F-02600</identifier>'
+                '<titleInfo><title>In re: Synthetic 2015 MDL</title></titleInfo>'
+                '<originInfo><dateIssued>2015-04-10</dateIssued></originInfo>'
+                '<extension><caseNumber>MDL No. 2600</caseNumber></extension>'
+                '<relatedItem type="constituent"><partNumber>0</partNumber>'
+                '<titleInfo><subTitle>Conditional Transfer Order</subTitle></titleInfo>'
+                '<originInfo><dateIssued>1968-11-22</dateIssued></originInfo>'
+                '<location><url displayLabel="PDF">https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_15-F-02600/pdf/USCOURTS-jpml-1_15-F-02600-0.pdf</url></location>'
+                '</relatedItem>'
+                '<relatedItem type="constituent"><partNumber>1</partNumber>'
+                '<titleInfo><subTitle>Motion for Transfer</subTitle></titleInfo>'
+                '<originInfo><dateIssued>2015-04-10</dateIssued></originInfo>'
+                '<location><url displayLabel="PDF">https://www.govinfo.gov/content/pkg/USCOURTS-jpml-1_15-F-02600/pdf/USCOURTS-jpml-1_15-F-02600-1.pdf</url></location>'
+                '</relatedItem>'
+                '</mods>'
             )
             (tdir / 'mods' / 'USCOURTS-jpml-1_26-F-03185.xml').write_text(mods_3185, encoding='utf-8')
             (tdir / 'mods' / 'USCOURTS-jpml-1_26-F-03181.xml').write_text(mods_3181, encoding='utf-8')
@@ -224,10 +306,13 @@ class JpmlCoverageTest(unittest.TestCase):
             self.assertEqual(totals['filings'], 2)
             self.assertEqual(totals['mixed_disposition_orders'], 1)
 
-            self.assertEqual(report['by_year']['2015']['packages'], 5)
-            self.assertEqual(report['by_year']['2026']['packages'], 3)
-            self.assertEqual(report['by_year']['2024']['packages'], 1)
-            self.assertTrue(any(f['year'] == 2015 for f in report['concentration_flags']))
+            self.assertEqual(report['by_sitemap_year']['2015']['packages'], 5)
+            self.assertEqual(report['by_sitemap_year']['2026']['packages'], 3)
+            self.assertEqual(report['by_sitemap_year']['2024']['packages'], 1)
+            # Sitemap years are separated from constituent order dates (1968 order inside 2015 package)
+            self.assertEqual(report['by_order_date_year']['1968']['orders'], 1)
+            self.assertEqual(report['docket_year_codes_by_sitemap_year']['2015'], {'15': 5})
+            self.assertTrue(any(f['sitemap_year'] == 2015 for f in report['concentration_flags']))
 
 
 if __name__ == '__main__':
