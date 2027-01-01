@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,307 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1964/560`. Of 45 phrase matches, 38 identify 43 judicial absences. Seven refer to another person or proceeding. Of 272 shorter lineups without a body match, 234 have 301 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 14 remain open. Two more absences are confirmed within the open cases. All 346 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,372 of 27,971 R2 entries in op-index.js order at d7aa3626 through `1965/23`. Of 48 phrase matches, 40 identify 45 judicial absences. Eight concern another person, proceeding or companion docket. Of 281 shorter lineups without a body match, 242 have 311 absences confirmed in print, 22 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 15 remain open. Two more absences are confirmed within the open cases. All 358 confirmed absences are reflected in votes.js. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -74,6 +74,8 @@ Reviewed the first 1,307 of 27,971 R2 entries in op-index.js order at d7aa3626 t
 | [376 U.S. 339](https://www.govinfo.gov/content/pkg/USREPORTS-376/pdf/USREPORTS-376-339.pdf#page=1) | White |
 | [379 U.S. 26](https://www.govinfo.gov/content/pkg/USREPORTS-379/pdf/USREPORTS-379-26.pdf#page=1) | Goldberg |
 | [379 U.S. 366, 371](https://www.govinfo.gov/content/pkg/USREPORTS-379/pdf/USREPORTS-379-366.pdf#page=6) | White |
+| [380 U.S. 258](https://www.govinfo.gov/content/pkg/USREPORTS-380/pdf/USREPORTS-380-258.pdf#page=1) | Stewart |
+| [383 U.S. 1, 37](https://www.govinfo.gov/content/pkg/USREPORTS-383/pdf/USREPORTS-383-1.pdf#page=37) | Fortas in No. 11 |
 
 In Western Pacific, 352 U.S. 59, the scan names both Reed and Brennan. The extracted text reads “Me. Justice Brennan” after Reed's name. The scanner treats that abbreviation as a title when locating the sentence boundary and preserves the original text for review.
 
@@ -346,6 +348,29 @@ The roster scan now reports one “no recorded votes” row per affected record,
 - **Texas v. New Mexico** (`1955/9-orig`, 352 U.S. 991). The [Journal, February 25, 1957, p. 166](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1956_journal.pdf#page=176) records dismissal for lack of an indispensable party.
 - **Nebraska v. Iowa** (`1964/17-orig`, 379 U.S. 996). The [Journal, February 1, 1965, p. 175](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1964_journal.pdf#page=185) grants leave to file and appoints a special master. There is no matching SCDB vote. Do not import the split from Calhoon (`1964/17`) or from the 1971 and 1972 entries for the same original docket.
 
+### From `1964/578` through `1965/23`
+
+All 65 citations matched a single SCDB case. The 572 individual votes and writer flags agree after the existing [Henry correction, 379 U.S. 443, 453](https://www.govinfo.gov/content/pkg/USREPORTS-379/pdf/USREPORTS-379-443.pdf#page=11). Black dissented. The decision dates agree except in [Scofield, 382 U.S. 205](https://www.govinfo.gov/content/pkg/USREPORTS-382/pdf/USREPORTS-382-205.pdf#page=1). Keep December 7, 1965, as printed for Nos. 18 and 53. SCDB gives December 20 for all nine voters.
+
+Of the 65 lineups, 54 have nine distinct voters. Two short lineups yielded three text hits. Reserve Life (`1964/96`) excludes Stewart. In Graham (`1965/11`), the notice for Stewart covers only Nos. 37 and 43. The following notice for Fortas covers all three cases. The scanner now separates those sentences and retains the original OCR spelling of each title.
+
+Eight other short lineups account for ten confirmed absences in print.
+
+| Record | U.S. Reports | Justice omitted |
+|---|---|---|
+| `1964/5_orig` | [381 U.S. 139, 178](https://tile.loc.gov/storage-services/service/ll/usrep/usrep381/usrep381139/usrep381139.pdf#page=40) | Warren, Clark |
+| `1964/65` | [380 U.S. 513, 514](https://www.govinfo.gov/content/pkg/USREPORTS-380/pdf/USREPORTS-380-513.pdf#page=2) | White |
+| `1964/775` | [381 U.S. 348, 353](https://www.govinfo.gov/content/pkg/USREPORTS-381/pdf/USREPORTS-381-348.pdf#page=6) | Douglas, immediately before the Baxa caption |
+| `1965/14` | [383 U.S. 576, 606](https://www.govinfo.gov/content/pkg/USREPORTS-383/pdf/USREPORTS-383-576.pdf#page=31) | Black |
+| `1965/141` | [382 U.S. 34, 35](https://www.govinfo.gov/content/pkg/USREPORTS-382/pdf/USREPORTS-382-34.pdf#page=2) | Fortas |
+| `1965/15` | [382 U.S. 46, 49](https://www.govinfo.gov/content/pkg/USREPORTS-382/pdf/USREPORTS-382-46.pdf#page=4) | Stewart |
+| `1965/161` | [383 U.S. 363, 374](https://www.govinfo.gov/content/pkg/USREPORTS-383/pdf/USREPORTS-383-363.pdf#page=12) | Warren, Fortas |
+| `1965/21` | [382 U.S. 223, 230](https://www.govinfo.gov/content/pkg/USREPORTS-382/pdf/USREPORTS-382-223.pdf#page=8) | Fortas |
+
+Callery lists Nos. 21, 22, 26 and 32. The site key `1965/22` belongs to Time v. Hill. Matching the docket number alone would misapply the Callery notice.
+
+**Kennecott** (`1964/995`) remains open. [381 U.S. 414](https://www.govinfo.gov/content/pkg/USREPORTS-381/pdf/USREPORTS-381-414.pdf#page=1) and the [Court’s Journal, June 1, 1965, p. 327](https://www.supremecourt.gov/pdfs/journals/scannedjournals/1964_journal.pdf#page=337) name Harlan and Goldberg as dissenters. Neither explains why Clark is missing from the eight SCDB rows. Leave 6–2 unchanged pending evidence of his participation.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -473,7 +498,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1964/578` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,307 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `0e2b3fce456f1fa57d16d9fc4270689b00c96a3d67b5966bbf4ae68330dec39a`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1965/23_misc` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,372 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `d41241d6ed5f2052aacacb64e46d7a322ef53c96827ce30964c5c6b74ebeeeb0`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 

@@ -204,16 +204,18 @@ def participation_hits(cid, text, votes):
         # Remmer, 350 U.S. 382: "Mr. Chief Justice Warren and Mr. Justice Harlan".
         # Keep titles and initials together, but exclude names from the preceding sentence.
         context = text[max(0, m.start() - 200):m.start()]
-        # OCR reads the second "Mr." as "Me." in 352 U.S. 59. Normalize only
-        # to locate the sentence boundary, preserving the original passage.
-        normalized = re.sub(r'\bM[re]\.(?=\s+(?:Chief\s+)?Justice\b)', 'Mr.', context, flags=re.I)
+        # OCR reads "Mr." as "Me." in 352 U.S. 59 and "Mb." in 383 U.S. 1.
+        # Normalize only to locate the boundary, preserving the original passage.
+        normalized = re.sub(r'\bM[reb]\.(?=\s+(?:Chief\s+)?Justice\b)', 'Mr.', context, flags=re.I)
         boundary = (sentences(normalized) or [''])[-1]
         before = context.rstrip()[-len(boundary):] if boundary else ''
         letters = re.sub('[^a-z ]', '', fold(before).lower().replace(',', ' '))
         names = [n for n in participants if re.search(rf'\b{surname(n)}\b', letters)]
+        # An adjacent notice may apply to different dockets in the same opinion.
+        notice = sentences(text[m.start():m.end() + 110])[0]
         yield dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1], participants=participants,
                    listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
-                   passage=(before + ' ' + text[m.start():m.end() + 110]).strip())
+                   passage=(before + ' ' + notice).strip())
 
 
 @contextmanager

@@ -228,6 +228,16 @@ class Nonparticipation(unittest.TestCase):
             self.assertEqual(hit['listed_names'], ['Stanley Forman Reed', 'William J. Brennan Jr.'])
             self.assertEqual(hit['passage'], phrase)
 
+    def test_companion_and_joint_notices_stay_separate(self):
+        # Graham, 383 U.S. 1, 37. Stewart participated in No. 11.
+        votes = {'j': [['Potter Stewart'], ['Abe Fortas']],
+                 'c': {'1965/11': [1, 0, [[0, 0]], []]}}
+        companion = 'Me. Justice Stewart took no part in the consideration or decision of Nos. 37 and 43.'
+        joint = 'Mb. Justice Fortas took no part in the consideration or decision of these cases.'
+        hits = list(vf.participation_hits('1965/11', companion + ' ' + joint, votes))
+        self.assertEqual([h['passage'] for h in hits], [companion, joint])
+        self.assertEqual([h['listed_names'] for h in hits], [['Potter Stewart'], []])
+
     def test_one_downloader_allows_offline_review_and_restart(self):
         with vf.downloader_lock(self.cache):
             with self.assertRaisesRegex(SystemExit, 'Cannot lock'):
