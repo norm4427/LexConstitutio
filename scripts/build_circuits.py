@@ -133,15 +133,21 @@ def roman(s):
 
 _CONTRACT_DET = r"(?:the |that |this |our |its |their |his |her |a |an |each |such |said |any )?"
 _CONTRACT_WORDS = r"(?:[A-Za-z0-9&.,'’()/:-]+ ){0,6}"
+_CONTRACT_LOWER = (
+    r"leases?|subleases?|subcontracts?|contracts?|indentures?|mortgages?|"
+    r"(?:credit|loan|operating|purchase|sale|repurchase|settlement|lease|master|trust|"
+    r"employment|partnership|stock purchase|asset purchase|merger|license|subcontract)\s+agreements?|"
+    r"master\s+leases?"
+)
 _CONTRACT_CORE = (
     r"Agreements?|Leases?|Subleases?|Contracts?|Plans?|Credit|Loans?|Notes?|Declarations?|Indentures?|"
     r"Trusts?|Mortgages?|Settlements?|Complaints?|Petitions?|Liens?|Deeds?|PSPAs?|Compacts?|Exhibits?|"
     r"Schedules?|Addend(?:a|um)|Covenants?|Facilit(?:y|ies)|Guarant(?:y|ies)|Guarantees?|Stipulations?|"
-    r"Warrants?|Licenses?|Subcontracts?|APA|MOU|PSA|SPA|MSA"
+    r"Warrants?|Licenses?|Subcontracts?|APA|MOU|PSA|SPA|MSA|" + _CONTRACT_LOWER
 )
 _CONTRACT_GOV = r"Policies|Policy|Orders?|Bylaws|Charters?|Ordinances?|Codes?|Statutes?|Acts?|Rules?"
 _CONTRACT_DIRECT = (
-    r"Agreements?|Leases?|Subleases?|Contracts?|Complaints?|Indentures?|Addend(?:a|um)|Schedules?|"
+    r"Agreements?|Leases?|leases?|Subleases?|subleases?|Contracts?|Complaints?|Indentures?|Addend(?:a|um)|Schedules?|"
     r"Exhibits?|Subcontracts?|PSPAs?|Compacts?"
 )
 _CONTRACT_PRE_TAIL = (
@@ -150,7 +156,6 @@ _CONTRACT_PRE_TAIL = (
     r"|,?\s+(?:dated\b|effective as of\b|executed (?:on|by|between)\b|entered into\b)"
     r"|\s+(?:thereto|hereto)\b"
 )
-_NOT_CONTRACT = r"(?!" + _CONTRACT_PRE_TAIL + r")"
 _RX_CONTRACT_TAIL = re.compile(_CONTRACT_PRE_TAIL)
 _RX_GOV_TAIL = re.compile(r"(?:,?\s+|[\"”’)\]]{1,2}\s+)(?:to|of) " + _CONTRACT_DET + _CONTRACT_WORDS + r"(?:" + _CONTRACT_GOV + r")\b")
 _RX_CONST_APPLY = re.compile(
@@ -158,8 +163,16 @@ _RX_CONST_APPLY = re.compile(
     r"interaction|interplay) of (?:the )?$"
 )
 _RX_PRE_POSS = re.compile(
-    r"\b(?:Agreement|Lease|Sublease|Contract|Plan|PSPAs?|Trust|Complaint|Petition|Compact|Policy|Indenture|"
-    r"Loan|Credit|Settlement|Declaration|Mortgage|Charter|Facilit(?:y|ies)|Bylaws|Ordinance)s?(?:['’]s|['’])\s+$"
+    r"\b(?:Agreement|[Ll]ease|[Ss]ublease|[Cc]ontract|[Ss]ubcontract|Plan|PSPAs?|Trust|Complaint|Petition|Compact|Policy|[Ii]ndenture|"
+    r"Loan|Credit|Settlement|Declaration|[Mm]ortgage|Charter|Facilit(?:y|ies)|Bylaws|Ordinance)s?(?:['’]s|['’])\s+$"
+)
+_CLAUSE_SEP = re.compile(r"[;?!]\s+|\n|" + b.SENT.pattern)
+_RX_CONST_ANCHOR_TAIL = re.compile(
+    r"(?:,?\s+|[\"”’)\]]{1,2}\s+)(?:to|of|in)\s+(?:the\s+)?(?:(?:United States|U\. ?S\.|Federal|federal)\s+[Cc]onstitution|Constitution(?:\s+of\s+the\s+United\s+States)?)\b"
+    r"|(?:,\s*|\s+)(?:of\s+the\s+)?U\. ?S\. ?Const\b\.?"
+)
+_RX_CONST_ANCHOR_PRE = re.compile(
+    r"\b(?:(?:(?:United States|U\. ?S\.|Federal|federal)\s+)?[Cc]onstitution(?:'s|’s)|U\. ?S\. ?Const\.?(?:\s*,)?\s+(?:amend\.?|Amendment))\s+$"
 )
 _RX_AMD_ORD = re.compile(r"\b(" + '|'.join(ORD) + r") Amendment\b")
 _ORD_CONST_CUES = {
@@ -179,13 +192,37 @@ _ORD_CONST_CUES = {
 }
 
 
+def _sentence_head(t, st):
+    chunk = t[max(0, st - 120):st]
+    last = 0
+    for m in _CLAUSE_SEP.finditer(chunk):
+        last = m.end()
+    return chunk[last:]
+
+
+def _sentence_tail(t, end):
+    chunk = t[end:min(len(t), end + 220)]
+    m = _CLAUSE_SEP.search(chunk)
+    return chunk[:m.start()] if m else chunk
+
+
+def _has_const_anchor(t, st, end):
+    if _RX_CONST_ANCHOR_TAIL.match(_sentence_tail(t, end)):
+        return True
+    return bool(_RX_CONST_ANCHOR_PRE.search(_sentence_head(t, st)))
+
+
 def is_contract_amendment(t, st, end):
     """True when '<Ordinal> Amendment' at t[st:end] names an amendment to a contract, lease, plan, complaint, etc."""
-    if _RX_CONTRACT_TAIL.match(t, end):
+    if _has_const_anchor(t, st, end):
+        return False
+    head = _sentence_head(t, st)
+    tail = _sentence_tail(t, end)
+    if _RX_CONTRACT_TAIL.match(tail):
         return True
-    if _RX_PRE_POSS.search(t, max(0, st - 60), st):
+    if _RX_PRE_POSS.search(head):
         return True
-    if _RX_GOV_TAIL.match(t, end) and not _RX_CONST_APPLY.search(t, max(0, st - 60), st):
+    if _RX_GOV_TAIL.match(tail) and not _RX_CONST_APPLY.search(head):
         return True
     return False
 
@@ -202,6 +239,8 @@ def contract_ordinals(t):
 
 
 def _has_ord_const_cue(t, st, end, ord_word):
+    if _has_const_anchor(t, st, end):
+        return True
     ctx = t[max(0, st - 250):min(len(t), end + 250)]
     if re.search(
         r"\b" + ord_word + r" Amendment(?:'s|’s)?\s+(?:right|rights|claim|claims|protection|protections|guarantee|"
@@ -217,7 +256,7 @@ def _has_ord_const_cue(t, st, end, ord_word):
 
 # (name, regex, weight, kind, clause id(s)); kind 'S' strong, 'W' weak (capped), 'J' section 1983 (only with something else)
 NAMED = [
-    ('amd', r"(" + '|'.join(ORD) + r") Amendment\b" + _NOT_CONTRACT, 1.0, 'S', None),
+    ('amd', r"\b(" + '|'.join(ORD) + r") Amendment\b", 1.0, 'S', None),
     ('usconst', r"\bU\. ?S\. ?Const(?:itution)?\b\.?", 1.0, 'S', None),
     ('fedconst', r"\b(?:United States|U\.S\.|Federal|federal) Constitution\b", 1.0, 'S', ()),
     ('dpc', r"\b[Dd]ue [Pp]rocess [Cc]lause", 1.0, 'S', 'dp'),

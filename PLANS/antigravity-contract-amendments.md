@@ -12,11 +12,12 @@
 
 - **`scripts/build_circuits.py`**:
   - Bumped `RULES` from `5` to `6` so the next `--flag` run recomputes `data/raw/circuits/flags.json`.
-  - Expanded `_NOT_CONTRACT` and added `is_contract_amendment()`, `contract_ordinals()`, and `_has_ord_const_cue()`.
+  - Expanded instrument coverage (`_CONTRACT_CORE`, `_CONTRACT_LOWER`, `_CONTRACT_DIRECT`, `_RX_PRE_POSS`) to cover lowercase `lease`/`sublease`/`contract`/`indenture`/`mortgage` and lowercase multi-word agreements (e.g. `credit agreement`).
+  - Added `_sentence_head()`, `_sentence_tail()` (via `_CLAUSE_SEP` using `build_opinions.SENT` plus `;?!\n`), and `_has_const_anchor()` so instrument matching cannot cross sentence boundaries (e.g. `First Amendment to the United States Constitution. The Complaint sought damages.`), and explicit Constitution anchors (`of the Federal Constitution`, `to the United States Constitution`, `U.S. Const.`) are protected even alongside `Acts` or in mixed contract/constitutional opinions.
   - Added `_RX_CONST_APPLY` guard so constitutional comparisons (`"application of the First Amendment to the Communications Act"`, `"relationship of the Fourth Amendment to the Federal Rules of Criminal Procedure"`) are preserved.
-  - Applied `is_contract_amendment()` and defined-shorthand filtering (preserving occurrences near ordinal-specific constitutional cues or `<Ordinal> Amendment right/claim/clause/...`) in both `analyze()` and `parse_opinion()` / `link_text()` (`_keep_cite()`).
+  - Removed the duplicate inline negative lookahead from `NAMED['amd']` so `is_contract_amendment()` and defined-shorthand filtering (preserving occurrences with `_has_ord_const_cue()`, including explicit Constitution anchors) govern both `analyze()` and `parse_opinion()` / `link_text()` (`_keep_cite()`).
 - **`tests/test_circuit_contract_amendments.py`**:
-  - Reproduces false constitutional tags/links on lease, credit agreement, PSPA, compact, plan, complaint, exhibit, dated/thereto, preceding-possessive, and same-opinion shorthand phrasing, while verifying true constitutional citations (including mixed contract + constitutional same-ordinal opinions) are preserved.
+  - Reproduces false constitutional tags/links on lease (including lowercase `lease`), credit agreement, PSPA, compact, plan, complaint, exhibit, dated/thereto, preceding-possessive, and same-opinion shorthand phrasing, while verifying true constitutional citations (including the *Shelley v. Kraemer* `334 U.S. 1` `"Fourteenth Amendment of the Federal Constitution and Acts of Congress"` sentence, sentence-boundary `"United States Constitution. The Complaint"`, and mixed contract + constitutional same-ordinal opinions) are preserved in both `analyze()` and `parse_opinion()`.
 
 ## Affected Records & Rebuild
 

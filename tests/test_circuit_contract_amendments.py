@@ -23,6 +23,10 @@ class ContractAmendmentsTest(unittest.TestCase):
     def _k_links(self, text, year=2020, c_ords=None):
         return [c for c in bc.link_text(self.lk, text, year, c_ords=c_ords) if c[2] == 'k']
 
+    def _parsed_k_links(self, html, year=2020):
+        parsed = bc.parse_opinion({'type': '010combined', 'text': html}, self.lk, year)
+        return [c[3] for p in parsed['p'] for c in p[4] if c[2] == 'k']
+
     def test_false_contract_and_lease_phrases_excluded(self):
         cases = (
             'On August 17, 2012, the FHFA and Treasury adopted the Third Amendment to the PSPAs.',
@@ -31,6 +35,10 @@ class ContractAmendmentsTest(unittest.TestCase):
             'Plaintiff relies on the First Amendment to a Lease dated May 1, 2010.',
             'Under the Second Amendment to the Amended and Restated Credit Agreement, interest accrued.',
             'Tenant breached the Third Amendment to Lease on June 30.',
+            'Third Amendment to the lease',
+            'Plaintiff signed the First Amendment to a sublease last month.',
+            'Under the Second Amendment to the credit agreement, interest accrued.',
+            'The lease’s Third Amendment extended the renewal term.',
             'The parties signed the First Amendment to the Purchase and Sale Agreement.',
             'Pursuant to the Second Amendment to Credit Agreement, the maturity date was extended.',
             'Defendant executed the Third Amendment to the Operating Agreement.',
@@ -53,6 +61,7 @@ class ContractAmendmentsTest(unittest.TestCase):
                 a = bc.analyze(text)
                 self.assertEqual(dict(a['k']), {}, f'analyze() matched {a["k"]} on: {text}')
                 self.assertEqual(self._k_links(text), [], f'link_text() emitted k link on: {text}')
+                self.assertEqual(self._parsed_k_links(f'<p>{text}</p>'), [], f'parse_opinion() emitted k link on: {text}')
 
     def test_defined_shorthand_in_same_opinion_excluded_without_affecting_other_amendments(self):
         opinion_text = (
@@ -67,12 +76,17 @@ class ContractAmendmentsTest(unittest.TestCase):
             '<p>On August 17, 2012, FHFA and Treasury adopted the Third Amendment to the PSPAs.</p>'
             '<p>Plaintiffs argue that the Third Amendment effected a Fifth Amendment taking without just compensation.</p>'
         )
-        parsed = bc.parse_opinion({'type': '010combined', 'text': html}, self.lk, 2020)
-        links = [c[3] for p in parsed['p'] for c in p[4] if c[2] == 'k']
+        links = self._parsed_k_links(html)
         self.assertNotIn('am3', links)
         self.assertIn('am5', links)
 
     def test_true_constitutional_citations_preserved(self):
+        shelley_sentence = (
+            'Petitioners have placed primary reliance on their contentions, first raised in the state courts, '
+            'that judicial enforcement of the restrictive agreements in these cases has violated rights guaranteed '
+            'to petitioners by the Fourteenth Amendment of the Federal Constitution and Acts of Congress passed '
+            'pursuant to that Amendment.'
+        )
         cases = (
             ('The First Amendment protects freedom of speech.', 'am1'),
             ('The Second Amendment secures the right to keep and bear arms.', 'am2'),
@@ -84,12 +98,15 @@ class ContractAmendmentsTest(unittest.TestCase):
             ('We examine the application of the First Amendment to the Communications Act.', 'am1'),
             ('Consider the relationship of the Fourth Amendment to the Federal Rules of Criminal Procedure.', 'am4'),
             ('Rights under the First Amendment to the United States Constitution are fundamental.', 'am1'),
+            (shelley_sentence, 'am14s1'),
+            ('He invoked the First Amendment to the United States Constitution. The Complaint sought damages.', 'am1'),
         )
         for text, expected in cases:
             with self.subTest(text=text):
                 a = bc.analyze(text)
                 self.assertIn(expected, a['k'], f'analyze() dropped {expected} on: {text}')
                 self.assertIn(expected, [c[3] for c in self._k_links(text)], f'link_text() dropped {expected} on: {text}')
+                self.assertIn(expected, self._parsed_k_links(f'<p>{text}</p>'), f'parse_opinion() dropped {expected} on: {text}')
 
     def test_mixed_contract_and_constitutional_same_ordinal_preserved(self):
         html = (
@@ -101,6 +118,27 @@ class ContractAmendmentsTest(unittest.TestCase):
         p1_links = [c[3] for c in parsed['p'][1][4] if c[2] == 'k']
         self.assertEqual(p0_links, [])
         self.assertEqual(p1_links, ['am1'])
+
+    def test_mixed_document_explicit_constitution_anchor_preserved(self):
+        cases = (
+            (
+                'Plaintiff executed the First Amendment to the lease. '
+                'He invoked the First Amendment to the United States Constitution. The Complaint sought damages.',
+                'am1',
+            ),
+            (
+                'Under the Fourteenth Amendment to the lease, rent was adjusted. '
+                'Petitioners rely on the Fourteenth Amendment of the Federal Constitution and Acts of Congress.',
+                'am14s1',
+            ),
+        )
+        for text, expected in cases:
+            with self.subTest(text=text):
+                a = bc.analyze(text)
+                self.assertEqual(dict(a['k']), {expected: 1}, f'analyze() got {a["k"]} on: {text}')
+                parsed = bc.parse_opinion({'type': '010combined', 'text': f'<p>{text}</p>'}, self.lk, 2020)
+                links = [c[3] for p in parsed['p'] for c in p[4] if c[2] == 'k']
+                self.assertEqual(links, [expected], f'parse_opinion() got {links} on: {text}')
 
 
 if __name__ == '__main__':
