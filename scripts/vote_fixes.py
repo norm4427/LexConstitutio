@@ -202,10 +202,23 @@ def participation_hits(cid, text, votes, notice_names=None):
     # without revealing who voted on which side. Keep that distinction.
     unsided = [votes['j'][i][0] for i in r[5]] if r and len(r) > 5 else []
     participants = sides[0] + sides[1] + unsided
-    for m in re.finditer(r'\btook[\s‐‑-]+no[\s‐‑-]+part\b', text, re.I):
+    matches = list(re.finditer(r'\btook[\s‐‑-]+no[\s‐‑-]+part\b', text, re.I))
+    # 399 U.S. 373 gives Stewart and Blackmun different scopes in one
+    # sentence. Split only between two verbs, never within a joint subject.
+    start = 0
+    for i, m in enumerate(matches):
+        end = m.end() + 110
+        next_start = 0
+        if i + 1 < len(matches) and matches[i + 1].start() <= end:
+            gap = text[m.end():matches[i + 1].start()]
+            split = re.search(r',\s+and\s+(?=(?:Mr\.\s+)?(?:Chief\s+)?Justice\s+\w+\s*$)', gap, re.I)
+            if split and not re.search(r'[.!?]|\bjustice\b', gap[:split.start()], re.I):
+                end = m.end() + split.start()
+                next_start = m.end() + split.end()
         # Remmer, 350 U.S. 382: "Mr. Chief Justice Warren and Mr. Justice Harlan".
         # Keep titles and initials together, but exclude names from the preceding sentence.
-        context = text[max(0, m.start() - 200):m.start()]
+        context = text[max(start, m.start() - 200):m.start()]
+        start = next_start
         # OCR reads "Mr." as "Me." in 352 U.S. 59 and "Mb." in 383 U.S. 1.
         # Normalize only to locate the boundary, preserving the original passage.
         normalized = re.sub(r'\bM[reb]\.(?=\s+(?:Chief\s+)?Justice\b)', 'Mr.', context, flags=re.I)
@@ -214,7 +227,7 @@ def participation_hits(cid, text, votes, notice_names=None):
         letters = re.sub('[^a-z ]', '', fold(before).lower().replace(',', ' '))
         names = [n for n in participants if re.search(rf'\b{surname(n)}\b', letters)]
         # An adjacent notice may apply to different dockets in the same opinion.
-        notice = sentences(text[m.start():m.end() + 110])[0]
+        notice = sentences(text[m.start():end])[0]
         hit = dict(id=cid, vote=r[:2] if r else None, majority=sides[0], dissent=sides[1], participants=participants,
                    listed_names=names, chief_mentioned=bool(re.search(r'\bchief justice\b|\bC\. *J\.', before, re.I)),
                    passage=(before + ' ' + notice).strip())

@@ -328,6 +328,23 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual([h['passage'] for h in hits], [companion, joint])
         self.assertEqual([h['listed_names'] for h in hits], [['Potter Stewart'], []])
 
+    def test_two_exclusions_in_one_sentence_keep_separate_scopes(self):
+        # 399 U.S. 350, 373. Stewart's notice concerns only the decision.
+        decision = 'Mr. Justice Stewart took no part in the decision of this case'
+        both = 'Mr. Justice Blackmun took no part in its consideration or decision.'
+        names = {'stewart': 'potter-stewart', 'blackmun': 'harry-blackmun'}
+        hits = list(vf.participation_hits('1969/1093', decision + ', and ' + both, VOTES, names))
+        self.assertEqual([h['passage'] for h in hits], [decision, both])
+        self.assertEqual([h['notice_ids'] for h in hits], [['potter-stewart'], ['harry-blackmun']])
+        joint = 'Mr. Justice Stewart and Mr. Justice Blackmun took no part.'
+        hit, = vf.participation_hits('joint', joint, VOTES, names)
+        self.assertEqual(hit['passage'], joint)
+        self.assertEqual(hit['notice_ids'], ['harry-blackmun', 'potter-stewart'])
+        joint = 'Mr. Justice Stewart, and Mr. Justice Blackmun took no part.'
+        hits = list(vf.participation_hits('joint', 'Justice Black took no part. ' + joint, VOTES, names))
+        self.assertEqual(hits[1]['passage'], joint)
+        self.assertEqual(hits[1]['notice_ids'], ['harry-blackmun', 'potter-stewart'])
+
     def test_one_downloader_allows_offline_review_and_restart(self):
         with vf.downloader_lock(self.cache):
             with self.assertRaisesRegex(SystemExit, 'Cannot lock'):

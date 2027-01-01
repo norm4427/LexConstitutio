@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 1,842 of 27,971 R2 entries in op-index.js order at 0e4868c0 through `1968/9_orig_2`. Of 57 phrase matches, 44 identify 49 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 445 shorter lineups without a body match, 373 have 469 absences confirmed in print, 54 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 520 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
+Reviewed the first 1,882 of 27,971 R2 entries in op-index.js order at fe3d3937 through `1969/270`. Of 64 phrase matches, 51 identify 56 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 477 shorter lineups without a body match, 383 have 483 absences confirmed in print, 76 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 16 remain open. Two more absences are confirmed within the open cases. These 541 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -601,6 +601,41 @@ The remaining 75 citations each match one SCDB case. All 626 individual votes, s
 
 **Docket checks.** No. 9, Orig. has two March 3 dispositions. Louisiana (`_1`, 5–2) starts on page 11 and Texas (`_2`, 6–1) starts on page 1. Plain `1968/9` is Nacirema, reargued and decided under Burger. Its companion No. 16, Traynor, is distinct from `1968/16` (Locomotive Firemen). Gissel companions 691 and 585 and Montgomery County companion 997 have no separate 1968 keys. [Boyle, 401 U.S. 77](https://www.govinfo.gov/content/pkg/USREPORTS-401/pdf/USREPORTS-401-77.pdf#page=1) retained `1968/4` after two rearguments. Its February 23, 1971 lineup includes Burger and Blackmun.
 
+### From `1969/10` through `1969/270`
+
+All 40 citations match one SCDB case each. The dates, 311 individual votes, sides and opinion flags agree. Of 38 short lineups, 22 include every serving justice. The other 16 have 21 absences confirmed in print. Seven notices in six cached opinions identify seven of those absences. The remaining ten opinions have no matching body passage.
+
+| Site key | Printed notice | Took no part |
+| --- | --- | --- |
+| `1969/25` | [396 U.S. 168, 197](https://tile.loc.gov/storage-services/service/ll/usrep/usrep396/usrep396168/usrep396168.pdf#page=30) | Burger, Marshall |
+| `1969/230` | [397 U.S. 99, 109](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-99.pdf#page=11) | Marshall, White (decision only) |
+| `1969/1136` | [397 U.S. 232, 236](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-232.pdf#page=5) | Marshall |
+| `1969/13` | [398 U.S. 262, 267](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-262.pdf#page=6) | Marshall (decision only) |
+| `1969/103` | [398 U.S. 268](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-268.pdf#page=1) | Black, Marshall (decision only) |
+| `1969/267` | [398 U.S. 319, 321](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-319.pdf#page=3) | Marshall (decision only) |
+| `1969/269` | [398 U.S. 323, 332](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-323.pdf#page=10) | Blackmun |
+| `1969/175` | [398 U.S. 375, 409](https://tile.loc.gov/storage-services/service/ll/usrep/usrep398/usrep398375/usrep398375.pdf#page=35) | Blackmun |
+| `1969/236` | [398 U.S. 419, 426](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-419.pdf#page=8) | Blackmun |
+| `1969/1470` | [398 U.S. 434, 435](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-434.pdf#page=2) | Blackmun, Marshall |
+| `1969/188` | [399 U.S. 66, 74](https://www.govinfo.gov/content/pkg/USREPORTS-399/pdf/USREPORTS-399-66.pdf#page=9) | Blackmun |
+| `1969/18_orig` | [399 U.S. 146, 148](https://www.govinfo.gov/content/pkg/USREPORTS-399/pdf/USREPORTS-399-146.pdf#page=3) | Blackmun (entry of decree) |
+| `1969/1066` | [399 U.S. 204, 215](https://www.govinfo.gov/content/pkg/USREPORTS-399/pdf/USREPORTS-399-204.pdf#page=12) | Blackmun |
+| `1969/1507` | [399 U.S. 222, 223](https://www.govinfo.gov/content/pkg/USREPORTS-399/pdf/USREPORTS-399-222.pdf#page=2) | Harlan |
+| `1969/1089` | [399 U.S. 235, 245](https://tile.loc.gov/storage-services/service/ll/usrep/usrep399/usrep399235/usrep399235.pdf#page=11) | Blackmun |
+| `1969/1093` | [399 U.S. 350, 373](https://tile.loc.gov/storage-services/service/ll/usrep/usrep399/usrep399350/usrep399350.pdf#page=24) | Blackmun, Stewart (decision only) |
+
+**One sentence, two scopes.** In Phillipsburg (`1969/1093`) Stewart took no part in the decision. Blackmun took no part in consideration or decision. The scanner now separates the clauses on page 373 so that Stewart appears only in the first hit. Zuber names Burger by title and Marshall by name in a single notice. H. K. Porter has separate sentences for White and Marshall.
+
+**Eight serving justices.** These decisions preceded [Blackmun’s June 9, 1970 start](https://www.supremecourt.gov/about/members_text.aspx). Each includes all eight voters.
+
+- `1969/15` ([396 U.S. 28](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-28.pdf#page=1)), `1969/17` ([396 U.S. 77](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-77.pdf#page=1)), `1969/189` ([396 U.S. 87](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-87.pdf#page=1)), `1969/19` ([396 U.S. 122](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-122.pdf#page=1)), `1969/101` ([396 U.S. 162](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-162.pdf#page=1)), `1969/23` ([396 U.S. 346](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-346.pdf#page=1)), `1969/190` ([396 U.S. 398](https://www.govinfo.gov/content/pkg/USREPORTS-396/pdf/USREPORTS-396-398.pdf#page=1)).
+- `1969/234` ([397 U.S. 25](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-25.pdf#page=1)), `1969/1022` ([397 U.S. 45](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-45.pdf#page=1)), `1969/108` ([397 U.S. 72](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-72.pdf#page=1)), `1969/185` ([397 U.S. 82](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-82.pdf#page=1)), `1969/249` ([397 U.S. 159](https://tile.loc.gov/storage-services/service/ll/usrep/usrep397/usrep397159/usrep397159.pdf#page=1)), `1969/231` ([397 U.S. 195](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-195.pdf#page=1)), `1969/14` ([397 U.S. 280](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-280.pdf#page=1)), `1969/104` ([397 U.S. 286](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-286.pdf#page=1)), `1969/24` ([397 U.S. 387](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-387.pdf#page=1)), `1969/1002` ([397 U.S. 596](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-596.pdf#page=1)), `1969/270` ([397 U.S. 742](https://www.govinfo.gov/content/pkg/USREPORTS-397/pdf/USREPORTS-397-742.pdf#page=1)), `1969/153` ([397 U.S. 759](https://tile.loc.gov/storage-services/service/ll/usrep/usrep397/usrep397759/usrep397759.pdf#page=1)), `1969/268` ([397 U.S. 790](https://tile.loc.gov/storage-services/service/ll/usrep/usrep397/usrep397790/usrep397790.pdf#page=1)).
+- `1969/127` ([398 U.S. 71](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-71.pdf#page=1)), `1969/1211` ([398 U.S. 73](https://www.govinfo.gov/content/pkg/USREPORTS-398/pdf/USREPORTS-398-73.pdf#page=1)).
+
+The two nine-member lineups are [Hoyt, 399 U.S. 524](https://www.govinfo.gov/content/pkg/USREPORTS-399/pdf/USREPORTS-399-524.pdf#page=1) and [Dutton, 400 U.S. 74](https://tile.loc.gov/storage-services/service/ll/usrep/usrep400/usrep400074/usrep400074.pdf#page=1). Dutton was reargued in October 1970. Use the decision date for the roster.
+
+**Docket checks.** Walker’s notice precedes the Bassett heading on page 435. The second notice there belongs to Bassett. Keep Illinois at `1969/18_orig`. Companion Nos. 102, 271, 34, 52 and 1556 have no separate 1969 site keys. Wheeler’s companion Goldberg has its own record at `1969/62`, 397 U.S. 254. No vote changes.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -728,7 +763,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1969/10` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,842 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `1ff4c087e70d22eae3f56541ef6a8e299444cf74492edec115ec3c073867213f`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1969/28` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 1,882 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `3fea9296a115f1325ca89e6931845b7ec97e6c4741c60794ecd99a5c744a390f`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
