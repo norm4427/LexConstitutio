@@ -238,13 +238,30 @@ class SummaryFixes(unittest.TestCase):
             self.assertNotIn('Salmon P. Chase', [v['j'][j][0] for side in v['c'][i][2:4] for j, k in side], i)
 
     def test_votes(self):
-        V, X = vf.read(vf.PATH)[1], json.load(open('data/vote_fixes.json', encoding='utf-8'))['cases']
+        from build_case_shards import bucket
+        V = vf.read(vf.PATH)[1]
+        idx = {name: j for j, (name, _) in enumerate(V['j'])}
+        with open('data/vote_fixes.json', encoding='utf-8') as src:
+            X = json.load(src)['cases']
         for i, f in X.items():
             r = V['c'][i]
             self.assertEqual(f'{r[0]}-{r[1]}', f['now'], i)
             self.assertEqual([len(r[2]), len(r[3])], r[:2], i)
+            # A correct split can hide swapped sides or a miscredited opinion.
+            # In Lynch, White wrote the dissent and Burger and Blackmun joined.
+            majority, dissent = dict(r[2]), dict(r[3])
+            self.assertEqual(len(majority.keys() | dissent.keys()), sum(r[:2]), i)
+            for name, wrote in f.get('dissent', {}).items():
+                self.assertEqual(dissent.get(idx[name]), 3 if wrote else 0, (i, name))
+            for name, wrote in f.get('majority', {}).items():
+                flag = 1 if name == f.get('author') else 2 if wrote else 0
+                self.assertEqual(majority.get(idx[name]), flag, (i, name))
+            for name in f.get('absent', []):
+                self.assertNotIn(idx[name], majority.keys() | dissent.keys(), (i, name))
             if f.get('author'):
                 self.assertEqual([V['j'][j][0] for j, k in r[2] if k == 1], [f['author']], i)
+            self.assertEqual(vf.corrected(r, f, idx), r, i)
+            self.assertEqual(sf.load(f'casex/{bucket(i)}.js')[1][i]['v'], r, i)
 
     def test_search_result_votes(self):
         with open('data/vote_fixes.json', encoding='utf-8') as src:

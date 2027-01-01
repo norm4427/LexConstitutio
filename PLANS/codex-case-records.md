@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 2,127 of 27,971 R2 entries in op-index.js order at 551fadcf through `1971/70-34`. Of 106 phrase matches, 93 identify 111 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 552 shorter lineups without a body match, 398 have 500 absences confirmed in print, 135 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 17 remain open. Two more absences are confirmed within the open cases. These 613 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
+Reviewed the first 2,167 of 27,971 R2 entries in op-index.js order at 45fa98b4 through `1971/70-6`. Of 118 phrase matches, 105 identify 134 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 570 shorter lineups without a body match, 405 have 515 absences confirmed in print, 146 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 17 remain open. Two more absences are confirmed within the open cases. These 651 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -743,6 +743,50 @@ All 40 citations match distinct SCDB cases. The 325 recorded participants agree 
 
 Ten cached notices identify 19 absences. The printed notices in Groppi and Port of Portland account for the other four.
 
+### From `1971/70-38` through `1971/70-6`
+
+The 40 distinct SCDB cases match all 300 recorded participants and decision dates. The sole difference in sides and writing flags is the existing correction to Lynch (`1971/70-5058`). [Page 556](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-538.pdf#page=19) identifies White as the dissenting writer, joined by Burger and Blackmun. Powell and Rehnquist took no part. Keep 4–3. The vote test now checks individual sides and writing flags specified in the corrections, distinct voters, omissions, repeat application and agreement with the case shards.
+
+**Eleven complete seven-member lineups.** These decisions came during the vacancies in fall 1971. All seven serving justices participated.
+
+- `1971/70-5135` ([404 U.S. 4](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-4.pdf#page=1))
+- `1971/70-5097` ([404 U.S. 16](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-16.pdf#page=1))
+- `1971/70-5213` ([404 U.S. 55](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-55.pdf#page=1))
+- `1971/70-5343` ([404 U.S. 59](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-59.pdf#page=1))
+- `1971/70-53` ([404 U.S. 78](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-78.pdf#page=1))
+- `1971/70-5040` ([404 U.S. 189](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-189.pdf#page=1))
+- `1971/70-54` ([404 U.S. 202](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-202.pdf#page=1))
+- `1971/70-5041` ([404 U.S. 226](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-226.pdf#page=1))
+- `1971/70-5308` ([404 U.S. 249](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-249.pdf#page=1))
+- `1971/70-5021` ([404 U.S. 282](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-282.pdf#page=1))
+- `1971/70-46` ([404 U.S. 293](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-293.pdf#page=1))
+
+**Thirty-eight absences in 19 decisions.** [Townsend](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-282.pdf#page=1) includes No. 70-5032 and [Love](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-522.pdf#page=1) includes No. 70-37. Neither companion has a separate site key. The joint notice in Love covers both cases. Keep the partial dissent in Swarb as recorded.
+
+| Site key | Printed notice | Took no part |
+| --- | --- | --- |
+| `1971/70-47` | [404 U.S. 412, 415](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-412.pdf#page=4) | Powell, Rehnquist |
+| `1971/70-38` | [404 U.S. 453, 469](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-453.pdf#page=17) | Powell, Stewart, Rehnquist |
+| `1971/70-5037` | [404 U.S. 477, 490](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-477.pdf#page=14) | Powell, Rehnquist |
+| `1971/70-5025` | [404 U.S. 519, 521](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-519.pdf#page=3) | Powell, Rehnquist |
+| `1971/70-5033` | [404 U.S. 522, 527](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-522.pdf#page=6) | Powell, Rehnquist |
+| `1971/70-55` | [404 U.S. 541, 545](https://www.govinfo.gov/content/pkg/USREPORTS-404/pdf/USREPORTS-404-541.pdf#page=5) | Powell, Rehnquist |
+| `1971/70-5045` | [405 U.S. 56, 79](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-56.pdf#page=24) | Powell, Rehnquist |
+| `1971/70-5030` | [405 U.S. 156, 171](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-156.pdf#page=16) | Powell, Rehnquist |
+| `1971/70-5055` | [405 U.S. 172, 173](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-172.pdf#page=2) | Powell, Rehnquist |
+| `1971/70-6` | [405 U.S. 191, 202](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-191.pdf#page=12) | Powell, Rehnquist |
+| `1971/70-49` | [405 U.S. 251, 266](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-251.pdf#page=16) | Powell, Rehnquist |
+| `1971/70-5038` | [405 U.S. 278, 285](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-278.pdf#page=8) | Powell, Rehnquist |
+| `1971/70-52` | [405 U.S. 298, 312](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-298.pdf#page=15) | Blackmun |
+| `1971/70-58` | [405 U.S. 365, 381](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-365.pdf#page=17) | Powell, Rehnquist |
+| `1971/70-5004` | [405 U.S. 504, 517](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-504.pdf#page=14) | Powell, Rehnquist |
+| `1971/70-5058` | [405 U.S. 538, 556](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-538.pdf#page=19) | Powell, Rehnquist |
+| `1971/70-5026` | [405 U.S. 625, 634](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-625.pdf#page=10) | Powell, Rehnquist |
+| `1971/70-5082` | [405 U.S. 669, 672](https://www.govinfo.gov/content/pkg/USREPORTS-405/pdf/USREPORTS-405-669.pdf#page=4) | Powell, Rehnquist |
+| `1971/70-5009` | [406 U.S. 715, 741](https://www.govinfo.gov/content/pkg/USREPORTS-406/pdf/USREPORTS-406-715.pdf#page=27) | Powell, Rehnquist |
+
+Twelve cached notices account for 23 absences. Printed notices confirm 15 more in Nos. 70-38, 70-47, 70-5025, 70-5033, 70-5037, 70-5082 and 70-55.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -870,7 +914,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1971/70-38` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 2,127 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `916380ed2d111a28fd7d1967b6dad230b7aace7161e22d129ef1db19171ddc77`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1971/70-60` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 2,167 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `af7f84529e113902e9ca2702e42a04b692b4c54a82174b6c398cd8dea057d009`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 
