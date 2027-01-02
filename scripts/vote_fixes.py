@@ -198,9 +198,12 @@ def participation_sections(raw, cid):
 
 NONPARTICIPATION = re.compile(
     r'\btook[\s‐‑-]+no[\s‐‑-]+part\b|'
-    r'\b(?P<alternate>did not (?:take part|participate|sit in this case(?=\.)))\b', re.I)
+    r'\b(?P<alternate>did not (?:take part|participate|sit in this case(?=\.))|'
+    # Laird, 406 U.S. 803. Exclude withdrawals from unrelated activities.
+    r'withdrew from participation in the consideration or decision of this case)\b', re.I)
 JUDICIAL_SUBJECT = re.compile(
-    r"(?:The Chief Justice|(?:M[reb]\. )?(?:Chief )?Justice [\w’'-]+)(?:, having been indisposed,)?", re.I)
+    r"(?:The Chief Justice|(?:M[reb]\. )?(?:Chief )?Justice [\w’'-]+)"
+    r"(?:, having (?:been indisposed|heard the argument),)?", re.I)
 
 
 def participation_hits(cid, text, votes, notice_names=None):

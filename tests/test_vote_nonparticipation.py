@@ -417,6 +417,20 @@ class Nonparticipation(unittest.TestCase):
                 self.assertEqual(hit.get('notice_ids'), [justice] if justice else None)
                 self.assertEqual(hit['chief_mentioned'], justice is None)
 
+    def test_withdrawal_after_argument(self):
+        # Laird v. Nelms, 406 U.S. 797, 803. Douglas heard argument but did not vote.
+        cid = '1971/71-573'
+        notice = ('Mr. Justice Douglas, having heard the argument, withdrew from '
+                  'participation in the consideration or decision of this case.')
+        names = {'douglas': 'william-o-douglas'}
+        hit, = vf.participation_hits(cid, 'Reversed. ' + notice, VOTES, names)
+        self.assertEqual(hit['passage'], notice)
+        self.assertEqual(hit['notice_ids'], ['william-o-douglas'])
+        for other in [notice.replace('Mr. Justice Douglas', 'Counsel'),
+                      'Justice Douglas withdrew from participation in the conference.',
+                      'Justice Douglas noted that counsel ' + notice[notice.index('withdrew'):]]:
+            self.assertEqual(list(vf.participation_hits(cid, other, VOTES, names)), [])
+
     def test_other_actors_and_duplicated_verbs(self):
         for text in ['The witness did not take part in the decision.',
                      'And one Justice did not participate in the cases.',
