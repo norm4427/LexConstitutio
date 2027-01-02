@@ -254,6 +254,12 @@ def participation_hits(cid, text, votes, notice_names=None):
             # 391 U.S. 469 names Fortas, but there is no recorded lineup.
             ids = {notice_names[name] for name in re.findall(r'\bjustice\s+([a-z]+)\b', letters)
                    if name in notice_names}
+            # Ex parte Vallandigham: "MILLER, J." follows a separate
+            # concurrence. Require the entire subject, not a passing mention.
+            suffix = re.fullmatch(r'([a-z]+), J\.(?:, was not present at the argument, and)?',
+                                  fold(before), re.I)
+            if suffix and suffix[1].lower() in notice_names:
+                ids.add(notice_names[suffix[1].lower()])
             if ids:
                 hit['notice_ids'] = sorted(ids)
         yield hit

@@ -295,6 +295,22 @@ class Nonparticipation(unittest.TestCase):
         self.assertEqual(earlier['notice_ids'], ['harlan'])
         self.assertEqual(earlier['listed_names'], ['John Marshall Harlan II'])
 
+    def test_judicial_suffix_after_a_separate_concurrence(self):
+        names = {'field': 'stephen-johnson-field', 'miller': 'samuel-freeman-miller'}
+        notice = 'MILLER, J., was not present at the argument, and took no part.'
+        text = 'FIELD, J., concurred in the result of this opinion. ' + notice
+        hit, = vf.participation_hits('1850-1900/68us243', text, VOTES, names)
+        self.assertEqual(hit['notice_ids'], ['samuel-freeman-miller'])
+        self.assertEqual(hit['passage'], notice)
+        short, = vf.participation_hits('other', 'Miller, J. took no part.', VOTES, names)
+        self.assertEqual(short['notice_ids'], hit['notice_ids'])
+        unresolved, = vf.participation_hits('other', notice, VOTES, {'field': names['field']})
+        self.assertNotIn('notice_ids', unresolved)
+        for subject in ('Miller', 'Counsel for Miller, J.', 'Miller, John', 'MILLER, J., reported that counsel'):
+            with self.subTest(subject=subject):
+                other, = vf.participation_hits('other', subject + ' took no part.', VOTES, names)
+                self.assertNotIn('notice_ids', other)
+
     def test_notice_surnames_distinguish_role_change_from_ambiguous_name(self):
         day = '1900-01-01'
         roles = [('a', '1899-01-01', day), ('a', day, '1902-01-01'),
