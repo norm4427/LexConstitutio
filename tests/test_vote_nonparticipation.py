@@ -205,6 +205,29 @@ class Nonparticipation(unittest.TestCase):
         self.assertIn('for print review: 0', status)
         self.fetch.assert_not_called()
 
+    def test_original_docket_keeps_order_opinion_and_decree_separate(self):
+        # Nebraska v. Iowa used No. 17 throughout. The 1965 order lacks a
+        # vote record. Neither later 9–0 lineup supplies the missing vote.
+        ids = ['1964/17-orig', '1971/17_orig', '1972/17_orig']
+        data = Path(__file__).resolve().parents[1] / 'docs/data'
+        for name in ('scotus.js', 'votes.js', 'justices.js'):
+            self.files[name] = vf.read(data / name)[1]
+        self.files['votes.js']['c'].pop(ids[0], None)  # Preserve the gap even if later researched.
+        self.files['op-index.js']['r2'] = ids
+        self.cache.mkdir(parents=True)
+        for cid in ids:
+            path = self.cache / (cid.replace('/', '_') + '.js')
+            path.write_text(f'window.OPINIONS["{cid}"]=' + '{"ops":[{"p":["Ordered."]}]}')
+        rows, status = self.run_scan(0, roster=True, short_lineups=True)
+        self.assertIn('3/3 scanned', status)
+        self.assertEqual(rows, [dict(id=ids[0], vote=None, review='no recorded votes',
+                                     date='1965-02-01', roster=None)])
+        # A valid response from the same docket but another term must fail.
+        (self.cache / '1972_17_orig.js').write_bytes((self.cache / '1971_17_orig.js').read_bytes())
+        with self.assertRaisesRegex(SystemExit, '1972/17_orig: .*unexpected opinion ID'):
+            self.run_scan(0, start=ids[2], roster=True)
+        self.fetch.assert_not_called()
+
     def test_missing_vote_does_not_suppress_passages_or_repeat_gap(self):
         self.files['justices.js'] = {'justices': []}
         self.files['scotus.js'] = {'cases': []}
