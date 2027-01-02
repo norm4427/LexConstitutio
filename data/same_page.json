@@ -1,5 +1,5 @@
 {
- "about": "Decisions that begin on the same page of the U.S. Reports as another (scripts/add_scdb_cases.py). primary: which one later opinions mean by the cite, where it is not the case the site listed first (counted from the case names beside the cite in every Supreme Court opinion). pdf: the Library of Congress files whose name ends in a letter. names: Supreme Court Database rows without a name. skip: rows that are not a separate decision. same: database cases the site has under another id that no citation, date or docket number shows (the database dates Mississippi v. Tennessee a day early). link: the page of a longer file (a volume, or its appendix or orders) for decisions that have no file of their own.",
+ "about": "Decisions that begin on the same page of the U.S. Reports as another (scripts/add_scdb_cases.py). primary: which one later opinions mean by the cite, where it is not the case the site listed first (counted from the case names beside the cite in every Supreme Court opinion). pdf: the Library of Congress files whose name ends in a letter. names: Supreme Court Database rows without a name. skip: rows that are not a separate decision. same: explicit matches when citations, dates and dockets are ambiguous or disagree. link: the page of a longer file (a volume, or its appendix or orders) for decisions that have no file of their own.",
  "primary": {
   "2 U.S. 401": "scdb/1791-002",
   "2 U.S. 402": "scdb/1792-003",
@@ -164,6 +164,7 @@
   "1883-283": "no U.S. Reports cite and no opinion found"
  },
  "same": {
+  "1973-059": "1973/48_orig",
   "2021-002": "2021/143-orig"
  },
  "link": {

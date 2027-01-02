@@ -237,6 +237,30 @@ class SummaryFixes(unittest.TestCase):
         for i in volume:
             self.assertNotIn('Salmon P. Chase', [v['j'][j][0] for side in v['c'][i][2:4] for j, k in side], i)
 
+    def test_mississippi_arkansas_opinion(self):
+        # 415 U.S. 289, 294 names Blackmun as author and Douglas as dissenter.
+        key = '1973/48_orig'
+        self.assertEqual(C[key]['cit'], '415 U.S. 289')
+        votes = vf.read(vf.PATH)[1]
+        major, minor, yes, no = votes['c'][key]
+        self.assertEqual([major, minor], [8, 1])
+        self.assertEqual([votes['j'][j][0] for j, f in yes if f == 1], ['Harry Blackmun'])
+        self.assertEqual([(votes['j'][j][0], f) for j, f in no], [('William O. Douglas', 3)])
+
+    def test_mississippi_arkansas_scdb_order(self):
+        try:
+            import pandas as pd
+        except ImportError:
+            self.skipTest('The SCDB builder needs pandas')
+        from scdb_lib import match
+        # SCDB 2026_01 gives the same identifiers to the signed opinion and a 9-0 row.
+        rows = pd.DataFrame([dict(caseId=i, caseName='MISSISSIPPI v. ARKANSAS', term=1973,
+                                  docket='48 ORIG', dateDecision='2/26/1974',
+                                  usCite='415 U.S. 289', sctCite='94 S. Ct. 1046')
+                             for i in ('1973-059', '1973-060')])
+        for order in (rows, rows.iloc[::-1]):
+            self.assertEqual(match(order, [C['1973/48_orig']]), {'1973-059': '1973/48_orig'})
+
     def test_votes(self):
         from build_case_shards import bucket
         V = vf.read(vf.PATH)[1]
