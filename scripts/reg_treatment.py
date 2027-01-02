@@ -22,7 +22,12 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import admin_corpus as A                                                      # noqa: E402
 LIST = os.path.join(ROOT, 'data', 'reg_treatment.json')
 SITE = os.path.join(ROOT, 'docs', 'data', 'reg-treatment.js')
+MOVED = os.path.join(ROOT, 'docs', 'data', 'circuit-moved.js')
+CIRCUIT_INDEX_DIR = os.path.join(ROOT, 'docs', 'data', 'circuit-index')
 R2 = 'https://opinions.lexconstitutio.com/'
+_RX_MOVED_TARGET = re.compile(r'^([a-z0-9]+)/(\d{4})/([A-Za-z0-9_.-]+)$')
+_MOVED_CACHE = {}
+_INDEX_CACHE = {}
 
 IN = r'(?:[^.;]|\.(?!\s+[A-Z“"\d])|\.\s?(?=[CFR]\.|Reg|§|Cir))'          # inside one sentence, over the full stops of a citation
 REG = r'(?:[Rr]ules?|[Rr]egulations?|C\. ?F\. ?R\.|Fed\. ?Reg\.)'
@@ -109,8 +114,106 @@ def sections_of(t, p):
         return None
 
 
-def opinion(court, cid, date):
-    url = f'{R2}scotus/op/{cid.replace("/", "_")}.js' if court == 'sc' else f'{R2}circuit/op/{court}/{date[:4]}/{cid}.js'
+def _no_dup_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out and out[k] != v:
+            raise ValueError(f'Ambiguous duplicate redirect key {k!r}: {out[k]!r} vs {v!r}')
+        out[k] = v
+    return out
+
+
+def load_circuit_moved(path=MOVED):
+    """Load and validate the repository's circuit-moved.js redirect map."""
+    try:
+        mtime = os.path.getmtime(path)
+        cached = _MOVED_CACHE.get(path)
+        if cached and cached[0] == mtime:
+            return cached[1]
+        with open(path, encoding='utf-8') as f:
+            s = f.read()
+        eq = s.index('=')
+        data = json.loads(s[eq + 1:].rstrip().rstrip(';'), object_pairs_hook=_no_dup_pairs)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f'Failed to load circuit redirect map {path}: {exc}') from exc
+    if not isinstance(data, dict):
+        raise ValueError(f'Malformed circuit redirect map {path}: expected object')
+    _MOVED_CACHE[path] = (mtime, data)
+    return data
+
+
+def _load_circuit_shard(shard_path):
+    mtime = os.path.getmtime(shard_path)
+    cached = _INDEX_CACHE.get(shard_path)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    with open(shard_path, encoding='utf-8') as f:
+        s = f.read()
+    i = s.index(']=') + 2 if ']=' in s[:80] else s.index('=') + 1
+    rows = json.loads(s[i:].rstrip().rstrip(';'))
+    if not isinstance(rows, list):
+        raise ValueError(f'Malformed circuit-index shard {shard_path}')
+    by_id = {str(r['i']): r for r in rows if isinstance(r, dict) and 'i' in r}
+    _INDEX_CACHE[shard_path] = (mtime, by_id)
+    return by_id
+
+
+def resolve_opinion_target(court, cid, date, moved=None, index_dir=CIRCUIT_INDEX_DIR):
+    """Return the R2 opinion JS URL for (court, cid, date), resolving moved circuit IDs.
+
+    Supreme Court paths are never rewritten via circuit-moved.js. Redirected circuit IDs
+    must match a well-formed single-hop canonical target in the same court and year (and
+    exist in circuit-index when index_dir is provided), failing closed otherwise.
+    """
+    if not isinstance(court, str) or not court or not isinstance(cid, str) or not cid:
+        raise ValueError(f'Malformed opinion lookup key: court={court!r}, cid={cid!r}')
+    if court == 'sc':
+        return f'{R2}scotus/op/{cid.replace("/", "_")}.js'
+    if not re.match(r'^[a-z0-9]+$', court) or not re.match(r'^[A-Za-z0-9_.-]+$', cid):
+        raise ValueError(f'Malformed circuit lookup key: court={court!r}, cid={cid!r}')
+    if not isinstance(date, str) or len(date) < 4 or not date[:4].isdigit():
+        raise ValueError(f'Malformed opinion date for {court}/{cid}: {date!r}')
+
+    moved_map = load_circuit_moved() if moved is None else moved
+    if not isinstance(moved_map, dict):
+        raise ValueError('Malformed circuit redirect map: expected dict')
+
+    if cid not in moved_map:
+        return f'{R2}circuit/op/{court}/{date[:4]}/{cid}.js'
+
+    target = moved_map[cid]
+    if not isinstance(target, str):
+        raise ValueError(f'Malformed redirect target for {cid}: {target!r}')
+    m = _RX_MOVED_TARGET.match(target)
+    if not m:
+        raise ValueError(f'Malformed redirect target for {cid}: {target!r}')
+    tcourt, tyear, tcid = m.groups()
+    if tcourt != court:
+        raise ValueError(f'Redirect court mismatch for {cid}: expected {court}, got {tcourt}')
+    if tyear != date[:4]:
+        raise ValueError(f'Redirect year mismatch for {cid}: expected {date[:4]}, got {tyear}')
+    if tcid != cid and tcid in moved_map and moved_map[tcid] != target:
+        raise ValueError(f'Ambiguous chained redirect for {cid}: {target} -> {moved_map[tcid]}')
+
+    if index_dir is not None:
+        shard_path = os.path.join(index_dir, f'{tcourt}-{tyear}.js')
+        if not os.path.isfile(shard_path):
+            raise ValueError(f'Missing circuit-index shard for canonical target {target}')
+        try:
+            by_id = _load_circuit_shard(shard_path)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'Failed to read circuit-index shard {shard_path}: {exc}') from exc
+        rec = by_id.get(tcid)
+        if rec is None:
+            raise ValueError(f'Canonical redirect target {target} not found in {shard_path}')
+        if len(date) >= 10 and rec.get('d') and rec['d'] != date[:10]:
+            raise ValueError(f'Redirect target date mismatch for {target}: expected {date[:10]}, got {rec["d"]}')
+
+    return f'{R2}circuit/op/{tcourt}/{tyear}/{tcid}.js'
+
+
+def opinion(court, cid, date, moved=None, index_dir=CIRCUIT_INDEX_DIR):
+    url = resolve_opinion_target(court, cid, date, moved=moved, index_dir=index_dir)
     b = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
     s = (gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b).decode('utf-8')
     from build_cfr_links import opinion_texts
@@ -120,15 +223,17 @@ def opinion(court, cid, date):
 def problems(e, text, sections):
     """why an entry can't be published, or []"""
     bad = [f'section {s} is not in the part' for s in e['sections'] if s not in sections] if sections is not None else ['no such part']
-    if e['outcome'] not in 'vpu':
+    if not isinstance(e.get('outcome'), str) or e['outcome'] not in ('v', 'p', 'u'):
         bad.append('outcome')
+    p_text = plain(text)
     at = 0
-    for piece in e['quote'].split(' … '):          # an ellipsis stands for words left out, in order
-        i = plain(text).find(plain(piece), at)
+    for piece in e['quote'].split(' … '):          # an ellipsis stands for words left out, in order, non-overlapping
+        p_piece = plain(piece)
+        i = p_text.find(p_piece, at) if p_piece else -1
         if i < 0 or len(piece) < 12:
             bad.append('not in the opinion: ' + piece[:60])
             break
-        at = i
+        at = i + len(p_piece)
     return bad
 
 
