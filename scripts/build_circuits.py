@@ -33,7 +33,7 @@ if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): 
 REMOTE = 'r2:opinions/circuit/op'
 SRC = 'CourtListener (Free Law Project); opinion text public domain'
 DUMP = 'CourtListener bulk data (Free Law Project), 2026-09-30 dump'
-RULES = 5                      # bump when the filter changes: flags.json is then recomputed
+RULES = 6                      # bump when the filter changes: flags.json is then recomputed
 # non-precedential dispositions that CourtListener files as Published (Ninth Circuit memoranda, Fourth Circuit unpublished per curiams)
 UNPUB = re.compile(r'^\W*MEMORANDUM\b|Unpublished opinions are not binding precedent|NOT FOR PUBLICATION|NOT PRECEDENTIAL|NON-?PRECEDENTIAL', re.I)
 THRESH = 2.0
@@ -131,12 +131,132 @@ def roman(s):
     return n
 
 
-_NOT_CONTRACT = (r"(?! (?:to|of) (?:the |that |this |our |its |their |his |her )?(?:[A-Za-z&.,'-]+ ){0,3}"
-                 r"(?:Agreement|Lease|Contract|Plan|Credit|Loan|Note|Declaration|Indenture|Trust|Mortgage|Settlement|Complaint|"
-                 r"Petition|Policy|Order|Bylaws|Charter|Ordinance|Code|Statute|Act|Rules?|Lien|Deed)\b)")
+_CONTRACT_DET = r"(?:the |that |this |our |its |their |his |her |a |an |each |such |said |any )?"
+_CONTRACT_WORDS = r"(?:[A-Za-z0-9&.,'’()/:-]+ ){0,6}"
+_CONTRACT_LOWER = (
+    r"leases?|subleases?|subcontracts?|contracts?|indentures?|mortgages?|"
+    r"(?:credit|loan|operating|purchase|sale|repurchase|settlement|lease|master|trust|"
+    r"employment|partnership|stock purchase|asset purchase|merger|license|subcontract)\s+agreements?|"
+    r"master\s+leases?"
+)
+_CONTRACT_CORE = (
+    r"Agreements?|Leases?|Subleases?|Contracts?|Plans?|Credit|Loans?|Notes?|Declarations?|Indentures?|"
+    r"Trusts?|Mortgages?|Settlements?|Complaints?|Petitions?|Liens?|Deeds?|PSPAs?|Compacts?|Exhibits?|"
+    r"Schedules?|Addend(?:a|um)|Covenants?|Facilit(?:y|ies)|Guarant(?:y|ies)|Guarantees?|Stipulations?|"
+    r"Warrants?|Licenses?|Subcontracts?|APA|MOU|PSA|SPA|MSA|" + _CONTRACT_LOWER
+)
+_CONTRACT_GOV = r"Policies|Policy|Orders?|Bylaws|Charters?|Ordinances?|Codes?|Statutes?|Acts?|Rules?"
+_CONTRACT_DIRECT = (
+    r"Agreements?|Leases?|leases?|Subleases?|subleases?|Contracts?|Complaints?|Indentures?|Addend(?:a|um)|Schedules?|"
+    r"Exhibits?|Subcontracts?|PSPAs?|Compacts?"
+)
+_CONTRACT_PRE_TAIL = (
+    r"(?:,?\s+|[\"”’)\]]{1,2}\s+)(?:to|of) " + _CONTRACT_DET + _CONTRACT_WORDS + r"(?:" + _CONTRACT_CORE + r")\b"
+    r"| (?:" + _CONTRACT_DIRECT + r")\b"
+    r"|,?\s+(?:dated\b|effective as of\b|executed (?:on|by|between)\b|entered into\b)"
+    r"|\s+(?:thereto|hereto)\b"
+)
+_RX_CONTRACT_TAIL = re.compile(_CONTRACT_PRE_TAIL)
+_RX_GOV_TAIL = re.compile(r"(?:,?\s+|[\"”’)\]]{1,2}\s+)(?:to|of) " + _CONTRACT_DET + _CONTRACT_WORDS + r"(?:" + _CONTRACT_GOV + r")\b")
+_RX_CONST_APPLY = re.compile(
+    r"\b(?:appli(?:cation|cability)|extension|relat(?:ion|ionship)|relevan(?:ce|t)|reach|scope|effect|impact|"
+    r"interaction|interplay) of (?:the )?$"
+)
+_RX_PRE_POSS = re.compile(
+    r"\b(?:Agreement|[Ll]ease|[Ss]ublease|[Cc]ontract|[Ss]ubcontract|Plan|PSPAs?|Trust|Complaint|Petition|Compact|Policy|[Ii]ndenture|"
+    r"Loan|Credit|Settlement|Declaration|[Mm]ortgage|Charter|Facilit(?:y|ies)|Bylaws|Ordinance)s?(?:['’]s|['’])\s+$"
+)
+_CLAUSE_SEP = re.compile(r"[;?!]\s+|\n|" + b.SENT.pattern)
+_RX_CONST_ANCHOR_TAIL = re.compile(
+    r"(?:,?\s+|[\"”’)\]]{1,2}\s+)(?:to|of|in)\s+(?:the\s+)?(?:(?:United States|U\. ?S\.|Federal|federal)\s+[Cc]onstitution|Constitution(?:\s+of\s+the\s+United\s+States)?)\b"
+    r"|(?:,\s*|\s+)(?:of\s+the\s+)?U\. ?S\. ?Const\b\.?"
+)
+_RX_CONST_ANCHOR_PRE = re.compile(
+    r"\b(?:(?:(?:United States|U\. ?S\.|Federal|federal)\s+)?[Cc]onstitution(?:'s|’s)|U\. ?S\. ?Const\.?(?:\s*,)?\s+(?:amend\.?|Amendment))\s+$"
+)
+_RX_AMD_ORD = re.compile(r"\b(" + '|'.join(ORD) + r") Amendment\b")
+_ORD_CONST_CUES = {
+    'First': r"free speech|freedom of speech|free exercise|establishment clause|freedom of religion|free press|petition clause|prior restraint",
+    'Second': r"keep and bear arms|\bbear arms\b|firearms?|guns?|rifles?|handguns?|Heller|Bruen|McDonald|Rahimi|militia",
+    'Third': r"quartering|quartered|soldiers?|troops|Griswold|penumbra",
+    'Fourth': r"search(?:es)? and seizures?|unreasonable search|warrantless|probable cause|exclusionary rule",
+    'Fifth': r"due process|double jeopardy|self-incrimination|Miranda|takings clause|just compensation|grand jury",
+    'Sixth': r"confrontation clause|right to counsel|ineffective assistance|speedy trial|impartial jury|compulsory process",
+    'Seventh': r"civil jury|jury trial in civil",
+    'Eighth': r"cruel and unusual|excessive bail|excessive fines",
+    'Ninth': r"unenumerated rights|Griswold",
+    'Tenth': r"reserved to the states|anti-commandeering|state sovereignty",
+    'Eleventh': r"sovereign immunity|Ex parte Young",
+    'Thirteenth': r"slavery|involuntary servitude",
+    'Fourteenth': r"due process|equal protection|privileges or immunities|incorporat",
+}
+
+
+def _sentence_head(t, st):
+    chunk = t[max(0, st - 120):st]
+    last = 0
+    for m in _CLAUSE_SEP.finditer(chunk):
+        last = m.end()
+    return chunk[last:]
+
+
+def _sentence_tail(t, end):
+    chunk = t[end:min(len(t), end + 220)]
+    m = _CLAUSE_SEP.search(chunk)
+    return chunk[:m.start()] if m else chunk
+
+
+def _has_const_anchor(t, st, end):
+    if _RX_CONST_ANCHOR_TAIL.match(_sentence_tail(t, end)):
+        return True
+    return bool(_RX_CONST_ANCHOR_PRE.search(_sentence_head(t, st)))
+
+
+def is_contract_amendment(t, st, end):
+    """True when '<Ordinal> Amendment' at t[st:end] names an amendment to a contract, lease, plan, complaint, etc."""
+    if _has_const_anchor(t, st, end):
+        return False
+    head = _sentence_head(t, st)
+    tail = _sentence_tail(t, end)
+    if _RX_CONTRACT_TAIL.match(tail):
+        return True
+    if _RX_PRE_POSS.search(head):
+        return True
+    if _RX_GOV_TAIL.match(tail) and not _RX_CONST_APPLY.search(head):
+        return True
+    return False
+
+
+def contract_ordinals(t):
+    """Ordinals explicitly introduced as contract/lease/instrument amendments in `t`."""
+    out = set()
+    if 'Amendment' not in t:
+        return out
+    for m in _RX_AMD_ORD.finditer(t):
+        if is_contract_amendment(t, m.start(1), m.end()):
+            out.add(m.group(1))
+    return out
+
+
+def _has_ord_const_cue(t, st, end, ord_word):
+    if _has_const_anchor(t, st, end):
+        return True
+    ctx = t[max(0, st - 250):min(len(t), end + 250)]
+    if re.search(
+        r"\b" + ord_word + r" Amendment(?:'s|’s)?\s+(?:right|rights|claim|claims|protection|protections|guarantee|"
+        r"guarantees|privilege|challenge|challenges|retaliation|doctrine|jurisprudence|scrutiny|clause|Clause|"
+        r"prohibition|principle|liberty|freedom|violations?)\b"
+        r"|(?:U\. ?S\. ?Const(?:itution)?\.?(?:\s*,)?\s+(?:amend\.?|Amendment)\b|Constitution(?:'s|’s)?\s+" + ord_word + r" Amendment)",
+        ctx,
+    ):
+        return True
+    cue = _ORD_CONST_CUES.get(ord_word)
+    return bool(cue and re.search(r"\b(?:" + cue + r")\b", ctx, re.I))
+
+
 # (name, regex, weight, kind, clause id(s)); kind 'S' strong, 'W' weak (capped), 'J' section 1983 (only with something else)
 NAMED = [
-    ('amd', r"(" + '|'.join(ORD) + r") Amendment\b" + _NOT_CONTRACT, 1.0, 'S', None),
+    ('amd', r"\b(" + '|'.join(ORD) + r") Amendment\b", 1.0, 'S', None),
     ('usconst', r"\bU\. ?S\. ?Const(?:itution)?\b\.?", 1.0, 'S', None),
     ('fedconst', r"\b(?:United States|U\.S\.|Federal|federal) Constitution\b", 1.0, 'S', ()),
     ('dpc', r"\b[Dd]ue [Pp]rocess [Cc]lause", 1.0, 'S', 'dp'),
@@ -245,6 +365,7 @@ def _unit_for_const(m, t):
 def analyze(t, snip=False):
     """Tallies for one opinion's cleaned text: strong/weak score, clause counts, site Supreme Court cites, optional snippets."""
     sc = load_sc()
+    c_ords = contract_ordinals(t)
     strong = weak = n1983 = 0.0
     clauses = collections.Counter()
     dp = 0
@@ -256,7 +377,12 @@ def analyze(t, snip=False):
         if st and t[st - 1].isalnum() and t[st].isalnum() and NAMED_LEAD_B[n]:
             continue
         if n == 'amd':
-            k = ORDN[t[st:m.end()].split(' Amendment')[0]]
+            ord_w = t[st:m.end()].split(' Amendment')[0]
+            if is_contract_amendment(t, st, m.end()):
+                continue
+            if ord_w in c_ords and not _has_ord_const_cue(t, st, m.end(), ord_w):
+                continue
+            k = ORDN[ord_w]
             sm = RX_SECOF.search(t, max(0, st - 30), st)
             sec = sm.group(1) if sm else None
             cand = ([f'am{k}s{sec}'] if sec else []) + [f'am{k}', f'am{k}s1']
@@ -712,18 +838,20 @@ def parse_opinion(o, lk, year):
                     fns.append(x)
                 mk.append([off, num[id(x)]])
         marks.append(mk)
+    all_text = '\n'.join(q.text() for q in ps) + '\n' + '\n'.join(q.text() for x in bodies for q in x['paras'])
+    c_ords = contract_ordinals(all_text)
     pj = []
     for p, mk in zip(ps, marks):
-        j = para_json(p, lk, year)
+        j = para_json(p, lk, year, c_ords=c_ords)
         j[2] = mk
         pj.append(j)
-    fn = [[x['label'] or str(i + 1), [para_json(q, lk, year) for q in x['paras']]] for i, x in enumerate(fns)]
+    fn = [[x['label'] or str(i + 1), [para_json(q, lk, year, c_ords=c_ords) for q in x['paras']]] for i, x in enumerate(fns)]
     for x in bodies:         # footnotes whose mark was not found stay in the text, after the opinion
         if id(x) not in num:
             for q in x['paras']:
-                j = para_json(q, lk, year)
+                j = para_json(q, lk, year, c_ords=c_ords)
                 t = (f"[{x['label']}] " if x['label'] else '') + j[0]
-                pj.append([t, [], [], [], link_text(lk, t, year), j[5]])
+                pj.append([t, [], [], [], link_text(lk, t, year, c_ords=c_ords), j[5]])
     kind = o.get('type') or ''
     pc = str(o.get('per_curiam')).lower() in ('t', 'true', '1')
     k = TYPEMAP.get(kind, 'other')
@@ -747,8 +875,27 @@ RX_EXTRA = re.compile(
 EXTRA_UNIT = {'ep': 'am14s1', 'cm': 'a1s8c3', 'sup': 'a6c2', 'tk': 'am5', 'ee': 'am1', 'cf': 'am6', 'ex': 'a1s9c3', 'dj': 'am5', 'cu': 'am8', 'ap': 'a2s2c2'}
 
 
-def link_text(lk, text, year):
-    cites = lk.find(text, year, None)
+def _keep_cite(c, text, c_ords):
+    if c[2] != 'k' or not str(c[3]).startswith('am'):
+        return True
+    s, e = c[0], c[1]
+    span = text[s:e]
+    if not span.endswith(' Amendment'):
+        return True
+    m = _RX_AMD_ORD.search(span)
+    if not m:
+        return True
+    ord_w = m.group(1)
+    amd_s = s + m.start(1)
+    if is_contract_amendment(text, amd_s, e):
+        return False
+    if c_ords and ord_w in c_ords and not _has_ord_const_cue(text, amd_s, e, ord_w):
+        return False
+    return True
+
+
+def link_text(lk, text, year, c_ords=None):
+    cites = [c for c in lk.find(text, year, None) if _keep_cite(c, text, c_ords)]
     taken = [(c[0], c[1]) for c in cites]
     add = []
     for m in RX_EXTRA.finditer(text):
@@ -781,9 +928,9 @@ def link_text(lk, text, year):
     return cites
 
 
-def para_json(p, lk, year, fnidx=None):
+def para_json(p, lk, year, fnidx=None, c_ords=None):
     t = p.text()
-    return [t, p.stars, [], p.ital, link_text(lk, t, year), p.flag]
+    return [t, p.stars, [], p.ital, link_text(lk, t, year, c_ords=c_ords), p.flag]
 
 
 def norm_body(x):
