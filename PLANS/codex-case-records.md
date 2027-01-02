@@ -49,7 +49,7 @@ Matched all nine case IDs to the title, U.S. Reports citation and individual vot
 
 ## Nonparticipation review in progress
 
-Reviewed the first 2,346 of 27,971 R2 entries in op-index.js order at 47d1b64e through `1972/71-858`. Of 138 phrase matches, 125 identify 162 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 593 shorter lineups without a body match, 415 have 530 absences confirmed in print, 159 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 17 remain open. Two more absences are confirmed within the open cases. These 694 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
+Reviewed the first 2,396 of 27,971 R2 entries in op-index.js order at 29cd93dd through `1972/72-658`. Of 153 phrase matches, 140 identify 178 absences in recorded lineups. Twelve concern another person, proceeding or companion docket. One names Fortas in an order without recorded votes. Of 595 shorter lineups without a body match, 417 have 532 absences confirmed in print, 159 reflect a vacancy or smaller Court, two were corrected (Grossman and The Amistad) and 17 remain open. Two more absences are confirmed within the open cases. These 712 absences agree with votes.js. Two additional absences, Fortas in Central Bank and Marshall in Phillips Petroleum, are documented separately among the six orders without vote records. A confirmed absence does not establish the split among the other members.
 
 ### Absences identified in the cached text
 
@@ -900,6 +900,30 @@ Mahan ([410 U.S. 315](https://www.govinfo.gov/content/pkg/USREPORTS-410/pdf/USRE
 
 **Earlier notice with an abbreviated title.** In Ex parte Vallandigham ([68 U.S. 243, 254](https://www.govinfo.gov/content/pkg/USREPORTS-68/pdf/USREPORTS-68-243.pdf#page=12)), the notice for Miller follows a separate concurrence. The scanner now identifies the justice in “MILLER, J.” using the roster for that date. Across the first 2,346 opinions this adds only Miller’s ID to an existing notice. No vote changes.
 
+### From `1972/71-862` through `1972/72-658`
+
+The 50 distinct SCDB cases match all 432 participants, including their sides and writing flags. Fifteen cached passages identify 16 absences in 11 cases. The cached texts of Northcross and Douglas v. Buder end before the notices for Marshall and Blackmun. Print confirms all 18 absences. No vote changes.
+
+| Site key | Printed notice | Took no part | Found in cached text |
+| --- | --- | --- | --- |
+| `1972/71-879` | [409 U.S. 275, 284](https://www.govinfo.gov/content/pkg/USREPORTS-409/pdf/USREPORTS-409-275.pdf#page=10) | Stewart | Yes |
+| `1972/71-909` | [410 U.S. 73, 94](https://www.govinfo.gov/content/pkg/USREPORTS-410/pdf/USREPORTS-410-73.pdf#page=22) | Rehnquist | Yes |
+| `1972/71-991` | [410 U.S. 366, 382](https://www.govinfo.gov/content/pkg/USREPORTS-410/pdf/USREPORTS-410-366.pdf#page=17) | Blackmun, Powell | Yes |
+| `1972/71-873` | [410 U.S. 526, 538](https://www.govinfo.gov/content/pkg/USREPORTS-410/pdf/USREPORTS-410-526.pdf#page=13) | Powell, Brennan (decision only) | Yes |
+| `1972/72-630` | [412 U.S. 1, 15](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-1.pdf#page=15) | Marshall | Yes |
+| `1972/72-1164` | [412 U.S. 427, 429](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-427.pdf#page=3) | Marshall | No |
+| `1972/72-6198` | [412 U.S. 430, 433](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-430.pdf#page=4) | Blackmun | No |
+| `1972/72-394` | [412 U.S. 609, 634](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-609.pdf#page=26) | Stewart (decision only), Brennan | Yes |
+| `1972/72-528` | [412 U.S. 640, 644](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-640.pdf#page=5) | Stewart (decision only), Brennan | Yes |
+| `1972/72-555` | [412 U.S. 645, 654](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-645.pdf#page=10) | Stewart (decision only), Brennan | Yes |
+| `1972/72-535` | [412 U.S. 669, 699](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-669.pdf#page=31) | Powell | Yes |
+| `1972/72-214` | [412 U.S. 800, 826](https://www.govinfo.gov/content/pkg/USREPORTS-412/pdf/USREPORTS-412-800.pdf#page=27) | Powell | Yes |
+| `1972/72-129` | [413 U.S. 345, 369](https://www.govinfo.gov/content/pkg/USREPORTS-413/pdf/USREPORTS-413-345.pdf#page=25) | Marshall | Yes |
+
+The only date difference is Richardson v. Morris (`1972/72-603`). The heading at [409 U.S. 464](https://www.govinfo.gov/content/pkg/USREPORTS-409/pdf/USREPORTS-409-464.pdf#page=1) gives January 15, 1973, as recorded here. SCDB gives 1972. The printed decisions for `72-214`, `72-394` and `72-535` also cover Nos. 72-433, 72-414 and 72-562 respectively. None of those companion dockets has a separate site record.
+
+The interrupted download retained 23 complete opinions. Fetching only the remaining 27 preserved the partial report and produced the same output as an offline replay. The regression test simulates a truncated second response after one complete download and checks that resuming requests only the missing opinion.
+
 ### The remaining 31 early lineups
 
 **The Amistad.** The unique site record for 40 U.S. 518 is `1789-1850/none`. SCDB Legacy 07 case 1841-028 lists eight votes in the majority. [40 U.S. 597](https://tile.loc.gov/storage-services/service/ll/usrep/usrep040/usrep040518/usrep040518.pdf#page=80) states “Mr. Justice Baldwin dissented.” Move Baldwin to dissent without attributing a separate opinion. The result is **7–1** with Story still the author. Barbour died February 25, 1841, before the March 9 judgment. The notice about Catron on page 517 belongs to Groves.
@@ -1027,7 +1051,7 @@ Run `python scripts/vote_fixes.py --nonparticipation --short-lineups --roster` f
 
 A separate comparison of all 27,971 index IDs against local vote and service data found 36 lineups containing someone outside their recorded tenure, including six nine-vote cases. Another 32 lack recorded votes for comparison. Two of the six are the posthumous Waite opinions discussed above. Check the other leads in print as the scan reaches them. A delayed opinion or a wrong date may explain a mismatch.
 
-With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1972/71-862` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 2,346 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `cec54abbb80e23c23feda7ee46967e54b4ec24d35d19f74a0781a8bac22f2f90`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
+With no active fetch, add `--fetch 100` to cache another batch under data/raw/op_lookup and include it in the report. A fresh checkout without the cache can resume at `--start 1972/72-666` after confirming the same index prefix. The scanner prints the first missing ID and the index checksum to standard error. Cached opinions beyond a gap are still checked but do not advance that checkpoint. The first 2,396 R2 IDs, joined by line feeds without a final newline and encoded as UTF-8, have SHA-256 `c93e952cc8c4b7b53d5fa7aacf2a2d97ad3c99b3cd86f7723b34f723e14c5c83`. Use one downloader at a time. Check for new cache files before starting because older downloads lack the cache lock. A chief_mentioned flag calls for checking the Chief Justice by date even if no surname appears. A passage may concern another case. Review every hit and confirm any correction in the printed U.S. Reports. Do not turn a mention into an automatic vote change.
 
 ## Build notes
 

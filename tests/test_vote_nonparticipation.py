@@ -488,6 +488,26 @@ class Nonparticipation(unittest.TestCase):
         self.fetch.return_value = io.BytesIO(opinion(IDS[0]))
         self.assertIn('1/2 scanned', self.run_scan(1)[1])
 
+    def test_interrupted_batch_reuses_only_completed_downloads(self):
+        from http.client import IncompleteRead
+        self.fetch.side_effect = [io.BytesIO(opinion(IDS[0])),
+                                  IncompleteRead(b'partial'), IncompleteRead(b'partial')]
+        with self.assertRaisesRegex(SystemExit, '1991/2: stopped after 1 opinions: IncompleteRead'):
+            self.run_scan(2)
+        self.assertEqual((self.cache / '1991_1.js').read_bytes(), opinion(IDS[0]))
+        self.assertFalse((self.cache / '1991_2.js').exists())
+        prefix, status = self.run_scan(0)
+        self.assertIn('1 scanned, next: 1991/2.', status)
+
+        self.fetch.reset_mock()
+        self.fetch.side_effect = [io.BytesIO(opinion(IDS[1]))]
+        resumed, status = self.run_scan(1)
+        self.assertIn('2/2 scanned, 1 fetched', status)
+        self.assertEqual(resumed[:len(prefix)], prefix)
+        self.assertEqual(resumed, self.run_scan(0)[0])
+        self.fetch.assert_called_once()
+        self.assertEqual(self.fetch.call_args.args[0].full_url, BASE + '1991_2.js')
+
     def test_retry_timeout_with_rate_limit(self):
         self.fetch.side_effect = [TimeoutError(), io.BytesIO(opinion(IDS[0]))]
         self.assertIn('1/2 scanned', self.run_scan(1)[1])
